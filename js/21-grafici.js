@@ -119,7 +119,8 @@ var LIFT_CHIAVE=["Box Squat","Floor Press manubri","Rematore manubri","Shoulder 
 function e1rmStoria(ex){
   var per={};
   S.log.forEach(function(r){ if(r.ex!==ex || !(r.load>0) || !dataOk(r.date)) return;
-    (r.reps||[]).forEach(function(x){ if(x<1||x>15) return; var e=r.load*(1+x/30); if(!per[r.date] || e>per[r.date]) per[r.date]=e; }); });
+    var cc=carichiDi(r);
+    (r.reps||[]).forEach(function(x,j){ if(x<1||x>15) return; var e=(cc[j]||r.load)*(1+x/30); if(!per[r.date] || e>per[r.date]) per[r.date]=e; }); });
   return Object.keys(per).sort(function(a,b){ return s2d(a)-s2d(b); }).map(function(d){ return {d:d, y:per[d]}; });
 }
 

@@ -93,12 +93,14 @@ document.addEventListener("click", function(ev){
   if(a==="set"){
     suonoPronto(); suono("serie"); if(hold && hold.i===i) hold=null;
     var rec0=recordLive(e, def);
-    e.sets.push(def.u ? {S:e.cur.S, D:e.cur.D, t:Date.now()} : {v:e.cur.v, t:Date.now()});
+    var sl=(!def.b && !meta(e.n).sec)? e.load : null;
+    e.sets.push(def.u ? {S:e.cur.S, D:e.cur.D, t:Date.now(), load:sl} : {v:e.cur.v, t:Date.now(), load:sl});
+    if(e.piano && e.sets.length===e.piano.k && e.load===e.piano.alto){ e.load=e.piano.base; toast("Dalla prossima serie "+dec(e.piano.base)+" kg (regola 78)"); }
     startRest(meta(e.n).t, e.n); save(); render();
     if(rec0) festeggia(rec0);
     return;
   }
-  if(a==="undo"){ e.sets.splice(j,1); save(); render(); return; }
+  if(a==="undo"){ e.sets.splice(j,1); if(e.piano && e.sets.length<e.piano.k) e.load=e.piano.alto; save(); render(); return; }
   if(a==="rir"){ var jj=el.dataset.j!==undefined ? +el.dataset.j : e.sets.length-1; if(e.sets[jj]) e.sets[jj].rir=+v;
     /* il RIR dell'esercizio e' quello dell'ultima serie che lo ha */
     for(var q=e.sets.length-1;q>=0;q--){ if(e.sets[q].rir!=null){ e.rir=e.sets[q].rir; break; } }
@@ -354,11 +356,16 @@ function startSession(day, mini, rid, luogo, lista0){
   S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:WARM.map(()=>false),
     ex:lista.map(function(x){
       var m=meta(x.n), load=x.b?0:suggestLoad(x);
+      /* regola 78: progressione per serie in corso, o appena scelta come salita del giorno */
+      var ps=(!x.b && !m.sec && load>0)? pianoSerie(x) : null;
+      if(!ps && !x.b && !m.sec && load>0 && !mini){ var pg0=progressioni(); if(pg0.scelta && pg0.scelta.n===x.n){ var rr0=readiness(x); if(rr0.serie) ps=rr0.serie; } }
+      if(ps) load=ps.alto;
       var rt=(!x.b && !m.sec && load>0)? rientro(x.n) : null;
       if(rt && rt.taglio) load=Math.max(0, load-stepOf(x.n));
       var scesoDa=null;
       if(typeof stoCarico==="function"){ var giu=stoCarico(x, load); if(giu<load){ scesoDa=load; load=giu; } }
-      return {n:x.n, def:Object.assign({}, x, scesoDa? {scesoDa:scesoDa} : {}), load: load, tec:null, band: x.b?lastBand(x.n,x.b):"", rientro:rt,
+      var piano=(ps && !ps.tutte && ps.base!==ps.alto && load===ps.alto)? ps : null;
+      return {n:x.n, def:Object.assign({}, x, scesoDa? {scesoDa:scesoDa} : {}), load: load, piano:piano, tec:null, band: x.b?lastBand(x.n,x.b):"", rientro:rt,
         sets:[], rir:null, note:"", duro:null,
         cur: x.u ? (m.sec ? {S:x.hi, D:x.lo} : {S:Math.min(lastSideRep(x.n,"S",x.lo),x.hi), D:Math.min(lastSideRep(x.n,"D",x.lo),x.hi)}) : {v:(m.sec?x.hi:x.lo)}};
     }), cur:0};
@@ -403,15 +410,17 @@ async function commitSession(){
   var dm=Object.assign({}, DOLED.s||dolDaSeduta(d)), dol=Object.keys(dm).length? dolMax(dm) : null;
   d.ex.forEach(function(e,i){
     var def=e.def||p.ex[i]; if(!e.sets.length) return;
+    var cs=e.sets.map(function(st){ return st.load!=null? st.load : e.load; });
+    var lmax=cs.length? Math.max.apply(null,cs) : e.load, carichi=cs.some(function(x){ return x!==cs[0]; })? cs : null;
     if(def.u){
       ["S","D"].forEach(function(sd){
         var reps=e.sets.map(s=>s[sd]);
-        S.log.push({id:uid("l"), w:w, date:d.date, day:d.day, ex:e.n, side:sd, band:e.band, load:e.load,
+        S.log.push({id:uid("l"), w:w, date:d.date, day:d.day, ex:e.n, side:sd, band:e.band, load:lmax, carichi:carichi,
           reps:reps, rir:e.rir, rirs:e.sets.map(function(s){ return s.rir==null? null : s.rir; }), top:isTop(reps, def.hi, def.sPiano||def.s), note:e.note, rec:recMedio(e.sets), duro:e.duro||"", dolz:dolStr(e.dol||{}), tec:(e.tec==null? null : e.tec)});
       });
     } else {
       var reps=e.sets.map(s=>s.v);
-      S.log.push({id:uid("l"), w:w, date:d.date, day:d.day, ex:e.n, side:"", band:e.band, load:e.load,
+      S.log.push({id:uid("l"), w:w, date:d.date, day:d.day, ex:e.n, side:"", band:e.band, load:lmax, carichi:carichi,
         reps:reps, rir:e.rir, rirs:e.sets.map(function(s){ return s.rir==null? null : s.rir; }), top:isTop(reps, def.hi, def.sPiano||def.s), note:e.note, rec:recMedio(e.sets), dolz:dolStr(e.dol||{}), tec:(e.tec==null? null : e.tec)});
     }
   });

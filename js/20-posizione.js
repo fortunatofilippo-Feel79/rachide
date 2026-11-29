@@ -72,7 +72,7 @@ var POS={
  "Affondi indietro manubri":{a:0, b:2, co:[["tf","Passo INDIETRO, appoggio sulla punta"],["kn","Ginocchio davanti sopra la caviglia"],["back","Busto dritto, sguardo avanti"],["kf","Il ginocchio dietro sfiora il pavimento"]],
    ang:[[["hip","kn","an"],"Ginocchio davanti"]], gl:[{k:"v", at:"an"}], err:{k:2, f:function(p){ return fgM(p,{t:p.t-22, hip:[p.hip[0]-6,p.hip[1]]}); }, t:"Busto troppo avanti e ginocchio oltre la punta del piede"}, no:["ginocchio_sx","ginocchio_dx","anca_sx","anca_dx"]},
  "Reverse Fly":{a:0, b:1, co:[["en","Apri fino all'altezza delle spalle, gomiti appena piegati"],["sn","Scapole strette, spalle basse"],["back","Busto a 45° (vedi miniatura): schiena dritta"]],
-   gl:[{k:"h", at:"sh"}], err:{k:1, f:function(p){ return fgM(p,{tl:0.85, hk:0.75, hg:0, an:[112,100], af:[-112,-100]}); }, t:"Ti raddrizzi per dare slancio e senti il collo: 6 kg è il tetto"}, no:["spalla_sx","collo"]},
+   gl:[{k:"h", at:"sh"}], err:{k:1, f:function(p){ return fgM(p,{tl:0.85, hk:0.75, hg:0, an:[112,100], af:[-112,-100]}); }, t:"Ti raddrizzi per dare slancio e senti il collo: torna al carico di prima e annota"}, no:["spalla_sx","collo"]},
 
  "Pike push-up":{a:0, b:1, co:[["hip","Bacino alto, sopra le mani: V rovesciata"],["head","La testa scende verso il pavimento, davanti alle mani"],["en","Gomiti sopra le mani: non scappano indietro"],["an","Piedi vicini alle mani"]],
    err:{k:1, f:function(p){ return fgBacino(p, 14, -8); }, t:"Il movimento diventa orizzontale: è un push-up, non una spinta verticale"}, no:["collo","spalla_sx","polso_sx","polso_dx"]},

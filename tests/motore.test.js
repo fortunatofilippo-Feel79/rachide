@@ -78,7 +78,7 @@ test('oltre la banda rossa le bande si sommano', () => {
   assert.equal(r.next, 'rossa+gialla');
 });
 
-test('esercizi della spalla: nessun tetto, un consiglio dai feedback in seduta', () => {
+test('esercizi della spalla: nessun tetto e nessun vincolo (29/11), salto grande per serie', () => {
   const ctx = carica();
   ctx.S.log = [
     riga(ctx, 'a', -10, 'Curl bicipiti manubri', 8, [12, 12, 12, 12], { top: true, day: 'C' }),
@@ -86,7 +86,8 @@ test('esercizi della spalla: nessun tetto, un consiglio dai feedback in seduta',
   ];
   const r = ctx.readiness(defDi(ctx, 'C', 'Curl bicipiti manubri'));
   assert.equal(r.next, 10);
-  assert.match(r.why, /spalla sx/);
+  assert.doesNotMatch(r.why, /spalla/);
+  assert.match(r.why, /regola 78/);
 });
 
 test('pronto a salire solo con due top consecutivi allo stesso carico', () => {
