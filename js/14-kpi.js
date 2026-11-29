@@ -62,7 +62,7 @@ function caricoRiga(r){
   var reps=(r.reps||[]).reduce(function(a,b){ return a+b; },0), m=meta(r.ex);
   if(m.sec || m.t==="core" || !reps) return {tipo:"", kg:0};
   if(r.band) return {tipo:"bande", kg:(BANDKG[r.band]||0)*BAND_K*reps, stima:true};
-  if(r.load>0) return {tipo:"pesi", kg:r.load*reps};
+  if(r.load>0) return {tipo:"pesi", kg:volumeRiga(r)};
   var q=QUOTA_PESO[r.ex], pe=ultimoPeso()||66;
   if(q) return {tipo:"corpo", kg:q*pe*reps*(r.side?0.5:1), stima:true};
   return {tipo:"", kg:0};

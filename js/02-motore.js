@@ -223,21 +223,63 @@ function isTop(reps, hi, sets){
 }
 
 /* gradino di carico: con i dischi da 0,5 kg si sale di 1 kg per manubrio.
-   Esercizi dove la spalla sinistra ha dato segnali in passato: nessun tetto, ma un
-   consiglio che parte dai tuoi feedback in seduta (dolore, esecuzione, RIR). */
-var SPALLA={"Curl bicipiti manubri":1,"Hammer Curl":1,"Reverse Fly":1,"Face pull":1,"Overhead extension 1 braccio":1,
-  "Shoulder Press manubri":1,"Alzate laterali":1};
-var CONSIGLIO_SPALLA="spalla sx: sali col gradino piu' piccolo che hai; dolore 0-2 che il giorno dopo non sale, avanti; da 3 o esecuzione che cambia, torni al carico di prima (regola 15)";
+   Dal 29/11/2026 la spalla non e' un vincolo (Filippo): per ogni dolore vale la regola 15. */
 function stepOf(n){
   var m=meta(n);
   if(S.passo1 && !m.band && !m.sec) return Math.min(1, m.step||2);
   return m.step||2;
 }
 
+/* ---------- carico di ogni serie (proposta 38, regola 78) ----------
+   Una riga del log ha il carico piu' alto in load e, se le serie non sono tutte
+   uguali, i carichi di ogni serie in carichi (es. [10,8,8,8]). */
+function carichiDi(r){
+  var n=(r.reps||[]).length;
+  if(r.carichi && r.carichi.length===n) return r.carichi.slice();
+  var a=[]; for(var i=0;i<n;i++) a.push(r.load||0);
+  return a;
+}
+function caricoMisto(r){ var c=carichiDi(r); return c.length>1 && c.some(function(x){ return x!==c[0]; }); }
+function volumeRiga(r){ var c=carichiDi(r); return (r.reps||[]).reduce(function(a,x,j){ return a+(c[j]||0)*x; },0); }
+/* regola 78: oltre questo salto relativo il gradino sale una serie alla volta */
+var SALTO_SERIE=0.10;
+/* progressione per serie in corso: {alto, base, k} = le prime k serie ad alto, le altre a base.
+   Si legge dall'ultima seduta con carichi diversi. Se le serie al carico alto arrivano al
+   minimo del range per 2 sedute di fila (stesso alto, stesso k), sale una serie in piu'.
+   Con tutte le serie al carico alto torna la regola 1 (tutte:true). */
+function pianoSerie(exDef){
+  if(!exDef || exDef.b) return null;
+  var m=meta(exDef.n); if(m.sec) return null;
+  var h=histAll(exDef.n).filter(function(r){ return r.load>0 && dataOk(r.date); }); if(!h.length) return null;
+  var dates=[]; h.forEach(function(r){ if(dates.indexOf(r.date)<0) dates.push(r.date); });
+  var ses=function(d){ return h.filter(function(r){ return r.date===d; }); };
+  var ultima=ses(dates[dates.length-1]);
+  if(!ultima.some(caricoMisto)) return null;
+  var c=carichiDi(ultima[0]), alto=Math.max.apply(null,c), base=Math.min.apply(null,c);
+  var k=c.filter(function(x){ return x===alto; }).length, s=exDef.s||c.length;
+  var sale = dates.length>=2 && dates.slice(-2).every(function(d){
+    return ses(d).every(function(r){
+      var cc=carichiDi(r), a=Math.max.apply(null,cc), kk=cc.filter(function(x){ return x===a; }).length;
+      if(a!==alto || kk!==k) return false;
+      return cc.every(function(x,j){ return x!==a || (r.reps[j]||0)>=(exDef.lo||0); });
+    });
+  });
+  if(sale) k++;
+  if(k>=s) return {alto:alto, base:alto, k:s, tutte:true, sale:sale};
+  return {alto:alto, base:base, k:k, sale:sale};
+}
+function pianoSerieTesto(p){
+  if(!p) return "";
+  if(p.tutte) return "tutte le serie a "+dec(p.alto)+" kg: da qui vale la regola 1";
+  return (p.k===1? "serie 1" : "serie 1-"+p.k)+" a "+dec(p.alto)+" kg, le altre a "+dec(p.base)+" kg (regola 78)";
+}
+
 /* ---------- il motore di progressione ---------- */
 function readiness(exDef){
   var n=exDef.n, m=meta(n), h=histAll(n), out={ready:false, why:"", cap:false};
   if(exDef.hold){ out.hold=exDef.hold; return out; }
+  var ps=pianoSerie(exDef);
+  if(ps && !ps.tutte){ out.serie=ps; out.why=pianoSerieTesto(ps); return out; }
   /* scala a livelli: conta solo lo storico dal giorno in cui sei passato al livello in corso */
   var dalLiv=(typeof livelloDal==="function")? livelloDal(n) : null;
   if(dalLiv){ var t0=s2d(dalLiv).getTime(); h=h.filter(function(r){ return s2d(r.date).getTime()>=t0; }); }
@@ -274,11 +316,16 @@ function readiness(exDef){
     return {ready:true, why:"livello "+(lv+1)+": "+sc[lv].t, livello:lv+1};
   }
   if(!cur) return {ready:true, why:"passa alla variante successiva della scala"};
-  var step = stepOf(n), nx = cur+step, disp = caricoDisponibile(n), sp = SPALLA[n]? " · "+CONSIGLIO_SPALLA : "";
+  var step = stepOf(n), nx = cur+step, disp = caricoDisponibile(n), sp = "";
   if(nx>disp){
     /* nessun tetto: se i dischi di casa non bastano, l'app lo dice e propone come salire intanto */
     return {ready:true, cap:true, dischi:true, next:nx, disp:disp,
       why:"servono dischi: "+nx+" kg"+(m.tot? " in tutto" : " per manubrio")+", oggi arrivi a "+disp+". Intanto rallenta la discesa a 3 s o aggiungi 1 s di pausa"+sp};
+  }
+  /* regola 78: salto oltre il 10% del carico -> sale prima una serie sola */
+  if((exDef.s||0)>=2 && cur>0 && step/cur>SALTO_SERIE){
+    var p78={alto:nx, base:cur, k:1};
+    return {ready:true, why:cur+" → "+nx+" kg sulla prima serie, le altre a "+cur+" (regola 78)"+sp, next:nx, serie:p78};
   }
   return {ready:true, why:cur+" → "+nx+" kg"+sp, next:nx};
 }

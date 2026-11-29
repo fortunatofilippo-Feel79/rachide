@@ -1,6 +1,6 @@
 # Dati e KPI di Rachide
 
-> File generato da `tools/genera-doc.js` a partire dal codice dell'app (versione 4.14.0). Non modificarlo a mano: cambia le definizioni in `js/01-dati.js` e rigeneralo con `node tools/genera-doc.js`.
+> File generato da `tools/genera-doc.js` a partire dal codice dell'app (versione 4.15.0). Non modificarlo a mano: cambia le definizioni in `js/01-dati.js` e rigeneralo con `node tools/genera-doc.js`.
 
 Riferimento per il coach: che cosa misura l'app, quando, con quale formula e quale bersaglio, da dove viene ogni bersaglio, come sono fatte le schede del foglio e quali regole applica il motore da solo.
 
@@ -115,11 +115,12 @@ Stati: **ok**, **attenzione**, **fuori**, **dati insufficienti**. I KPI settiman
 | `gruppo` | gruppo muscolare principale |
 | `side` | S sinistra, D destra, vuoto se bilaterale |
 | `band` | banda usata |
-| `load` | carico in kg per manubrio |
+| `load` | carico in kg per manubrio (il più alto della seduta, se le serie hanno carichi diversi) |
 | `reps` | ripetizioni per serie, separate da \| |
 | `serie` | numero di serie |
 | `tot` | ripetizioni totali |
-| `vol` | volume in kg (carico × ripetizioni) |
+| `vol` | volume in kg (somma di carico × ripetizioni di ogni serie) |
+| `carichi` | carico di ogni serie in kg, separati da \| (es. 10\|8\|8\|8), solo se le serie hanno carichi diversi; vuoto se sono uguali (regola 78) |
 | `rir` | ripetizioni di riserva nell'ultima serie (0 = cedimento, 4 = 4 o più) |
 | `rirs` | ripetizioni di riserva di ogni serie, separate da \| (es. 2\|1\|0) |
 | `top` | Sì se il top del range è chiuso |

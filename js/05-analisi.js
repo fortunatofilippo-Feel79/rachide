@@ -372,7 +372,7 @@ function diagnose(){
       if(v>t[1]) out.push({k:"volume", t:g, m:"Settimana "+lastFull+": "+v+" serie, sopra il massimo di "+t[1]+". Toglile da qui, non aggiungerle altrove."});
     });
     if(k.dur && k.dur>70) out.push({k:"durata", t:"Durata media "+k.dur+" min · settimana "+lastFull,
-      m:"Sopra il tuo tetto di 60-70 minuti. Di solito è tempo morto fra le serie: oltre ~90 secondi non aggiunge ipertrofia (Singer 2024). Usa il timer e cambia i dischi dentro il recupero, non dopo."});
+      m:"Sopra l'obiettivo di 60-70 minuti. Di solito è tempo morto fra le serie: oltre ~90 secondi non aggiunge ipertrofia (Singer 2024). Usa il timer e cambia i dischi dentro il recupero, non dopo."});
     if(k.asim>10) out.push({k:"asim", t:"Asimmetria "+k.asim+"% · settimana "+lastFull, m:"Differenza fra ripetizioni sx e dx. Il lato debole lavora per primo e decide ripetizioni e carico; il lato forte si ferma lì, mai serie in più sul debole. Oltre il 10% per 3 sedute è una nota per il fisioterapista (regola 14)."});
   }
   /* 3b. grassi e reflusso: la correlazione che giustifica il tracciamento */

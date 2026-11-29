@@ -277,7 +277,7 @@ function exCard(e,i,def){
 
   if(typeof SCALE!=="undefined" && SCALE[e.n]) h+='<div class="xs" style="margin-top:7px"><b>'+esc(livelloTesto(e.n))+'</b></div>';
   var lt=lastTwo(e.n);
-  if(lt.length) h+='<div class="xs mut" style="margin-top:7px">'+lt.map(r=>r.date.slice(0,5)+" · "+(r.load?r.load+" kg · ":"")+r.reps.join("/")).join("  |  ")+'</div>';
+  if(lt.length) h+='<div class="xs mut" style="margin-top:7px">'+lt.map(r=>r.date.slice(0,5)+" · "+(caricoMisto(r)? carichiDi(r).join("/")+" kg · " : (r.load?r.load+" kg · ":""))+r.reps.join("/")).join("  |  ")+'</div>';
 
   var r=readiness(def), pg=progressioni(), scelta=!!(pg.scelta && pg.scelta.n===e.n);
   if(r.ready && !full){
@@ -288,6 +288,8 @@ function exCard(e,i,def){
     else if(pg.recupero) h+='<div class="xs mut" style="margin-top:8px">Pronto per salire, ma oggi hai scelto di tenere i carichi: il recupero è basso.</div>';
     else h+='<div class="xs mut" style="margin-top:8px">Pronto anche questo, ma resta in coda: una progressione alla volta.</div>';
   }
+  if(e.piano && !full) h+='<div class="flag up" style="margin-top:9px"><b>⇅</b><div><b>Progressione per serie.</b> '+esc(pianoSerieTesto(e.piano).replace(/^./,function(c){ return c.toUpperCase(); }))+'. Dopo la serie '+e.piano.k+' il carico scende da solo; puoi sempre cambiarlo con − e +.</div></div>';
+  else if(r.serie && !full && !e.piano) h+='<div class="xs mut" style="margin-top:8px">Progressione per serie: '+esc(pianoSerieTesto(r.serie))+'.</div>';
   if(r.cedimento && !full) h+='<div class="flag info" style="margin-top:9px"><b>RIR</b><div>Top raggiunto a cedimento: per contare deve arrivare a RIR 1-2.</div></div>';
   if(r.hold && !full) h+='<div class="flag info" style="margin-top:9px"><b>In attesa</b><div>'+esc(r.hold)+'</div></div>';
   if(e.rientro && !sets.length) h+='<div class="flag info" style="margin-top:9px"><b>↺</b><div><b>Rientro dopo '+e.rientro.gg+' giorni.</b> '+
@@ -309,7 +311,7 @@ function exCard(e,i,def){
   /* serie fatte */
   if(sets.length){
     h+='<div class="sets" style="margin-top:10px">'+sets.map(function(s,j){
-      var lab = def.u ? s.S+"·"+s.D : s.v;
+      var lab = (def.u ? s.S+"·"+s.D : s.v) + ((s.load!=null && sets.some(function(q){ return q.load!=null && q.load!==s.load; }))? '<small>'+dec(s.load)+'kg</small>' : '');
       var isTopS = def.u ? (s.S>=def.hi && s.D>=def.hi) : s.v>=def.hi;
       return '<button class="chip '+(isTopS?"top":"done")+'" data-a="undo" data-i="'+i+'" data-j="'+j+'" aria-label="Serie '+(j+1)+', tocca per toglierla">'+lab+
         (s.rir!=null? '<small>r'+(s.rir>=4?"4+":s.rir)+'</small>' : (m.sec? '' : '<small class="vuoto">r?</small>'))+'</button>';

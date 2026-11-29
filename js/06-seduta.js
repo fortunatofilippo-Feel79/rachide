@@ -42,9 +42,9 @@ function tsv(){
   var rows=S.log.map(function(r){
     var t=r.reps.reduce((a,b)=>a+b,0);
     return [r.w, r.date, r.day, r.ex, meta(r.ex).g,
-      r.side==="S"?"Sinistra":r.side==="D"?"Destra":"N/A", r.band||"", r.load||"",
+      r.side==="S"?"Sinistra":r.side==="D"?"Destra":"N/A", r.band||"", caricoMisto(r)? carichiDi(r).join("/") : (r.load||""),
       r.reps[0]||"", r.reps[1]||"", r.reps[2]||"", r.reps[3]||"",
-      r.reps.length, t, r.load*t, r.rir==null?"":r.rir, r.top?"Sì":"No", r.note||""].join("\t");
+      r.reps.length, t, volumeRiga(r), r.rir==null?"":r.rir, r.top?"Sì":"No", r.note||""].join("\t");
   });
   return [h.join("\t")].concat(rows).join("\n");
 }
