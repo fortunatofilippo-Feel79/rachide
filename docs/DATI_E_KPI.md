@@ -328,7 +328,7 @@ Stati: **ok**, **attenzione**, **fuori**, **dati insufficienti**. I KPI settiman
 | Colonna | Significato |
 | --- | --- |
 | `k` | gruppo (e #parte se spezzato) |
-| `gruppo` | patches, impostazioni, chiusure, coach, prodotti, settimane (piano e disponibilità) |
+| `gruppo` | patches, impostazioni, chiusure, coach, prodotti, settimane (piano e disponibilità), proposte, ricette, alimenti, revisione (risposte alle proposte della seduta preparata e camminate fatte, 4.19) |
 | `parte` | numero del pezzo |
 | `parti` | pezzi totali |
 | `ts` | orologio della modifica (ms): vince il più recente |
