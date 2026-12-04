@@ -89,7 +89,7 @@ Quando cambi un file dell'app, aumenta la versione in due punti uguali: `VERSION
 2. **Sul telefono**, la prima volta dopo la 4.0 (poi arriva da solo): apri l'app e vai su Coach → *Aggiorna app*. Dalla 4.0 in poi l'aggiornamento arriva da solo: compare «Nuova versione pronta» in Oggi, tocchi *Aggiorna ora*. I dati restano dove sono.
 3. **Script del foglio v3**, una volta sola: [`apps-script/LEGGIMI.md`](apps-script/LEGGIMI.md). Poi Coach → *Invia tutto*.
 4. **Una volta sola nell'app**: profilo (Corpo → Fabbisogno → *Profilo*: altezza, anno di nascita, sesso, giornata tipo), promemoria nel calendario (Coach → Promemoria), prova dei suoni.
-5. **Al coach**: carica [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md) nelle conoscenze del progetto (sostituisci la versione precedente quando cambia) e incolla [`docs/ISTRUZIONI_COACH.md`](docs/ISTRUZIONI_COACH.md) nelle istruzioni del progetto.
+5. **Al coach**: [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md) e [`docs/ISTRUZIONI_COACH.md`](docs/ISTRUZIONI_COACH.md) stanno in un Claude Doc («Rachide · Documenti vivi», una scheda per documento) che il progetto del coach legge dal blocco «Documenti vivi» delle sue istruzioni. A ogni versione Claude riscrive le due schede: niente file da ricaricare.
 
 Per pubblicare una modifica: cambia il codice, aumenta `VERSIONE_APP` in `js/01-dati.js` e `VERSIONE` in `sw.js`, esegui `npm run controlla`, unisci nel `main`.
 

@@ -75,7 +75,7 @@ const COLONNE = {
     bersaglio: 'bersaglio', fonte: 'fonte del bersaglio', link: 'link alla fonte', valore: 'valore attuale', testo: 'valore leggibile',
     stato: 'ok, attenzione, fuori, dati insufficienti', agg: 'data'
   },
-  cfg: { k: 'gruppo (e #parte se spezzato)', gruppo: 'patches, impostazioni, chiusure, coach, prodotti, settimane (piano e disponibilità)', parte: 'numero del pezzo', parti: 'pezzi totali',
+  cfg: { k: 'gruppo (e #parte se spezzato)', gruppo: 'patches, impostazioni, chiusure, coach, prodotti, settimane (piano e disponibilità), proposte, ricette, alimenti, revisione (risposte alle proposte della seduta preparata e camminate fatte, 4.19)', parte: 'numero del pezzo', parti: 'pezzi totali',
     ts: 'orologio della modifica (ms): vince il più recente', v: 'contenuto JSON (o un suo pezzo)' }
 };
 const SCHEDE = { log: 'App_Log', sess: 'App_Sessioni', mis: 'App_Misure', ben: 'App_Benessere', sim: 'App_Simmetria', mob: 'App_Mobilita',

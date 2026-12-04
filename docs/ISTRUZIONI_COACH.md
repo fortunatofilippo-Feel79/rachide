@@ -1,6 +1,6 @@
 # Istruzioni per il progetto del coach · dalla 4.19
 
-Blocco da incollare nelle istruzioni del progetto *Fisico e Salute*, accanto a quelle che ci sono già. Le definizioni (KPI, colonne del foglio, operazioni di patch) restano in `DATI_E_KPI.md` nelle conoscenze del progetto.
+Il coach lo legge nella scheda «Istruzioni coach» del Claude Doc «Rachide · Documenti vivi» (le definizioni sono nella scheda «Dati e KPI», copia di `DATI_E_KPI.md`). Quando cambia questo file, Claude riscrive anche la scheda.
 
 ---
 
@@ -29,7 +29,7 @@ Blocco da incollare nelle istruzioni del progetto *Fisico e Salute*, accanto a q
 - Reflusso: niente addome compresso o busto in basso vicino ai pasti.
 - Tempo: le sedute durano quanto scritto nel piano; se ho meno tempo l'app accorcia la seduta da sola (20, 30, 45 minuti).
 
-**Le operazioni** (esempi completi in `DATI_E_KPI.md`):
+**Le operazioni** (esempi completi nella scheda «Dati e KPI»):
 - `sostituisci`, `set` (serie e range), `add`, `del`, `ordine`: gli esercizi di una seduta;
 - `seduta`, `togliseduta`, `rimettiseduta`: il numero di sedute e cosa contengono;
 - `regole`: le soglie con cui l'app prepara la seduta (`stallo`, `bloccoMin`, `bloccoMax`, `maxCambi`, `maxSerie`, `coppie`, `freq`, `prio`, `tgt`);
