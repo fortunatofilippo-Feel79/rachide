@@ -45,7 +45,11 @@ function chipsEsercizio(n){
   c.push(m.band?"con banda":m.sec?"a tempo":({comp:"multiarticolare",compl:"complementare",iso:"isolamento",core:"core"}[m.t]||""));
   if(m.uni) c.push("un lato alla volta");
   if(m.tot) c.push("carico: i due manubri insieme");
-  return '<div class="chips">'+c.filter(Boolean).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join("")+'</div>';
+  var li=(typeof libInfo==="function")? libInfo(n) : null;
+  if(li){ if(li.eq) c.unshift(libEqNome(li.eq)); if(li.pat && LIB_PAT[li.pat]) c.push(LIB_PAT[li.pat].toLowerCase()); if(li.liv) c.push(["","base","intermedio","avanzato"][li.liv]); }
+  var h='<div class="chips">'+c.filter(Boolean).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join("")+'</div>';
+  if(li) li.av.forEach(function(k){ if(LIB_AV[k]) h+='<div class="flag disc" style="margin-top:6px"><b>!</b><div>'+esc(LIB_AV[k])+'</div></div>'; });
+  return h;
 }
 function guideSheet(n, tip, giorno){
   /* scheda: quella dell'esercizio; per una variante senza scheda propria, quella dell'esercizio di cui usa la figura */
@@ -82,7 +86,8 @@ function guideSheet(n, tip, giorno){
       (al.corpo? '<button class="btn sm" data-a="guida" data-n="'+esc(al.corpo)+'">Corpo libero · '+esc(al.corpo)+'</button>' : '')+'</div></div>';
   }
   if(so.length) h+='<div class="xs mut" style="margin-top:10px">Sostituisce fuori casa: '+esc(so.join(", "))+'.</div>';
-  h+='<button class="btn" style="margin-top:16px" data-a="x">Chiudi</button>';
+  if(EX[n] && !S.draft && typeof sedAggiungiA==="function") h+='<button class="btn" style="margin-top:16px" data-a="libadd" data-n="'+esc(n)+'">＋ Aggiungi a una seduta</button>';
+  h+='<button class="btn'+(EX[n] && !S.draft? ' ghost' : '')+'" style="margin-top:'+(EX[n] && !S.draft? 8 : 16)+'px" data-a="x">Chiudi</button>';
   Fig.vel=1; Fig.pausa=false;
   sheet(h);
   posAggiorna();
@@ -95,7 +100,15 @@ function erroreTipico(n){
 
 /* ---------- riscaldamento guidato ---------- */
 var WG=null;
-function warmNome(i, day){ var x=WARM[i]; return (x.fig && x.fig[day]) ? x.fig[day] : x.n; }
+/* una seduta nuova del coach (F, G...) prende l'attivazione di A (parte alta) o di B (gambe), da cosa allena */
+function attivDi(day){
+  if(WARM[4] && WARM[4].var && WARM[4].var[day]) return day;
+  var p=PLAN && PLAN[day], gambe=0, tot=0;
+  ((p && p.ex)||[]).forEach(function(x){ var g=meta(x.n).g; if(g==="Core") return; tot++; if(g==="Gambe") gambe++; });
+  return (tot && gambe*2>=tot)? "B" : "A";
+}
+function warmNome(i, day){ var x=WARM[i]; return (x.fig && x.fig[attivDi(day)]) ? x.fig[attivDi(day)] : x.n; }
+function warmTesto(i, day){ var x=WARM[i]; return x.var? x.var[attivDi(day)] : x.d; }
 function warmGuidato(i){
   var d=S.draft; if(!d) return;
   suonoPronto();
@@ -104,7 +117,7 @@ function warmGuidato(i){
 }
 function warmPasso(){
   var d=S.draft; if(!d || !WG) return;
-  var i=WG.i, x=WARM[i], nome=warmNome(i, d.day), dur=WARM_SEC[i]||60, testo=x.var? x.var[d.day] : x.d;
+  var i=WG.i, x=WARM[i], nome=warmNome(i, d.day), dur=WARM_SEC[i]||60, testo=warmTesto(i, d.day);
   var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+WARM.length+'</div>'+
     '<div class="xs mut">blocco scoliosi</div></div>'+
     '<h2 style="margin:4px 0 2px;font-size:19px">'+esc(x.n)+'</h2>'+
@@ -186,45 +199,74 @@ function holdBox(i, def){
   return '<button class="btn sm" style="width:100%;margin-top:8px" data-a="hold" data-i="'+i+'">▶ Timer con conto alla rovescia</button>';
 }
 
-/* ---------- libreria: tutti gli esercizi, quando ti serve ---------- */
-var LIB_F="tutti", LIB_Q="";
+/* ---------- libreria: tutti gli esercizi, quando ti serve ----------
+   Filtri: attrezzo, schema di movimento, muscolo, seduta. La scheda di ogni
+   esercizio e' quella di 24-tecnica.js; quelli nuovi stanno in 31-libreria.js. */
+var LIBF={eq:"tutti", pat:"", mu:"", sed:""}, LIB_Q="";
 function libIndice(){
   var idx={}, add=function(n, tag){ if(!n) return; (idx[n]=idx[n]||{n:n, tag:{}}).tag[tag]=1; };
   ["Cat-cow","Rotazioni toraciche","Bird-dog con pausa 3s","Respirazione costale asimmetrica","Glute bridge","Band pull-apart"].forEach(function(n){ add(n,"risc"); });
   Object.keys(PLAN||{}).forEach(function(d){
+    if(PLAN[d].via) return;
     PLAN[d].ex.forEach(function(x){
       add(x.n, /^T/.test(d)?"trasf":/^E/.test(d)?"picco":d);
-      var al=ALT[x.n]; if(al){ add(al.bande,"bande"); add(al.corpo,"corpo"); }
-      if(/^T/.test(d)) add(x.n, "bande");
-      else if(!/^T/.test(d) && (x.L>0 || (EX[x.n] && EX[x.n].step))) add(x.n, "pesi");
+      var al=ALT[x.n]; if(al){ add(al.bande,"trasf"); add(al.corpo,"trasf"); }
     });
   });
-  return Object.keys(idx).map(function(k){ return idx[k]; });
+  (typeof libTutti==="function"? libTutti() : []).forEach(function(n){ add(n, "tutti"); });
+  return Object.keys(idx).filter(function(k){ return typeof LIB_ESCLUSI==="undefined" || LIB_ESCLUSI.indexOf(k)<0; }).map(function(k){
+    var x=idx[k], t=tecHas(k)? tecDef(k) : null, i=(typeof libInfo==="function")? libInfo(k) : {eq:"", pat:""};
+    x.eq=i.eq; x.pat=i.pat; x.liv=i.liv; x.lib=i.lib; x.mu=t? (t.m||[]).concat(t.m2||[]) : []; x.m=t? t.m||[] : [];
+    return x;
+  }).sort(function(a,b){ return a.n.localeCompare(b.n, "it"); });
+}
+function libPasso(x){
+  if(LIBF.eq!=="tutti" && x.eq!==LIBF.eq) return false;
+  if(LIBF.pat && x.pat!==LIBF.pat) return false;
+  if(LIBF.mu && x.mu.indexOf(LIBF.mu)<0) return false;
+  if(LIBF.sed && !x.tag[LIBF.sed]) return false;
+  return true;
+}
+function libCerca(x){ var m=meta(x.n); return (x.n+" "+(m.g||"")+" "+libEqNome(x.eq)+" "+(LIB_PAT[x.pat]||"")+" "+tecMuscoli(x.mu).join(" ")).toLowerCase(); }
+function libCard(x, azione){
+  var m=meta(x.n), t=tecHas(x.n)? tecDef(x.n) : null;
+  var fig=figHas(x.n)? figMini(x.n) : '<div class="figmini mappa">'+(t? tecMappa(t.m, t.m2) : '')+'</div>';
+  return '<button class="libc" data-a="'+(azione||"guida")+'" data-n="'+esc(x.n)+'" data-s="'+esc(libCerca(x))+'">'+fig+
+    '<b>'+esc(x.n)+'</b><span>'+esc(x.tag.risc? "riscaldamento" : [libEqNome(x.eq), m.g&&m.g!=="—"? m.g : ""].filter(Boolean).join(" · "))+'</span></button>';
 }
 function viewEsercizi(){
-  var h=topbar("Esercizi","Come si fanno, quando ti serve");
+  var tutti=libIndice(), lista=tutti.filter(libPasso);
+  var h=topbar("Esercizi", tutti.length+" con la scheda: come ti metti, come ti muovi, cosa senti");
   h+='<div class="wrap">';
-  h+='<input type="search" id="libq" placeholder="Cerca un esercizio" value="'+esc(LIB_Q)+'" style="margin-top:12px" aria-label="Cerca un esercizio">';
-  var F1=[["tutti","Tutti"],["risc","Riscaldamento"],["pesi","Pesi"],["bande","Bande"],["corpo","Corpo libero"]];
-  var F2=[["A","A"],["B","B"],["C","C"],["D","D"],["picco","Picco"],["trasf","Trasferta"]];
-  var pill=function(f){ return '<button class="pill'+(LIB_F===f[0]?" on":"")+'" data-a="libf" data-v="'+f[0]+'">'+f[1]+'</button>'; };
-  h+='<div class="libf"><div class="pills">'+F1.map(pill).join("")+'</div><div class="pills"><span class="xs mut">Seduta</span>'+F2.map(pill).join("")+'</div></div>';
-  var lista=libIndice().filter(function(x){ return LIB_F==="tutti" || x.tag[LIB_F]; });
-  h+='<div class="libgrid" id="libgrid">'+lista.map(function(x){
-    var m=meta(x.n);
-    return '<button class="libc" data-a="guida" data-n="'+esc(x.n)+'" data-s="'+esc((x.n+" "+(m.g||"")).toLowerCase())+'">'+figMini(x.n)+
-      '<b>'+esc(x.n)+'</b><span>'+esc(x.tag.risc?"riscaldamento":(m.g&&m.g!=="—"?m.g:""))+'</span></button>';
-  }).join("")+'</div>';
-  h+='<div class="xs mut" style="margin:12px 0 4px">Tocca un esercizio: partenza e arrivo con i punti da controllare, l\'errore tipico, l\'animazione, cosa devi sentire. Puoi cercare anche per gruppo (es. «petto»).</div>';
+  h+='<button class="btn" style="margin-top:12px" data-a="sedlista">✎ Modifica le sedute del piano</button>';
+  h+='<input type="search" id="libq" placeholder="Cerca: nome, muscolo, attrezzo" value="'+esc(LIB_Q)+'" style="margin-top:12px" aria-label="Cerca un esercizio">';
+  var pill=function(f){ return '<button class="pill'+(LIBF.eq===f[0]?" on":"")+'" data-a="libf" data-v="'+f[0]+'">'+f[1]+'</button>'; };
+  h+='<div class="libf"><div class="pills">'+[["tutti","Tutti"]].concat(LIB_EQ).map(pill).join("")+'</div></div>';
+  var sel=function(id, etichetta, cur, opz){ return '<label class="libsel"><span class="xs mut">'+etichetta+'</span><select id="'+id+'" aria-label="'+etichetta+'"><option value="">Tutti</option>'+
+    opz.map(function(o){ return '<option value="'+esc(o[0])+'"'+(cur===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'; }).join("")+'</select></label>'; };
+  var sedute=[["risc","Riscaldamento"]].concat(giorniBase().map(function(d){ return [d, d+" · "+PLAN[d].name]; }),
+    giorniTutti().filter(function(d){ return PLAN[d].extra; }).map(function(d){ return [d, d+" · "+PLAN[d].name]; }), [["picco","Picco"],["trasf","Trasferta e fuori casa"]]);
+  h+='<div class="libsels">'+sel("libpat","Schema",LIBF.pat,Object.keys(LIB_PAT).map(function(k){ return [k, LIB_PAT[k]]; }))+
+    sel("libmu","Muscolo",LIBF.mu,Object.keys(TEC_MUSC).map(function(k){ return [k, TEC_MUSC[k]]; }))+
+    sel("libsed","Seduta",LIBF.sed,sedute)+'</div>';
+  var filtri=LIBF.eq!=="tutti" || LIBF.pat || LIBF.mu || LIBF.sed;
+  h+='<div class="between" style="margin:10px 0 2px"><div class="xs mut" id="libn">'+lista.length+(lista.length===1?" esercizio":" esercizi")+'</div>'+
+    (filtri? '<button class="xs" data-a="libazz" style="color:var(--glow);font-weight:700">Togli i filtri</button>' : '')+'</div>';
+  h+='<div class="libgrid" id="libgrid">'+lista.map(function(x){ return libCard(x); }).join("")+'</div>';
+  if(!lista.length) h+='<div class="sm mut" style="margin:12px 0">Nessun esercizio con questi filtri.</div>';
+  h+='<div class="xs mut" style="margin:12px 0 4px">Tocca un esercizio: la scheda completa, i muscoli che lavorano, gli errori e come correggerli. Da lì puoi aggiungerlo a una seduta.</div>';
   h+='<div class="eyebrow" style="margin:16px 0 6px">I tre segnali che fermano la serie</div><div class="card">';
   STOPS.forEach(function(s){ h+='<div class="flag stop">•<div>'+esc(s)+'</div></div>'; });
   h+='</div><div style="height:24px"></div>';
   h+='</div>';
+  setTimeout(function(){ if(LIB_Q) libFiltra(LIB_Q); }, 0);
   return h;
 }
 function libFiltra(q){
   LIB_Q=q; q=String(q||"").toLowerCase().trim();
-  [].forEach.call(document.querySelectorAll("#libgrid .libc"), function(b){ b.style.display = (!q || b.dataset.s.indexOf(q)>=0) ? "" : "none"; });
+  var n=0;
+  [].forEach.call(document.querySelectorAll("#libgrid .libc"), function(b){ var ok=(!q || b.dataset.s.indexOf(q)>=0); b.style.display = ok ? "" : "none"; if(ok) n++; });
+  var c=document.getElementById("libn"); if(c) c.textContent=n+(n===1?" esercizio":" esercizi");
 }
 
 /* orologio fine per guida e timer: 4 volte al secondo, solo quando servono */

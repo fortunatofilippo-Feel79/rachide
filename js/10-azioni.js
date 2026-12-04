@@ -12,7 +12,7 @@ document.addEventListener("click", function(ev){
   if(a==="warm"){ d.warm[i]=!d.warm[i]; render(); return; }
   if(a==="wall"){ var all=d.warm.every(Boolean); d.warm=d.warm.map(()=>!all); render(); return; }
   if(a==="tip"){ guideSheet(def.n, def.tip); return; }
-  if(a==="gwarm"){ guideSheet(warmNome(i, d? d.day : "A"), WARM[i].var? WARM[i].var[d? d.day : "A"] : ""); return; }
+  if(a==="gwarm"){ guideSheet(warmNome(i, d? d.day : "A"), warmTesto(i, d? d.day : "A")); return; }
   if(a==="guida"){ guideSheet(el.dataset.n, ""); return; }
   if(a==="errtip"){ erroreTipico(el.dataset.n); return; }
   if(a==="figvel"){ Fig.vel=+v||1; Fig.pausa=false; Fig.riparti(); return; }
@@ -20,7 +20,8 @@ document.addEventListener("click", function(ev){
   if(a==="luogo"){ S.luogo={v:v, date:today()}; save(); render(); return; }
   if(a==="picco"){ var wk=weekOf(today()); S.picco=S.picco||{}; if(S.picco[wk]) delete S.picco[wk]; else S.picco[wk]=true; cfgTocca("picco"); save(); render();
     toast(S.picco[wk]? "Settimana di picco: bersaglio 2 sedute essenziali" : "Bersaglio di nuovo a 4 sedute"); return; }
-  if(a==="libf"){ LIB_F=v; render(); return; }
+  if(a==="libf"){ LIBF.eq=v; render(); return; }
+  if(a==="libazz"){ LIBF={eq:"tutti", pat:"", mu:"", sed:""}; LIB_Q=""; render(); return; }
   if(a==="kpi"){ kpiSheet(v); return; }
   if(a==="ptab"){ progTab(v); return; }
   if(a==="progoff"){ PROG_OFF=+v||0; render(); return; }
@@ -222,6 +223,7 @@ document.addEventListener("click", function(ev){
 document.addEventListener("input", function(ev){
   var t=ev.target;
   if(t.id==="libq"){ libFiltra(t.value); return; }
+  if(t.id==="libpat"||t.id==="libmu"||t.id==="libsed"){ LIBF[t.id.slice(3)]=t.value; render(); return; }
   if(t.dataset && t.dataset.o){ salvaOrario(t.dataset.o, t.value); return; }
   if(t.dataset.note!==undefined && S.draft){ S.draft.ex[+t.dataset.note].note=t.value; save(); }
 });
@@ -879,6 +881,20 @@ function patchControllo(pt){
       else if((o.op==="set"||o.op==="del") && !day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
       else if(o.op==="add" && (!o.ex || day.ex.some(function(e){ return e.n===o.ex.n; }))) msg=o.ex ? "«"+o.ex.n+"» c'è già nel giorno "+o.d : "esercizio mancante";
     }
+    if(o.op==="seduta"){
+      if(!sedKeyOk(o.d)) msg="il nome della seduta deve essere una lettera (es. «F»), non T1/T2/E1/E2";
+      else if(!P[o.d] && !o.ex) msg="seduta nuova senza esercizi (ex)";
+      else if(o.ex && !o.ex.every(function(x){ return x && x.n; })) msg="un esercizio della seduta non ha il nome (n)";
+    }
+    if(o.op==="togliseduta"||o.op==="rimettiseduta"||o.op==="sostituisci"||o.op==="ordine"){
+      if(!day) msg="il giorno «"+o.d+"» non esiste";
+      else if(o.op==="togliseduta" && !/^[TE]\d/.test(o.d) && Object.keys(P).filter(function(d){ return !/^[TE]\d/.test(d) && !P[d].via && !P[d].extra; }).length<=1) msg="è l'ultima seduta di casa: non si toglie";
+      else if(o.op==="sostituisci"){ var cn=typeof o.con==="string"? o.con : (o.con&&o.con.n);
+        if(!day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
+        else if(!cn) msg="manca l'esercizio che entra (con)";
+        else if(day.ex.some(function(e){ return e.n===cn; })) msg="«"+cn+"» c'è già nel giorno "+o.d; }
+    }
+    if(!msg && ["seduta","togliseduta","rimettiseduta","sostituisci","ordine"].indexOf(o.op)>=0) applyOp(P, o);
     if(o.op==="esercizio"){
       if(!o.n) msg="manca il nome (n)";
       else if(o.come && !figHas(o.come)) msg="«"+o.come+"» non ha una figura da prestare: scegli un esercizio che ce l'ha";
@@ -896,7 +912,7 @@ function patchPreview(raw, pid){
   try{
     var p=JSON.parse(raw);
     if(!p.ops || !p.ops.length) throw 0;
-    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio"].indexOf(o.op)<0 && !PLAN[o.d]);
+    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta"].indexOf(o.op)<0 && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
     if(bad.length) throw 0;
     _pend=p; _pendId=pid||null;
     var ctl=patchControllo(p), nko=ctl.filter(Boolean).length;

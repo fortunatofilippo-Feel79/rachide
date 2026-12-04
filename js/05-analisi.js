@@ -546,7 +546,7 @@ var _PGC=null;
 function progressioni(){
   if(_PGC) return _PGC;
   var cand=[], visti={}, now=new Date().setHours(23,59,59,999);
-  ["A","B","C","D","T1","T2"].forEach(function(d){ (PLAN && PLAN[d] ? PLAN[d].ex : []).forEach(function(e){
+  giorniTutti().filter(function(d){ return !/^E\d/.test(d); }).forEach(function(d){ (PLAN && PLAN[d] ? PLAN[d].ex : []).forEach(function(e){
     if(visti[e.n]) return; visti[e.n]=1;
     if(e.asym) return;                                   /* side plank 60/40: e' una prescrizione, non una scala */
     var r=readiness(e); if(!r.ready || r.cap) return;
@@ -599,7 +599,7 @@ function cardProg(){
 /* ---------- 3 · piano e stato nel foglio ---------- */
 function pianoRows(){
   var out=[], pg=progressioni(), oggi=today();
-  ["A","B","C","D","T1","T2"].forEach(function(d){ if(!PLAN || !PLAN[d]) return; PLAN[d].ex.forEach(function(e,i){
+  giorniTutti().filter(function(d){ return !/^E\d/.test(d); }).forEach(function(d){ if(!PLAN || !PLAN[d]) return; PLAN[d].ex.forEach(function(e,i){
     var m=meta(e.n), r=readiness(e);
     var prog = (pg.scelta && pg.scelta.n===e.n) ? "SCELTA: "+pg.scelta.why :
                r.ready ? (r.cap? (r.dischi? "dischi: " : "attrezzo: ")+r.why : (pg.recupero? "fermo oggi (recupero basso): " : "in coda: ")+r.why) : (r.cedimento? "top raggiunto a cedimento" : "");

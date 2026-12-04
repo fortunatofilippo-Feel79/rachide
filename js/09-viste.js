@@ -175,7 +175,7 @@ function viewOggi(){
   h+=cardCibo();
 
   /* 6 · tutto il resto, chiuso in una riga */
-  var altre=["A","B","C","D","E1","E2"].filter(function(d){ return d!==next; });
+  var altre=giorniTutti().filter(function(d){ return d!==next && !/^T\d/.test(d); });
   h+='<details class="more"><summary>Altre sedute e trasferta</summary>';
   h+='<div class="card">';
   altre.concat(["T1","T2"]).forEach(function(d){

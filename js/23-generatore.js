@@ -42,7 +42,7 @@ function contributi(lista){
 /* la definizione di un esercizio: dal piano se c'e' (carichi e range noti), altrimenti dalle alternative */
 function defPerNome(n){
   var tr=null;
-  ["A","B","C","D","E1","E2"].forEach(function(d){ if(tr || !PLAN[d]) return; PLAN[d].ex.forEach(function(x){ if(!tr && x.n===n) tr=x; }); });
+  giorniTutti().filter(function(d){ return !/^T\d/.test(d); }).forEach(function(d){ if(tr || !PLAN[d]) return; PLAN[d].ex.forEach(function(x){ if(!tr && x.n===n) tr=x; }); });
   return Object.assign({}, tr || altDef(n), {n:n});
 }
 var _BASE={};

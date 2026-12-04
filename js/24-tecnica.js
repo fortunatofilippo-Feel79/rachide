@@ -260,11 +260,11 @@ var TEC={
 function tecDef(n){
   var nome=(typeof fgNome==="function" && !TEC[n])? fgNome(n) : n, t=TEC[nome]||TEC[n];
   if(!t) return null;
-  if(!t.da) return Object.assign({nome:nome}, t);
+  if(!t.da) return Object.assign({nome:nome, no:t.no||null}, t);
   var b=TEC[t.da]; if(!b) return null;
   /* variante: le righe con lo stesso nome sostituiscono quelle della base, le altre si aggiungono in testa */
   var corpo=(t.corpo||[]).slice(); b.corpo.forEach(function(r){ if(!corpo.some(function(x){ return x[0]===r[0]; })) corpo.push(r); });
-  return {nome:nome, da:t.da, nota:t.nota||"", corpo:corpo, mov:t.mov||b.mov, m:t.m||b.m, m2:t.m2||b.m2, err:(t.err||[]).concat(b.err)};
+  return {nome:nome, da:t.da, nota:t.nota||"", corpo:corpo, mov:t.mov||b.mov, m:t.m||b.m, m2:t.m2||b.m2, err:(t.err||[]).concat(b.err), no:t.no||b.no||null};
 }
 function tecHas(n){ return !!tecDef(n); }
 function tecMuscoli(lista){ return (lista||[]).map(function(k){ return TEC_MUSC[k]||k; }); }
@@ -319,8 +319,10 @@ function tecScheda(n){
     '<div class="sm" style="margin-top:4px"><span class="tecdot" style="background:rgba(232,120,90,.95)"></span><b>Lavora di più:</b> '+esc(tecMuscoli(t.m).join(", "))+
     ((t.m2||[]).length? '<br><span class="tecdot" style="background:rgba(232,120,90,.38)"></span><b>Partecipa:</b> '+esc(tecMuscoli(t.m2).join(", ")) : '')+'</div>'+
     (g && g.f? '<div class="sm" style="margin-top:6px">'+esc(g.f)+'</div>' : '');
-  if(pd && pd.no && pd.no.length) h+='<div class="sm" style="margin-top:8px"><b style="color:var(--alert)">Qui non devi sentire fastidio:</b></div><div class="chips" style="margin-top:4px">'+
-    pd.no.map(function(z){ return '<span class="no">'+esc(zonaNome(z))+'</span>'; }).join("")+'</div>'+
+  /* le zone: quelle della figura se c'e', altrimenti quelle della scheda (esercizi della libreria) */
+  var no=(pd && pd.no && pd.no.length)? pd.no : (t.no||[]);
+  if(no.length) h+='<div class="sm" style="margin-top:8px"><b style="color:var(--alert)">Qui non devi sentire fastidio:</b></div><div class="chips" style="margin-top:4px">'+
+    no.map(function(z){ return '<span class="no">'+esc(zonaNome(z))+'</span>'; }).join("")+'</div>'+
     '<div class="xs mut" style="margin-top:4px">Se lo senti: ferma la serie e tocca ⚠ Dolore, con zona e intensità.</div>';
   h+='</div>';
   h+='<div class="gsez"><div class="eyebrow" style="color:var(--alert)">4 · Stai sbagliando se</div>'+

@@ -8,7 +8,7 @@ function warmCard(d){
     h+='<button class="btn amb" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · 6 minuti a tempo</button>';
   }
   WARM.forEach(function(x,i){
-    var dd = x.var ? x.var[d.day] : x.d, fn=warmNome(i, d.day);
+    var dd = warmTesto(i, d.day), fn=warmNome(i, d.day);
     h+='<div class="check '+(d.warm[i]?"on":"")+'"><div class="box" data-a="warm" data-i="'+i+'" style="cursor:pointer" role="checkbox" aria-checked="'+(!!d.warm[i])+'" aria-label="'+esc(x.n)+' fatto">✓</div>'+
        '<div class="t" data-a="warm" data-i="'+i+'" style="flex:1"><div style="font-weight:600;font-size:14.5px">'+esc(x.n)+'</div>'+
        '<div class="xs mut">'+esc(dd)+'</div></div>'+
@@ -65,7 +65,7 @@ function recSettimana(w){
 function figureDaFare(){
   var visti={}, out=[];
   var guarda=function(n){ if(visti[n]) return; visti[n]=1; var f=figuraDi(n);
-    if(f.tipo==="nessuna") out.push({n:n}); else if(f.tipo==="simile" && ES_COACH[n]) out.push({n:n, da:f.da}); };
+    if(f.tipo==="nessuna" && !(EX[n] && EX[n].lib)) out.push({n:n}); else if(f.tipo==="simile" && ES_COACH[n]) out.push({n:n, da:f.da}); };
   Object.keys(PLAN||{}).forEach(function(d){ PLAN[d].ex.forEach(function(e){ guarda(e.n); }); });
   Object.keys(ES_COACH).forEach(guarda);
   return out;
@@ -123,6 +123,7 @@ function briefing(){
   if(hl.length){ L.push(""); L.push("In attesa (decisione presa: non proporre aumenti)"); hl.forEach(function(x){ L.push(x); }); }
   L.push("");
   L.push(briefingPiano());
+  if(typeof sedTestoCoach==="function"){ L.push(""); sedTestoCoach().forEach(function(x){ L.push(x); }); }
   var fig=figureDaFare();
   if(fig.length){ L.push(""); L.push("Esercizi senza figura propria (l'app mostra quella indicata o solo il testo)");
     fig.forEach(function(x){ L.push("- "+x.n+(x.da? ": usa la figura di "+x.da : ": nessuna figura")); }); }
@@ -253,6 +254,17 @@ function buildPlan(){
   }); });
   return P;
 }
+/* una seduta nuova si chiama con una lettera o due caratteri: non deve confondersi con trasferte e picco */
+function sedKeyOk(d){ return typeof d==="string" && /^[A-Z][A-Z0-9]?$/.test(d) && !/^[TE]\d/.test(d); }
+/* un esercizio scritto dal coach o dall'editor: serie e ripetizioni che mancano vengono dalla libreria */
+function exNorm(x){
+  var d=(typeof extraDef==="function")? extraDef(x.n) : {s:3, lo:8, hi:12};
+  var o=Object.assign({}, x);
+  if(o.s===undefined) o.s=d.s; if(o.lo===undefined) o.lo=d.lo; if(o.hi===undefined) o.hi=d.hi;
+  if(o.u===undefined && d.u) o.u=true;
+  if(o.b===undefined && d.b && meta(x.n).band) o.b=d.b;
+  return o;
+}
 function applyOp(P, op){
   /* operazioni sul cibo: catalogo, ricette, conversione delle voci descritte */
   if(op.op==="cibo"){ CIBX.push({cat:op.cat||"pia", n:op.n, d:op.d||"", p:+op.p||0, c:+op.c||0, g:+op.g||0}); return; }
@@ -264,13 +276,41 @@ function applyOp(P, op){
   if(op.op==="target") return;   /* corridoio del peso: si applica una volta, in patchApply */
   if(op.op==="settimana") return;   /* piano della settimana: si applica una volta, in patchApply */
   if(op.op==="esercizio"){ esCoachApplica(op); return; }
+  /* una seduta intera: nuova (F, G...) o che sostituisce quella che c'e'. Senza "ex" cambia solo nome, durata, sede */
+  if(op.op==="seduta"){
+    if(!sedKeyOk(op.d)) return;
+    var b0=P[op.d]||{};
+    P[op.d]={name:op.name||b0.name||("Seduta "+op.d), sede:op.sede||b0.sede||"Casa", min:+op.min||b0.min||45,
+      dischi:op.dischi!==undefined? op.dischi : (b0.dischi||""), ex:op.ex? op.ex.filter(function(x){ return x && x.n; }).map(exNorm) : (b0.ex||[])};
+    if(op.extra || (op.extra===undefined && b0.extra)) P[op.d].extra=true;
+    return;
+  }
+  /* togliere una seduta la nasconde: resta per lo storico, che la nomina ancora */
+  if(op.op==="togliseduta"){ if(P[op.d]) P[op.d].via=true; return; }
+  if(op.op==="rimettiseduta"){ if(P[op.d]) delete P[op.d].via; return; }
   var day = P[op.d]; if(!day) return;
+  /* sostituisci: stesso posto, stesse serie e stesso range se il coach non li cambia */
+  if(op.op==="sostituisci"){
+    var i0=day.ex.findIndex(function(e){ return e.n===op.n; }), con=typeof op.con==="string"? {n:op.con} : (op.con||{});
+    if(i0<0 || !con.n || day.ex.some(function(e){ return e.n===con.n; })) return;
+    var vec=day.ex[i0], nu=Object.assign({n:con.n, s:vec.s, lo:vec.lo, hi:vec.hi}, con);
+    if(meta(con.n).band && !nu.b) nu.b=vec.b || "verde";
+    if(meta(con.n).uni) nu.u=true;
+    day.ex[i0]=exNorm(nu); return;
+  }
+  /* ordine: i nomi elencati vanno in testa in quell'ordine, gli altri restano dopo come erano */
+  if(op.op==="ordine"){
+    var v=(op.v||[]).filter(function(n){ return day.ex.some(function(e){ return e.n===n; }); });
+    day.ex=v.map(function(n){ return day.ex.filter(function(e){ return e.n===n; })[0]; })
+      .concat(day.ex.filter(function(e){ return v.indexOf(e.n)<0; }));
+    return;
+  }
   if(op.meta && op.ex && op.ex.n) esCoachApplica(Object.assign({n:op.ex.n}, op.meta));
   if(op.op==="del"){ day.ex = day.ex.filter(e=>e.n!==op.n); return; }
   if(op.op==="add"){
-    if(day.ex.some(e=>e.n===op.ex.n)) return;
+    if(!op.ex || !op.ex.n || day.ex.some(e=>e.n===op.ex.n)) return;
     var at = op.after ? day.ex.findIndex(e=>e.n===op.after)+1 : day.ex.length;
-    day.ex.splice(at, 0, op.ex); return;
+    day.ex.splice(at, 0, exNorm(op.ex)); return;
   }
   if(op.op==="set"){
     var e = day.ex.filter(x=>x.n===op.n)[0]; if(!e) return;
@@ -300,6 +340,13 @@ function previewPatch(pt){
     if(o.op==="add"){ var n=o.ex&&o.ex.n, haFig=figHas(n) || (pt.ops||[]).some(function(q){ return q.op==="esercizio" && q.n===n && q.come; });
       return "Aggiungi "+n+" al giorno "+o.d+(o.after?" dopo "+o.after:"")+(haFig? "" : " · senza figura: si vedrà solo il testo"); }
     if(o.op==="dischi") return "Sequenza dischi giorno "+o.d+" → "+o.v;
+    if(o.op==="seduta") return (PLAN && PLAN[o.d] && !PLAN[o.d].via? "Seduta "+o.d+" riscritta" : "Seduta nuova "+o.d)+": "+(o.name||"")+
+      (o.ex? " · "+o.ex.length+" esercizi"+(o.ex.length? " ("+o.ex.filter(function(x){ return x && x.n; }).map(function(x){ x=exNorm(x); return x.n+" "+x.s+"×"+x.lo+"-"+x.hi; }).join(", ")+")" : "") : "")+
+      (o.min? " · "+o.min+" min" : "")+(o.extra? " · facoltativa, non conta nella settimana" : "");
+    if(o.op==="togliseduta") return "Togli la seduta "+o.d+(PLAN && PLAN[o.d]? " ("+PLAN[o.d].name+")" : "")+": resta nello storico";
+    if(o.op==="rimettiseduta") return "Rimetti la seduta "+o.d;
+    if(o.op==="sostituisci"){ var cn=typeof o.con==="string"? o.con : (o.con&&o.con.n); return "Giorno "+o.d+": "+o.n+" → "+cn+" (stesso posto"+(o.con&&o.con.s? ", "+o.con.s+" serie" : ", stesse serie")+")"; }
+    if(o.op==="ordine") return "Giorno "+o.d+", nuovo ordine: "+(o.v||[]).join(" › ");
     var ch=[];
     if(o.s!==undefined) ch.push(o.s+" serie");
     if(o.lo!==undefined||o.hi!==undefined) ch.push("range "+(o.lo!==undefined?o.lo:"?")+"-"+(o.hi!==undefined?o.hi:"?"));

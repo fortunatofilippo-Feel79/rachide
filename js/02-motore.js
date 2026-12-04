@@ -356,7 +356,8 @@ function eserciziPer(day, luogo, rid){
   if(p.sede!=="Casa" && luogo!=="corpo") return lista.slice();
   var visti={}, out=[];
   lista.forEach(function(x){
-    var m=ALT[x.n], a = (m && (luogo in m)) ? m[luogo] : x.n;
+    /* esercizi della libreria senza sostituto scritto: uno con lo stesso schema e l'attrezzo che hai (31-libreria.js) */
+    var m=ALT[x.n], a = (m && (luogo in m)) ? m[luogo] : (typeof libAlt==="function"? libAlt(x.n, luogo) : x.n);
     if(!a) return;
     /* stesso sostituto per due esercizi: si sommano le serie (al massimo 5), il volume non si perde */
     if(visti[a]){ var gia=out.filter(function(y){ return y.n===a; })[0]; if(gia) gia.s=Math.min(5, (gia.s||3)+(x.s||3)); return; }
@@ -377,7 +378,21 @@ function luogoOggi(){
 }
 /* settimana di picco: due sedute essenziali invece di quattro */
 function picco(w){ return !!(S.picco && S.picco[w]); }
-function giorniSettimana(w){ return picco(w) ? ["E1","E2"] : ["A","B","C","D"]; }
+function giorniSettimana(w){ return picco(w) ? ["E1","E2"] : giorniBase(); }
+/* le sedute di casa della settimana: A-D e quelle nuove del coach (F, G...), meno quelle tolte
+   (via) e quelle facoltative (extra). Le trasferte (T1, T2) e il picco (E1, E2) restano a parte. */
+function giorniBase(){
+  if(!PLAN) return ["A","B","C","D"];
+  var g=Object.keys(PLAN).filter(function(d){ return !/^[TE]\d/.test(d) && !PLAN[d].via && !PLAN[d].extra && (PLAN[d].ex||[]).length; });
+  g.sort(function(a,b){ return a.length-b.length || (a<b? -1 : a>b? 1 : 0); });
+  return g.length? g : ["A","B","C","D"].filter(function(d){ return PLAN[d]; });
+}
+/* tutte le sedute che si possono aprire: quelle di casa, le facoltative, il picco, le trasferte */
+function giorniTutti(){
+  if(!PLAN) return ["A","B","C","D","E1","E2","T1","T2"];
+  var extra=Object.keys(PLAN).filter(function(d){ return !/^[TE]\d/.test(d) && !PLAN[d].via && PLAN[d].extra; }).sort();
+  return giorniBase().concat(extra, ["E1","E2","T1","T2"].filter(function(d){ return PLAN[d] && !PLAN[d].via; }));
+}
 function bersaglio(w, riposi){ return Math.max(1, giorniSettimana(w).length - (riposi||0)); }
 
 /* un'impostazione cambiata qui: la memoria sul foglio deve sapere che e' piu' recente */

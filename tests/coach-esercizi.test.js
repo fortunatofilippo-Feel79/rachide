@@ -8,6 +8,8 @@ test('ogni esercizio del catalogo ha una figura e una scheda tecnica (sue o dell
   const c = carica(); c.PLAN = c.buildPlan();
   const manca = [];
   for (const n of Object.keys(c.EX)) {
+    /* la libreria (31-libreria.js) ha solo la scheda: le animazioni non servono (decisione del 04/12/2026) */
+    if (c.EX[n].lib) { if (!c.tecHas(n) || !c.G[n]) manca.push('scheda: ' + n); continue; }
     if (!c.figHas(n)) manca.push('figura: ' + n);
     if (!c.G[n] && !c.G[c.fgNome(n)]) manca.push('scheda: ' + n);
     if (!c.posHas(n)) manca.push('posizione: ' + n);
@@ -37,12 +39,12 @@ test('il coach aggiunge una variante: usa la figura indicata, ha la sua scheda, 
 });
 
 test('senza "come" l\'esercizio nuovo ha la scheda ma non la figura, e il briefing lo segnala', () => {
-  const c = conPatch([{ op: 'esercizio', n: 'Superman', g: 'Lombari', t: 'core', p: 'Prono, braccia avanti: alza braccia e gambe di pochi centimetri.' },
-    { op: 'add', d: 'D', ex: { n: 'Superman', s: 2, lo: 20, hi: 30, sec: true } }]);
-  assert.ok(!c.figHas('Superman'));
-  assert.equal(c.G.Superman.p.slice(0, 5), 'Prono');
-  assert.ok(c.figureDaFare().some(x => x.n === 'Superman' && !x.da));
-  assert.match(c.briefing(), /Esercizi senza figura propria[\s\S]*- Superman: nessuna figura/);
+  const c = conPatch([{ op: 'esercizio', n: 'Swimmer prono', g: 'Lombari', t: 'core', p: 'Prono, braccia avanti: alza braccia e gambe di pochi centimetri.' },
+    { op: 'add', d: 'D', ex: { n: 'Swimmer prono', s: 2, lo: 20, hi: 30, sec: true } }]);
+  assert.ok(!c.figHas('Swimmer prono'));
+  assert.equal(c.G['Swimmer prono'].p.slice(0, 5), 'Prono');
+  assert.ok(c.figureDaFare().some(x => x.n === 'Swimmer prono' && !x.da));
+  assert.match(c.briefing(), /Esercizi senza figura propria[\s\S]*- Swimmer prono: nessuna figura/);
 });
 
 test('una scheda del coach su un esercizio che esiste gia\' si toglie annullando la patch', () => {
