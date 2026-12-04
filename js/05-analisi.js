@@ -34,7 +34,7 @@ function kpi(w){
   var rirN=0, rir0=0, vce={};
   ls.forEach(function(r){ if(meta(r.ex).t!=="comp") return; var k=r.date+"|"+r.ex; if(vce[k]) return; vce[k]=1;
     if(r.rir===null || r.rir===undefined) return; rirN++; if(r.rir===0) rir0++; });
-  var b=S.ben.filter(x=>x.w===w && x.refl!==null);
+  var b=S.ben.filter(x=>x.w===w && reflDi(x)!=null);
   var m=S.mis.filter(x=>x.w===w)[0];
   /* sedute previste: quelle del piano della settimana, se c'e'; altrimenti il bersaglio */
   var pv=(typeof seduteDelPiano==="function")? seduteDelPiano(w).filter(function(e){ return e.stato!=="riposo"; }).length : 0, previste=pv||target;
@@ -44,7 +44,7 @@ function kpi(w){
     top: tot? Math.round(top/tot*100):null, ton:car.tot, ton_pesi:car.pesi, ton_bande:car.bande, ton_corpo:car.corpo,
     dure:dure, sdure:Math.round(Object.keys(grp).reduce(function(a,g){ return a+grp[g]; },0)*2)/2, grp:grp, asim:asim, duro:duro, rir0:rir0, rirN:rirN,
     warm: ss.filter(s=>s.warm).length, sig: ss.filter(s=>s.sig).length,
-    refl: b.length? +(b.reduce((a,x)=>a+x.refl,0)/b.length).toFixed(1) : null,
+    refl: b.length? +(b.reduce((a,x)=>a+reflDi(x),0)/b.length).toFixed(1) : null,
     peso: m?m.peso:null, vt: (m&&m.vita&&m.torace)? +(m.vita/m.torace).toFixed(3):null};
 }
 
@@ -546,7 +546,7 @@ var _PGC=null;
 function progressioni(){
   if(_PGC) return _PGC;
   var cand=[], visti={}, now=new Date().setHours(23,59,59,999);
-  ["A","B","C","D","T1","T2"].forEach(function(d){ (PLAN && PLAN[d] ? PLAN[d].ex : []).forEach(function(e){
+  giorniTutti().filter(function(d){ return !/^E\d/.test(d); }).forEach(function(d){ (PLAN && PLAN[d] ? PLAN[d].ex : []).forEach(function(e){
     if(visti[e.n]) return; visti[e.n]=1;
     if(e.asym) return;                                   /* side plank 60/40: e' una prescrizione, non una scala */
     var r=readiness(e); if(!r.ready || r.cap) return;
@@ -599,7 +599,7 @@ function cardProg(){
 /* ---------- 3 · piano e stato nel foglio ---------- */
 function pianoRows(){
   var out=[], pg=progressioni(), oggi=today();
-  ["A","B","C","D","T1","T2"].forEach(function(d){ if(!PLAN || !PLAN[d]) return; PLAN[d].ex.forEach(function(e,i){
+  giorniTutti().filter(function(d){ return !/^E\d/.test(d); }).forEach(function(d){ if(!PLAN || !PLAN[d]) return; PLAN[d].ex.forEach(function(e,i){
     var m=meta(e.n), r=readiness(e);
     var prog = (pg.scelta && pg.scelta.n===e.n) ? "SCELTA: "+pg.scelta.why :
                r.ready ? (r.cap? (r.dischi? "dischi: " : "attrezzo: ")+r.why : (pg.recupero? "fermo oggi (recupero basso): " : "in coda: ")+r.why) : (r.cedimento? "top raggiunto a cedimento" : "");

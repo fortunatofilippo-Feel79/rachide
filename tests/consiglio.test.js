@@ -28,15 +28,15 @@ test('ogni KPI del cruscotto ha il suo consiglio, e ogni consiglio ha fonti note
   for (const x of Object.values(ctx.CONS_KPI).concat(ctx.CONS_OGGI)) for (const f of x.fonti) assert.ok(ctx.FONTI[f], 'fonte ' + f);
 });
 
-test('notte corta: ultimo caffe\' 6 ore prima dell\'ora della sera, pisolino breve', () => {
+test('notte corta: ultimo caffe\' 6 ore prima di andare a letto, pisolino breve', () => {
   const ctx = nuovo();
   storia(ctx, 20);
   oggi(ctx, { sonno: 5.5 });
   const c = ctx.consiglioOggi();
   assert.equal(c.id, 'sonno');
-  assert.match(c.m, /Ultimo caffè entro le 15:30/, 'sera 21:30 di fabbrica');
+  assert.match(c.m, /Ultimo caffè entro le 16:30/, 'a letto alle 22:30 di fabbrica');
   assert.match(c.tec, /15′/);
-  ctx.S.orari = { sera: '23:00' };
+  ctx.S.orari = { letto: '23:00' };
   assert.match(ctx.consiglioOggi().m, /entro le 17:00/);
 });
 
@@ -50,18 +50,6 @@ test('i segnali di stamattina vengono prima dei KPI, nell\'ordine del catalogo',
   assert.equal(c.id, 'stress');
   assert.match(c.m, /Sospiro ciclico/);
   assert.match(c.dato, /stress 2 ieri sera/);
-});
-
-test('reflusso: la cena si anticipa sulla tua ora tipica', () => {
-  const ctx = nuovo();
-  storia(ctx, 20, n => {
-    const g = ctx.cibVuoto(); g.cen = [{ n: 'Pasta', p: 15, c: 80, g: 15, q: 1, t: '20:00' }];
-    return { cibJ: JSON.stringify(g), cibP: 15, cibC: 80, cibG: 15, refl: n === 1 ? 2 : 0 };
-  });
-  oggi(ctx);
-  const c = ctx.consiglioOggi();
-  assert.equal(c.id, 'reflusso');
-  assert.match(c.m, /Cena finita entro le 18:30/, 'la tipica e\' 20:00 ma 3 ore prima delle 21:30 sono le 18:30');
 });
 
 test('senza segnali: KPI in rosso, a rotazione da un giorno all\'altro', () => {

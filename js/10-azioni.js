@@ -12,7 +12,7 @@ document.addEventListener("click", function(ev){
   if(a==="warm"){ d.warm[i]=!d.warm[i]; render(); return; }
   if(a==="wall"){ var all=d.warm.every(Boolean); d.warm=d.warm.map(()=>!all); render(); return; }
   if(a==="tip"){ guideSheet(def.n, def.tip); return; }
-  if(a==="gwarm"){ guideSheet(warmNome(i, d? d.day : "A"), WARM[i].var? WARM[i].var[d? d.day : "A"] : ""); return; }
+  if(a==="gwarm"){ guideSheet(warmNome(i, d? d.day : "A"), warmTesto(i, d? d.day : "A")); return; }
   if(a==="guida"){ guideSheet(el.dataset.n, ""); return; }
   if(a==="errtip"){ erroreTipico(el.dataset.n); return; }
   if(a==="figvel"){ Fig.vel=+v||1; Fig.pausa=false; Fig.riparti(); return; }
@@ -20,7 +20,8 @@ document.addEventListener("click", function(ev){
   if(a==="luogo"){ S.luogo={v:v, date:today()}; save(); render(); return; }
   if(a==="picco"){ var wk=weekOf(today()); S.picco=S.picco||{}; if(S.picco[wk]) delete S.picco[wk]; else S.picco[wk]=true; cfgTocca("picco"); save(); render();
     toast(S.picco[wk]? "Settimana di picco: bersaglio 2 sedute essenziali" : "Bersaglio di nuovo a 4 sedute"); return; }
-  if(a==="libf"){ LIB_F=v; render(); return; }
+  if(a==="libf"){ LIBF.eq=v; render(); return; }
+  if(a==="libazz"){ LIBF={eq:"tutti", pat:"", mu:"", sed:""}; LIB_Q=""; render(); return; }
   if(a==="kpi"){ kpiSheet(v); return; }
   if(a==="ptab"){ progTab(v); return; }
   if(a==="progoff"){ PROG_OFF=+v||0; render(); return; }
@@ -132,7 +133,8 @@ document.addEventListener("click", function(ev){
   if(a==="pasto"){ formPasto(el.dataset.m, el.dataset.c); return; }
   if(a==="cibsalta"){ cibSalta(el.dataset.m).then(function(){ closeSheet(); render(); }); return; }
   if(a==="cibday"){ CIB_DAY=+el.dataset.v||0; render(); formPasto(el.dataset.m, el.dataset.c); return; }
-  if(a==="cibadd"){ cibAdd(el.dataset.m, el.dataset.n).then(function(){ render(); formPasto(el.dataset.m, el.dataset.c); }); return; }
+  if(a==="cibadd"){ if(typeof AGG!=="undefined" && AGG.scegli){ var cx=cibFind(el.dataset.n); if(cx) aggScelto(cx); return; }
+    cibAdd(el.dataset.m, el.dataset.n).then(function(){ render(); formPasto(el.dataset.m); toast(el.dataset.n+" aggiunto"); }); return; }
   if(a==="cibric"){ cibAddRic(el.dataset.m, el.dataset.n).then(function(){ render(); formPasto(el.dataset.m); }); return; }
   if(a==="cibq"){ cibQ(el.dataset.m, +el.dataset.i, +el.dataset.d).then(function(){ render(); formPasto(el.dataset.m); }); return; }
   if(a==="cibdel"){ cibDel(el.dataset.m, +el.dataset.i).then(function(){ render(); formPasto(el.dataset.m); }); return; }
@@ -209,7 +211,7 @@ document.addEventListener("click", function(ev){
   var sdp=ev.target.closest("[data-sd]");
   if(sdp){ var cw=document.getElementById("bCittaW"); if(cw) cw.style.display = sdp.dataset.sd==="Fuori" ? "block" : "none"; }
   /* nt = dolore di notte, sv = camminata svelta: senza qui i loro «Sì» non si potevano scegliere */
-  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv"];
+  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn"];
   for(var i=0;i<keys.length;i++){
     var b=ev.target.closest("[data-"+keys[i]+"]");
     if(b && b.classList.contains("pill")){
@@ -221,6 +223,7 @@ document.addEventListener("click", function(ev){
 document.addEventListener("input", function(ev){
   var t=ev.target;
   if(t.id==="libq"){ libFiltra(t.value); return; }
+  if(t.id==="libpat"||t.id==="libmu"||t.id==="libsed"){ LIBF[t.id.slice(3)]=t.value; render(); return; }
   if(t.dataset && t.dataset.o){ salvaOrario(t.dataset.o, t.value); return; }
   if(t.dataset.note!==undefined && S.draft){ S.draft.ex[+t.dataset.note].note=t.value; save(); }
 });
@@ -353,7 +356,7 @@ function startSession(day, mini, rid, luogo, lista0){
   var lista = lista0 || ((!mini && !rid && typeof listaPerOggi==="function") ? listaPerOggi(day, luogo) : eserciziPer(day, luogo, rid));
   /* le proposte dello stato di oggi che hai autorizzato: esercizi cambiati, serie in meno, carico sceso */
   if(!mini && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
-  S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:WARM.map(()=>false),
+  S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:warmDi(day).map(()=>false),
     ex:lista.map(function(x){
       var m=meta(x.n), load=x.b?0:suggestLoad(x);
       /* regola 78: progressione per serie in corso, o appena scelta come salita del giorno */
@@ -472,8 +475,8 @@ async function saveMis(){
   var okS=await save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast(okS?"Misure salvate":"NON salvate: il dispositivo rifiuta la scrittura");
 }
 /* Benessere in due momenti, ognuno con i suoi campi:
-   mattina (al risveglio, da Zepp): HRV, FC, HybridCharge, sonno, peso, dove hai dormito, alcol, dolori
-   sera (prima di dormire): reflusso, camminate, camminata svelta (regola 76), respirazione, stress, testa, note.
+   mattina (al risveglio, da Zepp): HRV, FC, HybridCharge, sonno, peso, dove hai dormito, alcol, bruciore della notte (4.16), dolori
+   sera (prima di dormire): bruciore del giorno (dopo cena compreso), camminate, camminata svelta (regola 76), respirazione, stress, testa, note.
    Senza momento (correzione di un giorno passato) si vedono tutti. Ogni modulo
    salva solo i campi che mostra: gli altri restano come sono. */
 function pillScala(id, key, max, sel, da){
@@ -509,14 +512,17 @@ function formBen(date, isAdd, momento){
     '<div id="bCittaW" style="display:'+(sede==="Fuori"?"block":"none")+'"><input type="text" id="bCitta" placeholder="Dove (es. Parma)" value="'+esc(b.citta||(sede==="Fuori"?(ie.citta||""):""))+'"></div>'+
     '<label class="fld"><span class="eyebrow">Alcol ieri sera</span><div class="pills" id="bAlc">'+
       '<button class="pill '+(b.alc?"":"on")+'" data-x="0">No</button><button class="pill '+(b.alc?"on":"")+'" data-x="1">Sì</button></div></label>'+
+    '<label class="fld"><span class="eyebrow">Bruciore di stomaco stanotte · 0 nessuno · 3 forte'+hi(ie.refln)+'</span><div class="pills" id="bRefN">'+
+      [0,1,2,3].map(v=>'<button class="pill '+(b.refln===v?"on":"")+'" data-rn="'+v+'">'+v+'</button>').join("")+'</div></label>'+
+    '<div class="scala">Solo la notte appena passata, da quando sei andato a letto: bruciore, acido in gola, tosse o risvegli per il reflusso. <b>0</b> niente · <b>1</b> lieve, non ti ha svegliato · <b>2</b> ti ha disturbato o svegliato una volta · <b>3</b> forte: più risvegli, ti sei dovuto alzare o prendere qualcosa. Quello del giorno lo segni stasera.</div>'+
     dolEditor("m", dolDi(b,"dolmz","dolm"), "Dolore stamattina · dove e quanto"+(ie.dolm? " (ieri "+dolTesto(dolDi(ie,"dolmz","dolm"))+")" : ""))+
     '<label class="fld"><span class="eyebrow">Dolore di notte · ti ha svegliato o non passava da sdraiato</span><div class="pills" id="bNotte">'+
       '<button class="pill '+(b.dolnotte?"":"on")+'" data-nt="0">No</button><button class="pill '+(b.dolnotte?"on":"")+'" data-nt="1">Sì</button></div></label>';
   }
   if(ser){
-    h+='<label class="fld"><span class="eyebrow">Reflusso · 0 nessuno · 3 marcato'+hi(ie.refl)+'</span><div class="pills" id="bRefl">'+
+    h+='<label class="fld"><span class="eyebrow">Bruciore di stomaco di giorno · 0 nessuno · 3 forte'+hi(ie.refl)+'</span><div class="pills" id="bRefl">'+
       [0,1,2,3].map(v=>'<button class="pill '+(b.refl===v?"on":"")+'" data-r="'+v+'">'+v+'</button>').join("")+'</div></label>'+
-    '<div class="scala"><b>0</b> niente · <b>1</b> lieve: un episodio breve, non ti disturba · <b>2</b> bruciore o rigurgito più volte, o che ti disturba · <b>3</b> forte: ti sveglia, ti fa cambiare posizione o prendere qualcosa. Conta il giorno e la notte scorsa.</div>'+
+    '<div class="scala"><b>0</b> niente · <b>1</b> lieve: un episodio breve, non ti disturba · <b>2</b> bruciore o rigurgito più volte, o che ti disturba · <b>3</b> forte: ti fa smettere quello che fai, cambiare posizione o prendere qualcosa. Conta da stamattina a adesso, <b>anche dopo cena</b>. La notte la segni domattina.</div>'+
     '<label class="fld"><span class="eyebrow">Camminate dopo i pasti · bersaglio 2'+hi(ie.camm)+'</span><div class="pills" id="bCam">'+
       [0,1,2].map(v=>'<button class="pill '+(b.camm===v?"on":"")+'" data-c="'+v+'">'+v+'</button>').join("")+'</div></label>'+
     '<label class="fld"><span class="eyebrow">Camminata svelta 30′ · regola 76'+(sveltaSettimana().fatte? ' · '+sveltaSettimana().fatte+' su 3 in 7 giorni' : '')+'</span><div class="pills" id="bSv">'+
@@ -547,7 +553,7 @@ async function saveBen(origDate){
   var prev=S.ben.filter(function(x){ return x.date===dt; })[0] || (origDate? S.ben.filter(function(x){ return x.date===origDate; })[0] : null) || {};
   var sedeEl=document.querySelector("#bSede .pill.on"), cit=document.getElementById("bCitta"), nt=document.getElementById("bNote");
   var rec=Object.assign({}, prev, {date:dt, w:weekOf(dt),
-    refl:pick("#bRefl","r",prev.refl==null?null:prev.refl), camm:pick("#bCam","c",prev.camm==null?null:prev.camm),
+    refl:pick("#bRefl","r",prev.refl==null?null:prev.refl), refln:pick("#bRefN","rn",prev.refln==null?null:prev.refln), camm:pick("#bCam","c",prev.camm==null?null:prev.camm),
     resp: c("#bResp")? pick("#bResp","p")===1 : !!prev.resp, alc: c("#bAlc")? pick("#bAlc","x")===1 : !!prev.alc,
     dolnotte: c("#bNotte")? pick("#bNotte","nt")===1 : !!prev.dolnotte,
     svelta: c("#bSv")? pick("#bSv","sv")===1 : (prev.svelta==null? null : !!prev.svelta),
@@ -875,6 +881,34 @@ function patchControllo(pt){
       else if((o.op==="set"||o.op==="del") && !day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
       else if(o.op==="add" && (!o.ex || day.ex.some(function(e){ return e.n===o.ex.n; }))) msg=o.ex ? "«"+o.ex.n+"» c'è già nel giorno "+o.d : "esercizio mancante";
     }
+    if(o.op==="seduta"){
+      if(!sedKeyOk(o.d)) msg="il nome della seduta deve essere una lettera (es. «F»), non T1/T2/E1/E2";
+      else if(!P[o.d] && !o.ex) msg="seduta nuova senza esercizi (ex)";
+      else if(o.ex && !o.ex.every(function(x){ return x && x.n; })) msg="un esercizio della seduta non ha il nome (n)";
+    }
+    if(o.op==="togliseduta"||o.op==="rimettiseduta"||o.op==="sostituisci"||o.op==="ordine"){
+      if(!day) msg="il giorno «"+o.d+"» non esiste";
+      else if(o.op==="togliseduta" && !/^[TE]\d/.test(o.d) && Object.keys(P).filter(function(d){ return !/^[TE]\d/.test(d) && !P[d].via && !P[d].extra; }).length<=1) msg="è l'ultima seduta di casa: non si toglie";
+      else if(o.op==="sostituisci"){ var cn=typeof o.con==="string"? o.con : (o.con&&o.con.n);
+        if(!day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
+        else if(!cn) msg="manca l'esercizio che entra (con)";
+        else if(day.ex.some(function(e){ return e.n===cn; })) msg="«"+cn+"» c'è già nel giorno "+o.d; }
+    }
+    if(o.op==="regole"){
+      var cc=Object.keys(o).filter(function(k){ return k!=="op" && !(k in REG_DEF) && k!=="tgt"; });
+      if(cc.length) msg="regola sconosciuta: "+cc.join(", ")+" (valide: "+Object.keys(REG_DEF).join(", ")+", tgt)";
+      else if(o.tgt && Object.keys(o.tgt).some(function(g){ return !TGT[g]; })) msg="gruppo sconosciuto in tgt (validi: "+Object.keys(TGT).join(", ")+")";
+      else if(o.prio && (!Array.isArray(o.prio) || o.prio.some(function(g){ return !TGT[g]; }))) msg="prio deve essere un elenco di gruppi: "+Object.keys(TGT).join(", ");
+    }
+    if(o.op==="riscaldamento"){
+      if(o.d && o.d!=="*" && !P[o.d]) msg="il giorno «"+o.d+"» non esiste";
+      else if(!o.base && o.v && !o.v.every(function(x){ return x && x.n; })) msg="ogni voce del riscaldamento vuole il nome (n)";
+    }
+    if(o.op==="attivita"){
+      if(typeof ATT_TIPI!=="undefined" && !ATT_TIPI[String(o.tipo||"").toLowerCase()]) msg="tipo sconosciuto (validi: "+Object.keys(ATT_TIPI).join(", ")+")";
+      else if(o.giorni && o.giorni.some(function(g){ return GG.indexOf(g)<0; })) msg="giorni come lun, mar, mer, gio, ven, sab, dom";
+    }
+    if(!msg && ["seduta","togliseduta","rimettiseduta","sostituisci","ordine"].indexOf(o.op)>=0) applyOp(P, o);
     if(o.op==="esercizio"){
       if(!o.n) msg="manca il nome (n)";
       else if(o.come && !figHas(o.come)) msg="«"+o.come+"» non ha una figura da prestare: scegli un esercizio che ce l'ha";
@@ -892,7 +926,7 @@ function patchPreview(raw, pid){
   try{
     var p=JSON.parse(raw);
     if(!p.ops || !p.ops.length) throw 0;
-    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio"].indexOf(o.op)<0 && !PLAN[o.d]);
+    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta","regole","attivita"].indexOf(o.op)<0 && !(o.op==="riscaldamento" && (!o.d || o.d==="*")) && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
     if(bad.length) throw 0;
     _pend=p; _pendId=pid||null;
     var ctl=patchControllo(p), nko=ctl.filter(Boolean).length;

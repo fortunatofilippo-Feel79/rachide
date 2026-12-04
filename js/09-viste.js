@@ -113,12 +113,14 @@ function viewOggi(){
        (lu!=="casa"? '<div class="xs mut" style="margin-top:8px">'+(lu==="bande"?"Con le bande":"Senza attrezzi")+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>':"")+
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
        '<button class="btn pri" style="margin-top:12px" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
-       (p.ess? '' : '<div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-a="ridotta" data-d="'+next+'">Poco tempo · 45′</button>'+
+       (p.ess? '' : '<div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-a="revmeno" data-d="'+next+'" data-l="'+lu+'">Meno tempo</button>'+
        '<button class="btn sm ghost" style="width:100%" data-a="mini" data-d="'+next+'">Giornata storta · 15′</button></div>')+
        '</div>';
+    if(typeof cardRevisione==="function") h+=cardRevisione(next, lu);
     h+=coachBadge(next);
     h+=cardRischio(w, rischioSettimana(w));
   }
+  if(typeof cardAttivita==="function") h+=cardAttivita();
 
   /* 1b · come va la settimana, in una riga (il dettaglio e' in Corpo) */
   if(typeof rigaBenessereSett==="function") h+=rigaBenessereSett();
@@ -175,7 +177,7 @@ function viewOggi(){
   h+=cardCibo();
 
   /* 6 · tutto il resto, chiuso in una riga */
-  var altre=["A","B","C","D","E1","E2"].filter(function(d){ return d!==next; });
+  var altre=giorniTutti().filter(function(d){ return d!==next && !/^T\d/.test(d); });
   h+='<details class="more"><summary>Altre sedute e trasferta</summary>';
   h+='<div class="card">';
   altre.concat(["T1","T2"]).forEach(function(d){
@@ -541,9 +543,9 @@ function viewCorpo(){
   h+='<div class="card"><div class="between"><div class="eyebrow">Benessere di oggi</div>'+
      '<div class="xs" style="font-weight:700;color:'+(daFareB.length?"var(--amb)":"var(--ok)")+'">'+(daFareB.length? "da fare: "+daFareB.join(" e ") : "mattino e sera ✓")+'</div></div>'+
      (daFareB.length? '<button class="lnk xs" style="margin-top:6px" data-a="nav" data-v="oggi">Si compila da Oggi → Da registrare oggi</button>' : '');
-  if(b) h+='<div class="sm" style="margin-top:9px">Reflusso '+(b.refl==null?"–":b.refl)+' · camminate '+(b.camm==null?"–":b.camm)+
+  if(b) h+='<div class="sm" style="margin-top:9px">Bruciore notte '+(b.refln==null?"–":b.refln)+' · giorno '+(b.refl==null?"–":b.refl)+' · camminate '+(b.camm==null?"–":b.camm)+
     ' · HRV '+(b.hrv||"–")+' · HybridCharge '+hcTxt(b)+' · sonno '+sonnoTxt(b.sonno)+' · alcol '+(b.alc?"sì":"no")+'</div>';
-  else h+='<div class="xs mut" style="margin-top:8px">Al risveglio i numeri di Zepp (HRV, FC a riposo, HybridCharge, sonno), la sera reflusso e stress. Due momenti brevi invece di uno lungo.</div>';
+  else h+='<div class="xs mut" style="margin-top:8px">Al risveglio i numeri di Zepp (HRV, FC a riposo, HybridCharge, sonno), la sera bruciore del giorno e stress. Due momenti brevi invece di uno lungo.</div>';
   if(b && b.sede==="Fuori") h+='<div class="xs" style="margin-top:4px;color:var(--amb)">Notte fuori casa'+(b.citta?' · '+esc(b.citta):'')+'</div>';
   var hcs=(typeof hcStato==="function")? hcStato(today()) : null;
   if(hcs) h+='<div class="xs" style="margin-top:6px;color:'+(hcs.trend==="sotto"?"var(--amb)":"var(--mut)")+'">'+esc(hcTesto(hcs))+'.</div>';
@@ -561,7 +563,7 @@ function viewCorpo(){
     recentB.forEach(function(x){
       var rn=recoveryNote(x.date);
       h+='<button class="item" data-a="ben" data-d="'+esc(x.date)+'"><div class="badge"'+(rn?' style="color:var(--amb);border-color:rgba(224,164,88,.5)"':'')+'>'+x.date.slice(0,5)+'</div>'+
-         '<div class="t"><b>HRV '+(x.hrv||"–")+' · FC '+(x.rhr||"–")+' · HC '+hcTxt(x)+'</b><span class="xs mut">sonno '+sonnoTxt(x.sonno)+' · reflusso '+(x.refl==null?"–":x.refl)+' · alcol '+(x.alc?"sì":"no")+'</span></div>'+
+         '<div class="t"><b>HRV '+(x.hrv||"–")+' · FC '+(x.rhr||"–")+' · HC '+hcTxt(x)+'</b><span class="xs mut">sonno '+sonnoTxt(x.sonno)+' · bruciore '+reflTxt(x)+' · alcol '+(x.alc?"sì":"no")+'</span></div>'+
          '<div class="ch">›</div></button>';
     });
     h+='</div>';

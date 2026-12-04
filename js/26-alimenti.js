@@ -187,7 +187,37 @@ pia:[
  ["Tortellini (freschi, crudi)",12.5,42,8.5,125,"1 porzione","ravioli pasta ripiena"],
  ["Cotoletta di pollo impanata",16,15,12,120,"1 cotoletta",""],
  ["Frittata",12,1,14,120,"1 porzione","omelette"],
- ["Sushi misto",5.5,28,1.5,250,"8 pezzi","nigiri maki"]
+ ["Sushi misto",5.5,28,1.5,250,"8 pezzi","nigiri maki"],
+ /* piatti pronti e cucinati (4.17): pesi da cotto, condimento compreso. Medie indicative */
+ ["Pasta al pomodoro",4.5,26,3,300,"1 piatto","spaghetti penne al sugo pomodoro"],
+ ["Pasta al ragù",7,23,5.5,320,"1 piatto","bolognese tagliatelle ragu"],
+ ["Pasta alla carbonara",9,24,11,300,"1 piatto","spaghetti carbonara"],
+ ["Pasta al pesto",5.5,25,9,300,"1 piatto","trofie pesto genovese"],
+ ["Pasta all'amatriciana",6.5,24,8,300,"1 piatto","bucatini amatriciana gricia"],
+ ["Pasta aglio, olio e peperoncino",4.5,27,7,280,"1 piatto","aglio olio"],
+ ["Pasta al tonno",8,24,5,300,"1 piatto","spaghetti tonno"],
+ ["Pasta e fagioli",5,14,2.5,350,"1 piatto","minestra pasta fagioli"],
+ ["Gnocchi al pomodoro",3.5,24,3,300,"1 piatto","gnocchi sugo"],
+ ["Risotto",4,22,5,300,"1 piatto","risotto funghi zucca parmigiano milanese"],
+ ["Minestrone con pasta o riso",3,9,1.5,350,"1 piatto","minestra zuppa"],
+ ["Zuppa di legumi",6,13,2.5,350,"1 piatto","zuppa lenticchie ceci farro"],
+ ["Cous cous con verdure",4.5,22,4,300,"1 piatto",""],
+ ["Pizza farcita",11,31,10,330,"1 pizza","diavola capricciosa prosciutto funghi quattro stagioni"],
+ ["Focaccia",7,45,12,100,"1 trancio","schiacciata"],
+ ["Panino al prosciutto",12,38,8,150,"1 panino","panino crudo cotto salame"],
+ ["Toast prosciutto e formaggio",15,28,12,120,"1 toast","tost"],
+ ["Piadina farcita",13,30,14,200,"1 piadina","piada crudo squacquerone"],
+ ["Tramezzino",8,25,13,100,"1 tramezzino",""],
+ ["Panino con hamburger",13,25,11,220,"1 panino","burger cheeseburger"],
+ ["Kebab",12,20,11,350,"1 kebab","piadina kebab pita"],
+ ["Insalatona",9,3,7,350,"1 ciotola","insalata tonno mozzarella mista"],
+ ["Poke",8,18,5,400,"1 ciotola","poke bowl salmone"],
+ ["Arrosto di pollo (con pelle)",25,0,12,150,"1 porzione","pollo arrosto al forno coscia"],
+ ["Polpette al sugo",13,7,12,150,"4 polpette","polpette"],
+ ["Spezzatino con patate",11,7,7,300,"1 porzione","spezzatino stufato"],
+ ["Pesce al forno con patate",10,9,5,350,"1 porzione","orata branzino al forno"],
+ ["Frittura di pesce",14,12,14,200,"1 porzione","fritto misto calamari fritti"],
+ ["Parmigiana di melanzane",7,7,12,250,"1 porzione","parmigiana"]
 ],
 bev:[
  ["Cappuccino",3,4.5,3,150,"1 tazza",""],
@@ -206,6 +236,13 @@ function alimLista(){
     _ALIML.push({n:r[0], p100:r[1], c100:r[2], g100:r[3], porz:r[4], porzTxt:r[5], alias:r[6]||"", a100:r[7]||0, cat:c[0], src:"alim"}); }); });
   return _ALIML;
 }
+
+/* i tuoi alimenti (4.17): creati con «Crea alimento», per 100 g come la tabella */
+function alimMiei(){ return (Array.isArray(S.alimMiei)? S.alimMiei : []).map(function(x){
+  return {n:x.n, p100:+x.p100||0, c100:+x.c100||0, g100:+x.g100||0, a100:+x.a100||0, porz:+x.porz||100, porzTxt:x.porzTxt||"1 porzione", alias:x.alias||"", cat:x.cat||"pia", src:"mio"}; }); }
+/* tutto quello che si pesa: la tabella e i tuoi alimenti */
+function alimTutti(){ return alimLista().concat(alimMiei()); }
+function alimTrova(n){ return alimMiei().filter(function(y){ return y.n===n; })[0] || alimLista().filter(function(y){ return y.n===n; })[0] || null; }
 
 /* ---------- calorie e unita' ---------- */
 function kcalDi(v){ return 4*(v.p||0)+4*(v.c||0)+9*(v.g||0)+7*(v.a||0); }
@@ -242,6 +279,7 @@ function alimFonti(mk){
   cibStorico(mk||"ex").forEach(function(v){ if(v.gr) return; add({n:v.n, d:v.d, p:v.p, c:v.c, g:v.g, a:v.a||0, src:"tuo", peso:3+Math.min(3, v.cnt||0)+(v.same?2:0)}); });
   (typeof prodottiRecenti==="function"? prodottiRecenti() : []).filter(prodottoCompleto).forEach(function(x){
     add({n:x.n, d:x.marca||"", p100:x.p100, c100:x.c100, g100:x.g100, porz:x.serv||100, porzTxt:x.serv? "1 porzione" : "100 g", code:x.code, src:"codice", peso:4}); });
+  alimMiei().forEach(function(x){ add(Object.assign({}, x, {peso:5})); });
   cibCat().forEach(function(x){ add({n:x.n, d:x.d, p:x.p, c:x.c, g:x.g, src:"coach", peso:2}); });
   alimLista().forEach(function(x){ add(Object.assign({peso:1}, x)); });
   return out;
@@ -312,16 +350,24 @@ function alimLeggi1(testo, mk){
         nota = grammi!=null ? "porzione intera: i grammi di questa voce non li conosco" : "";
       }
     }
-    if(parziale && voce) nota=(nota? nota+" · " : "")+"ho riconosciuto solo «"+parziale+"»";
-    return {testo:seg, nome:nome, voce:voce, nota:nota, altri:trovati, fonte:o? o.src : "", parziale:!!parziale};
+    /* riconosciuto solo in parte («pollo al curry» → «pollo»): non lo scelgo io, lo propongo (4.17) */
+    var proposta=null;
+    if(parziale && voce){ proposta=voce; voce=null; nota="forse «"+proposta.n+"»: ho riconosciuto solo «"+parziale+"»"; }
+    return {testo:seg, nome:nome, voce:voce, nota:nota, altri:trovati, fonte:o? o.src : "", parziale:!!parziale, proposta:proposta};
   });
 }
 
 /* ---------- schermate ---------- */
 var ALIMF={mk:"col", righe:[], scelte:{}, q:null};
-var ALIM_SRC={tuo:"già mangiato", codice:"dal codice a barre", coach:"catalogo del coach", alim:"tabella alimenti"};
+var ALIM_SRC={tuo:"già mangiato", codice:"dal codice a barre", coach:"catalogo del coach", alim:"tabella alimenti", mio:"tuo alimento"};
 function alimRigaHtml(r, i){
-  if(!r.voce) return '<div class="vrow attesa"><div class="vtxt"><b>'+esc(r.testo)+'</b><span class="xs" style="color:var(--amb)">non lo riconosco: resta come stima, il coach lo converte</span></div></div>';
+  if(!r.voce) return '<div class="vrow attesa" style="display:block"><div class="vtxt"><b>'+esc(r.testo)+'</b><span class="xs" style="color:var(--amb)">'+
+    (r.proposta? esc(r.nota) : 'non lo conosco')+'</span></div>'+
+    '<div class="pills" style="flex-wrap:wrap;margin:6px 0 4px">'+
+      (r.proposta? '<button class="pill" data-a="alimsi" data-i="'+i+'">Sì, è «'+esc(r.proposta.n)+'»</button>' : '')+
+      (r.altri.length? '<button class="pill" data-a="alimalt" data-i="'+i+'">Scegli dalla lista</button>' : '')+
+      '<button class="pill" data-a="alimcrea" data-i="'+i+'">Crea l\'alimento</button>'+
+    '</div><span class="xs mut">Se lo lasci così resta una stima: il coach la converte.</span></div>';
   var v=r.voce;
   return '<button class="item" data-a="alimalt" data-i="'+i+'"><div class="t"><b>'+esc(v.n)+(v.q && v.q!==1? q1(v.q) : '')+'</b>'+
     '<span class="xs mut">'+esc([v.d, r.nota, ALIM_SRC[r.fonte]].filter(Boolean).join(" · "))+'</span></div>'+
@@ -330,7 +376,8 @@ function alimRigaHtml(r, i){
 function alimAggiornaLista(){
   var t=document.getElementById("alimTxt"), box=document.getElementById("alimRis"); if(!t || !box) return;
   ALIMF.righe=alimLeggi(t.value, ALIMF.mk);
-  ALIMF.righe.forEach(function(r,i){ var sc=ALIMF.scelte[r.nome]; if(sc!=null && r.altri[sc]){ var o=r.altri[sc];
+  ALIMF.righe.forEach(function(r,i){ if(!r.voce && r.proposta && (ALIMF.si||{})[r.nome]){ r.voce=r.proposta; r.nota=""; }
+    var sc=ALIMF.scelte[r.nome]; if(sc!=null && r.altri[sc]){ var o=r.altri[sc];
     r.voce = o.p100!=null ? voceDaCento(o, r.voce && r.voce.gr ? r.voce.gr : (o.porz||100)) : {n:o.n, d:o.d||"", p:o.p, c:o.c, g:o.g, q:(r.voce&&r.voce.q&&!r.voce.gr)? r.voce.q : 1};
     if(o.a) r.voce.a=o.a; r.fonte=o.src; r.nota=""; } });
   if(!ALIMF.righe.length){ box.innerHTML='<div class="xs mut" style="margin-top:8px">Esempio: «pollo 200 g, riso 80, un cucchiaio d\'olio, una mela». Senza quantità vale una porzione.</div>'; return; }
@@ -341,12 +388,14 @@ function alimAggiornaLista(){
 }
 /* il pasto a parole: scrivi, vedi cosa ho capito, aggiungi tutto con un tocco */
 function formScrivi(mk, testo, scelte){
-  ALIMF={mk:mk, righe:[], scelte:scelte||{}, q:null};
+  var si=(ALIMF && ALIMF.si)||{};
+  ALIMF={mk:mk, righe:[], scelte:scelte||{}, q:null, si:si};
   var m=meal(mk);
+  if(typeof AGG!=="undefined"){ AGG.mk=mk; AGG.tab="scrivi"; }
   /* le voci che usi di piu' in questo pasto: un tocco le aggiunge al testo */
   ALIMF.chips=cibStorico(mk).slice(0,8);
-  sheet('<div class="eyebrow">'+esc(cibDate())+' · scrivi cosa hai mangiato</div>'+
-    '<div class="pills" style="flex-wrap:wrap;margin:6px 0 10px">'+MEALS.map(function(x){ return '<button class="pill'+(x.k===mk?" on":"")+'" data-a="alimpasto" data-m="'+x.k+'">'+esc(x.n.replace("Spuntino ","Spunt. "))+'</button>'; }).join("")+'</div>'+
+  sheet((typeof aggTesta==="function"? aggTesta(mk, "scrivi") : '<div class="eyebrow">'+esc(cibDate())+' · scrivi cosa hai mangiato</div>'+
+    '<div class="pills" style="flex-wrap:wrap;margin:6px 0 10px">'+MEALS.map(function(x){ return '<button class="pill'+(x.k===mk?" on":"")+'" data-a="alimpasto" data-m="'+x.k+'">'+esc(x.n.replace("Spuntino ","Spunt. "))+'</button>'; }).join("")+'</div>')+
     '<textarea id="alimTxt" rows="3" placeholder="pollo 200 g, riso 80, un cucchiaio d\'olio">'+esc(testo||"")+'</textarea>'+
     (ALIMF.chips.length? '<div class="xs mut" style="margin:8px 0 4px">I tuoi soliti in '+esc(m.n.toLowerCase())+': tocca per aggiungerli</div><div class="pills" style="flex-wrap:wrap">'+
       ALIMF.chips.map(function(v,i){ return '<button class="pill" data-a="alimchip" data-i="'+i+'">'+esc(v.n+(v.gr? " "+v.gr+" g" : ""))+'</button>'; }).join("")+'</div>' : '')+
@@ -380,19 +429,23 @@ function alimAlternative(i){
 }
 /* quanto ne hai mangiato: un alimento della tabella, in grammi */
 function formQuanto(nome, grammi){
-  var x=alimLista().filter(function(y){ return y.n===nome; })[0]; if(!x) return;
+  var x=alimTrova(nome); if(!x) return;
   var g=grammi||x.porz||100; ALIMF.q={n:nome, g:g};
   var v=voceDaCento(x, g), opz=[[x.porz, x.porzTxt+" ("+x.porz+" g)"]];
   [50,100,150,200,250].forEach(function(n){ if(Math.abs(n-x.porz)>4) opz.push([n, n+" g"]); });
-  sheet('<div class="eyebrow glow">'+esc(meal(ALIMF.mk).n)+'</div><h2 style="margin:4px 0 2px;font-size:18px">'+esc(x.n)+'</h2>'+
+  var st=(typeof cibPrefHa==="function") && cibPrefHa(nome);
+  sheet('<div class="between"><div class="eyebrow glow">'+esc(meal(ALIMF.mk).n)+((typeof AGG!=="undefined" && AGG.scegli)? ' · parte del piatto' : '')+'</div>'+
+      '<button class="vx" style="padding:6px;font-size:18px;color:'+(st?"var(--amb)":"var(--mut)")+'" data-a="cibpref" data-n="'+esc(x.n)+'" aria-label="preferito" aria-pressed="'+!!st+'">'+(st?"★":"☆")+'</button></div>'+
+    '<h2 style="margin:4px 0 2px;font-size:18px">'+esc(x.n)+'</h2>'+
     '<div class="xs mut">per 100 g: '+macTxt({p:x.p100,c:x.c100,g:x.g100,a:x.a100||0})+' · valori medi</div>'+
     '<div class="eyebrow" style="margin:14px 0 6px">Quanto ne hai mangiato</div>'+
     '<div class="pills" style="flex-wrap:wrap">'+opz.map(function(o){ return '<button class="pill'+(Math.abs(o[0]-g)<0.5?" on":"")+'" data-a="alimg" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("")+'</div>'+
     '<label class="fld"><span class="eyebrow">Oppure i grammi esatti</span><input type="number" inputmode="decimal" id="alimgr" value="'+Math.round(g)+'"></label>'+
     '<div class="card" style="margin:12px 0 0;padding:10px 12px"><div class="between"><div class="sm" style="font-weight:700">'+Math.round(g)+' g</div>'+
       '<div class="sm" style="font-weight:700;color:var(--glow)">'+macTxt(v)+'</div></div></div>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="alimadd">Aggiungi a '+esc(meal(ALIMF.mk).n.toLowerCase())+'</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="pasto" data-m="'+ALIMF.mk+'" data-c="alim">Indietro</button>');
+    '<button class="btn pri" style="margin-top:12px" data-a="alimadd">'+((typeof AGG!=="undefined" && AGG.scegli)? 'Metti nel piatto' : 'Aggiungi a '+esc(meal(ALIMF.mk).n.toLowerCase()))+'</button>'+
+    (x.src==="mio"? '<button class="btn sm ghost" style="margin-top:8px" data-a="alimtogli" data-n="'+esc(x.n)+'">Togli dai miei alimenti</button>' : '')+
+    '<button class="btn ghost" style="margin-top:8px" data-a="aggtab" data-m="'+ALIMF.mk+'" data-t="'+((typeof AGG!=="undefined" && AGG.tab!=="scrivi")? AGG.tab : "cat")+'">Indietro</button>');
 }
 /* la tabella da sfogliare, dentro il pasto */
 function alimSfoglia(mk, cat){
@@ -416,6 +469,8 @@ document.addEventListener("click", function(ev){
     var add=vc.n+(vc.gr? " "+vc.gr+" g" : ""), cur=tc.value.replace(/[\s,]+$/,"");
     tc.value = cur? cur+", "+add : add; alimAggiornaLista(); return; }
   if(a==="alimalt"){ alimAlternative(+el.dataset.i); return; }
+  if(a==="alimsi"){ var rs=ALIMF.righe[+el.dataset.i]; if(rs){ ALIMF.si=ALIMF.si||{}; ALIMF.si[rs.nome]=1; alimAggiornaLista(); } return; }
+  if(a==="alimcrea"){ var rc=ALIMF.righe[+el.dataset.i], tt=document.getElementById("alimTxt"); formCreaAlimento(ALIMF.mk, rc? rc.nome : "", tt? tt.value : ""); return; }
   if(a==="alimsc"){ var t0=ALIMF.testo||"", mk0=ALIMF.mk, sc=Object.assign({}, ALIMF.scelte); sc[el.dataset.n]=+el.dataset.k;
     formScrivi(mk0, t0); ALIMF.scelte=sc; alimAggiornaLista(); return; }
   if(a==="alimback"){ var t1=ALIMF.testo||"", sc1=ALIMF.scelte; formScrivi(ALIMF.mk, t1); ALIMF.scelte=sc1; alimAggiornaLista(); return; }
@@ -424,8 +479,9 @@ document.addEventListener("click", function(ev){
   if(a==="alimadd"){
     var inp=document.getElementById("alimgr"), g=inp? numero(inp.value) : (ALIMF.q && ALIMF.q.g);
     if(!g || g<=0 || g>3000){ toast("Scrivi i grammi"); return; }
-    var x=alimLista().filter(function(y){ return y.n===ALIMF.q.n; })[0], mk=ALIMF.mk;
-    cibAddVoce(mk, voceDaCento(x, g)).then(function(){ render(); formPasto(mk, "alim"); toast(Math.round(g)+" g aggiunti"); });
+    var x=alimTrova(ALIMF.q.n), mk=ALIMF.mk;
+    if(typeof AGG!=="undefined" && AGG.scegli){ aggScelto(x, g); return; }
+    cibAddVoce(mk, voceDaCento(x, g)).then(function(){ render(); formAggiungi(mk, AGG.tab==="scrivi"? "cat" : AGG.tab); toast(Math.round(g)+" g aggiunti · "+x.n); });
     return;
   }
   if(a==="alimcat"){ ALIM_SFO=el.dataset.c; formPasto(el.dataset.m, "alim"); return; }
