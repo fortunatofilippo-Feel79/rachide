@@ -48,12 +48,27 @@ test('quello che non riconosce resta una stima, e la giornata esce dalla media',
   assert.equal(ctx.kpiValori().kcal.stato, 'na');
 });
 
-test('piatti con la «e» e nomi con il condimento', () => {
+test('piatti con la «e» e nomi con il condimento: i piatti pronti hanno il loro nome', () => {
   const ctx = carica();
-  assert.deepEqual(Array.from(ctx.alimLeggi('pasta e fagioli', 'pra'), x => !!x.voce), [true, true]);
+  const pf = ctx.alimLeggi('pasta e fagioli', 'pra');
+  assert.equal(pf.length, 1);
+  assert.equal(pf[0].voce.n, 'Pasta e fagioli');
   const s = ctx.alimLeggi('spaghetti al pomodoro 100 g', 'pra')[0];
-  assert.equal(s.voce.n, 'Pasta di semola (cruda)');
-  assert.match(s.nota, /ho riconosciuto solo «spaghetti»/);
+  assert.equal(s.voce.n, 'Pasta al pomodoro');
+  assert.equal(s.voce.gr, 100);
+  assert.deepEqual(Array.from(ctx.alimLeggi('pollo 200 g, patate', 'pra'), x => x.voce.n), ['Petto di pollo (crudo)', 'Patate']);
+});
+
+test('4.17 · riconosciuto solo in parte: lo propone, non lo sceglie', () => {
+  const ctx = carica();
+  const r = ctx.alimLeggi('pollo al curry 200 g', 'cen')[0];
+  assert.equal(r.voce, null, 'niente voce scelta da sola');
+  assert.equal(r.proposta.n, 'Petto di pollo (crudo)');
+  assert.match(r.nota, /forse «Petto di pollo \(crudo\)»/);
+  /* la riga mostra le tre strade */
+  const h = ctx.alimRigaHtml(r, 0);
+  assert.match(h, /Sì, è «Petto di pollo/);
+  assert.match(h, /Crea l'alimento/);
 });
 
 test('l\'alcol entra nelle calorie del giorno e sul foglio', async () => {

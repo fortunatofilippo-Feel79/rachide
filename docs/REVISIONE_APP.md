@@ -83,3 +83,18 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Letture.** «Ora della cena e bruciore» usa il bruciore della notte dopo; nuova lettura «Cena grande e bruciore».
 - Fonti: [ACG 2022](https://pubmed.ncbi.nlm.nih.gov/34807007/) (niente pasti 2-3 ore prima di coricarsi; testiera rialzata per i sintomi notturni, raccomandazione condizionale); [Schuitenmaker et al. 2022](https://doi.org/10.14309/ajg.0000000000001588) (fianco sinistro: meno acido nell'esofago, 57 pazienti, studio osservazionale; un autore ha legami con l'azienda del dispositivo); [Montreal 2006](https://pubmed.ncbi.nlm.nih.gov/16928254/) (sintomi lievi 2 giorni a settimana).
 - **Test.** tests/bruciore.test.js.
+
+## 8. Aggiungere un pasto, organizzato · 4.17.0 (approvata il 04/12/2026)
+- **Il problema.** Due cataloghi paralleli (porzioni del coach e tabella a grammi), la riga scritta che sceglieva sempre la voce più vicina («spaghetti al pomodoro» diventava «pasta di semola», «pollo al curry» diventava «petto di pollo»), niente piatti italiani composti, nessun modo di creare un alimento.
+- **Un foglio «Aggiungi» con quattro schede**, aperto dalla scheda Cibo e da ogni pasto:
+  | Scheda | Cosa c'è |
+  | --- | --- |
+  | Frequenti | Come l'ultima volta · i tuoi piatti (le stesse voci nello stesso pasto almeno 2 volte in 90 giorni, si riconoscono da soli) · ricette · preferiti ★ · usati spesso · prodotti letti col codice |
+  | Componi | Proteina, carboidrato, verdura, condimento, frutta o altro. Prima i tuoi soliti, poi le scelte comuni, «Altro…» apre il catalogo. Grammi con − e +, totale del piatto, un tocco per aggiungere tutto |
+  | Catalogo | Categorie della tabella più «I miei» e «Del coach», preferiti e più usati in testa, ricerca su tutto |
+  | Scrivi | La riga a parole, come prima |
+- **La riga non indovina più.** Quello che riconosce solo in parte lo propone («forse Petto di pollo: ho riconosciuto solo pollo») con tre strade: «Sì, è quello», «Scegli dalla lista», «Crea l'alimento». Se non scegli resta una stima, come prima.
+- **Crea alimento.** Nome, categoria, valori per 100 g (dall'etichetta) o a porzione (un piatto di casa), grammi della porzione. Vanno sul foglio (gruppo `alimenti` di App_Config) con i preferiti. Da lì la riga scritta li riconosce.
+- **29 piatti pronti** nella tabella, a peso da cotto con il condimento: pasta al pomodoro, al ragù, carbonara, pesto, amatriciana, aglio e olio, al tonno, pasta e fagioli, gnocchi, risotto, minestrone, zuppa di legumi, cous cous, pizza farcita, focaccia, panini, toast, piadina, tramezzino, hamburger, kebab, insalatona, poke, arrosto di pollo, polpette, spezzatino, pesce al forno, frittura, parmigiana. Sono medie indicative: per un prodotto confezionato vale il codice a barre.
+- **Benchmark.** MacroFactor costruisce l'inserimento veloce su preferiti con la porzione salvata, storico e ricette ([Favorite Foods, 2025](https://macrofactor.com/favorite-foods/); [nuovo logger](https://macrofactor.com/new-food-logger/)). Le sue misure di velocità sono test dell'azienda stessa.
+- **Test.** tests/aggiungi.test.js e tests/alimenti.test.js.

@@ -467,7 +467,8 @@ function cardCibo(){
   });
   h+='</div>';
   var mkOra=cibPastoOra(g);
-  h+='<button class="btn pri sm" style="width:100%;margin-top:10px" data-a="alimscrivi" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>';
+  h+='<div class="grid2" style="margin-top:10px"><button class="btn pri sm" data-a="aggapri" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>'+
+    '<button class="btn sm" data-a="alimscrivi" data-m="'+mkOra+'">Scrivi</button></div>';
 
   var hint=cibHint(r,g);
   h+='<div class="sm" style="margin-top:12px;font-weight:700;color:'+
@@ -492,9 +493,9 @@ function cardCibo(){
 }
 
 function formPasto(mk, cat){
+  /* una categoria chiesta (vecchi pulsanti «Tabella a grammi» e «Porzioni del coach»): va nel catalogo */
+  if(cat && typeof formAggiungi==="function"){ formAggiungi(mk, "cat", cat==="alim"? null : (ALIM[cat]? cat : "coach")); return; }
   var m=meal(mk), g=cibDay(), it=g[mk]||[], t=cibSomma(it);
-  var apriCoach=!!cat && cat!=="alim";
-  cat=cat||(mk==="col"?"col":(mk==="pra"||mk==="cen")?"pia":"prot");
 
   var h='<div class="between"><div><div class="eyebrow">'+esc(cibDate())+'</div>'+
     '<h2 style="margin:3px 0 0;font-size:18px">'+esc(m.n)+'</h2></div>'+
@@ -534,54 +535,13 @@ function formPasto(mk, cat){
       (mk!=="ex"? '<button class="btn sm ghost" style="margin-top:8px" data-a="cibsalta" data-m="'+mk+'">'+(sal? 'Togli «saltato»' : (m.fac? 'Oggi non lo faccio' : 'L\'ho saltato'))+'</button>' : '')+'</div>';
   }
 
-  /* 2 · i modi per aggiungere, dal piu' veloce */
+  /* 2 · aggiungere: un foglio solo, organizzato (30-aggiungi.js), e le due scorciatoie */
   var ul=cibUltimo(mk);
+  h+='<button class="btn pri" style="margin-bottom:8px" data-a="aggapri" data-m="'+mk+'">＋ Aggiungi: frequenti, componi, catalogo</button>';
   if(ul) h+='<button class="btn" style="margin-bottom:8px;text-align:left" data-a="cibrip" data-m="'+mk+'"><b>Come '+(ul.n===1?'ieri':cibDayLabel(CIB_DAY+ul.n))+'</b> <span class="xs mut">'+
       esc(ul.voci.map(function(v){ return v.n; }).join(", ").slice(0,60))+' · '+macTxt(cibSomma(ul.voci))+'</span></button>';
-  h+='<button class="btn pri" style="margin-bottom:8px" data-a="alimscrivi" data-m="'+mk+'">Scrivi cosa hai mangiato</button>';
-  h+='<div class="grid2"><button class="btn" data-a="scan" data-m="'+mk+'">'+
-     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Codice a barre</button>'+
-     '<button class="btn" data-a="pasto" data-m="'+mk+'" data-c="alim">Tabella a grammi</button></div><div style="height:14px"></div>';
-
-  /* 3 · un tocco: le tue ricette, poi le voci che usi di piu' in questo pasto */
-  var ric=cibRic().filter(function(r){ return r.m===mk; }).sort(function(a,b){ return (b.mia||0)-(a.mia||0); });
-  if(ric.length){
-    h+='<div class="eyebrow" style="margin-bottom:6px">Ricette</div><div class="card" style="padding:2px 12px;margin-bottom:14px">';
-    ric.forEach(function(r){
-      var tt=r.voci? cibSomma(r.voci) : null;
-      h+='<div class="between"><button class="item" style="flex:1" data-a="cibric" data-m="'+mk+'" data-n="'+esc(r.n)+'">'+
-         '<div class="t"><b>'+esc(r.n)+(r.mia?' <span class="xs mut">· tua</span>':'')+'</b><span class="xs mut">'+esc((r.voci? r.voci.map(function(x){ return x.n; }) : r.v.map(function(x){ return x[0]; })).join(", "))+'</span></div>'+
-         '<div class="xs" style="font-weight:700;color:var(--glow);white-space:nowrap">'+(tt? macTxt(tt) : '+')+'</div></button>'+
-         (r.mia? '<button class="vx" style="padding:8px" data-a="ricvia" data-m="'+mk+'" data-n="'+esc(r.n)+'" aria-label="togli la ricetta">✕</button>' : '')+'</div>';
-    });
-    h+='</div>';
-  }
-  _CIBR=cibStorico(mk).filter(function(v){ return v.same>0 || v.cnt>=2; }).slice(0,6);
-  if(_CIBR.length){
-    h+='<div class="eyebrow" style="margin-bottom:6px">Usati di recente in questo pasto</div><div class="card" style="padding:2px 12px;margin-bottom:14px">'+
-       _CIBR.map(function(v,i){ return cibVoceBtn(v, mk, i, "r"); }).join("")+'</div>';
-  }
-  h+=prodottiCard(mk);
-
-  /* 4 · le fonti complete: tabella a grammi o porzioni del coach */
-  if(cat==="alim"){
-    ALIMF.mk=mk;
-    h+='<div class="between" style="margin-bottom:6px"><div class="eyebrow">Tabella degli alimenti · a grammi</div>'+
-       '<button class="lnk xs" data-a="pasto" data-m="'+mk+'">chiudi</button></div>'+alimSfoglia(mk, ALIM_SFO)+
-       '<div class="xs mut" style="margin-top:8px">Valori medi per 100 g dalle tabelle di composizione (CREA, USDA). Per i prodotti confezionati usa il codice a barre: è più preciso.</div>';
-  } else {
-    h+='<details class="altro"'+(apriCoach?' open':'')+'><summary>Porzioni del coach</summary><div class="ctabs" style="margin-top:8px">';
-    CIB_CAT.forEach(function(c){
-      h+='<button class="pill'+(c[0]===cat?" on":"")+'" data-a="pasto" data-m="'+mk+'" data-c="'+c[0]+'">'+c[1]+'</button>';
-    });
-    h+='</div><div class="card" style="padding:2px 12px">';
-    cibCat().filter(function(x){ return x.cat===cat; }).forEach(function(x){
-      h+='<button class="item" data-a="cibadd" data-m="'+mk+'" data-n="'+esc(x.n)+'">'+
-         '<div class="t"><b>'+esc(x.n)+'</b><span class="xs mut">'+esc(x.d||"")+'</span></div>'+
-         '<div class="xs" style="font-weight:700;color:var(--glow);white-space:nowrap">'+macTxt(x)+'</div></button>';
-    });
-    h+='</div></details>';
-  }
+  h+='<div class="grid2"><button class="btn" data-a="alimscrivi" data-m="'+mk+'">Scrivi</button><button class="btn" data-a="scan" data-m="'+mk+'">'+
+     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Codice a barre</button></div>';
   h+='<button class="btn ghost" style="margin-top:14px" data-a="x">Chiudi</button>';
   sheet(h);
 }

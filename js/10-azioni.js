@@ -132,7 +132,8 @@ document.addEventListener("click", function(ev){
   if(a==="pasto"){ formPasto(el.dataset.m, el.dataset.c); return; }
   if(a==="cibsalta"){ cibSalta(el.dataset.m).then(function(){ closeSheet(); render(); }); return; }
   if(a==="cibday"){ CIB_DAY=+el.dataset.v||0; render(); formPasto(el.dataset.m, el.dataset.c); return; }
-  if(a==="cibadd"){ cibAdd(el.dataset.m, el.dataset.n).then(function(){ render(); formPasto(el.dataset.m, el.dataset.c); }); return; }
+  if(a==="cibadd"){ if(typeof AGG!=="undefined" && AGG.scegli){ var cx=cibFind(el.dataset.n); if(cx) aggScelto(cx); return; }
+    cibAdd(el.dataset.m, el.dataset.n).then(function(){ render(); formPasto(el.dataset.m); toast(el.dataset.n+" aggiunto"); }); return; }
   if(a==="cibric"){ cibAddRic(el.dataset.m, el.dataset.n).then(function(){ render(); formPasto(el.dataset.m); }); return; }
   if(a==="cibq"){ cibQ(el.dataset.m, +el.dataset.i, +el.dataset.d).then(function(){ render(); formPasto(el.dataset.m); }); return; }
   if(a==="cibdel"){ cibDel(el.dataset.m, +el.dataset.i).then(function(){ render(); formPasto(el.dataset.m); }); return; }

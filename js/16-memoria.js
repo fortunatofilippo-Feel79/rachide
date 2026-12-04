@@ -22,7 +22,8 @@ var CFG_GRUPPI={
   prodotti:  function(){ return S.prodotti||{}; },
   settimane: function(){ return {piano:S.pianoSett||{}, dispo:S.dispo||{}, tempo:S.tempo||{}}; },
   proposte:  function(){ return S.proposte||{}; },
-  ricette:   function(){ return S.ricette||[]; }
+  ricette:   function(){ return S.ricette||[]; },
+  alimenti:  function(){ return {miei:S.alimMiei||[], pref:S.cibPref||[]}; }
 };
 var CFG_ALIAS={picco:"impostazioni", profilo:"impostazioni", orari:"impostazioni", suoni:"impostazioni",
   freeze:"impostazioni", cibo:"impostazioni", passo1:"impostazioni", target:"impostazioni", proposta:"impostazioni"};
@@ -39,6 +40,7 @@ function cfgApplica(g, v){
   else if(g==="settimane" && v && typeof v==="object"){ S.pianoSett=v.piano||{}; S.dispo=v.dispo||{}; S.tempo=v.tempo||{}; }
   else if(g==="proposte" && v && typeof v==="object") S.proposte=v;
   else if(g==="ricette" && Array.isArray(v)) S.ricette=v;
+  else if(g==="alimenti" && v && typeof v==="object"){ S.alimMiei=Array.isArray(v.miei)? v.miei : []; S.cibPref=Array.isArray(v.pref)? v.pref : []; }
   else if(g==="prodotti" && v && typeof v==="object") S.prodotti=Object.assign({}, S.prodotti||{}, v);   /* unione: un prodotto letto non si perde */
 }
 /* righe per App_Config: una per gruppo, spezzata se supera la cella di Sheets (50.000 caratteri) */
