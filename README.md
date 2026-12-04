@@ -19,6 +19,7 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Un posto per ogni cosa**: si compila solo dall'agenda di Oggi; la domenica è un modulo solo (chiusura con passi e ipopnea). Tre livelli di lettura: stato di oggi (la seduta), benessere della settimana (una riga in Oggi, il dettaglio in Corpo), KPI e diagnosi (per il coach).
 - **Benessere**: un indice da 0 a 100 su sei aree (recupero, testa, corpo, movimento, nutrizione, digestione e respiro), al massimo tre cose da fare nella settimana e le letture incrociate dei tuoi dati (per esempio notti corte e HRV, stress e reflusso).
 - **Salute**: HRV e FC a riposo con fascia personale, HybridCharge di Zepp (letto insieme a HRV, FC e sonno, non come segnale in più), sonno, stress, reflusso, dolore 0-10 in qualsiasi zona (mattino, seduta, singolo esercizio), misure, mobilità, simmetria. I numeri del mattino si scrivono a mano da Zepp.
+- **Briefing sul foglio**: il riassunto per il coach (KPI, stato, progressioni, revisione delle sedute, diagnosi, benessere) va da solo nella scheda `App_Coach` del foglio quando cambia, così il coach lo legge senza copia e incolla (script del foglio 3.3).
 - **Cruscotto KPI** con definizione, bersaglio, fonte e andamento a 12 settimane di ogni indicatore; serie per gruppo sul corpo; forza stimata; HRV, costanza e dolore nel tempo; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
 
 Tutte le definizioni (KPI, schede del foglio, regole del motore, operazioni di patch) sono in [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md), generato dal codice.
@@ -95,7 +96,7 @@ Per pubblicare una modifica: cambia il codice, aumenta `VERSIONE_APP` in `js/01-
 
 ## Memoria e telefono nuovo
 
-L'app ha una memoria sua: il tuo foglio Google, con lo script v3 ([`apps-script/LEGGIMI.md`](apps-script/LEGGIMI.md)). Ci finisce tutto: storico delle serie (con il RIR di ogni serie), sedute, benessere, pasti e prodotti letti col codice a barre, misure, mobilità, simmetria, modifiche al piano, piano della settimana con luoghi, tempi e sedute adattate, chiusure, impostazioni. Il telefono tiene una copia locale per funzionare anche senza rete e invia le modifiche appena può.
+L'app ha una memoria sua: il tuo foglio Google, con lo script v3 ([`apps-script/LEGGIMI.md`](apps-script/LEGGIMI.md)). Ci finisce tutto: storico delle serie (con il RIR di ogni serie), sedute, benessere, pasti e prodotti letti col codice a barre, misure, mobilità, simmetria, modifiche al piano, piano della settimana con luoghi, tempi e sedute adattate, chiusure, impostazioni, e l'ultimo briefing per il coach (`App_Coach`). Il telefono tiene una copia locale per funzionare anche senza rete e invia le modifiche appena può.
 
 **Telefono nuovo, con il vecchio in mano**
 1. Sul vecchio: Coach → Collegamento al foglio → *Telefono nuovo: copia il codice di collegamento*. Mettilo dove tieni le password.

@@ -1,4 +1,4 @@
-# Istruzioni per il progetto del coach · dalla 4.19
+# Istruzioni per il progetto del coach · dalla 4.19 (aggiornate alla 4.20)
 
 Procedura completa della revisione delle sedute. Il coach la legge dal `main` su GitHub (https://raw.githubusercontent.com/fortunatofilippo-Feel79/rachide/main/docs/ISTRUZIONI_COACH.md), insieme a `DATI_E_KPI.md` per le definizioni e gli esempi delle operazioni: dopo ogni merge è già aggiornata.
 
@@ -7,6 +7,8 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 ## Revisione delle sedute
 
 **Come lavoriamo.** Prima di ogni seduta l'app propone i cambi con regole scritte e io li approvo. Tu, una volta a settimana (con la chiusura della domenica o quando te lo chiedo), rivedi tutto e mi mandi una patch: cambi esercizi, serie, range, sedute, riscaldamenti, regole, camminate e corse.
+
+**Dove leggere il briefing.** Nella scheda `App_Coach` del foglio (dalla 4.20, script 3.3): una riga per riga di testo, in ordine di `n`, raggruppate per `sezione`. La colonna `agg` dice quando l'app l'ha generato: se è di più di 2 giorni fa, dimmelo e chiedimi di aprire l'app e inviare, invece di usarlo come attuale. Se la scheda non c'è, usa il briefing che incollo in chat.
 
 **Cosa leggere nel briefing**, sezione «Analisi per la revisione delle sedute»:
 - lo stato di ogni esercizio: in salita, fermo, in stallo, in calo, al limite dei dischi, con sedute, settimane e variazione della forza stimata in 4 settimane;

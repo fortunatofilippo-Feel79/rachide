@@ -171,3 +171,43 @@ test('codice di collegamento: dal vecchio telefono al nuovo, con la frase segret
   const C = carica(); C.S.sync = null;
   assert.equal(C.codiceCollegamento(), '');
 });
+
+test('App_Coach: il briefing va sul foglio riga per riga, e solo quando cambia', async () => {
+  const foglio = foglioFinto('segreto-di-prova-123');
+  const A = telefono(foglio);
+  await A._pullNow(false);
+  A.S.ben = [{ date: giorno(A, -1), w: 40, hrv: 55 }];
+  await A._pushNow(false);
+  const sh = foglio.__fogli.App_Coach;
+  assert.ok(sh && sh.d.length > 10, 'scheda App_Coach scritta');
+  const head = sh.d[0];
+  ['n', 'sezione', 'testo', 'agg'].forEach(k => assert.ok(head.includes(k), 'colonna ' + k));
+  const testi = sh.d.slice(1).map(r => r[head.indexOf('testo')]);
+  const atteso = A.briefing().split('\n').filter(r => r.trim());
+  assert.deepEqual(testi, atteso, 'stesse righe del briefing copiato, senza le vuote');
+  assert.equal(sh.d[1][head.indexOf('sezione')], 'BRIEFING ALLENAMENTO');
+  assert.ok(sh.d[1][head.indexOf('agg')].includes('app ' + A.VERSIONE_APP));
+  // niente di cambiato: il briefing non riparte
+  assert.equal(A.payloadV3(false).coach, undefined);
+  await A._pushNow(false);
+  assert.equal(foglio.__ultimo.coach, undefined);
+  assert.equal(foglio.__ultimo._coach, undefined, 'la chiave interna non parte');
+  // Invia tutto lo riscrive sempre
+  assert.ok(A.payloadV3(true).coach.length > 10);
+  // cambia un dato che il briefing mostra: riparte, e la scheda resta una sola copia
+  A.S.mis = [{ w: 40, date: giorno(A, 0), peso: 70, torace: 96, vita: 80 }];
+  const p = A.payloadV3(false);
+  assert.ok(p.coach && p.coach.length, 'briefing cambiato');
+  await A._pushNow(false);
+  assert.equal(foglio.__fogli.App_Coach.d.length, p.coach.length + 1, 'riscritta per intero');
+});
+
+test('App_Coach: con lo script 3.2 il briefing resta da inviare', async () => {
+  const foglio = foglioFinto('segreto-di-prova-123');
+  delete foglio.SCHEDE.coach;                                 // script senza la scheda App_Coach
+  const A = telefono(foglio);
+  await A._pullNow(false);
+  await A._pushNow(false);
+  assert.equal(foglio.__fogli.App_Coach, undefined);
+  assert.ok(A.payloadV3(false).coach, 'riprova al prossimo invio');
+});

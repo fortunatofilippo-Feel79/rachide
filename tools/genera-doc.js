@@ -76,10 +76,12 @@ const COLONNE = {
     stato: 'ok, attenzione, fuori, dati insufficienti', agg: 'data'
   },
   cfg: { k: 'gruppo (e #parte se spezzato)', gruppo: 'patches, impostazioni, chiusure, coach, prodotti, settimane (piano e disponibilità), proposte, ricette, alimenti, revisione (risposte alle proposte della seduta preparata e camminate fatte, 4.19)', parte: 'numero del pezzo', parti: 'pezzi totali',
-    ts: 'orologio della modifica (ms): vince il più recente', v: 'contenuto JSON (o un suo pezzo)' }
+    ts: 'orologio della modifica (ms): vince il più recente', v: 'contenuto JSON (o un suo pezzo)' },
+  coach: { n: 'numero della riga del briefing (1, 2, 3…): l\'ordine di lettura', sezione: 'titolo del blocco a cui appartiene la riga (la prima riga dopo una riga vuota)',
+    testo: 'la riga del briefing, uguale a quella copiata con «Copia il briefing per il coach»', agg: 'quando l\'app ha generato il briefing (data, ora) e con quale versione' }
 };
 const SCHEDE = { log: 'App_Log', sess: 'App_Sessioni', mis: 'App_Misure', ben: 'App_Benessere', sim: 'App_Simmetria', mob: 'App_Mobilita',
-  piano: 'App_Piano', stato: 'App_Stato', kpi: 'App_KPI', cfg: 'App_Config' };
+  piano: 'App_Piano', stato: 'App_Stato', kpi: 'App_KPI', cfg: 'App_Config', coach: 'App_Coach' };
 
 /* le colonne reali, dal codice: un campione di stato con ogni tipo di riga */
 function colonneReali() {
@@ -95,6 +97,7 @@ function colonneReali() {
   Object.keys(SCHEDE).forEach(c => {
     if (c === 'kpi') out[c] = Object.keys(ctx.kpiRows()[0]);
     else if (c === 'cfg') out[c] = Object.keys(ctx.cfgRighe(false)[0]);
+    else if (c === 'coach') out[c] = Object.keys(ctx.coachRows()[0]);
     else out[c] = Object.keys((p[c] || [])[0] || {});
   });
   return out;
@@ -177,6 +180,7 @@ function genera() {
     ['Libreria degli esercizi', 'Esercizi mostra ' + ctx.libTutti().length + ' esercizi con la scheda, ' + Object.keys(ctx.LIB).length + ' dei quali aggiunti nella 4.18 (js/31-libreria.js) solo con l\'attrezzatura di casa: manubri, bande, torre per trazioni e dip, corpo libero. Si filtrano per attrezzo, schema di movimento, muscolo e seduta. Gli esercizi nuovi non hanno figura: la scheda è il testo, con i muscoli e le zone da non sentire. Gli avvisi (bruciore con l\'addome compresso, lombare, spalla sinistra, stabilità della torre) compaiono in cima. Fuori casa un esercizio della libreria che vuole manubri o torre passa a uno con lo stesso schema.'],
     ['Modifica seduta', 'Dalla libreria (o da Aggiungi a una seduta, nella scheda): sposti su e giù, cambi serie e range, sostituisci con un esercizio della libreria (di fabbrica con lo stesso schema), togli, aggiungi, crei una seduta nuova, togli o rimetti una seduta. Ogni tocco è una patch come quelle del coach (`app: true`): va nello storico, si annulla, va sul foglio in App_Config e il briefing la riporta tra le «Modifiche fatte in app».'],
     ['Revisione delle sedute', 'Dalla 4.19 (js/32-revisione.js). Prima di ogni seduta la card «Seduta preparata» in Oggi propone i cambi, uno per uno con il perché: Sì o No (un No non torna per 14 giorni), «Accetta tutte». Quello che accetti diventa una patch dell\'app e si annulla da Coach. Le regole: un esercizio **in stallo** (' + ctx.REG_DEF.stallo + ' sedute allo stesso carico senza chiudere il range) o a **fine blocco** (' + ctx.REG_DEF.bloccoMax + ' settimane senza salita) passa a uno dello stesso schema, gruppo e muscolo, con lo stesso attrezzo; se in casa non c\'è (un multiarticolare coi manubri), cambia il range di ripetizioni. Un **gruppo** sotto il suo range di serie dure nelle ultime 2 settimane prende una serie (o un esercizio, se non ce n\'è uno), sopra ne perde una, prima sugli isolamenti. Le **coppie** (spinta e tirata orizzontale e verticale, davanti e dietro della coscia, spalla davanti e dietro) oltre ' + String(ctx.REG_DEF.coppie).replace('.', ',') + ' volte: una serie in più al lato indietro. Al massimo ' + ctx.REG_DEF.maxCambi + ' esercizi cambiati e ' + ctx.REG_DEF.maxSerie + ' serie aggiunte per seduta. **Meno tempo** (20, 30 o 45 minuti): la stessa seduta accorciata, prima scendendo a 2 serie, poi togliendo l\'esercizio che vale meno per la settimana, con il primo che resta sempre e la tirata che resta se c\'è la spinta. Il coach cambia le regole con `regole`, i riscaldamenti con `riscaldamento` e mette camminate e corse con `attivita`; il briefing riporta stato di ogni esercizio, serie per gruppo, coppie e proposte aperte con la patch pronta. Le decisioni e le attività fatte vanno sul foglio (gruppo `revisione` di App_Config).'],
+    ['Briefing sul foglio', 'Dalla 4.20, con lo script del foglio 3.3: a ogni invio l\'app scrive il briefing per il coach nella scheda App_Coach, una riga per riga di testo con la sua sezione, ma solo se il testo è cambiato dall\'ultima volta (impronta del testo; «Invia tutto» lo riscrive sempre). La scheda si riscrive per intero: c\'è sempre e solo l\'ultimo briefing. Il coach lo legge dal foglio; copiarlo in chat resta possibile. Con lo script 3.2 il briefing non arriva al foglio e l\'app riprova a ogni invio.'],
     ['Peso e calorie', 'Pendenza su regressione delle pesate (esclusi i rientri da trasferta). Finché non ci sono abbastanza giornate di cibo complete per il fabbisogno dai dati: ricalibrazione di ±150 kcal solo dopo due letture consecutive fuori corridoio, al massimo ogni 14 giorni, e sempre con conferma.']
   ].forEach(r => { L.push('- **' + r[0] + '.** ' + r[1]); });
   L.push('');

@@ -176,7 +176,7 @@ document.addEventListener("click", function(ev){
   if(a==="minigo"){ startSession(el.dataset.d, true); closeSheet(); return; }
   if(a==="sim"){ formSim(); return; }
   if(a==="savesim"){ saveSim(); return; }
-  if(a==="brief"){ copy(briefing(),"Briefing copiato. Incollalo in chat."); return; }
+  if(a==="brief"){ copy(briefing(),"Briefing copiato. Col foglio collegato il coach lo legge anche da App_Coach."); return; }
   if(a==="tsv"){ copy(tsv(),"Righe copiate. Incolla in Log_Esercizi."); return; }
   if(a==="dlj"){
     download("rachide-"+today().replace(/\//g,"-")+".json", JSON.stringify(S), "application/json");
@@ -806,8 +806,10 @@ async function _pushNow(loud){
   try{
     /* script v3: solo le righe cambiate (o tutto, se lo chiedi), piu' impostazioni e KPI */
     var v3=(S.syncVer||1)>=3, pl=v3? payloadV3(!!loud) : SYNC.payloadAll();
-    var invio=Object.assign({}, pl); delete invio._impronte;
+    var invio=Object.assign({}, pl); delete invio._impronte; delete invio._coach;
     var r=await SYNC.push(invio);
+    /* App_Coach: il briefing conta come inviato solo se lo script (3.3+) l'ha scritto */
+    if(v3 && !(r && r.added && ("coach" in r.added))) delete pl._coach;
     if(v3) dopoInvioV3(pl);
     /* confermato dal foglio: tolgo il segno solo alle giornate non cambiate nel frattempo */
     Object.keys(snap).forEach(function(k){ if(S.dirtyBen && S.dirtyBen[k]===snap[k]) delete S.dirtyBen[k]; });

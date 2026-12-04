@@ -147,7 +147,7 @@ test('aperto dal browser senza niente: pagina di stato, senza dati e senza la fr
   const ctx = finto('segreto-di-prova-123');
   const r = get(ctx, {});
   assert.equal(r.m, 'text');
-  assert.match(r.s, /script del foglio v3\.2/);
+  assert.match(r.s, /script del foglio v3\.3/);
   assert.match(r.s, /Frase segreta: impostata \(20 caratteri\)/);
   assert.ok(!r.s.includes('segreto-di-prova-123'), 'la frase non si vede');
   assert.match(r.s, /App_Config: non ancora creata/);
@@ -173,4 +173,16 @@ test('installa: tiene la frase che c\'e\' gia\', anche quella dello script vecch
   const tc = c.installa();
   assert.equal(c.__props.SEGRETO.length, 32);
   assert.match(tc, /FRASE SEGRETA NUOVA: [a-z0-9]{32}/);
+});
+
+test('App_Coach (3.3): il briefing si riscrive per intero anche in modo delta', () => {
+  const ctx = finto('segreto-di-prova-123'), s = 'segreto-di-prova-123';
+  const righe = n => Array.from({ length: n }, (_, i) => ({ n: i + 1, sezione: 'S', testo: 'riga ' + (i + 1), agg: '04/12/2026 10:00 · app 4.20.0' }));
+  let r = post(ctx, { secret: s, modo: 'delta', coach: righe(5) });
+  assert.equal(r.added.coach, 5);
+  r = post(ctx, { secret: s, modo: 'delta', coach: righe(3) });
+  assert.equal(ctx.__fogli.App_Coach.d.length, 4, 'resta solo l\'ultimo briefing');
+  assert.ok('coach' in r.added, 'l\'app capisce che lo script l\'ha scritto');
+  assert.match(ctx.VERSIONE_TESTO, /^3\.3/);
+  assert.match(get(ctx, {}).s, /App_Coach/);
 });

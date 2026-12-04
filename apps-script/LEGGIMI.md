@@ -11,6 +11,7 @@ Cosa cambia rispetto alla v2:
 | Cosa parte a ogni salvataggio | tutto l'archivio | solo le righe cambiate |
 | Frase segreta | nell'indirizzo (`?k=`) | nel corpo della richiesta |
 | KPI con definizione e fonte | no | scheda `App_KPI` |
+| Briefing per il coach | solo da copiare | scheda `App_Coach` (dalla 3.3) |
 
 L'app funziona con entrambe: finché non installi la v3 resta tutto come oggi.
 
@@ -23,10 +24,23 @@ L'app funziona con entrambe: finché non installi la v3 resta tutto come oggi.
    - «la stessa di prima»: nell'app non devi cambiare niente;
    - «FRASE SEGRETA NUOVA: …»: copiala, ti serve al punto 7.
 5. **Ridistribuisci con una versione nuova.** **Esegui il deployment** (in alto a destra; in inglese *Deploy*) → **Gestisci deployment** → scegli il deployment attivo → **Modifica** (matita) → Versione: **Nuova versione** → **Esegui il deployment**. Esegui come: *Me*; Chi ha accesso: *Chiunque*. L'indirizzo `/exec` resta lo stesso. (Non usare «Nuovo deployment»: creerebbe un indirizzo diverso da quello che conosce l'app.)
-6. **Controllo.** Apri l'indirizzo `/exec` nel browser: deve comparire «Rachide · script del foglio v3.2 · attivo» con la frase *impostata*. Se vedi altro, il deployment non è aggiornato: rifai il punto 5.
+6. **Controllo.** Apri l'indirizzo `/exec` nel browser: deve comparire «Rachide · script del foglio v3.3 (04/12/2026) · attivo» con la frase *impostata*. Se vedi altro, il deployment non è aggiornato: rifai il punto 5.
 7. **Nell'app.** Coach → Collegamento al foglio. Se al punto 4 c'era una frase nuova: Modifica → incollala nel secondo campo → Salva e prova. Poi **Invia tutto**: nel foglio nascono `App_Config` e `App_KPI`, e da qui in poi l'app invia solo le modifiche.
 
 Nella scheda Coach deve comparire: *Script v3: storico, piano e impostazioni sul foglio*.
+
+## Aggiornare alla 3.3 (5 minuti, da computer)
+
+La 3.3 aggiunge la scheda `App_Coach`: il briefing per il coach, una riga per riga di testo. L'app la riscrive a ogni invio solo se il briefing è cambiato, così il coach lo legge dal foglio senza che tu lo incolli. Il resto non cambia. Vale anche se parti dalla 3.1: la 3.3 contiene la 3.2.
+
+1. Nel foglio: Estensioni → Apps Script.
+2. Sostituisci tutto il codice con [la versione da copiare](https://raw.githubusercontent.com/fortunatofilippo-Feel79/rachide/main/apps-script/Rachide.gs) e salva.
+3. Esegui `installa`.
+4. Gestisci deployment → Modifica → *Nuova versione* → Esegui il deployment.
+5. Apri l'indirizzo `/exec`: deve comparire «v3.3 (04/12/2026) · attivo» e la riga `App_Coach`.
+6. Nell'app: Coach → **Invia tutto**. Nel foglio nasce `App_Coach`.
+
+Con lo script 3.2 l'app funziona come prima: il briefing semplicemente non arriva al foglio, e riprova a ogni invio finché lo script non lo scrive.
 
 ## Aggiornare dalla 3.1 alla 3.2 (5 minuti, da computer)
 
@@ -72,9 +86,10 @@ La memoria del browser è legata all'indirizzo: anche spostando l'app (per esemp
 | `App_Benessere` | giorno (mattino, sera, cibo) | `date` |
 | `App_Simmetria` | risposta al check simmetria | `date` + `ex` + `q` |
 | `App_Mobilita` | rilevazione dei test di mobilità | `date` |
-| `App_Config` | gruppo di impostazioni (`patches`, `impostazioni`, `chiusure`, `coach`) | `k` |
+| `App_Config` | gruppo di impostazioni (`patches`, `impostazioni`, `chiusure`, `coach`, …) | `k` |
 | `App_Piano` | esercizio del piano in vigore | `id` |
 | `App_Stato` | settimana (KPI, diagnosi, chiusura) | `w` |
 | `App_KPI` | indicatore, con definizione, bersaglio e fonte | `k` |
+| `App_Coach` | riga del briefing per il coach (`n`, `sezione`, `testo`, `agg`) | `n` |
 
 Il significato di ogni colonna e di ogni KPI è in [`docs/DATI_E_KPI.md`](../docs/DATI_E_KPI.md).
