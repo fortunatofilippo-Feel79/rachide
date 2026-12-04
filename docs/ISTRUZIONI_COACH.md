@@ -1,6 +1,6 @@
 # Istruzioni per il progetto del coach · dalla 4.19
 
-Il coach lo legge nella scheda «Istruzioni coach» del Claude Doc «Rachide · Documenti vivi» (le definizioni sono nella scheda «Dati e KPI», copia di `DATI_E_KPI.md`). Quando cambia questo file, Claude riscrive anche la scheda.
+Procedura completa della revisione delle sedute. Il coach la legge dal `main` su GitHub (https://raw.githubusercontent.com/fortunatofilippo-Feel79/rachide/main/docs/ISTRUZIONI_COACH.md), insieme a `DATI_E_KPI.md` per le definizioni e gli esempi delle operazioni: dopo ogni merge è già aggiornata.
 
 ---
 
@@ -29,7 +29,7 @@ Il coach lo legge nella scheda «Istruzioni coach» del Claude Doc «Rachide · 
 - Reflusso: niente addome compresso o busto in basso vicino ai pasti.
 - Tempo: le sedute durano quanto scritto nel piano; se ho meno tempo l'app accorcia la seduta da sola (20, 30, 45 minuti).
 
-**Le operazioni** (esempi completi nella scheda «Dati e KPI»):
+**Le operazioni** (esempi completi in `DATI_E_KPI.md`):
 - `sostituisci`, `set` (serie e range), `add`, `del`, `ordine`: gli esercizi di una seduta;
 - `seduta`, `togliseduta`, `rimettiseduta`: il numero di sedute e cosa contengono;
 - `regole`: le soglie con cui l'app prepara la seduta (`stallo`, `bloccoMin`, `bloccoMax`, `maxCambi`, `maxSerie`, `coppie`, `freq`, `prio`, `tgt`);
