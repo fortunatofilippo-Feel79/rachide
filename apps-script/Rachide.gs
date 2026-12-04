@@ -11,11 +11,12 @@
    - conserva piano, impostazioni e chiusure in App_Config:
      cambiando telefono, l'app riprende tutto da qui;
    - pubblica i KPI con definizione e fonte in App_KPI;
+   - pubblica il briefing per il coach in App_Coach (dalla 3.3);
    - restituisce la proposta della settimana (App_Proposta o un file su Drive).
    ============================================================ */
 
 var VERSIONE = 3;
-var VERSIONE_TESTO = "3.2 (22/11/2026)";
+var VERSIONE_TESTO = "3.3 (04/12/2026)";
 
 /* Frase segreta: meglio nelle proprietà dello script (Impostazioni progetto →
    Proprietà dello script → SEGRETO), oppure esegui una volta generaSegreto().
@@ -43,7 +44,8 @@ var SCHEDE = {
   cfg:   {nome:"App_Config",    chiave:["k"]},
   piano: {nome:"App_Piano",     chiave:["id"], sempreTutto:true},
   stato: {nome:"App_Stato",     chiave:["w"],  sempreTutto:true},
-  kpi:   {nome:"App_KPI",       chiave:["k"],  sempreTutto:true}
+  kpi:   {nome:"App_KPI",       chiave:["k"],  sempreTutto:true},
+  coach: {nome:"App_Coach",     chiave:["n"],  sempreTutto:true}
 };
 var DA_LEGGERE = ["log","sess","mis","ben","sim","mob","cfg"];
 

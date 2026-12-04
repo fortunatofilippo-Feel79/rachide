@@ -709,7 +709,7 @@ function viewCoach(){
        ((SYNC.ver||1)>=3? "Script v3: storico, piano e impostazioni sul foglio. Partono solo le modifiche."
         : (SYNC.ver||1)>=2? "Script v2: lo storico è sul foglio, piano e impostazioni solo qui. Lo script v3 (cartella apps-script del progetto) dà all\'app la memoria completa. Se l\'hai appena incollato e qui leggi ancora v2, manca la ridistribuzione: Esegui il deployment → Gestisci deployment → Modifica → Nuova versione."
         : "Script v1: puoi solo aggiungere. Installa lo script v3 (cartella apps-script del progetto).")+'</div>'+
-       ((SYNC.ver||1)>=3 && SYNC.state==="ok"? (function(){ var q=inAttesaV3(); return '<div class="xs mut" style="margin-top:4px">In attesa di invio: '+q.righe+' righe'+(q.cfg?' e '+q.cfg+' gruppi di impostazioni':'')+'.</div>'; })() : '')+
+       ((SYNC.ver||1)>=3 && SYNC.state==="ok"? (function(){ var q=inAttesaV3(); return '<div class="xs mut" style="margin-top:4px">In attesa di invio: '+q.righe+' righe'+(q.cfg?' e '+q.cfg+' gruppi di impostazioni':'')+(q.coach?' · briefing per il coach cambiato':'')+'.</div>'; })() : '')+
        (SYNC.err?'<div class="flag stop" style="margin-top:8px">•<div>'+esc(SYNC.err)+
          (/segreto non valido/.test(SYNC.err)? '<br><b>Cosa fare:</b> la frase dell\'app non è quella dello script. In Apps Script esegui la funzione <b>installa</b>: nel registro trovi la frase giusta. Incollala qui in <b>Modifica</b>, secondo campo, poi Salva e prova.' : '')+
          (/script function not found|doGet|non trovata/i.test(SYNC.err)? '<br><b>Cosa fare:</b> lo script del foglio non ha la funzione doGet: il codice incollato è incompleto o non è stato salvato. Incollalo di nuovo per intero, salva e fai il deployment di una nuova versione.' : '')+
@@ -725,7 +725,7 @@ function viewCoach(){
   }
   h+='</div>';
   h+='<button class="btn pri" data-a="brief">Copia il briefing per il coach</button>';
-  h+='<div class="xs mut" style="margin:8px 0 16px">Facoltativo: Claude legge da solo il foglio, anche le schede App_Piano e App_Stato. Il briefing serve se vuoi incollare un riassunto in chat.</div>';
+  h+='<div class="xs mut" style="margin:8px 0 16px">Facoltativo: Claude legge da solo il foglio, anche App_Piano, App_Stato e il briefing in App_Coach (si aggiorna a ogni invio, se è cambiato). Copialo solo se vuoi incollarlo in chat.</div>';
   h+='<div class="eyebrow" style="margin:4px 0 6px">Aggiornamenti del piano</div>';
   h+='<div class="card"><div class="sm">La proposta della domenica compare da sola in cima a questa pagina e in Oggi. Se non arriva, copia il codice dalla scheda Settimana del documento e tocca qui: vedi l\'anteprima e decidi tu se applicarlo.</div>'+
      (S.propScript===false ? '<div class="xs mut" style="margin-top:6px">Lo script del foglio non passa ancora le proposte: per ora vale il copia e incolla.</div>' : '')+

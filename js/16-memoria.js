@@ -7,7 +7,9 @@
    - si legge con una POST: la frase segreta non sta nell'indirizzo;
    - si inviano solo le righe cambiate (un'impronta per riga ricorda
      cosa e' gia' sul foglio), non l'intero archivio;
-   - i KPI con definizione e fonte vanno in App_KPI.
+   - i KPI con definizione e fonte vanno in App_KPI;
+   - il briefing per il coach va in App_Coach (una riga per riga di testo),
+     solo quando e' cambiato: il coach lo legge dal foglio senza incollarlo.
    Con lo script v2 tutto funziona come prima.
    ============================================================ */
 
@@ -103,6 +105,23 @@ function chiaviRemote(d){
   Object.keys(SYNC_CHIAVE).forEach(function(c){ if(!Array.isArray(d[c])) return; var m=out[c]={}; d[c].forEach(function(r){ m[SYNC_CHIAVE[c](r)]=1; }); });
   return out;
 }
+/* ---------- il briefing per il coach, riga per riga (App_Coach) ----------
+   sezione = il titolo del blocco: la prima riga dopo una riga vuota, fino a «—», «(», «:» o «,».
+   agg = quando e' stato generato e con quale versione dell'app. */
+function coachRows(){
+  var t; try{ t=briefing(); }catch(e){ return []; }
+  var ora=new Date(), hh=("0"+ora.getHours()).slice(-2)+":"+("0"+ora.getMinutes()).slice(-2);
+  var agg=today()+" "+hh+" · app "+VERSIONE_APP, sez="", dopoVuota=true, out=[];
+  String(t||"").split("\n").forEach(function(r){
+    if(!r.trim()){ dopoVuota=true; return; }
+    if(dopoVuota){ sez=r.replace(/\s*[—(:,].*$/,"").trim()||r.trim(); dopoVuota=false; }
+    out.push({n:out.length+1, sezione:sez, testo:r, agg:agg});
+  });
+  return out;
+}
+/* l'impronta guarda solo il testo: se il briefing non cambia, la scheda non si riscrive */
+function coachImpronta(righe){ return impronta({t:righe.map(function(r){ return r.testo; }).join("\n")}); }
+
 /* il carico per lo script v3: solo cio' che e' cambiato, piu' piano, stato e KPI (piccoli) */
 function payloadV3(tutto){
   var pay=SYNC.payloadAll(), out={modo: tutto? "tutto":"delta"}, hs=S.syncHash||{}, nuovi={};
@@ -113,6 +132,8 @@ function payloadV3(tutto){
   });
   out.piano=pay.piano; out.stato=pay.stato; out.kpi=kpiRows();
   out.cfg=cfgRighe(!tutto);
+  var cr=coachRows(), ch=coachImpronta(cr);
+  if(cr.length && (tutto || S.coachHash!==ch)){ out.coach=cr; out._coach=ch; }
   out._impronte=nuovi;
   return out;
 }
@@ -125,12 +146,13 @@ function dopoInvioV3(p){
   });
   S.cfgInviati=S.cfgInviati||{};
   (p.cfg||[]).forEach(function(r){ S.cfgInviati[r.gruppo]=Math.max(S.cfgInviati[r.gruppo]||0, +r.ts||0); });
+  if(p._coach) S.coachHash=p._coach;
 }
 /* quanti dati partirebbero ora: per la scheda Coach */
 function inAttesaV3(){
   var p=payloadV3(false), n=0;
   Object.keys(SYNC_CHIAVE).forEach(function(c){ n+=(p[c]||[]).length; });
-  return {righe:n, cfg:p.cfg.length, kb:Math.round(JSON.stringify(p).length/1024)};
+  return {righe:n, cfg:p.cfg.length, coach:(p.coach||[]).length, kb:Math.round(JSON.stringify(p).length/1024)};
 }
 
 /* ---------- lettura e scrittura con lo script v3 ---------- */
