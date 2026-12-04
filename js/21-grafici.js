@@ -101,9 +101,10 @@ function giorniN(n){ var out=[]; for(var i=n-1;i>=0;i--){ var d=new Date(); d.se
 function mm7(campo, giorni, minimo){
   var arr=[];
   S.ben.forEach(function(b){
-    if(b[campo]==null || b[campo]==="" || !dataOk(b.date)) return;
-    if(PLAUS[campo] && !plaus(campo, b[campo])) return;
-    arr.push({t:s2d(b.date).getTime(), v:+b[campo]});
+    var v=benVal(b, campo);
+    if(v==null || v==="" || !dataOk(b.date)) return;
+    if(PLAUS[campo] && !plaus(campo, v)) return;
+    arr.push({t:s2d(b.date).getTime(), v:+v});
   });
   return giorni.map(function(d){
     var t1=s2d(d).getTime()+86400000, t0=t1-7*86400000, v=[];
@@ -155,7 +156,7 @@ function kpiStoria(id){
       return {tipo:"line", pts:ptsDaily(g,m), band:n? [n*0.97,n*1.05] : null, dec:0, nota:"Media a 7 giorni; fascia = norma da -3% a +5%."}; },
     sonno7:function(){ var g=giorniN(60), m=mm7("sonno",g,3); return {tipo:"line", pts:ptsDaily(g,m), ref:[{y:7,t:"7 h"}], dec:1, unit:" h", nota:"Media a 7 giorni delle ore di sonno."}; },
     stress7:function(){ var g=giorniN(60), m=mm7("stress",g,3); return {tipo:"line", pts:ptsDaily(g,m), ref:[{y:1.5,t:"1,5"}], dec:1, min:0, nota:"Media a 7 giorni dello stress percepito (0-3)."}; },
-    reflusso7:function(){ var g=giorniN(60), m=mm7("refl",g,3); return {tipo:"line", pts:ptsDaily(g,m), ref:[{y:0.5,t:"0,5"}], dec:1, min:0, nota:"Media a 7 giorni del reflusso (0-3)."}; },
+    reflusso7:function(){ var g=giorniN(60), m=mm7("reflmax",g,3); return {tipo:"line", pts:ptsDaily(g,m), ref:[{y:0.5,t:"0,5"}], dec:1, min:0, nota:"Media a 7 giorni del bruciore (0-3): ogni giorno conta il più alto fra la notte e il giorno."}; },
     dolore:function(){ return {tipo:"dolore"}; },
     passi:function(){ var p=S.ben.filter(function(b){ return b.passi && dataOk(b.date); }).sort(function(a,b){ return s2d(a.date)-s2d(b.date); }).slice(-14).map(function(b,i){ return {x:i, y:+b.passi, l:lblData(b.date)}; });
       return {tipo:"line", pts:p, ref:[{y:8000,t:"8.000"}], dec:0, nota:"Media giornaliera della settimana (da Zepp)."}; },

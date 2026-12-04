@@ -541,9 +541,9 @@ function viewCorpo(){
   h+='<div class="card"><div class="between"><div class="eyebrow">Benessere di oggi</div>'+
      '<div class="xs" style="font-weight:700;color:'+(daFareB.length?"var(--amb)":"var(--ok)")+'">'+(daFareB.length? "da fare: "+daFareB.join(" e ") : "mattino e sera ✓")+'</div></div>'+
      (daFareB.length? '<button class="lnk xs" style="margin-top:6px" data-a="nav" data-v="oggi">Si compila da Oggi → Da registrare oggi</button>' : '');
-  if(b) h+='<div class="sm" style="margin-top:9px">Reflusso '+(b.refl==null?"–":b.refl)+' · camminate '+(b.camm==null?"–":b.camm)+
+  if(b) h+='<div class="sm" style="margin-top:9px">Bruciore notte '+(b.refln==null?"–":b.refln)+' · giorno '+(b.refl==null?"–":b.refl)+' · camminate '+(b.camm==null?"–":b.camm)+
     ' · HRV '+(b.hrv||"–")+' · HybridCharge '+hcTxt(b)+' · sonno '+sonnoTxt(b.sonno)+' · alcol '+(b.alc?"sì":"no")+'</div>';
-  else h+='<div class="xs mut" style="margin-top:8px">Al risveglio i numeri di Zepp (HRV, FC a riposo, HybridCharge, sonno), la sera reflusso e stress. Due momenti brevi invece di uno lungo.</div>';
+  else h+='<div class="xs mut" style="margin-top:8px">Al risveglio i numeri di Zepp (HRV, FC a riposo, HybridCharge, sonno), la sera bruciore del giorno e stress. Due momenti brevi invece di uno lungo.</div>';
   if(b && b.sede==="Fuori") h+='<div class="xs" style="margin-top:4px;color:var(--amb)">Notte fuori casa'+(b.citta?' · '+esc(b.citta):'')+'</div>';
   var hcs=(typeof hcStato==="function")? hcStato(today()) : null;
   if(hcs) h+='<div class="xs" style="margin-top:6px;color:'+(hcs.trend==="sotto"?"var(--amb)":"var(--mut)")+'">'+esc(hcTesto(hcs))+'.</div>';
@@ -561,7 +561,7 @@ function viewCorpo(){
     recentB.forEach(function(x){
       var rn=recoveryNote(x.date);
       h+='<button class="item" data-a="ben" data-d="'+esc(x.date)+'"><div class="badge"'+(rn?' style="color:var(--amb);border-color:rgba(224,164,88,.5)"':'')+'>'+x.date.slice(0,5)+'</div>'+
-         '<div class="t"><b>HRV '+(x.hrv||"–")+' · FC '+(x.rhr||"–")+' · HC '+hcTxt(x)+'</b><span class="xs mut">sonno '+sonnoTxt(x.sonno)+' · reflusso '+(x.refl==null?"–":x.refl)+' · alcol '+(x.alc?"sì":"no")+'</span></div>'+
+         '<div class="t"><b>HRV '+(x.hrv||"–")+' · FC '+(x.rhr||"–")+' · HC '+hcTxt(x)+'</b><span class="xs mut">sonno '+sonnoTxt(x.sonno)+' · bruciore '+reflTxt(x)+' · alcol '+(x.alc?"sì":"no")+'</span></div>'+
          '<div class="ch">›</div></button>';
     });
     h+='</div>';

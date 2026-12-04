@@ -101,11 +101,14 @@ function beneLetture(){
   /* grassi del giorno e reflusso */
   metti(beneGruppi(gg, function(b){ return b.cibG>0? b.cibG>=tg.g*1.25 : null; }, function(b){ return b.refl; }), 0.5, false, function(g,d){
     return {t:"Grassi e reflusso", m:"Nelle giornate oltre "+Math.round(tg.g*1.25)+" g di grassi il reflusso è "+dec(r1(g.a))+" su 3, nelle altre "+dec(r1(g.b))+"."}; });
-  /* ora della cena e reflusso della notte dopo. Il reflusso si segna la sera e conta il giorno
-     e la notte prima: la cena di oggi si legge nel reflusso di domani. Lo spartiacque e' la tua
+  /* il bruciore dopo una cena: quello della notte (segnato il mattino dopo, 4.16) e quello della
+     sera stessa. Prima della 4.16 la notte finiva nel valore della sera dopo: vale quello. */
+  var dopo=function(b){ return per[d2s(new Date(s2d(b.date).getTime()+86400000))]||null; };
+  var notteDopo=function(b){ var n=dopo(b); if(!n) return null; return (n.refln!=null && n.refln!=="")? +n.refln : (n.refl!=null? +n.refl : null); };
+  var dopoCena=function(b){ var a=notteDopo(b), g=(b.refl==null||b.refl==="")? null : +b.refl; return a==null? g : g==null? a : Math.max(a,g); };
+  /* ora della cena e bruciore della notte dopo: la cena di oggi si legge nel bruciore di stanotte. Lo spartiacque e' la tua
      ora di cena tipica (mediana), cosi' i due gruppi esistono sempre. Linea guida ACG 2022:
      niente pasti 2-3 ore prima di coricarsi (raccomandazione debole). */
-  var dopo=function(b){ return per[d2s(new Date(s2d(b.date).getTime()+86400000))]||null; };
   var oreCena=gg.map(function(b){ var o=cenaOra(b); return o==null? null : hm(o); }).filter(function(x){ return x!=null; });
   if(oreCena.length>=2*BENE_MIN_N){
     var medC=Math.round(mediana(oreCena)), medTxt=("0"+Math.floor(medC/60)).slice(-2)+":"+("0"+Math.round(medC%60)).slice(-2);
@@ -113,9 +116,17 @@ function beneLetture(){
     var tardi=oreCena.filter(function(t){ return t>medC; }).length, presto=oreCena.filter(function(t){ return t<medC; }).length;
     var pariTardi = tardi<presto;
     metti(beneGruppi(gg, function(b){ var o=cenaOra(b); if(o==null) return null; var t=hm(o); return pariTardi? t>=medC : t>medC; },
-      function(b){ var n=dopo(b); return n && n.refl!=null? n.refl : null; }), 0.4, false, function(g,d){
-      return {t:"Ora della cena e reflusso", m:"Dopo le cene finite "+(pariTardi? "dalle " : "oltre le ")+medTxt+" (la tua ora tipica) il reflusso della notte dopo è "+dec(r1(g.a))+" su 3, dopo quelle più presto "+dec(r1(g.b))+" su 3."+
+      notteDopo), 0.4, false, function(g,d){
+      return {t:"Ora della cena e bruciore", m:"Dopo le cene finite "+(pariTardi? "dalle " : "oltre le ")+medTxt+" (la tua ora tipica) il bruciore della notte dopo è "+dec(r1(g.a))+" su 3, dopo quelle più presto "+dec(r1(g.b))+" su 3."+
         (d>0? " Anticipare la cena è la leva più semplice: la linea guida ACG 2022 suggerisce 2-3 ore prima di coricarsi." : "")}; });
+  }
+  /* cena grande e bruciore: le cene sopra la tua mediana contro le altre (4.16) */
+  var kCena=gg.map(function(b){ var ce=(typeof reflCena==="function")? reflCena(b.date) : null; return ce && ce.kcal>0? ce.kcal : null; }).filter(function(x){ return x!=null; });
+  if(kCena.length>=2*BENE_MIN_N){
+    var medK=mediana(kCena);
+    metti(beneGruppi(gg, function(b){ var ce=reflCena(b.date); return ce && ce.kcal>0? ce.kcal>medK : null; }, dopoCena), 0.4, false, function(g,d){
+      return {t:"Cena grande e bruciore", m:"Dopo le cene sopra le "+kfmt(Math.round(medK))+" kcal (la tua mediana) il bruciore, fra sera e notte, è "+dec(r1(g.a))+" su 3, dopo quelle più piccole "+dec(r1(g.b))+" su 3."+
+        (d>0? " Nei tuoi dati conta la grandezza della cena: sposta una parte dei carboidrati al pomeriggio." : "")}; });
   }
   /* camminata svelta e HRV del mattino dopo (regola 76) */
   metti(beneGruppi(gg, function(b){ var p=prima(b); return (!p || p.svelta==null)? null : !!p.svelta; }, hrv), 0.07, true, function(g,d){
@@ -155,7 +166,7 @@ var BENE_CONS={
   kcal:      function(v){ return "Calorie "+v.txt+": se sei sotto, la crescita si ferma prima che lo dicano i carichi; se sei sopra, guarda la vita alla prossima misura."; },
   pendenza:  function(v){ return "Peso fuori dal corridoio ("+v.txt.split(" · ")[0]+"): guarda la scheda Fabbisogno, la proposta sul target parte da lì."; },
   giorni_cibo:function(){ return "Poche giornate di cibo registrate: scrivi il pasto in una riga («pollo 200 g, riso 80») subito dopo mangiato, bastano venti secondi."; },
-  reflusso7: function(){ return "Reflusso sopra il bersaglio: cena più leggera e almeno 2-3 ore prima di coricarti (linea guida ACG 2022, evidenza limitata); i grassi tienili nella prima parte della giornata."; },
+  reflusso7: function(){ return "Bruciore sopra il bersaglio: cena finita almeno 3 ore prima di coricarti e non più grande del tuo solito (linea guida ACG 2022); i grassi nella prima parte della giornata; per la notte testiera rialzata e fianco sinistro."; },
   ipopnea:   function(){ return "Indice di ipopnea sopra 5 sul wearable: non è una diagnosi, ma è un andamento da mostrare al medico."; },
   resp:      function(){ return "Respirazione 4-7 fatta poche sere: legala a un gesto fisso, per esempio appena ti metti a letto."; }
 };

@@ -45,9 +45,10 @@ function cardPromemoria(){
   var o=orari(), son=suoniOn();
   var h='<div class="eyebrow" style="margin:18px 0 6px">Promemoria e suoni</div><div class="card">'+
     '<div class="sm">Quando registrare: il mattino al risveglio, la sera prima di dormire, la domenica la chiusura.</div>'+
-    '<div class="grid3" style="margin-top:10px">'+
-      [["mattina","Mattino"],["sera","Sera"],["domenica","Domenica"]].map(function(x){
+    '<div class="grid2" style="margin-top:10px;row-gap:8px">'+
+      [["mattina","Mattino"],["sera","Sera"],["domenica","Domenica"],["letto","A letto, circa"]].map(function(x){
         return '<label class="fld" style="margin:0"><span class="eyebrow">'+x[1]+'</span><input type="time" data-o="'+x[0]+'" value="'+esc(o[x[0]])+'"></label>'; }).join("")+'</div>'+
+    '<div class="xs mut" style="margin-top:6px">«A letto» serve ai consigli: cena finita 3 ore prima, ultimo caffè 6 ore prima.</div>'+
     '<button class="btn pri" style="margin-top:12px" data-a="ics">Aggiungi i promemoria al calendario</button>'+
     '<div class="xs mut" style="margin-top:6px">Scarica un file .ics: il telefono lo apre nel Calendario e ti avvisa a quegli orari anche ad app chiusa. '+
     'Cambi gli orari? Rimuovi il calendario «Rachide» e riaggiungilo. Dall\'icona sulla Home il file a volte non si apre: in quel caso apri l\'app in Safari e ripeti.</div>'+

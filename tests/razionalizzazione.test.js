@@ -66,7 +66,7 @@ test('E · ora della cena e reflusso della notte dopo, sulla tua ora tipica', ()
   }
   assert.equal(ctx.cenaOra(ctx.S.ben[0]), '19:20');
   assert.equal(ctx.cenaOra(ctx.S.ben[1]), '21:40');
-  const l = ctx.beneLetture().find(x => x.t === 'Ora della cena e reflusso');
+  const l = ctx.beneLetture().find(x => x.t === 'Ora della cena e bruciore');
   assert.ok(l, 'la lettura compare');
   assert.match(l.m, /2 su 3, dopo quelle più presto 0 su 3/);
   assert.match(l.m, /ACG 2022/);

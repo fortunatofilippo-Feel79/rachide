@@ -175,7 +175,7 @@ function briefing(){
     });
     L.push("  rilevazione del "+ml2.date+(mobDue()?" — SCADUTA":""));
   } else L.push("- nessuna rilevazione ancora");
-  var bn=S.ben.filter(b=>b.refl!==null||b.hrv||b.peso||b.stress!==null).slice(-7);
+  var bn=S.ben.filter(b=>reflDi(b)!=null||b.hrv||b.peso||b.stress!==null).slice(-7);
   if(bn.length){ L.push(""); L.push("Benessere ultimi giorni");
     var hr=hrvRiferimento(), hc=hrvCaloLento();
     L.push("- misura HRV/FC dal "+CAMBIO_MISURA+" | riferimento HRV "+(hr? hr.v+" su "+hr.n+" notti"+(hr.provv?" (provvisorio)":"") : "non ancora (servono "+RIF_MIN+" notti)")+
@@ -187,7 +187,7 @@ function briefing(){
       var rc=recovery(b.date);
       L.push("- "+b.date+": peso "+(b.peso||"-")+" | HRV "+(b.hrv||"-")+" | FC rip "+(b.rhr||"-")+
         " | HC "+(b.hc==null||b.hc===""? (b.read? "- (readiness "+b.read+")" : "-") : b.hc)+" | sonno "+(b.sonno? sonnoTxt(b.sonno) : "-")+" | stress "+(b.stress==null?"-":b.stress)+
-        " | mente "+(b.mente==null?"-":b.mente)+" | reflusso "+(b.refl==null?"-":b.refl)+
+        " | mente "+(b.mente==null?"-":b.mente)+" | bruciore notte "+(b.refln==null?"-":b.refln)+" giorno "+(b.refl==null?"-":b.refl)+
         " | alcol "+(b.alc?"si":"no")+(rc.hint?"  >> "+rc.hint:""));
     }); }
   return L.join("\n");

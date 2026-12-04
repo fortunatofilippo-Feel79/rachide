@@ -8,25 +8,26 @@
    - poi i KPI in rosso, poi in giallo, nell'ordine della regola 68
      (cibo, recupero, abitudini, allenamento), a rotazione per giorno;
    - tutto in verde: un consiglio per tenere l'area piu' debole.
-   Mai sul dolore notturno ne' sul bruciore (regola 19: medico).
+   Mai sul dolore notturno (regola 19: medico). Sul bruciore di stomaco si cerca la causa
+   escludendo quelle gia' a posto (4.16).
    La risposta (Fatto / Non oggi) va nella colonna cons di App_Benessere.
    ============================================================ */
 
 /* ---------- ore della tua giornata ---------- */
 function consHm(min){ min=((Math.round(min)%1440)+1440)%1440; return ("0"+Math.floor(min/60)).slice(-2)+":"+("0"+(min%60)).slice(-2); }
-function consSera(){ return hm(orari().sera); }                       /* l'ora del modulo della sera: quando vai a dormire, circa */
-function consCaffe(){ return consHm(consSera()-6*60); }               /* Drake 2013: niente caffeina 6 ore prima del sonno */
+function consLetto(){ var l=hm(orari().letto); return l<12*60? l+24*60 : l; }   /* quando vai a letto (4.16); dopo mezzanotte conta come tardi */
+function consCaffe(){ return consHm(consLetto()-6*60); }              /* Drake 2013: niente caffeina 6 ore prima del sonno */
 function consCena(){                                                   /* la tua ora tipica di fine cena, o 3 ore prima di dormire */
   var v=S.ben.filter(function(b){ return dataOk(b.date) && giorniDa(b.date)>=0 && giorniDa(b.date)<28; })
     .map(function(b){ var o=(typeof cenaOra==="function")? cenaOra(b) : null; return o? hm(o) : null; }).filter(function(x){ return x!=null; });
-  var limite=consSera()-3*60;
+  var limite=consLetto()-3*60;
   if(v.length>=4){ var m=Math.round(mediana(v)); return {ora:consHm(Math.min(m, limite)), tipica:consHm(m), tardi: m>limite}; }
   return {ora:consHm(limite), tipica:null, tardi:false};
 }
 function consSeduta(){ var pe=(typeof pianoDelGiorno==="function")? pianoDelGiorno(today()) : null; return (pe && pe.stato==="oggi")? pe : null; }
 /* un'ora libera per la camminata svelta: lontana dalla seduta, almeno 2 ore prima di dormire, non gia' passata */
 function consOraSvelta(){
-  var pe=consSeduta(), so=pe && pe.ora? hm(pe.ora) : null, ora=oraMin(), lim=consSera()-120;
+  var pe=consSeduta(), so=pe && pe.ora? hm(pe.ora) : null, ora=oraMin(), lim=consLetto()-120;
   var c=[18*60+30, 13*60+30, 7*60].filter(function(t){ return t<=lim && t>ora+20 && (so==null || Math.abs(t-so)>=120); });
   return c.length? consHm(c[0]) : null;
 }
@@ -40,6 +41,96 @@ function consSpuntino(){
   var v=cibStorico("sm").concat(cibStorico("sp")).filter(function(x){ var k=kcalDi(x); return k>=200 && k<=450 && !x.a; })
     .sort(function(a,b){ return b.cnt-a.cnt; })[0];
   return v? v.n+" ("+Math.round(kcalDi(v))+" kcal)" : "pane e bresaola, o yogurt greco con frutta secca";
+}
+
+/* ---------- bruciore di stomaco: si cerca la causa, escludendo quelle gia' a posto (4.16) ----------
+   Il bruciore della notte si legge sulla cena di ieri; quello del giorno (dopo cena compreso) sui
+   pasti e sulla giornata di ieri. Le cause si guardano in quest'ordine e quelle gia' in regola si
+   dicono: un consiglio su qualcosa che hai gia' fatto non serve.
+   1 alcol · 2 ora della cena (solo per la notte: 3 ore prima di dormire, ACG 2022) · 3 cena piu'
+   grande del tuo solito · 4 grassi a cena · 5 qualcosa dopo cena · 6 seduta la sera · 7 stress
+   alto · 8 nessuna camminata dopo i pasti. Nessuna causa: testiera rialzata e fianco sinistro
+   per la notte (ACG 2022; Schuitenmaker 2022), cena a due tempi per il giorno. */
+var REFL_SOGLIA=2;
+function consOre(min){ var h=Math.floor(min/60), m=Math.round(min%60); return h+(m? " h "+m+"′" : " ore"); }
+function reflDopo(dt){ return d2s(new Date(s2d(dt).getTime()+86400000)); }
+/* la cena di un giorno: ora di fine, calorie e grassi */
+function reflCena(dt){
+  var g=cibDay(dt), it=(g.cen||[]).filter(function(v){ return !v.w; }); if(!it.length) return null;
+  var t=cibSomma(it), b=benOn(dt);
+  return {ora:cenaOra(b), kcal:Math.round(kcalDi(t)), g:Math.round(t.g), voci:it};
+}
+/* le tue cene tipiche: mediana delle calorie e dei grassi nelle 4 settimane prima di quel giorno */
+function reflCeneTipiche(dt){
+  var k=[], gr=[], t0=s2d(dt).getTime();
+  S.ben.forEach(function(b){ if(!dataOk(b.date)) return; var d=(t0-s2d(b.date).getTime())/86400000; if(d<1 || d>28) return;
+    var ce=reflCena(b.date); if(ce && ce.kcal>0){ k.push(ce.kcal); gr.push(ce.g); } });
+  return k.length>=4? {kcal:Math.round(mediana(k)), g:Math.round(mediana(gr)), n:k.length} : null;
+}
+function reflCause(dt, notte){
+  var b=benOn(dt)||{}, dopo=benOn(reflDopo(dt))||{}, ce=reflCena(dt), tip=reflCeneTipiche(dt), letto=consLetto();
+  var cause=[], ok=[];
+  /* 1 · alcol: segnato il mattino dopo, o nei pasti */
+  var alc=cibSomma([].concat.apply([], MEALS.map(function(m){ return cibDay(dt)[m.k]||[]; }))).a;
+  if(dopo.alc || alc>0) cause.push({k:"alcol", t:"alcol ieri sera", m:"Stasera niente alcol: rilassa la valvola fra stomaco ed esofago.", tec:"Decidi adesso cosa bevi al suo posto."});
+  if(ce && ce.ora){
+    /* 2 · ora della cena, per il bruciore della notte */
+    var gap=letto-hm(ce.ora);
+    if(notte){
+      if(gap<180) cause.push({k:"ora", t:"cena finita alle "+ce.ora+", "+consOre(Math.max(0,gap))+" prima di dormire", m:"Cena finita entro le "+consHm(letto-180)+": 3 ore prima di andare a letto.", tec:"Metti la sveglia per la cena alle "+consHm(letto-210)+"."});
+      else ok.push("cena finita alle "+ce.ora+", "+consOre(gap)+" prima di dormire: l'orario va bene");
+    }
+    /* 3 · cena piu' grande del solito */
+    var grande = tip? (ce.kcal>Math.max(tip.kcal*1.2, tip.kcal+150)) : ce.kcal>=950;
+    if(grande){ var sposta=Math.round((ce.kcal-(tip? tip.kcal : 750))/50)*50;
+      cause.push({k:"grande", t:"cena di "+kfmt(ce.kcal)+" kcal"+(tip? ", il tuo solito è "+kfmt(tip.kcal) : ""),
+        m:"Stasera cena più piccola"+(tip? ", sulle "+kfmt(tip.kcal)+" kcal" : "")+": sposta circa "+Math.max(150,sposta)+" kcal di carboidrati allo spuntino del pomeriggio, così il totale del giorno resta quello.",
+        tec:"Prepara adesso lo spuntino del pomeriggio."}); }
+    else if(tip) ok.push("cena di "+kfmt(ce.kcal)+" kcal, nel tuo solito");
+    /* 4 · grassi a cena */
+    if(ce.g>=Math.max(28, tip? tip.g*1.3 : 28)) cause.push({k:"grassi", t:ce.g+" g di grassi a cena"+(tip? " (di solito "+tip.g+")" : ""),
+      m:"Grassi a pranzo, non a cena: stasera un cucchiaino d'olio a crudo, niente fritti, formaggi o salumi.", tec:"Scegli adesso il secondo di stasera: magro."});
+    else ok.push("grassi a cena nella norma ("+ce.g+" g)");
+    /* 5 · qualcosa dopo cena */
+    var dopoCena=[].concat(cibDay(dt).ex||[], cibDay(dt).sp||[]).filter(function(v){ return v.t && v.t>ce.ora; });
+    if(dopoCena.length) cause.push({k:"dopo", t:"mangiato dopo cena ("+dopoCena.map(function(v){ return v.n; }).join(", ")+")", m:"Dopo cena niente da mangiare: se hai fame, anticipa lo spuntino al pomeriggio.", tec:"Cucina chiusa dopo cena."});
+  }
+  /* 6 · seduta la sera, nelle 3 ore prima di dormire */
+  var sed=S.sess.filter(function(x){ return x.date===dt && !isRest(x) && x.ora && hm(x.ora)>=letto-180; })[0];
+  if(sed) cause.push({k:"seduta", t:"seduta alle "+sed.ora, m:"Seduta prima di cena o il mattino: plank e posizioni a testa in giù a stomaco pieno spingono l'acido in su.", tec:"Sposta la prossima seduta serale prima delle "+consHm(letto-240)+"."});
+  /* 7 · stress */
+  if(b.stress!=null && b.stress>=STRESS_ALTO) cause.push({k:"stress", t:"stress "+b.stress+" ieri", m:"Sospiro ciclico 5′ prima di cena: due inspirazioni dal naso, una espirazione lunga dalla bocca.", tec:"Prima di sederti a tavola, sempre."});
+  /* 8 · camminate */
+  if(b.camm===0) cause.push({k:"camm", t:"nessuna camminata dopo i pasti", m:"10′ a piedi dopo cena, a passo tranquillo.", tec:"«Se mi alzo da tavola, allora 10′ fuori»."});
+  else if(b.camm>=1) ok.push("camminata dopo i pasti fatta");
+  return {cause:cause, ok:ok, cena:ce, tipiche:tip};
+}
+/* quante volte nelle ultime 3 settimane: per la soglia del medico (Montreal: 2 giorni a settimana) */
+function reflSettimane(){
+  var w=[0,0,0];
+  for(var i=0;i<21;i++){ var b=benOn(stoGiorno(i)), v=reflDi(b); if(v!=null && v>=REFL_SOGLIA) w[Math.floor(i/7)]++; }
+  return w;
+}
+function reflConsiglio(c){
+  var ieri=stoGiorno(1), notte=c.b.refln!=null && c.b.refln>=REFL_SOGLIA, r=reflCause(ieri, notte), x=r.cause[0], out;
+  if(x){
+    var altre=r.cause.slice(1).map(function(y){ return y.t; });
+    out={t:notte? "Bruciore stanotte: "+x.t : "Bruciore ieri: "+x.t, m:x.m+(altre.length? " Da guardare anche: "+altre.join("; ")+"." : ""), tec:x.tec, causa:x.k};
+  } else if(notte){
+    out={t:"Bruciore di notte, con la cena già in regola", causa:"posizione",
+      m:"Testiera del letto più alta di 15-20 cm (spessori sotto i piedi del letto: i cuscini in più piegano solo il collo) e dormi sul fianco sinistro: a sinistra l'acido risale meno e scende prima.",
+      tec:"Se ti svegli sul fianco destro, girati a sinistra."};
+    c._fonti=["acg","schuit"];
+  } else {
+    out={t:"Bruciore dopo i pasti, con la cena già in regola", causa:"due_tempi",
+      m:"Pasti più piccoli e più spesso: stasera porta una parte dei carboidrati allo spuntino del pomeriggio. Dopo cena 10′ a piedi o seduto dritto, non sdraiato sul divano.",
+      tec:"Prepara adesso lo spuntino del pomeriggio."};
+    c._fonti=["acg","buffey"];
+  }
+  if(r.ok.length) out.ok="Già a posto: "+r.ok.join("; ")+".";
+  var sw=reflSettimane();
+  if(sw.every(function(n){ return n>=2; })) out.m+=" Da 3 settimane succede almeno 2 giorni a settimana: parlane col medico.";
+  return out;
 }
 
 /* ---------- 1 · i segnali di stamattina, in ordine ---------- */
@@ -64,11 +155,11 @@ var CONS_OGGI=[
    f:function(c){ return {t:"Cinque minuti per scaricare",
      m:"Sospiro ciclico per 5′: due inspirazioni dal naso (la seconda breve, a riempire), poi una espirazione lunga e lenta dalla bocca. Ripeti.",
      tec:"Legalo a un gesto fisso: subito dopo pranzo, prima di tornare al lavoro."}; }},
-  {id:"reflusso", n:"Reflusso", fonti:["acg","buffey"],
-   se:function(c){ var i=c.ieri; return (i && i.refl!=null && i.refl>=2)? "reflusso "+i.refl+" ieri sera" : null; },
-   f:function(c){ var ce=consCena(); return {t:"Cena presto e leggera",
-     m:"Cena finita entro le "+ce.ora+", i grassi a pranzo e non a cena, 10′ di camminata dopo cena.",
-     tec:"«Se mi alzo da tavola, allora 10′ fuori»."}; }},
+  {id:"reflusso", n:"Bruciore di stomaco", fonti:["acg","montreal"],
+   se:function(c){ var n=c.b.refln, g=c.ieri? c.ieri.refl : null;
+     if(n!=null && n>=REFL_SOGLIA) return "bruciore stanotte "+n+"/3"+(g!=null && g>=REFL_SOGLIA? ", e ieri durante il giorno "+g+"/3" : "");
+     return (g!=null && g>=REFL_SOGLIA)? "bruciore ieri durante il giorno "+g+"/3" : null; },
+   f:function(c){ return reflConsiglio(c); }},
   {id:"cibo", n:"Cibo di ieri", fonti:["piano"],
    se:function(c){ var s=c.st.segnali.filter(function(x){ return x.k==="cibo" && x.lvl>=1; })[0]; return s? s.t : null; },
    f:function(c){ return {t:"Recupera il cibo di ieri",
@@ -106,12 +197,16 @@ var CONS_KPI={
   fc7:        {fonti:["piano"], f:function(){ return {t:"FC a riposo alta: due giorni tranquilli",
     m:"Niente serie a cedimento per due giorni. Se compaiono sintomi di malanno, fai la seduta da 15′.", tec:"Decidi adesso la versione corta, così non devi pensarci dopo."}; }},
   sonno7:     {fonti:["aasm","drake"], f:function(){ return {t:"Più sonno questa settimana",
-    m:"Schermi spenti alle "+orari().sera+" e ultimo caffè entro le "+consCaffe()+".", tec:"Stessa ora per 7 sere di fila."}; }},
+    m:"Schermi spenti alle "+consHm(consLetto()-30)+" e ultimo caffè entro le "+consCaffe()+".", tec:"Stessa ora per 7 sere di fila."}; }},
   stress7:    {fonti:["balban"], f:function(){ return {t:"Stress in settimana: sospiro ciclico",
     m:"Sospiro ciclico per 5′ ogni giorno: due inspirazioni dal naso, una espirazione lunga dalla bocca.", tec:"Sempre dopo lo stesso gesto, per esempio dopo pranzo."}; }},
-  reflusso7:  {fonti:["acg"], f:function(){ var ce=consCena(); return {t:"Reflusso in settimana: anticipa la cena",
-    m:"Cena finita entro le "+ce.ora+(ce.tipica && ce.tardi? " (di solito finisci alle "+ce.tipica+")" : "")+"; i grassi nella prima parte della giornata.",
-    tec:"In Corpo, la lettura «Ora della cena e reflusso» ti dice se funziona."}; }},
+  reflusso7:  {fonti:["acg","montreal"], f:function(){ var ce=consCena(), r=reflCause(stoGiorno(1), true);
+    if(ce.tardi) return {t:"Bruciore in settimana: anticipa la cena",
+      m:"Cena finita entro le "+ce.ora+" (di solito finisci alle "+ce.tipica+"); i grassi nella prima parte della giornata.",
+      tec:"In Corpo, la lettura «Ora della cena e bruciore» ti dice se funziona."};
+    return {t:"Bruciore in settimana: l'ora della cena va già bene",
+      m:"Le tue cene finiscono "+(ce.tipica? "di solito alle "+ce.tipica : "in tempo")+", 3 ore o più prima di dormire. Guarda le altre leve: cena più piccola con una parte dei carboidrati al pomeriggio, grassi a pranzo, 10′ a piedi dopo cena"+(r.cause.length? "; ieri: "+r.cause.map(function(y){ return y.t; }).join(", ") : "")+".",
+      tec:"In Corpo, «I tuoi dati letti insieme» ti dice quale leva conta per te."}; }},
   dolore:     {fonti:["piano","silbernagel"], f:function(){ return {t:"Dolore ricorrente: al fisioterapista con le date",
     m:"Porta al fisioterapista le date del dolore (sono nel foglio). In seduta usa le alternative che l'app propone.", tec:"Prepara l'elenco delle date oggi."}; }},
   passi:      {fonti:["paluch","buffey"], f:function(){ return {t:"Più passi: dopo i pasti",
@@ -155,7 +250,7 @@ var CONS_ORDINE=["proteine","pendenza","kcal","giorni_cibo","vita_altezza",
 var CONS_TIENI={
   recupero:"a letto alla stessa ora anche nel fine settimana", testa:"sospiro ciclico 5′ dopo pranzo",
   corpo:"5′ di mobilità dopo la seduta", movimento:"camminata svelta da 30′ (regola 76)",
-  cibo:"proteine a ogni pasto principale", digestione:"cena finita 3 ore prima di dormire"
+  cibo:"proteine a ogni pasto principale", digestione:"cena finita 3 ore prima di dormire e 10′ a piedi dopo"
 };
 
 /* ---------- la scelta ---------- */
@@ -174,7 +269,7 @@ function consiglioOggi(){
   /* 1 · segnali di stamattina */
   for(var i=0;i<CONS_OGGI.length;i++){
     var x=CONS_OGGI[i], d=x.se(c);
-    if(d) return Object.assign({id:x.id, n:x.n, dato:d, fonti:x.fonti, tipo:"oggi"}, x.f(c));
+    if(d){ var fx=x.f(c); return Object.assign({id:x.id, n:x.n, dato:d, fonti:c._fonti||x.fonti, tipo:"oggi"}, fx); }
   }
   /* 2 · KPI in rosso, poi in giallo, a rotazione per giorno */
   var val=consValori(), giorno=Math.floor(s2d(oggi).getTime()/86400000);
@@ -224,6 +319,7 @@ function cardConsiglio(){
     '<h2 style="margin:5px 0 6px;font-size:17px">'+esc(c.t)+'</h2>'+
     '<div class="sm">'+esc(c.m)+'</div>'+
     '<div class="sm" style="margin-top:8px"><b>Come:</b> '+esc(c.tec)+'</div>'+
+    (c.ok? '<div class="xs" style="margin-top:8px;color:var(--ok)">'+esc(c.ok)+'</div>' : '')+
     '<div class="xs mut" style="margin-top:8px">Perché: '+esc(c.dato)+(c.altri? ' · altri '+c.altri+' da migliorare, a turno nei prossimi giorni' : '')+'</div>'+
     '<div class="xs mut" style="margin-top:3px">Fonte: '+consFonti(c.fonti)+'</div>';
   if(!detto) h+='<div class="grid2" style="margin-top:10px"><button class="btn sm" data-a="consok" data-id="'+esc(c.id)+'">Fatto</button>'+

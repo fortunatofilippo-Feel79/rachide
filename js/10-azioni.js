@@ -209,7 +209,7 @@ document.addEventListener("click", function(ev){
   var sdp=ev.target.closest("[data-sd]");
   if(sdp){ var cw=document.getElementById("bCittaW"); if(cw) cw.style.display = sdp.dataset.sd==="Fuori" ? "block" : "none"; }
   /* nt = dolore di notte, sv = camminata svelta: senza qui i loro «Sì» non si potevano scegliere */
-  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv"];
+  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn"];
   for(var i=0;i<keys.length;i++){
     var b=ev.target.closest("[data-"+keys[i]+"]");
     if(b && b.classList.contains("pill")){
@@ -472,8 +472,8 @@ async function saveMis(){
   var okS=await save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast(okS?"Misure salvate":"NON salvate: il dispositivo rifiuta la scrittura");
 }
 /* Benessere in due momenti, ognuno con i suoi campi:
-   mattina (al risveglio, da Zepp): HRV, FC, HybridCharge, sonno, peso, dove hai dormito, alcol, dolori
-   sera (prima di dormire): reflusso, camminate, camminata svelta (regola 76), respirazione, stress, testa, note.
+   mattina (al risveglio, da Zepp): HRV, FC, HybridCharge, sonno, peso, dove hai dormito, alcol, bruciore della notte (4.16), dolori
+   sera (prima di dormire): bruciore del giorno (dopo cena compreso), camminate, camminata svelta (regola 76), respirazione, stress, testa, note.
    Senza momento (correzione di un giorno passato) si vedono tutti. Ogni modulo
    salva solo i campi che mostra: gli altri restano come sono. */
 function pillScala(id, key, max, sel, da){
@@ -509,14 +509,17 @@ function formBen(date, isAdd, momento){
     '<div id="bCittaW" style="display:'+(sede==="Fuori"?"block":"none")+'"><input type="text" id="bCitta" placeholder="Dove (es. Parma)" value="'+esc(b.citta||(sede==="Fuori"?(ie.citta||""):""))+'"></div>'+
     '<label class="fld"><span class="eyebrow">Alcol ieri sera</span><div class="pills" id="bAlc">'+
       '<button class="pill '+(b.alc?"":"on")+'" data-x="0">No</button><button class="pill '+(b.alc?"on":"")+'" data-x="1">Sì</button></div></label>'+
+    '<label class="fld"><span class="eyebrow">Bruciore di stomaco stanotte · 0 nessuno · 3 forte'+hi(ie.refln)+'</span><div class="pills" id="bRefN">'+
+      [0,1,2,3].map(v=>'<button class="pill '+(b.refln===v?"on":"")+'" data-rn="'+v+'">'+v+'</button>').join("")+'</div></label>'+
+    '<div class="scala">Solo la notte appena passata, da quando sei andato a letto: bruciore, acido in gola, tosse o risvegli per il reflusso. <b>0</b> niente · <b>1</b> lieve, non ti ha svegliato · <b>2</b> ti ha disturbato o svegliato una volta · <b>3</b> forte: più risvegli, ti sei dovuto alzare o prendere qualcosa. Quello del giorno lo segni stasera.</div>'+
     dolEditor("m", dolDi(b,"dolmz","dolm"), "Dolore stamattina · dove e quanto"+(ie.dolm? " (ieri "+dolTesto(dolDi(ie,"dolmz","dolm"))+")" : ""))+
     '<label class="fld"><span class="eyebrow">Dolore di notte · ti ha svegliato o non passava da sdraiato</span><div class="pills" id="bNotte">'+
       '<button class="pill '+(b.dolnotte?"":"on")+'" data-nt="0">No</button><button class="pill '+(b.dolnotte?"on":"")+'" data-nt="1">Sì</button></div></label>';
   }
   if(ser){
-    h+='<label class="fld"><span class="eyebrow">Reflusso · 0 nessuno · 3 marcato'+hi(ie.refl)+'</span><div class="pills" id="bRefl">'+
+    h+='<label class="fld"><span class="eyebrow">Bruciore di stomaco di giorno · 0 nessuno · 3 forte'+hi(ie.refl)+'</span><div class="pills" id="bRefl">'+
       [0,1,2,3].map(v=>'<button class="pill '+(b.refl===v?"on":"")+'" data-r="'+v+'">'+v+'</button>').join("")+'</div></label>'+
-    '<div class="scala"><b>0</b> niente · <b>1</b> lieve: un episodio breve, non ti disturba · <b>2</b> bruciore o rigurgito più volte, o che ti disturba · <b>3</b> forte: ti sveglia, ti fa cambiare posizione o prendere qualcosa. Conta il giorno e la notte scorsa.</div>'+
+    '<div class="scala"><b>0</b> niente · <b>1</b> lieve: un episodio breve, non ti disturba · <b>2</b> bruciore o rigurgito più volte, o che ti disturba · <b>3</b> forte: ti fa smettere quello che fai, cambiare posizione o prendere qualcosa. Conta da stamattina a adesso, <b>anche dopo cena</b>. La notte la segni domattina.</div>'+
     '<label class="fld"><span class="eyebrow">Camminate dopo i pasti · bersaglio 2'+hi(ie.camm)+'</span><div class="pills" id="bCam">'+
       [0,1,2].map(v=>'<button class="pill '+(b.camm===v?"on":"")+'" data-c="'+v+'">'+v+'</button>').join("")+'</div></label>'+
     '<label class="fld"><span class="eyebrow">Camminata svelta 30′ · regola 76'+(sveltaSettimana().fatte? ' · '+sveltaSettimana().fatte+' su 3 in 7 giorni' : '')+'</span><div class="pills" id="bSv">'+
@@ -547,7 +550,7 @@ async function saveBen(origDate){
   var prev=S.ben.filter(function(x){ return x.date===dt; })[0] || (origDate? S.ben.filter(function(x){ return x.date===origDate; })[0] : null) || {};
   var sedeEl=document.querySelector("#bSede .pill.on"), cit=document.getElementById("bCitta"), nt=document.getElementById("bNote");
   var rec=Object.assign({}, prev, {date:dt, w:weekOf(dt),
-    refl:pick("#bRefl","r",prev.refl==null?null:prev.refl), camm:pick("#bCam","c",prev.camm==null?null:prev.camm),
+    refl:pick("#bRefl","r",prev.refl==null?null:prev.refl), refln:pick("#bRefN","rn",prev.refln==null?null:prev.refln), camm:pick("#bCam","c",prev.camm==null?null:prev.camm),
     resp: c("#bResp")? pick("#bResp","p")===1 : !!prev.resp, alc: c("#bAlc")? pick("#bAlc","x")===1 : !!prev.alc,
     dolnotte: c("#bNotte")? pick("#bNotte","nt")===1 : !!prev.dolnotte,
     svelta: c("#bSv")? pick("#bSv","sv")===1 : (prev.svelta==null? null : !!prev.svelta),

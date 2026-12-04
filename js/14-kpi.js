@@ -129,14 +129,28 @@ function hcTesto(x){
 }
 
 /* ---------- serie storiche del benessere ---------- */
+/* bruciore di stomaco (4.16): refln = la notte appena passata (si segna al mattino),
+   refl = il giorno, dopo i pasti e fino a quando vai a letto (si segna la sera).
+   Prima della 4.16 refl contava giorno e notte insieme: refln vuoto e refl vale per tutti e due.
+   Il bruciore di un giorno, per KPI e grafici, e' il piu' alto dei due. */
+function reflDi(b){
+  if(!b) return null;
+  var a=(b.refl==null||b.refl==="")? null : +b.refl, n=(b.refln==null||b.refln==="")? null : +b.refln;
+  return a==null? n : n==null? a : Math.max(a, n);
+}
+/* il valore di un campo del benessere: "reflmax" e' il bruciore del giorno, gli altri sono le colonne */
+/* in breve: «notte 2 · giorno 0», o il valore solo prima della 4.16 */
+function reflTxt(b){ if(!b) return "–"; if(b.refln==null||b.refln==="") return b.refl==null? "–" : String(b.refl); return "notte "+b.refln+" · giorno "+(b.refl==null?"–":b.refl); }
+function benVal(b, campo){ return campo==="reflmax"? reflDi(b) : b[campo]; }
 function benFinestra(campo, fino, giorni, incluso){
   var t1=s2d(fino).getTime()+(incluso?86400000:0), t0=s2d(fino).getTime()-giorni*86400000+(incluso?86400000:0);
   return S.ben.filter(function(b){
-    if(b[campo]==null || b[campo]==="" || !dataOk(b.date)) return false;
-    if(PLAUS[campo] && !plaus(campo, b[campo])) return false;
+    var v=benVal(b, campo);
+    if(v==null || v==="" || !dataOk(b.date)) return false;
+    if(PLAUS[campo] && !plaus(campo, v)) return false;
     if(!stessaMisura(campo, fino, b.date)) return false;
     var t=s2d(b.date).getTime(); return t>=t0 && t<t1;
-  }).map(function(b){ return +b[campo]; });
+  }).map(function(b){ return +benVal(b, campo); });
 }
 /* HRV: fascia normale dei 60 giorni precedenti sul logaritmo, media mobile a 7 giorni (Plews) */
 function hrvStato(date){
@@ -218,7 +232,7 @@ function kpiValori(){
   put("fc7", fsc, f7? Math.round(f7)+" bpm · norma "+fn : "–");
   var s7=mediaUltimi("sonno",7); put("sonno7", s7==null?null:r1(s7), s7==null? "–" : sonnoTxt(s7));
   var st7=mediaUltimi("stress",7); put("stress7", st7==null?null:r1(st7), st7==null? "–" : dec(r1(st7)));
-  var rf7=mediaUltimi("refl",7); put("reflusso7", rf7==null?null:r1(rf7), rf7==null? "–" : dec(r1(rf7)));
+  var rf7=mediaUltimi("reflmax",7); put("reflusso7", rf7==null?null:r1(rf7), rf7==null? "–" : dec(r1(rf7)));
   var dg=dolGiorni(7).filter(function(g){ return g.compilato; }), dm=dg.length? media(dg.map(function(g){ return g.max; })) : null;
   var ds=S.sess.filter(function(s){ return dataOk(s.date) && giorniDa(s.date)<14; }).map(function(s){ return dolMax(dolDi(s,"dolz","dol")); }).filter(function(v){ return v>0; });
   var dsMax=ds.length? Math.max.apply(null, ds) : null, zf=dolZoneFrequenti(14, 1)[0];
@@ -302,7 +316,8 @@ function kpiRows(){
 /* ---------- agenda: cosa registrare oggi, e quando ---------- */
 function oraMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
 function hm(s){ var a=String(s||"0:0").split(":"); return (+a[0]||0)*60+(+a[1]||0); }
-function orari(){ return Object.assign({mattina:"07:30", sera:"21:30", domenica:"18:00"}, S.orari||{}); }
+/* letto (4.16): quando vai a dormire, circa. Serve a cena, caffe' e camminata; la sera e' l'ora del modulo */
+function orari(){ return Object.assign({mattina:"07:30", sera:"21:30", domenica:"18:00", letto:"22:30"}, S.orari||{}); }
 function mattinaFatta(b){ return !!(b && (b.hrv||b.rhr||b.sonno||b.hc!=null&&b.hc!==""||b.peso)); }
 function seraFatta(b){ return !!(b && (b.refl!=null || b.stress!=null || b.mente!=null || b.camm!=null || b.svelta!=null)); }
 function simDue(){ var w=weekOf(today()); return w>=31 && (w-31)%4===0 && !(S.sim||[]).some(function(x){ return x.w===w; }); }
@@ -311,7 +326,7 @@ function agendaVoci(){
   var pe=pianoDelGiorno(oggi);
   if(pe && pe.stato==="oggi") v.push({k:"seduta", t:"Seduta "+pe.d+" · "+PLAN[pe.d].name, q:(pe.ora||"")+" · "+({casa:"a casa",bande:"con le bande",corpo:"a corpo libero"}[pe.l]||""), d:PLAN[pe.d].ex.length+" esercizi, "+PLAN[pe.d].min+" minuti",
     fatto:false, dovuto: now>=hm(pe.ora||"07:30")-60, a:"seduta", m:pe.d});
-  v.push({k:"mattina", t:"Benessere del mattino", q:"al risveglio · 1 minuto", d:"HRV, FC a riposo, HybridCharge, sonno, peso, dolori",
+  v.push({k:"mattina", t:"Benessere del mattino", q:"al risveglio · 1 minuto", d:"HRV, FC a riposo, HybridCharge, sonno, peso, bruciore e dolori della notte",
     fatto:mattinaFatta(b), dovuto: now>=hm(o.mattina)-90, a:"benm"});
   /* dovuti solo i tre pasti principali; gli spuntini sono facoltativi */
   var g=cibDay(oggi), attesi=[["col",600],["pra",900],["cen",1320]].filter(function(x){ return now>=x[1]; }).map(function(x){ return x[0]; });
@@ -320,7 +335,7 @@ function agendaVoci(){
   var manca=attesi.filter(function(k){ return !(g[k]||[]).length && !pastoSaltato(g, k); });
   v.push({k:"cibo", t:"Pasti", q:"dopo ogni pasto · 20 secondi", d: regi+" pasti principali su 3"+(spu? " + "+spu+(spu>1?" spuntini":" spuntino") : "")+(manca.length? " · manca "+manca.map(function(k){ return meal(k).n.toLowerCase(); }).join(", ") : ""),
     fatto: !manca.length && regi>0, dovuto: attesi.length>0, a:"cibo", m: manca[0]||"col"});
-  v.push({k:"sera", t:"Benessere della sera", q:"prima di dormire · 30 secondi", d:"Reflusso, camminate, camminata svelta, stress, testa",
+  v.push({k:"sera", t:"Benessere della sera", q:"prima di dormire · 30 secondi", d:"Bruciore del giorno, camminate, camminata svelta, stress, testa",
     fatto:seraFatta(b), dovuto: now>=hm(o.sera)-90, a:"bens"});
   if(dom){
     /* la domenica in un modulo solo: tre domande, i giorni, passi e ipopnea da Zepp */

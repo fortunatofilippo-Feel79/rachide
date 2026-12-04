@@ -77,8 +77,9 @@ function segnaliOggi(){
     if(princ>=2) out.push({k:"cibo", n:"Cibo di ieri", lvl: kc<tg.kcal*STO_KCAL ? 1 : 0, t:kfmt(kc)+" kcal su "+kfmt(tg.kcal)+" · proteine "+Math.round(ci.p)+" g"});
   }
   /* 7 · reflusso della sera prima: conta per plank e posizioni a testa in giu' */
-  var bi=benOn(ieri);
-  if(bi && bi.refl>=2) out.push({k:"reflusso", n:"Reflusso ieri sera", lvl:1, t:bi.refl+" su 3"});
+  var bi=benOn(ieri), bo=benOn(today());
+  if(bo && bo.refln>=2) out.push({k:"reflusso", n:"Bruciore stanotte", lvl:1, t:bo.refln+" su 3"});
+  else if(bi && bi.refl>=2) out.push({k:"reflusso", n:"Bruciore ieri", lvl:1, t:bi.refl+" su 3"});
   return out;
 }
 /* zone con dolore che conta oggi: {zona:{v, da}} */

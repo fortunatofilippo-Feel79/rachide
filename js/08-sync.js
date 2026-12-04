@@ -168,7 +168,7 @@ var SYNC = {
       /* giornata cambiata sul telefono e non ancora sul foglio, oppure cambiata
          mentre questa rilettura era in viaggio: vince il telefono */
       if(loc && (dirty[r.date] || (bts[r.date]||0)>=t0)){ self.pending++; return loc; }
-      return {date:r.date, w:+r.w||weekOf(r.date), refl:num(r.refl), resp:r.resp===true||r.resp==="Sì",
+      return {date:r.date, w:+r.w||weekOf(r.date), refl:num(r.refl), refln:keepn(r,loc,"refln"), resp:r.resp===true||r.resp==="Sì",
         camm:num(r.camm), hrv:num(r.hrv), read:num(r.read), hc:keep(r,loc,"hc"), sonno:sonnoOre(r.sonno),
         alc:r.alc===true||r.alc==="Sì", note:r.note||"",
         peso:keep(r,loc,"peso"), rhr:keep(r,loc,"rhr"), stress:keep(r,loc,"stress"),
@@ -194,7 +194,7 @@ var SYNC = {
     this.last=new Date(); this.state="ok";
   },
   benRow(r){
-    return {date:r.date,w:r.w,refl:r.refl,resp:r.resp?"Sì":"No",camm:r.camm,hrv:r.hrv,
+    return {date:r.date,w:r.w,refl:r.refl,refln:(r.refln==null?"":r.refln),resp:r.resp?"Sì":"No",camm:r.camm,hrv:r.hrv,
       read:r.read,hc:(r.hc==null?"":r.hc),sonno:sonnoHM(r.sonno),alc:r.alc?"Sì":"No",peso:r.peso,rhr:r.rhr,stress:r.stress,
       mente:r.mente,passi:r.passi,ipo:r.ipo,dolm:(r.dolm==null?"":r.dolm),dolmz:r.dolmz||"",cibP:r.cibP,cibC:r.cibC,cibG:r.cibG,cibA:(r.cibA==null?"":r.cibA),cibJ:r.cibJ,sede:r.sede||"",citta:r.citta||"",dolnotte:r.dolnotte?"Sì":"No",svelta:(r.svelta==null?"":(r.svelta?"Sì":"No")),cons:r.cons||"",note:r.note};
   },

@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "4.15.0";
+var VERSIONE_APP = "4.16.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -512,6 +512,8 @@ var FONTI={
   brooks:{t:"Brooks e Lack 2006 · durata del pisolino dopo una notte corta, Sleep 29:831", u:"https://pubmed.ncbi.nlm.nih.gov/16796222/"},
   balban:{t:"Balban et al. 2023 · respirazione strutturata e sospiro ciclico, Cell Rep Med 4:100895", u:"https://pubmed.ncbi.nlm.nih.gov/36630953/"},
   acg:{t:"Katz et al. 2022 · linea guida ACG sul reflusso, Am J Gastroenterol 117:27", u:"https://pubmed.ncbi.nlm.nih.gov/34807007/"},
+  schuit:{t:"Schuitenmaker et al. 2022 · posizione nel sonno e reflusso notturno, Am J Gastroenterol 117:346", u:"https://doi.org/10.14309/ajg.0000000000001588"},
+  montreal:{t:"Vakil et al. 2006 · definizione di Montreal della malattia da reflusso, Am J Gastroenterol 101:1900", u:"https://pubmed.ncbi.nlm.nih.gov/16928254/"},
   aragon:{t:"Schoenfeld e Aragon 2018 · proteine per pasto, J Int Soc Sports Nutr 15:10", u:"https://pubmed.ncbi.nlm.nih.gov/29497353/"},
   piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""}
 };
