@@ -8,7 +8,8 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Seduta guidata**: un esercizio per schermata con il promemoria della tecnica (posizione, tempo, cosa sentire, a cosa fare attenzione), carico suggerito, recupero a tempo con suoni, timer per le tenute, RIR a ogni serie e lato più duro. Lo schermo resta acceso durante la seduta e mentre guardi come si fa un esercizio (si spegne in Coach).
 - **Come si fa**: per ogni esercizio e per il riscaldamento una scheda in quattro parti: come ti metti (ogni parte del corpo, dai piedi alla testa), come ti muovi (fasi, durata, respiro), cosa devi sentire (i muscoli disegnati sul corpo e le zone dove NON deve dare fastidio), come ti accorgi che stai sbagliando e cosa fare subito. In fondo le note del coach, la figura con partenza, arrivo, errore tipico e animazione, e le alternative fuori casa (scheda *Esercizi*, sempre disponibile). Il riscaldamento si può fare guidato, a tempo.
 - **Libreria e sedute**: oltre cento esercizi con la scheda completa, solo con l'attrezzatura di casa (manubri, bande, torre per trazioni e dip, corpo libero), filtrabili per attrezzo, schema di movimento, muscolo e seduta. «Modifica le sedute» sposta, sostituisce, toglie e aggiunge esercizi, e crea sedute nuove: ogni modifica è una patch come quelle del coach, si annulla e va sul foglio. Il coach fa lo stesso con `seduta`, `sostituisci`, `ordine` e `togliseduta`.
-- **Piano flessibile**: Casa, Bande o Corpo libero sulla prossima seduta; versione da 45′ e da 15′; settimana di picco con due sedute essenziali.
+- **Seduta preparata**: prima di ogni seduta l'app guarda le progressioni (in salita, ferma, in stallo, in calo) e l'equilibrio fra i gruppi e fra spinta e tirata, e propone i cambi con il perché: un esercizio in stallo o a fine blocco, una serie in più o in meno, un esercizio per il gruppo che manca. Tu dici sì o no; il coach rivede le regole ogni settimana, cambia i riscaldamenti e mette camminate o corse negli altri giorni.
+- **Piano flessibile**: Casa, Bande o Corpo libero sulla prossima seduta; con meno tempo la stessa seduta in 20, 30 o 45 minuti, o 15′ nelle giornate storte; settimana di picco con due sedute essenziali.
 - **Piano della settimana**: il coach lo scrive la domenica sera sui giorni e i tempi che gli dai nella chiusura. In settimana, in *Adatta la settimana*, per ogni giorno scegli dove sei (casa; fuori con le bande; fuori senza niente; occupato) e quanto tempo hai (30, 60, 90 minuti): l'app sceglie quali sedute fare e quando, con quale attrezzo, e adatta gli esercizi (toglie le serie che valgono meno se il tempo non basta, aggiunge serie o esercizi ai gruppi che restano indietro). La seduta guidata usa la versione adattata; le sedute vanno nel calendario.
 - **Catena delle settimane**: una settimana è *piena* se fai tutte le sedute o chiudi tutti i gruppi muscolari, *tenuta* se fai almeno 2 sedute e tutto il piano adattato ai tuoi giorni; entrambe allungano la catena. Se la settimana rischia di rompersi l'app propone 30 minuti a corpo libero; dopo 3 settimane tenute di fila avvisa.
 - **Serie dure**: l'unità di volume è lo sforzo (RIR 0-3 vale 1, RIR 4+ vale mezza), uguale per pesi, bande e corpo libero; il carico sollevato è diviso per tipo, con le stime segnate.
@@ -57,6 +58,7 @@ js/28-benessere.js      indice di benessere, letture incrociate, suggerimenti
 js/29-consiglio.js      il consiglio del giorno, con le cause gia' escluse
 js/30-aggiungi.js       aggiungere un pasto: frequenti, componi, catalogo, scrivi
 js/31-libreria.js       libreria degli esercizi di casa (torre, manubri, bande, corpo libero) e Modifica seduta
+js/32-revisione.js      revisione delle sedute: stato delle progressioni, equilibrio dei gruppi, proposte, meno tempo, camminate
 js/vendor/              ZXing 0.23.0 (lettura dei codici a barre, Apache 2.0)
 js/99-avvio.js          avvio, service worker
 sw.js                   funzionamento offline
@@ -87,7 +89,7 @@ Quando cambi un file dell'app, aumenta la versione in due punti uguali: `VERSION
 2. **Sul telefono**, la prima volta dopo la 4.0 (poi arriva da solo): apri l'app e vai su Coach → *Aggiorna app*. Dalla 4.0 in poi l'aggiornamento arriva da solo: compare «Nuova versione pronta» in Oggi, tocchi *Aggiorna ora*. I dati restano dove sono.
 3. **Script del foglio v3**, una volta sola: [`apps-script/LEGGIMI.md`](apps-script/LEGGIMI.md). Poi Coach → *Invia tutto*.
 4. **Una volta sola nell'app**: profilo (Corpo → Fabbisogno → *Profilo*: altezza, anno di nascita, sesso, giornata tipo), promemoria nel calendario (Coach → Promemoria), prova dei suoni.
-5. **Al coach**: carica [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md) nelle conoscenze del progetto (sostituisci la versione precedente quando cambia).
+5. **Al coach**: carica [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md) nelle conoscenze del progetto (sostituisci la versione precedente quando cambia) e incolla [`docs/ISTRUZIONI_COACH.md`](docs/ISTRUZIONI_COACH.md) nelle istruzioni del progetto.
 
 Per pubblicare una modifica: cambia il codice, aumenta `VERSIONE_APP` in `js/01-dati.js` e `VERSIONE` in `sw.js`, esegui `npm run controlla`, unisci nel `main`.
 

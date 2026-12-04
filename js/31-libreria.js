@@ -194,7 +194,7 @@ var LIB={
  f:"Trapezi, in cima alle spalle e alla base del collo.",
  corpo:[["Piedi","Larghi come le anche."],["Braccia","Distese, sono solo ganci."],["Busto","Dritto, costole basse."],["Testa","Ferma, sguardo avanti: il collo non va in avanti."]],
  mov:[["Su","1 s","espira","Spalle dritte verso le orecchie."],["Tieni","1-2 s","",""],["Giù","2 s","inspira","Fino all'allungamento, senza mollare di colpo."]],
- m:["spalle_lat"], m2:["avambracci","scapole"],
+ m:["scapole"], m2:["avambracci"],
  err:[["Ruoti le spalle","Su e giù in linea retta: la rotazione non aggiunge nulla."],["Pieghi i gomiti","Le braccia restano distese."]]},
 "Arnold press":{eq:"manubri", g:"Spalle", t:"compl", pat:"spv", liv:2, step:1, rx:[3,8,12], av:["spalla"], no:SPALLE.concat(["lombare","collo"]),
  p:"Seduto su una sedia con schienale, manubri davanti al viso con i palmi verso di te. Mentre spingi in alto ruota i palmi in avanti; in alto braccia quasi distese. Scendi facendo il percorso al contrario.",
@@ -468,6 +468,12 @@ var LIB_ESCLUSI=["Incline Press manubri"];
     var e0=(x.err||[])[0]||["",""];
     if(!G[n]) G[n]={p:x.p||"", f:x.f||"", e:e0[0], c:e0[1]};
   });
+  /* serie indirette (4.19): i muscoli che lavorano da sinergisti contano mezza serie, come per gli esercizi del piano (ExRx) */
+  var ind={"Trazioni alla sbarra":["Bicipiti"], "Chin-up (presa supina)":["Bicipiti"], "Trazioni con banda":["Bicipiti"], "Trazioni negative":["Bicipiti"],
+    "Rematore inverso alla torre":["Bicipiti"], "Renegade row":["Bicipiti"],
+    "Dip alle parallele":["Petto","Spalle"], "Dip negativi":["Petto","Spalle"], "Dip con banda":["Petto","Spalle"],
+    "Chest press con banda":["Tricipiti","Spalle"], "Push-up inclinati":["Tricipiti","Spalle"], "Arnold press":["Tricipiti"]};
+  Object.keys(ind).forEach(function(n){ if(LIB[n] && !IND[n]) IND[n]=ind[n]; });
 })();
 
 /* attrezzo, schema, livello e avvisi di un esercizio qualsiasi */

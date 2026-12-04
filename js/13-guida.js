@@ -107,8 +107,21 @@ function attivDi(day){
   ((p && p.ex)||[]).forEach(function(x){ var g=meta(x.n).g; if(g==="Core") return; tot++; if(g==="Gambe") gambe++; });
   return (tot && gambe*2>=tot)? "B" : "A";
 }
-function warmNome(i, day){ var x=WARM[i]; return (x.fig && x.fig[attivDi(day)]) ? x.fig[attivDi(day)] : x.n; }
-function warmTesto(i, day){ var x=WARM[i]; return x.var? x.var[attivDi(day)] : x.d; }
+function warmNome0(i, day){ var x=WARM[i]; return (x.fig && x.fig[attivDi(day)]) ? x.fig[attivDi(day)] : x.n; }
+function warmTesto0(i, day){ var x=WARM[i]; return x.var? x.var[attivDi(day)] : x.d; }
+/* il riscaldamento di una seduta: quello di base (blocco scoliosi + attivazione del giorno) o quello
+   scritto dal coach con {"op":"riscaldamento"} per quella seduta o per tutte (32-revisione.js) */
+var WARM_X={};
+function warmDi(day){
+  var x=WARM_X[day] || WARM_X["*"];
+  if(x && x.length) return x.map(function(v, i){
+    if(v.n==="Attivazione del giorno") return {n:v.n, d:v.d||warmTesto0(4, day), sec:+v.sec||WARM_SEC[4]||75, fig:warmNome0(4, day)};
+    return {n:v.n, d:v.d||"", sec:+v.sec||60, fig:v.n}; });
+  return WARM.map(function(w, i){ return {n:w.n, d:warmTesto0(i, day), sec:WARM_SEC[i]||60, fig:warmNome0(i, day)}; });
+}
+function warmNome(i, day){ var x=warmDi(day)[i]; return x? x.fig : ""; }
+function warmTesto(i, day){ var x=warmDi(day)[i]; return x? x.d : ""; }
+function warmMin(day){ return Math.max(1, Math.round(warmDi(day).reduce(function(a,x){ return a+x.sec; }, 0)/60)); }
 function warmGuidato(i){
   var d=S.draft; if(!d) return;
   suonoPronto();
@@ -117,15 +130,15 @@ function warmGuidato(i){
 }
 function warmPasso(){
   var d=S.draft; if(!d || !WG) return;
-  var i=WG.i, x=WARM[i], nome=warmNome(i, d.day), dur=WARM_SEC[i]||60, testo=warmTesto(i, d.day);
-  var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+WARM.length+'</div>'+
+  var wl=warmDi(d.day), i=WG.i, x=wl[i], nome=x.fig, dur=x.sec||60, testo=x.d;
+  var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+wl.length+'</div>'+
     '<div class="xs mut">blocco scoliosi</div></div>'+
     '<h2 style="margin:4px 0 2px;font-size:19px">'+esc(x.n)+'</h2>'+
     '<div class="sm mut" style="margin-bottom:6px">'+esc(testo)+'</div>'+
     figBox(nome, {cls:"grande"})+
     (posDef(nome)? '<ul class="wgcheck">'+posDef(nome).co.map(function(c){ return '<li>'+esc(c[1])+'</li>'; }).join("")+'</ul>' : '')+
     '<div class="wgtimer"><svg viewBox="0 0 44 44" class="ring"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" id="wgring" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg>'+
-    '<div><div class="rclk" id="wgclock">'+mmss(dur)+'</div><div class="xs mut" id="wgnext">'+(i<WARM.length-1? "Poi: "+esc(WARM[i+1].n) : "Ultimo blocco")+'</div></div></div>'+
+    '<div><div class="rclk" id="wgclock">'+mmss(dur)+'</div><div class="xs mut" id="wgnext">'+(i<wl.length-1? "Poi: "+esc(wl[i+1].n) : "Ultimo blocco")+'</div></div></div>'+
     '<div class="grid3" style="margin-top:12px"><button class="btn sm ghost" data-a="wgprev"'+(i===0?" disabled":"")+'>‹ Indietro</button>'+
     '<button class="btn sm" data-a="wgpausa" id="wgpb">Pausa</button>'+
     '<button class="btn sm ghost" data-a="wgnext">Avanti ›</button></div>'+
@@ -138,7 +151,7 @@ function warmTick(){
   if(!WG || !S.draft) return;
   var sh=document.getElementById("sheet"); if(!sh || !sh.classList.contains("on") || !document.getElementById("wgclock")){ WG=null; return; }
   if(WG.fermo) return;
-  var dur=(WARM_SEC[WG.i]||60)*1000, el=Date.now()-WG.t0-WG.pausa, left=Math.max(0, dur-el);
+  var wx=warmDi(S.draft.day)[WG.i], dur=((wx&&wx.sec)||60)*1000, el=Date.now()-WG.t0-WG.pausa, left=Math.max(0, dur-el);
   var c=document.getElementById("wgclock"), r=document.getElementById("wgring");
   if(c) c.textContent=mmss(left/1000);
   if(r) r.setAttribute("stroke-dashoffset", (119.4*(1-left/dur)).toFixed(1));
@@ -149,7 +162,7 @@ function warmTick(){
 function warmFatto(i){ var d=S.draft; if(d && d.warm) d.warm[i]=true; save(); }
 function warmAvanti(){
   if(!WG) return;
-  if(WG.i>=WARM.length-1){ WG=null; closeSheet(); suono("salvata"); toast("Riscaldamento completato"); render(); return; }
+  if(WG.i>=warmDi(S.draft.day).length-1){ WG=null; closeSheet(); suono("salvata"); toast("Riscaldamento completato"); render(); return; }
   WG={i:WG.i+1, t0:Date.now(), pausa:0, fermo:null}; warmPasso();
 }
 

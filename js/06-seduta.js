@@ -1,14 +1,15 @@
 /* ---------- 5 · la seduta un esercizio per schermata ---------- */
 function warmCard(d){
-  var wdone=d.warm.filter(Boolean).length, h="";
-  h+='<div class="card"><div class="between"><div class="eyebrow '+(wdone===WARM.length?"":"amb")+'">Riscaldamento · 6 minuti · '+wdone+"/"+WARM.length+'</div>'+
-     '<button class="btn sm ghost" data-a="wall">'+(wdone===WARM.length?"Azzera":"Tutti")+'</button></div>';
-  if(wdone<WARM.length){
+  var wl=warmDi(d.day), wdone=d.warm.filter(Boolean).length, h="", wm=warmMin(d.day), coach=!!(WARM_X[d.day]||WARM_X["*"]);
+  h+='<div class="card"><div class="between"><div class="eyebrow '+(wdone===wl.length?"":"amb")+'">Riscaldamento · '+wm+' minuti · '+wdone+"/"+wl.length+'</div>'+
+     '<button class="btn sm ghost" data-a="wall">'+(wdone===wl.length?"Azzera":"Tutti")+'</button></div>';
+  if(coach) h+='<div class="xs" style="color:var(--glow);margin-top:4px">Riscaldamento scritto dal coach per questa seduta.</div>';
+  if(wdone<wl.length){
     h+='<div class="xs mut" style="margin:6px 0 2px">È il blocco scoliosi. Se la sessione è corta, taglia un isolamento, non questo.</div>';
-    h+='<button class="btn amb" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · 6 minuti a tempo</button>';
+    h+='<button class="btn amb" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · '+wm+' minuti a tempo</button>';
   }
-  WARM.forEach(function(x,i){
-    var dd = warmTesto(i, d.day), fn=warmNome(i, d.day);
+  wl.forEach(function(x,i){
+    var dd = x.d, fn=x.fig;
     h+='<div class="check '+(d.warm[i]?"on":"")+'"><div class="box" data-a="warm" data-i="'+i+'" style="cursor:pointer" role="checkbox" aria-checked="'+(!!d.warm[i])+'" aria-label="'+esc(x.n)+' fatto">✓</div>'+
        '<div class="t" data-a="warm" data-i="'+i+'" style="flex:1"><div style="font-weight:600;font-size:14.5px">'+esc(x.n)+'</div>'+
        '<div class="xs mut">'+esc(dd)+'</div></div>'+
@@ -124,6 +125,7 @@ function briefing(){
   L.push("");
   L.push(briefingPiano());
   if(typeof sedTestoCoach==="function"){ L.push(""); sedTestoCoach().forEach(function(x){ L.push(x); }); }
+  if(typeof revTestoCoach==="function"){ L.push(""); revTestoCoach().forEach(function(x){ L.push(x); }); }
   var fig=figureDaFare();
   if(fig.length){ L.push(""); L.push("Esercizi senza figura propria (l'app mostra quella indicata o solo il testo)");
     fig.forEach(function(x){ L.push("- "+x.n+(x.da? ": usa la figura di "+x.da : ": nessuna figura")); }); }
@@ -249,6 +251,7 @@ function buildPlan(){
   esCoachReset();
   CIBX=[]; CIBR=[]; COACH=[];
   COACH=[];
+  if(typeof regReset==="function") regReset();
   (S.patches||[]).forEach(function(pt,pi){ (pt.ops||[]).forEach(function(op,oi){
     op._ts = pt.ts || String(pi); op._k = pi+"."+oi; applyOp(P, op);
   }); });
@@ -276,6 +279,12 @@ function applyOp(P, op){
   if(op.op==="target") return;   /* corridoio del peso: si applica una volta, in patchApply */
   if(op.op==="settimana") return;   /* piano della settimana: si applica una volta, in patchApply */
   if(op.op==="esercizio"){ esCoachApplica(op); return; }
+  /* regole della revisione, riscaldamenti, camminate e corse: 32-revisione.js */
+  if(op.op==="regole"){ if(typeof regApplica==="function") regApplica(op); return; }
+  if(op.op==="riscaldamento"){ if(op.d && op.d!=="*" && !sedKeyOk(op.d) && !/^[TE]\d$/.test(op.d)) return;
+    if(op.base || !op.v || !op.v.length) delete WARM_X[op.d||"*"];
+    else WARM_X[op.d||"*"]=op.v.filter(function(x){ return x && x.n; }); return; }
+  if(op.op==="attivita"){ if(typeof attApplica==="function") attApplica(op); return; }
   /* una seduta intera: nuova (F, G...) o che sostituisce quella che c'e'. Senza "ex" cambia solo nome, durata, sede */
   if(op.op==="seduta"){
     if(!sedKeyOk(op.d)) return;
@@ -347,6 +356,11 @@ function previewPatch(pt){
     if(o.op==="rimettiseduta") return "Rimetti la seduta "+o.d;
     if(o.op==="sostituisci"){ var cn=typeof o.con==="string"? o.con : (o.con&&o.con.n); return "Giorno "+o.d+": "+o.n+" → "+cn+" (stesso posto"+(o.con&&o.con.s? ", "+o.con.s+" serie" : ", stesse serie")+")"; }
     if(o.op==="ordine") return "Giorno "+o.d+", nuovo ordine: "+(o.v||[]).join(" › ");
+    if(o.op==="regole"){ var rr=[]; Object.keys(o).forEach(function(k){ if(k==="op") return; rr.push(k+" "+(k==="tgt"? Object.keys(o.tgt||{}).map(function(g){ return g+" "+(o.tgt[g]||[]).join("-"); }).join(", ") : JSON.stringify(o[k]))); });
+      return "Regole della revisione sedute: "+(rr.length? rr.join(" · ") : "nessun cambio"); }
+    if(o.op==="riscaldamento") return "Riscaldamento "+(!o.d||o.d==="*"? "di tutte le sedute" : "della seduta "+o.d)+": "+
+      (o.base||!o.v||!o.v.length? "torna quello di base" : o.v.filter(function(x){ return x&&x.n; }).map(function(x){ return x.n+(x.sec? " "+x.sec+"″" : ""); }).join(", "));
+    if(o.op==="attivita") return (o.giorni&&o.giorni.length? String(o.tipo||"?").replace(/^./,function(c){ return c.toUpperCase(); })+" "+(+o.min||30)+"′ il "+o.giorni.join(", ")+(o.nota? " ("+o.nota+")" : "") : "Togli "+(o.tipo||"?")+" dai giorni");
     var ch=[];
     if(o.s!==undefined) ch.push(o.s+" serie");
     if(o.lo!==undefined||o.hi!==undefined) ch.push("range "+(o.lo!==undefined?o.lo:"?")+"-"+(o.hi!==undefined?o.hi:"?"));

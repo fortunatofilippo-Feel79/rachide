@@ -356,7 +356,7 @@ function startSession(day, mini, rid, luogo, lista0){
   var lista = lista0 || ((!mini && !rid && typeof listaPerOggi==="function") ? listaPerOggi(day, luogo) : eserciziPer(day, luogo, rid));
   /* le proposte dello stato di oggi che hai autorizzato: esercizi cambiati, serie in meno, carico sceso */
   if(!mini && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
-  S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:WARM.map(()=>false),
+  S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:warmDi(day).map(()=>false),
     ex:lista.map(function(x){
       var m=meta(x.n), load=x.b?0:suggestLoad(x);
       /* regola 78: progressione per serie in corso, o appena scelta come salita del giorno */
@@ -894,6 +894,20 @@ function patchControllo(pt){
         else if(!cn) msg="manca l'esercizio che entra (con)";
         else if(day.ex.some(function(e){ return e.n===cn; })) msg="«"+cn+"» c'è già nel giorno "+o.d; }
     }
+    if(o.op==="regole"){
+      var cc=Object.keys(o).filter(function(k){ return k!=="op" && !(k in REG_DEF) && k!=="tgt"; });
+      if(cc.length) msg="regola sconosciuta: "+cc.join(", ")+" (valide: "+Object.keys(REG_DEF).join(", ")+", tgt)";
+      else if(o.tgt && Object.keys(o.tgt).some(function(g){ return !TGT[g]; })) msg="gruppo sconosciuto in tgt (validi: "+Object.keys(TGT).join(", ")+")";
+      else if(o.prio && (!Array.isArray(o.prio) || o.prio.some(function(g){ return !TGT[g]; }))) msg="prio deve essere un elenco di gruppi: "+Object.keys(TGT).join(", ");
+    }
+    if(o.op==="riscaldamento"){
+      if(o.d && o.d!=="*" && !P[o.d]) msg="il giorno «"+o.d+"» non esiste";
+      else if(!o.base && o.v && !o.v.every(function(x){ return x && x.n; })) msg="ogni voce del riscaldamento vuole il nome (n)";
+    }
+    if(o.op==="attivita"){
+      if(typeof ATT_TIPI!=="undefined" && !ATT_TIPI[String(o.tipo||"").toLowerCase()]) msg="tipo sconosciuto (validi: "+Object.keys(ATT_TIPI).join(", ")+")";
+      else if(o.giorni && o.giorni.some(function(g){ return GG.indexOf(g)<0; })) msg="giorni come lun, mar, mer, gio, ven, sab, dom";
+    }
     if(!msg && ["seduta","togliseduta","rimettiseduta","sostituisci","ordine"].indexOf(o.op)>=0) applyOp(P, o);
     if(o.op==="esercizio"){
       if(!o.n) msg="manca il nome (n)";
@@ -912,7 +926,7 @@ function patchPreview(raw, pid){
   try{
     var p=JSON.parse(raw);
     if(!p.ops || !p.ops.length) throw 0;
-    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta"].indexOf(o.op)<0 && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
+    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta","regole","attivita"].indexOf(o.op)<0 && !(o.op==="riscaldamento" && (!o.d || o.d==="*")) && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
     if(bad.length) throw 0;
     _pend=p; _pendId=pid||null;
     var ctl=patchControllo(p), nko=ctl.filter(Boolean).length;

@@ -113,12 +113,14 @@ function viewOggi(){
        (lu!=="casa"? '<div class="xs mut" style="margin-top:8px">'+(lu==="bande"?"Con le bande":"Senza attrezzi")+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>':"")+
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
        '<button class="btn pri" style="margin-top:12px" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
-       (p.ess? '' : '<div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-a="ridotta" data-d="'+next+'">Poco tempo · 45′</button>'+
+       (p.ess? '' : '<div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-a="revmeno" data-d="'+next+'" data-l="'+lu+'">Meno tempo</button>'+
        '<button class="btn sm ghost" style="width:100%" data-a="mini" data-d="'+next+'">Giornata storta · 15′</button></div>')+
        '</div>';
+    if(typeof cardRevisione==="function") h+=cardRevisione(next, lu);
     h+=coachBadge(next);
     h+=cardRischio(w, rischioSettimana(w));
   }
+  if(typeof cardAttivita==="function") h+=cardAttivita();
 
   /* 1b · come va la settimana, in una riga (il dettaglio e' in Corpo) */
   if(typeof rigaBenessereSett==="function") h+=rigaBenessereSett();
