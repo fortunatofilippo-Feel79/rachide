@@ -905,6 +905,7 @@ function patchControllo(pt){
     if(o.op==="riscaldamento"){
       if(o.d && o.d!=="*" && !P[o.d]) msg="il giorno «"+o.d+"» non esiste";
       else if(!o.base && o.v && !o.v.every(function(x){ return x && x.n; })) msg="ogni voce del riscaldamento vuole il nome (n)";
+      else if(o.avvicinamento!=null && typeof o.avvicinamento!=="boolean") msg="avvicinamento vuole true o false";
     }
     if(o.op==="attivita"){
       if(typeof ATT_TIPI!=="undefined" && !ATT_TIPI[String(o.tipo||"").toLowerCase()]) msg="tipo sconosciuto (validi: "+Object.keys(ATT_TIPI).join(", ")+")";

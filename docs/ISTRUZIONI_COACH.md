@@ -38,7 +38,7 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 - `seduta`, `togliseduta`, `rimettiseduta`: il numero di sedute e cosa contengono;
 - `regole`: le soglie con cui l'app prepara la seduta (`stallo`, `bloccoMin`, `bloccoMax`, `maxCambi`, `maxSerie`, `coppie`, `freq`, `prio`, `ordine`, `tgt`);
 - `ordine`: l'ordine degli esercizi di una seduta;
-- `riscaldamento`: il riscaldamento di una seduta o di tutte. Dalla 5.0 l'app aggiunge da sola l'attivazione per lo schema del primo multiarticolare e due serie di avvicinamento (40% e 80% del carico di lavoro) sul primo esercizio pesante: si aggiungono anche al tuo riscaldamento; per toglierle metti `"avvicinamento": false` in una voce;
+- `riscaldamento`: il riscaldamento di una seduta o di tutte. Dalla 5.0 l'app aggiunge da sola l'attivazione per lo schema del primo multiarticolare e due serie di avvicinamento (40% e 80% del carico di lavoro) sul primo esercizio pesante: si aggiungono anche al tuo riscaldamento. Dalla 5.0.1 per toglierle basta `{"op":"riscaldamento","d":"B","avvicinamento":false}`: il riscaldamento resta quello che è (di base o il tuo); `true` le rimette, `"base": true` da solo torna a tutto di fabbrica. Nel tuo riscaldamento la voce «Attivazione del giorno» senza un `d` suo prende l'attivazione per schema della seduta; se scrivi un `d`, vale il tuo;
 - `attivita`: camminata, camminata svelta, corsetta, bici o mobilità negli altri giorni, con i minuti.
 
 **Formato della risposta settimanale.** Prima tre righe su cosa va e cosa no (progressioni, gruppi, coppie). Poi i cambi con il perché e la fonte. Poi la patch in un unico blocco JSON `{"nota":"…","ops":[…]}`.

@@ -282,8 +282,12 @@ function applyOp(P, op){
   /* regole della revisione, riscaldamenti, camminate e corse: 32-revisione.js */
   if(op.op==="regole"){ if(typeof regApplica==="function") regApplica(op); return; }
   if(op.op==="riscaldamento"){ if(op.d && op.d!=="*" && !sedKeyOk(op.d) && !/^[TE]\d$/.test(op.d)) return;
-    if(op.base || !op.v || !op.v.length) delete WARM_X[op.d||"*"];
-    else WARM_X[op.d||"*"]=op.v.filter(function(x){ return x && x.n; }); return; }
+    /* 5.0.1: "avvicinamento" in cima alla patch accende o spegne le serie di avvicinamento
+       senza toccare il resto: si puo' tenere il riscaldamento di base e togliere solo quelle */
+    var wk=op.d||"*", av=op.avvicinamento, conV=!!(op.v && op.v.length);
+    if(op.base || (!conV && av==null)){ delete WARM_X[wk]; delete WARM_AVV[wk]; }
+    if(av!=null) WARM_AVV[wk]=(av!==false);
+    if(!op.base && conV) WARM_X[wk]=op.v.filter(function(x){ return x && x.n; }); return; }
   if(op.op==="attivita"){ if(typeof attApplica==="function") attApplica(op); return; }
   /* una seduta intera: nuova (F, G...) o che sostituisce quella che c'e'. Senza "ex" cambia solo nome, durata, sede */
   if(op.op==="seduta"){
@@ -359,7 +363,8 @@ function previewPatch(pt){
     if(o.op==="regole"){ var rr=[]; Object.keys(o).forEach(function(k){ if(k==="op") return; rr.push(k+" "+(k==="tgt"? Object.keys(o.tgt||{}).map(function(g){ return g+" "+(o.tgt[g]||[]).join("-"); }).join(", ") : JSON.stringify(o[k]))); });
       return "Regole della revisione sedute: "+(rr.length? rr.join(" · ") : "nessun cambio"); }
     if(o.op==="riscaldamento") return "Riscaldamento "+(!o.d||o.d==="*"? "di tutte le sedute" : "della seduta "+o.d)+": "+
-      (o.base||!o.v||!o.v.length? "torna quello di base" : o.v.filter(function(x){ return x&&x.n; }).map(function(x){ return x.n+(x.sec? " "+x.sec+"″" : ""); }).join(", "));
+      ((!o.base && (!o.v||!o.v.length) && o.avvicinamento!=null)? "resta com'è" : (o.base||!o.v||!o.v.length)? "torna quello di base" : o.v.filter(function(x){ return x&&x.n; }).map(function(x){ return x.n+(x.sec? " "+x.sec+"″" : ""); }).join(", "))+
+      (o.avvicinamento===false? ", senza serie di avvicinamento" : o.avvicinamento===true? ", con le serie di avvicinamento" : "");
     if(o.op==="attivita") return (o.giorni&&o.giorni.length? String(o.tipo||"?").replace(/^./,function(c){ return c.toUpperCase(); })+" "+(+o.min||30)+"′ il "+o.giorni.join(", ")+(o.nota? " ("+o.nota+")" : "") : "Togli "+(o.tipo||"?")+" dai giorni");
     var ch=[];
     if(o.s!==undefined) ch.push(o.s+" serie");

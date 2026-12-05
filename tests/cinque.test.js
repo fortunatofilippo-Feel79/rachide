@@ -85,3 +85,35 @@ test('la card della seduta dice cosa prepara il riscaldamento', () => {
   assert.match(h, /blocco scoliosi/);
   assert.match(h, /avvicinamento Floor Press/);
 });
+
+/* 5.0.1: i due limiti trovati dal coach */
+const conPatch = (ops) => { const c = carica(); c.S.patches = [{ ts: 'x', ops }]; c.PLAN = c.buildPlan(); return c; };
+
+test('il coach toglie solo le serie di avvicinamento e tiene il riscaldamento di base', () => {
+  const base = nuovo().warmDi('B').length;
+  const c = conPatch([{ op: 'riscaldamento', d: 'B', avvicinamento: false }]);
+  const w = c.warmDi('B');
+  assert.equal(w.length, base - 1);
+  assert.ok(!w.some(x => x.n === 'Serie di avvicinamento'));
+  assert.equal(w[0].n, c.WARM[0].n, 'il blocco scoliosi resta');
+  assert.equal(c.warmDi('A').length, base, 'le altre sedute restano con l\'avvicinamento');
+  /* base:true insieme a avvicinamento:false: tutto di fabbrica, senza avvicinamento */
+  const c2 = conPatch([{ op: 'riscaldamento', d: 'B', v: [{ n: 'Cyclette', sec: 180 }] }, { op: 'riscaldamento', d: 'B', base: true, avvicinamento: false }]);
+  assert.equal(c2.warmDi('B').length, base - 1);
+  /* true le rimette; base da solo torna a tutto di fabbrica */
+  const c3 = conPatch([{ op: 'riscaldamento', d: 'B', avvicinamento: false }, { op: 'riscaldamento', d: 'B', avvicinamento: true }]);
+  assert.equal(c3.warmDi('B').length, base);
+  const c4 = conPatch([{ op: 'riscaldamento', avvicinamento: false }, { op: 'riscaldamento', base: true }]);
+  assert.equal(c4.warmDi('A').length, base);
+  assert.equal(String(c.previewPatch({ ops: [{ op: 'riscaldamento', d: 'B', avvicinamento: false }] })[0]),
+    'Riscaldamento della seduta B: resta com\'è, senza serie di avvicinamento', 'l\'anteprima dice cosa cambia davvero');
+});
+
+test('nel riscaldamento del coach «Attivazione del giorno» prende quella per schema, salvo un testo suo', () => {
+  const c = conPatch([{ op: 'riscaldamento', d: 'D', v: [{ n: 'Cyclette', sec: 180 }, { n: 'Attivazione del giorno', sec: 90 }] }]);
+  const at = c.warmDi('D').find(x => x.n === 'Attivazione del giorno');
+  assert.equal(at.d, c.riscAttivazione('D').d, 'per schema, non parte alta o gambe');
+  assert.equal(at.sec, 90, 'i secondi del coach restano');
+  const c2 = conPatch([{ op: 'riscaldamento', d: 'D', v: [{ n: 'Attivazione del giorno', d: '10 ponti' }] }]);
+  assert.equal(c2.warmDi('D')[0].d, '10 ponti');
+});
