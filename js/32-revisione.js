@@ -26,7 +26,7 @@ function regReset(){
   REG=JSON.parse(JSON.stringify(REG_DEF));
   Object.keys(TGT).forEach(function(k){ delete TGT[k]; });
   Object.keys(TGT_BASE).forEach(function(k){ TGT[k]=TGT_BASE[k].slice(); });
-  WARM_X={}; ATT={};
+  WARM_X={}; WARM_AVV={}; ATT={};
 }
 var REG_LIMITI={stallo:[2,8], bloccoMin:[2,12], bloccoMax:[3,16], maxCambi:[0,4], maxSerie:[0,6], coppie:[1.1,3], freq:[1,4], settimane:[2,8], ordine:[0,1]};
 function regApplica(op){

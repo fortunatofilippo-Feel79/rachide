@@ -15,7 +15,10 @@
    BJSM 49:935). Le attivazioni per schema sono scelte del progetto.
    Il coach resta libero di riscrivere tutto con {"op":"riscaldamento"}:
    le serie di avvicinamento si aggiungono anche al suo, a meno che non
-   scriva "avvicinamento": false.
+   scriva "avvicinamento": false (in cima alla patch, anche da solo o con
+   "base": true; vale anche dentro una voce, come nella 5.0).
+   «Attivazione del giorno» senza un testo suo prende quella per schema anche
+   nel riscaldamento del coach (5.0.1).
    ============================================================ */
 
 var AVV_PCT=[0.4, 0.8], AVV_REP=6, AVV_SEC=120;
@@ -82,12 +85,16 @@ function riscMinuti(day, T){
    La lunghezza dipende solo dal piano, cosi' le spunte della seduta restano allineate. */
 var _warmDi0=warmDi;
 warmDi=function(day){
-  var x=WARM_X[day] || WARM_X["*"], base=_warmDi0(day);
-  if(!(x && x.length)){
-    var at=riscAttivazione(day);
-    base=base.map(function(w){ return (w.n==="Attivazione del giorno" && at)? at : w; });
-  }
-  var noAvv=x && x.some(function(v){ return v && v.avvicinamento===false; });
+  var x=WARM_X[day] || WARM_X["*"], base=_warmDi0(day), at=riscAttivazione(day);
+  /* l'attivazione per schema vale anche nel riscaldamento del coach, se la voce non ha un testo suo (5.0.1) */
+  if(at) base=base.map(function(w, i){
+    if(w.n!=="Attivazione del giorno") return w;
+    var v=(x && x.length)? x[i] : null;
+    if(v && v.d) return w;
+    return Object.assign({}, at, v && +v.sec? {sec:+v.sec} : {});
+  });
+  var acceso=(day in WARM_AVV)? WARM_AVV[day] : WARM_AVV["*"];
+  var noAvv=acceso===false || (x && x.some(function(v){ return v && v.avvicinamento===false; }));
   var haPesi=riscPesante((PLAN && PLAN[day] && PLAN[day].ex) || []);
   if(noAvv || !haPesi) return base;
   var av=riscAvvicinamento(day) || {n:"Serie di avvicinamento", d:"Oggi niente pesi in testa: fai la prima serie del primo esercizio a metà sforzo, poi parti.", sec:60, fig:""};

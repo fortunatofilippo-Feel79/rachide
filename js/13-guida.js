@@ -111,7 +111,7 @@ function warmNome0(i, day){ var x=WARM[i]; return (x.fig && x.fig[attivDi(day)])
 function warmTesto0(i, day){ var x=WARM[i]; return x.var? x.var[attivDi(day)] : x.d; }
 /* il riscaldamento di una seduta: quello di base (blocco scoliosi + attivazione del giorno) o quello
    scritto dal coach con {"op":"riscaldamento"} per quella seduta o per tutte (32-revisione.js) */
-var WARM_X={};
+var WARM_X={}, WARM_AVV={};   /* WARM_AVV: serie di avvicinamento accese/spente dal coach, per seduta o "*" (5.0.1) */
 function warmDi(day){
   var x=WARM_X[day] || WARM_X["*"];
   if(x && x.length) return x.map(function(v, i){
