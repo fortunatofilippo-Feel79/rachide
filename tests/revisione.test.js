@@ -193,3 +193,85 @@ test('le serie indirette valgono anche per trazioni e dip della libreria', () =>
   assert.equal(g.Dorso, 3);
   assert.equal(g.Bicipiti, 1.5);
 });
+
+/* 4.21: carico di partenza, carico dalla nota, ordine della seduta, blocco dal rientro */
+test('esercizio nuovo coi manubri: il carico si stima dallo stesso schema e non resta a zero', () => {
+  const c = nuovo();
+  c.S.log = [riga(c, -3, 'Box Squat', 34, [10, 10, 10], { day: 'B', rir: 2 })];
+  const def = { n: 'Goblet squat', s: 3, lo: 10, hi: 12 };
+  const p = c.caricoPartenza(def);
+  assert.equal(p.prova, false);
+  assert.equal(p.da, 'Box Squat');
+  // Box Squat e' la somma dei due manubri: 34 kg → 17 a manubrio, Epley con RIR, 15 ripetizioni a cedimento, -10%
+  assert.equal(p.kg, Math.floor(17 * (1 + 12 / 30) / (1 + 15 / 30) * 0.9 / 2) * 2);
+  assert.equal(c.suggestLoad(def), p.kg, 'la seduta parte da lì');
+  assert.match(c.caricoPartenzaTesto(def), /stimato da Box Squat/);
+  assert.ok(c.usaPesi('Glute bridge con manubrio'), 'il riquadro del carico compare anche senza storico');
+  assert.ok(!c.usaPesi('Side plank') && !c.usaPesi('Band row seduto'));
+});
+
+test('esercizio nuovo senza un gemello: carico di prova, prudente, mai oltre i dischi', () => {
+  const c = nuovo();
+  c.S.log = [riga(c, -3, 'Affondi indietro manubri', 16, [12, 12], { day: 'D' }), riga(c, -3, 'Calf raise monopodalico', 10, [12, 12, 12], { day: 'B' })];
+  const p = c.caricoPartenza({ n: 'Glute bridge con manubrio', s: 4, lo: 12, hi: 15 });
+  assert.equal(p.prova, true);
+  assert.equal(p.kg, 8, '80% del carico più leggero coi manubri per le gambe (10 kg), al passo di 2');
+  assert.match(c.caricoPartenzaTesto({ n: 'Glute bridge con manubrio', lo: 12, hi: 15 }), /Carico di prova/);
+  c.S.log.push(riga(c, -1, 'Glute bridge con manubrio', 6, [15, 15, 15, 15], { day: 'D' }));
+  assert.equal(c.caricoPartenza({ n: 'Glute bridge con manubrio', lo: 12, hi: 15 }), null, 'con lo storico vale lo storico');
+});
+
+test('il peso scritto nella nota entra nel carico, solo se è uno e coi manubri', () => {
+  const c = nuovo();
+  c.S.log = [riga(c, 0, 'Glute bridge con manubrio', 0, [15, 15, 15, 15], { day: 'D', note: 'Manca il carico. Ho usato un manubrio di 6kg' }),
+    riga(c, 0, 'Curl bicipiti manubri', 0, [10, 10], { note: 'prima 8 kg poi 10 kg' }),
+    riga(c, 0, 'Hip thrust con banda', 0, [15, 15], { band: 'rossa', note: '5 kg sulle anche' })];
+  assert.equal(c.caricoDaNota(), 1);
+  assert.equal(c.S.log[0].load, 6);
+  assert.equal(c.S.log[1].load, 0, 'due pesi nella nota: non si indovina');
+  assert.equal(c.S.log[2].load, 0, 'con la banda non si tocca');
+  assert.equal(c.caricoDaNota(), 0, 'una volta sola');
+});
+
+test('ordine: multiarticolari prima, poi complementari per carico, isolamenti, core; dentro i multiarticolari resta il coach', () => {
+  const c = nuovo([{ ts: '01/11/2026', nota: 'x', ops: [{ op: 'add', d: 'D', ex: { n: 'Rematore manubri', s: 2, lo: 8, hi: 12 } }] }]);
+  c.S.log = [riga(c, -3, 'Affondi indietro manubri', 16, [12, 12], { day: 'D' }), riga(c, -3, 'Rematore manubri', 20, [10, 10], { day: 'D' })];
+  const o = c.revOrdine('D');
+  assert.ok(o);
+  assert.deepEqual(o.v.slice(0, 4), ['Split-stance RDL', 'Rematore manubri', 'Affondi indietro manubri', 'Hip thrust con banda']);
+  assert.equal(c.revFascia(o.v[o.v.length - 1]), 2);
+  assert.match(o.why, /ACSM 2009/);
+  const p = c.revProposte('D').find(x => x.tipo === 'ordine');
+  assert.equal(p.ops[0].op, 'ordine');
+  // A: Floor Press, Rematore, Shoulder Press sono gia' in testa nell'ordine del coach
+  assert.ok(!c.revOrdine('A') || c.revOrdine('A').v.slice(0, 3).join() === 'Floor Press manubri,Rematore manubri,Shoulder Press manubri');
+  c.S.patches.push({ ts: '02/11/2026', nota: 'r', ops: [{ op: 'regole', ordine: 0 }] }); c.PLAN = c.buildPlan();
+  assert.equal(c.revOrdine('D'), null, 'il coach può spegnerla');
+});
+
+test('un esercizio aggiunto dall\'app va dopo l\'ultimo della sua fascia, non in fondo', () => {
+  const c = nuovo();
+  const ex = c.exNorm({ n: 'Band row seduto', s: 2 }), f = c.revFascia(ex);
+  const op = c.revAddOp('C', ex), lista = c.PLAN.C.ex, i = lista.findIndex(x => x.n === op.after);
+  assert.ok(i >= 0 && i < lista.length - 1, 'non in fondo');
+  assert.ok(c.revFascia(lista[i]) <= f && lista.slice(i + 1).every(x => c.revFascia(x) > f), 'dopo l\'ultimo della sua fascia');
+  assert.equal(c.revAddOp('C', c.exNorm({ n: 'Face pull', s: 2 })).after, undefined, 'un isolamento va in fondo');
+});
+
+test('il blocco riparte quando l\'esercizio rientra nel piano; non si ripropone quello appena tolto dal coach', () => {
+  const c = nuovo([{ ts: '30/10/2026', nota: 'rientro', ops: [{ op: 'add', d: 'D', ex: { n: 'RDL (Romanian Deadlift)', s: 3, lo: 8, hi: 10 } }, { op: 'del', d: 'D', n: 'Split-stance RDL' }] }]);
+  c.S.log = [-120, -113, -106, -99].map(g => riga(c, g, 'RDL (Romanian Deadlift)', 18, [10, 10, 10], { day: 'D' }))
+    .concat([riga(c, -2, 'RDL (Romanian Deadlift)', 14, [10, 10, 10], { day: 'D' })]);
+  const r = c.revEsercizio('RDL (Romanian Deadlift)');
+  assert.equal(r.sedute, 1, 'conta solo dal rientro');
+  assert.notEqual(r.stato, 'calo', 'non si confronta con quattro mesi fa');
+  assert.ok(c.revTolti()['Split-stance RDL']);
+  const v = c.revVariante('RDL (Romanian Deadlift)', 'D');
+  assert.ok(!v || v.n !== 'Split-stance RDL');
+});
+
+test('coi manubri non si propone il passaggio alle bande', () => {
+  const c = nuovo();
+  const v = c.revVariante('Pullover manubrio', 'C');
+  assert.ok(!v || !v.buono || c.libInfo(v.n).eq === 'manubri');
+});

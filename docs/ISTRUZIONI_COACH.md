@@ -1,4 +1,4 @@
-# Istruzioni per il progetto del coach · dalla 4.19 (aggiornate alla 4.20)
+# Istruzioni per il progetto del coach · dalla 4.19 (aggiornate alla 4.21)
 
 Procedura completa della revisione delle sedute. Il coach la legge dal `main` su GitHub (https://raw.githubusercontent.com/fortunatofilippo-Feel79/rachide/main/docs/ISTRUZIONI_COACH.md), insieme a `DATI_E_KPI.md` per le definizioni e gli esempi delle operazioni: dopo ogni merge è già aggiornata.
 
@@ -21,6 +21,8 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 - Un esercizio resta per un blocco di 4-6 settimane. Si cambia prima solo per stallo (3 sedute allo stesso carico senza chiudere il range) o per dolore.
 - Quando cambi, varia in modo sistematico: stesso schema di movimento e stesso muscolo, non a caso (Kassiano 2022). Se in casa non c'è un esercizio equivalente con lo stesso attrezzo, cambia il range di ripetizioni (Schoenfeld 2021).
 - Ogni gruppo nel suo range di serie a settimana; due volte a settimana per gruppo quando si può (Schoenfeld 2016 e 2019). Spinta e tirata in equilibrio.
+- Ordine della seduta: prima i multiarticolari pesanti, poi i complementari, gli isolamenti, il core (ACSM 2009; Nunes 2021: la forza cresce di più negli esercizi fatti per primi). Fra i multiarticolari alterna spinta e tirata; nelle altre fasce prima il carico più alto; un gruppo in priorità va primo nella sua fascia (Simão 2012). Se scegli un ordine diverso (per esempio un'attivazione dei glutei prima del RDL), scrivilo nel `tip` dell'esercizio e spiega perché: l'app propone il suo ordine e io decido. Con `{"op":"regole","ordine":0}` l'app smette di proporlo.
+- Quando metti un esercizio nuovo coi manubri, scrivi il carico di partenza (`L`). Se non lo scrivi, l'app lo stima da un esercizio dello stesso schema, o propone un carico di prova.
 - Rispetta le proposte che ho rifiutato: se ne riproponi una, spiega perché.
 - Dichiara sempre se un numero è una scelta del progetto o viene da uno studio, e cita la fonte.
 
@@ -34,7 +36,8 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 **Le operazioni** (esempi completi in `DATI_E_KPI.md`):
 - `sostituisci`, `set` (serie e range), `add`, `del`, `ordine`: gli esercizi di una seduta;
 - `seduta`, `togliseduta`, `rimettiseduta`: il numero di sedute e cosa contengono;
-- `regole`: le soglie con cui l'app prepara la seduta (`stallo`, `bloccoMin`, `bloccoMax`, `maxCambi`, `maxSerie`, `coppie`, `freq`, `prio`, `tgt`);
+- `regole`: le soglie con cui l'app prepara la seduta (`stallo`, `bloccoMin`, `bloccoMax`, `maxCambi`, `maxSerie`, `coppie`, `freq`, `prio`, `ordine`, `tgt`);
+- `ordine`: l'ordine degli esercizi di una seduta;
 - `riscaldamento`: il riscaldamento di una seduta o di tutte;
 - `attivita`: camminata, camminata svelta, corsetta, bici o mobilità negli altri giorni, con i minuti.
 
