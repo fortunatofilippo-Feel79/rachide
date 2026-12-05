@@ -70,10 +70,11 @@ function viewOggi(){
         (bk.since? " · "+bk.since+" sessioni registrate da allora." : "."))+
     ' <button data-a="dlj" style="color:inherit;text-decoration:underline;font-weight:700;padding:0">Scaricalo ora</button></div></div>';
 
-  /* 0 · cosa registrare oggi, e quando */
-  if(typeof cardAgenda==="function") h+=cardAgenda();
-  /* 0b · il consiglio di oggi, dopo il benessere del mattino (proposta 36) */
-  if(typeof cardConsiglio==="function") h+=cardConsiglio();
+  /* 5.0 · Oggi mostra solo il momento giusto (decisione di Filippo del 05/12/2026):
+     prima della seduta stato, seduta preparata e riscaldamento; dopo, cibo e sera;
+     la settimana in una riga che si apre. */
+  var pAgenda=(typeof cardAgenda==="function")? cardAgenda() : "";
+  var pCons=(typeof cardConsiglio==="function")? cardConsiglio() : "";
 
   /* recupero: oggi o, al mattino, il dato più fresco entro 2 giorni */
   var recB=benOn(today());
@@ -81,8 +82,10 @@ function viewOggi(){
   var rc=null, recOk = recB && (recB.hrv||recB.hc||recB.rhr||recB.sonno);
   if(recOk) rc=recovery(recB.date);
 
+  var _h=h; h='';
   /* 1 · la prossima seduta, in testa */
-  if(completa || (stw.ok && !stw.aperte)) h+=cardStato([], false);
+  var pStato="", futuraHero=false;
+  if(completa || (stw.ok && !stw.aperte)) pStato=cardStato([], false);
   if(completa){
     h+='<div class="card" style="border-color:var(--ok)"><div class="eyebrow" style="color:var(--ok)">Settimana completa</div>'+
        '<h2 style="margin:5px 0 6px">'+(pk?"Due su due":"Quattro su quattro")+'</h2>'+
@@ -94,7 +97,8 @@ function viewOggi(){
     var p=PLAN[next], lu=futura? ((S.luogo && S.luogo.date===today())? S.luogo.v : vp.l) : luogoOggi();
     var lista=(vp && vp.l===lu)? listaSeduta(vp) : listaPerOggi(next, lu), adattata=!!vp, minN=Math.round(minutiSeduta(lista));
     /* stato di oggi: i segnali insieme e le proposte da autorizzare; la seduta mostrata e' gia' quella autorizzata */
-    h+=cardStato(lista, !futura);
+    futuraHero=futura;
+    pStato=cardStato(lista, !futura);
     var listaPiano=lista; if(!futura){ lista=stoApplicaLista(lista); minN=Math.round(minutiSeduta(lista)); }
     var cambiStato=[]; lista.forEach(function(x,k){ var y=listaPiano[k]; if(!y) return; if(x.n!==y.n) cambiStato.push(y.n+" → "+x.n); else if(x.s!==y.s) cambiStato.push(x.n+" −"+(y.s-x.s)); });
     var cambiOggi=[]; if(adattata){ var bOggi=eserciziPer(next, lu); lista=listaPiano;
@@ -107,6 +111,7 @@ function viewOggi(){
        '<h2 style="margin:5px 0 10px;font-size:19px">'+esc(p.name)+'</h2>'+
        segLuogo(lu, next)+
        stripEsercizi(lista)+
+       ((!futura && typeof riscRiga==="function")? riscRiga(next) : '')+
        (cambiOggi.length? '<div class="xs" style="color:var(--glow);margin-top:8px"><b>Adattata alla settimana'+(vp.t?' · '+vp.t+'′':'')+':</b> '+esc(cambiOggi.join(" · "))+'</div>'
          : (vp? '<div class="xs" style="color:var(--ok);margin-top:8px"><b>Dal piano della settimana'+(vp.t?' · '+vp.t+'′':'')+':</b> nessuna modifica serve, entra nel tempo e i gruppi sono già coperti.</div>' : ''))+
        ((lu==="casa" && p.dischi!=="solo bande")? '<div class="xs" style="color:var(--amb);margin-top:8px">Dischi '+esc(p.dischi)+'</div>':"")+
@@ -120,17 +125,12 @@ function viewOggi(){
     h+=coachBadge(next);
     h+=cardRischio(w, rischioSettimana(w));
   }
-  if(typeof cardAttivita==="function") h+=cardAttivita();
-
-  /* 1b · come va la settimana, in una riga (il dettaglio e' in Corpo) */
-  if(typeof rigaBenessereSett==="function") h+=rigaBenessereSett();
-
-  /* 2 · una sola progressione */
-  h+=cardProg();
-
-  /* 3 · chiusura della settimana */
-  h+=cardChiusura(w, completa);
-
+  var pSed=h; h=_h;
+  var pAtt=(typeof cardAttivita==="function")? cardAttivita() : "";
+  var pBen=(typeof rigaBenessereSett==="function")? rigaBenessereSett() : "";
+  var pProg=cardProg();
+  var pChius=cardChiusura(w, completa);
+  var _h2=h; h='';
   /* 4 · la settimana: sette giorni, cosa e' fatto e cosa e' previsto */
   var target=bersaglio(w, riposi.length), sedPiano=seduteDelPiano(w), salt=saltate(w);
   var SW=STATO_SETT[stw.stato];
@@ -173,9 +173,9 @@ function viewOggi(){
   h+='<div class="xs mut" style="margin-top:6px">'+(pk? 'Due sedute brevi a tutto corpo, carichi invariati: con l\'intensità mantenuta bastano a conservare forza e massa per settimane (Spiering 2021).' : 'Il riposo programmato abbassa il bersaglio di una seduta. La settimana di picco sostituisce le 4 sedute con 2 essenziali. Per i giorni pieni di solito basta «Adatta la settimana».')+'</div></details>';
   h+='</div>';
 
-  /* 5 · cibo */
-  h+=cardCibo();
-
+  var pSett=h; h=_h2;
+  var pCibo=cardCibo();
+  var _h3=h; h='';
   /* 6 · tutto il resto, chiuso in una riga */
   var altre=giorniTutti().filter(function(d){ return d!==next && !/^T\d/.test(d); });
   h+='<details class="more"><summary>Altre sedute e trasferta</summary>';
@@ -190,11 +190,34 @@ function viewOggi(){
   });
   h+='</div></details>';
 
+  var pAltre=h; h=_h3;
+  var _h4=h; h='';
   var reali=S.sess.filter(function(s){ return !isRest(s); });
   var ls=reali[reali.length-1];
   if(ls) h+='<div class="card flat"><div class="between"><div><div class="eyebrow">Ultima sessione</div>'+
     '<div class="sm" style="margin-top:3px">Giorno '+ls.day+' · '+ago(ls.date)+(ls.mod&&ls.mod!=="Pesi"?' · '+esc(ls.mod.toLowerCase()):'')+'</div></div>'+
     '<div class="xs mut" style="text-align:right">'+ls.min+' min<br>energia '+ls.en+'</div></div></div>';
+  var pUltima=h; h=_h4;
+
+  /* il momento: prima della seduta, seduta fatta, giorno senza seduta */
+  var fattaOggi=S.sess.some(function(s){ return s.date===today() && !isRest(s); });
+  var fase = fattaOggi? "fatta" : (!completa && !(stw.ok && !stw.aperte) && !futuraHero)? "prima" : "riposo";
+  var vpN=next? voceDelPiano(next) : null;
+  var settSum='La settimana · '+fatte.length+' su '+bersaglio(w, riposi.length)+' · '+STATO_SETT[stw.stato].t+(stw.ok?' ✓':'')+
+    (fase!=="prima" && next && !completa? ' · prossima '+next+(vpN&&vpN.data&&vpN.data!==today()? ' '+GG_NOME[ggDi(vpN.data)].slice(0,3).toLowerCase()+' '+(+vpN.data.slice(0,2)) : '') : '');
+  var rigaSett=function(dentro){ return '<details class="more settrow"'+(pk?' open':'')+'><summary>'+esc(settSum)+'</summary>'+dentro+'</details>'; };
+  if(fase==="prima"){
+    h+=pStato+pSed+pProg+pAtt+pAgenda+pCons;
+    h+=rigaSett(pSett+pChius)+pBen;
+    h+='<details class="more"><summary>Cibo di oggi</summary>'+pCibo+'</details>';
+    h+=pAltre;
+  } else if(fase==="fatta"){
+    h+=pAgenda+pCons+pCibo+pAtt+pUltima.replace(">Ultima sessione<", ">Seduta di oggi fatta ✓<");
+    h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
+  } else {
+    h+=pAgenda+pCons+pStato+pAtt+pCibo;
+    h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
+  }
   h+='<div style="height:24px"></div></div>';
   return h;
 }
@@ -419,9 +442,10 @@ function viewProg(){
           d!==null? (d>=0?"var(--ok)":"var(--amb)") : null)+
      cell("Top del range", (last.top!==null?last.top:"\u2013"), last.top!==null?"%":"",
           "bersaglio 70%", (last.top!==null&&last.top>=70)?"var(--ok)":null)+
-     cell("Spinta", slp.ok?((slp.g>0?"+":"")+kfmt(slp.g)):"\u2013", slp.ok?" g/s":"",
-          slp.ok? slp.n+" pesate \u00b7 "+slp.days+"gg" : "dati insufficienti",
-          slp.ok?(slp.stato==="dentro"?"var(--ok)":"var(--amb)"):null)+
+     (function(){ var fz=(typeof forzaStato==="function")? forzaStato() : null;
+       return cell("Forza", fz&&fz.pct!=null? fz.su.length+"/"+fz.val.length : "\u2013", "",
+          fz&&fz.pct!=null? "multiarticolari in salita" : "servono 2 sedute",
+          fz&&fz.pct!=null? (fz.giu.length>=2? "var(--alert)" : fz.pct>=50? "var(--ok)" : "var(--amb)") : null); })()+
      '</div>';
   h+='<div class="card" style="padding:12px"><div class="grid3">'+
      '<div><div class="eyebrow">Durata media</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
@@ -452,19 +476,7 @@ function viewProg(){
   }
   else if(PROG_TAB==="forza"){
   h+=cardForza();
-  /* carichi chiave con variazione */
-  h+='<div class="card"><div class="eyebrow">Carichi chiave</div><table style="margin-top:8px">'+
-     '<tr><th>Esercizio</th><th class="n">Oggi</th><th class="n">Inizio</th><th class="n">Δ</th></tr>';
-  [["Floor Press manubri","Floor Press"],["Rematore manubri","Rematore"],["Box Squat","Box Squat"],
-   ["Shoulder Press manubri","Shoulder Press"],["Bulgarian Split Squat manubri","Bulgarian"],
-   ["Split-stance RDL","Split RDL"]].forEach(function(p){
-    var hh=hist(p[0]).filter(function(r){return r.load>0;}); if(!hh.length) return;
-    var a=hh[0].load, b=hh[hh.length-1].load, dd=b-a;
-    h+='<tr><td>'+esc(p[1])+'</td><td class="n">'+b+' kg</td><td class="n mut">'+a+'</td>'+
-       '<td class="n" style="color:'+(dd>0?"var(--ok)":dd<0?"var(--amb)":"var(--dim)")+'">'+(dd>0?"+"+dd:dd||"=")+'</td></tr>';
-  });
-  h+='</table></div>';
-
+  h+=cardCarichiChiave();
   h+=cardRecord();
   /* andamento settimanale */
   h+='<div class="card"><div class="eyebrow">Andamento</div><table style="margin-top:8px"><tr>'+
@@ -480,17 +492,13 @@ function viewProg(){
      '</table></div>';
 
   }
-  else if(PROG_TAB==="salute"){
-  h+=cardRecuperoGrafico();
-  h+=cardDolore();
-  h+='<button class="card" data-a="nav" data-v="corpo" style="display:block;width:100%;text-align:left"><div class="eyebrow">Peso, misure, mobilità</div><div class="sm mut" style="margin-top:4px">Sono nella scheda Corpo, con la spinta del peso e il corridoio.</div></button>';
-  }
   else if(PROG_TAB==="diag"){
-  h+='<div class="xs mut" style="margin-top:12px">Il dettaglio dietro lo stato di oggi e il benessere della settimana: va anche nel briefing del coach.</div>';
+  h+='<div class="xs mut" style="margin-top:12px">Gli esercizi con lo stesso giudizio della seduta preparata, poi quello che i numeri vedono fuori dagli esercizi. Va anche nel briefing del coach.</div>';
+  h+=cardEsercizi();
   h+=cardDiagnosi(dg);
   }
   else {
-  h+='<div class="xs mut" style="margin-top:12px">Ogni indicatore con definizione, bersaglio e fonte: è la base su cui lavora il coach. Per decidere oggi guarda lo stato in Oggi.</div>';
+  h+='<div class="xs mut" style="margin-top:12px">Obiettivo massa: tre risultati, le cause che li muovono, i controlli che si accendono solo fuori bersaglio. Ogni riga ha definizione, bersaglio e fonte.</div>';
   h+=cardCruscotto();
   }
   h+='<div style="height:24px"></div></div>';
@@ -498,9 +506,11 @@ function viewProg(){
 }
 /* ---------- CORPO ---------- */
 function viewCorpo(){
-  var h=topbar("Corpo","Benessere · fabbisogno · misure");
+  var h=topbar("Corpo","Benessere · recupero · misure");
   h+='<div class="wrap">';
   h+=cardBenessere();
+  h+=cardRecuperoGrafico();
+  h+=cardDolore();
   var lastM=ultimoValido(S.mis), gap=lastM?Math.round((new Date().setHours(0,0,0,0)-s2d(lastM.date))/86400000):99;
   h+='<div class="card"><div class="between"><div class="eyebrow">Misure · ogni 14 giorni</div>'+
      '<button class="btn sm '+(gap>=14?"amb":"ghost")+'" data-a="mis">'+(gap>=14?"Da fare":"Aggiungi")+'</button></div>';

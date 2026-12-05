@@ -181,7 +181,7 @@ function cardDiagnosi(dg){
   });
   var altri=dg.filter(function(x,i){ return !usati[i]; });
   if(altri.length) h+=gruppoDiag("Altro", altri);
-  return h+'<div class="xs mut" style="margin:12px 0 0">La diagnosi legge solo i numeri. Cambiare esercizio o ridistribuire il volume è una decisione da portare al coach.</div>';
+  return h+'<div class="xs mut" style="margin:12px 0 0">La diagnosi legge solo i numeri. I cambi di esercizio e di serie arrivano come proposte nella seduta preparata, che puoi accettare o rifiutare; cibo e regole li rivede il coach.</div>';
 }
 function gruppoDiag(titolo, xs){
   var cls=function(x){ return (x.k==="segnale"||x.k==="stallo"||x.k==="crollo"||x.k==="dolore") ? "stop" : (x.k==="leggero"||x.k==="volume"||x.k==="rir") ? "disc" : "info"; };

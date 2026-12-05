@@ -132,7 +132,7 @@ function warmPasso(){
   var d=S.draft; if(!d || !WG) return;
   var wl=warmDi(d.day), i=WG.i, x=wl[i], nome=x.fig, dur=x.sec||60, testo=x.d;
   var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+wl.length+'</div>'+
-    '<div class="xs mut">blocco scoliosi</div></div>'+
+    '<div class="xs mut">'+(i<4? "blocco scoliosi" : "per la seduta di oggi")+'</div></div>'+
     '<h2 style="margin:4px 0 2px;font-size:19px">'+esc(x.n)+'</h2>'+
     '<div class="sm mut" style="margin-bottom:6px">'+esc(testo)+'</div>'+
     figBox(nome, {cls:"grande"})+

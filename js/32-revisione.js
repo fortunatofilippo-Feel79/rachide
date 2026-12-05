@@ -78,13 +78,18 @@ function revTolti(){
   return out;
 }
 /* il blocco comincia quando l'esercizio e' rientrato nel piano, o dopo una pausa di piu' di 4 settimane */
-var REV_PAUSA=28;
+var REV_PAUSA=28, REV_SALE=5;
 function revInizio(n, date){
   var i=date.length-1;
   while(i>0 && (s2d(date[i])-s2d(date[i-1]))/86400000<=REV_PAUSA) i--;
   var da=date[i], en=revEntrata(n);
   if(en && s2d(en)>s2d(da)) da=en;
   return da;
+}
+/* da quale data si giudica un esercizio: l'inizio del blocco attuale */
+function revDa(n){
+  var dd=[...new Set(histAll(n).filter(function(r){ return dataOk(r.date); }).map(function(r){ return r.date; }))].sort(function(a,b){ return s2d(a)-s2d(b); });
+  return dd.length? revInizio(n, dd) : null;
 }
 function revEsercizio(n){
   var h=histAll(n).filter(function(r){ return dataOk(r.date); });
@@ -106,12 +111,15 @@ function revEsercizio(n){
   var stessoCarico=ultimiK.every(function(o){ return o.load===ult.load && o.band===ult.band; });
   var maxPrima=prima.reduce(function(a,o){ return Math.max(a,o.v); }, 0);
   var maxK=ultimiK.reduce(function(a,o){ return Math.max(a,o.v); }, 0);
-  if(ss.length>=K && stessoCarico && !ultimiK.some(function(o){ return o.top; }) && (!prima.length || maxK<=maxPrima*1.01)) stato="stallo";
-  else if(ss.length>=3 && ult.v<0.9*Math.max.apply(null, ss.slice(-4,-1).map(function(o){ return o.v; }))) stato="calo";
-  else if(ss.length>=2 && (ult.v>ss[Math.max(0, ss.length-1-K)].v*1.005 || ult.load>ss[Math.max(0, ss.length-1-K)].load || ultimiK.some(function(o){ return o.top; }))) stato="salita";
   /* forza stimata: ultima settimana contro 4 settimane prima */
   var vec=ss.filter(function(o){ return giorniFa(o.date)>=21 && giorniFa(o.date)<=42; });
   var delta=vec.length? Math.round((ult.v/vec[vec.length-1].v-1)*100) : null;
+  /* 5.0: se nelle 4 settimane la forza e' salita di almeno REV_SALE%, le ultime sedute ferme sono
+     consolidamento dopo un salto di carico, non stallo (doppia progressione) */
+  var sale = delta!=null && delta>=REV_SALE;
+  if(ss.length>=K && stessoCarico && !sale && !ultimiK.some(function(o){ return o.top; }) && (!prima.length || maxK<=maxPrima*1.01)) stato="stallo";
+  else if(ss.length>=3 && ult.v<0.9*Math.max.apply(null, ss.slice(-4,-1).map(function(o){ return o.v; }))) stato="calo";
+  else if(ss.length>=2 && (ult.v>ss[Math.max(0, ss.length-1-K)].v*1.005 || ult.load>ss[Math.max(0, ss.length-1-K)].load || ultimiK.some(function(o){ return o.top; }))) stato="salita";
   var cap=false; try{ var rd=readiness(def); cap=!!rd.cap; }catch(e){}
   if(cap && stato!=="calo") stato="tetto";
   var dato=ss.length+" sedute in "+sett+" settimane · ultima "+ult.date+(ult.load? " a "+ult.load+" kg" : ult.band? " banda "+ult.band : "")+
@@ -456,8 +464,9 @@ function revListaTempo(day, luogo, T){
   /* il resto della settimana: le serie delle altre sedute del piano */
   var fatte=revPianoGruppi(), qui=contributi(PLAN[day].ex);
   Object.keys(qui).forEach(function(g){ fatte[g]=Math.max(0, (fatte[g]||0)-qui[g]); });
-  var r=revAccorcia(base, Math.max(10, T-warmMin(day)+RISC_MIN), fatte);
-  return {lista:r.lista, cambi:r.cambi, min:Math.round(minutiSeduta(r.lista)-RISC_MIN+warmMin(day))};
+  var wm=(typeof riscMinuti==="function")? riscMinuti(day, T) : warmMin(day);
+  var r=revAccorcia(base, Math.max(10, T-wm+RISC_MIN), fatte);
+  return {lista:r.lista, cambi:r.cambi, min:Math.round(minutiSeduta(r.lista)-RISC_MIN+wm)};
 }
 
 /* ---------- 6 · camminate e corse negli altri giorni ---------- */
@@ -520,7 +529,7 @@ function revMeno(day, luogo){
 function revTempoAnteprima(day, luogo, T){
   var r=revListaTempo(day, luogo, T);
   var h='<div class="eyebrow amb">Seduta '+day+' in '+T+' minuti</div><h2 style="margin:3px 0 8px">'+esc(PLAN[day].name)+'</h2>'+
-    '<div class="xs mut">Riscaldamento '+warmMin(day)+'′ compreso. Restano gli esercizi che valgono di più per la settimana; il primo resta sempre.</div><div class="card" style="margin-top:8px">'+
+    '<div class="xs mut">Riscaldamento '+((typeof riscMinuti==="function")? riscMinuti(day, T) : warmMin(day))+'′ compreso. Restano gli esercizi che valgono di più per la settimana; il primo resta sempre.</div><div class="card" style="margin-top:8px">'+
     r.lista.map(function(x){ return '<div class="between sm" style="padding:5px 0"><span>'+esc(x.n)+'</span><b>'+x.s+'×'+x.lo+(x.hi!==x.lo? '-'+x.hi : '')+'</b></div>'; }).join("")+'</div>'+
     (r.cambi.length? '<div class="xs" style="color:var(--amb);margin-top:6px">'+esc(r.cambi.map(function(c){ return c.tipo==="via"? "senza "+c.n : c.n+" "+c.da+"→"+c.a+" serie"; }).join(" · "))+'</div>' : '')+
     '<div class="xs mut" style="margin-top:6px">Circa '+r.min+' minuti.</div>'+
@@ -557,6 +566,7 @@ function revTestoCoach(){
   var dec=Object.keys(S.revDec||{}).filter(function(k){ return giorniFa(S.revDec[k].ts)<=14; });
   if(dec.length) L.push("Decisioni dell'utente sulle proposte, ultimi 14 giorni: "+dec.map(function(k){ return k.split("|").slice(1,3).join(" ")+" = "+S.revDec[k].r; }).join("; "));
   L.push("Camminate e corse del coach: "+attTesto());
+  if(typeof riscTestoCoach==="function"){ L.push("Riscaldamento di ogni seduta (blocco scoliosi + attivazione dagli schemi + serie di avvicinamento dal carico di lavoro, 5.0):"); riscTestoCoach().forEach(function(x){ L.push("- "+x); }); }
   var wx=Object.keys(WARM_X); L.push("Riscaldamenti del coach: "+(wx.length? wx.map(function(k){ return (k==="*"? "tutte" : k)+" ("+WARM_X[k].map(function(x){ return x.n; }).join(", ")+")"; }).join("; ") : "quello di base in tutte le sedute"));
   return L;
 }
@@ -571,7 +581,7 @@ document.addEventListener("click", function(ev){
   if(a==="revperche"){ revPerche(); return; }
   if(a==="revmeno"){ revMeno(d, el.dataset.l||"casa"); return; }
   if(a==="revtempo"){ revTempoAnteprima(d, el.dataset.l||"casa", +v); return; }
-  if(a==="revtempook"){ var r=revListaTempo(d, el.dataset.l||"casa", +v); closeSheet(); startSession(d, false, false, el.dataset.l||"casa", r.lista); return; }
+  if(a==="revtempook"){ var r=revListaTempo(d, el.dataset.l||"casa", +v); closeSheet(); startSession(d, false, false, el.dataset.l||"casa", r.lista); if(S.draft){ S.draft.tempo=+v; save(); render(); } return; }
   if(a==="attsi"){ attSegna(v, +el.dataset.m||1); render(); toast("Segnata"); return; }
   if(a==="attno"){ attSegna(v, 0); render(); return; }
 });
