@@ -456,8 +456,9 @@ function revListaTempo(day, luogo, T){
   /* il resto della settimana: le serie delle altre sedute del piano */
   var fatte=revPianoGruppi(), qui=contributi(PLAN[day].ex);
   Object.keys(qui).forEach(function(g){ fatte[g]=Math.max(0, (fatte[g]||0)-qui[g]); });
-  var r=revAccorcia(base, Math.max(10, T-warmMin(day)+RISC_MIN), fatte);
-  return {lista:r.lista, cambi:r.cambi, min:Math.round(minutiSeduta(r.lista)-RISC_MIN+warmMin(day))};
+  var wm=(typeof riscMinuti==="function")? riscMinuti(day, T) : warmMin(day);
+  var r=revAccorcia(base, Math.max(10, T-wm+RISC_MIN), fatte);
+  return {lista:r.lista, cambi:r.cambi, min:Math.round(minutiSeduta(r.lista)-RISC_MIN+wm)};
 }
 
 /* ---------- 6 · camminate e corse negli altri giorni ---------- */
@@ -520,7 +521,7 @@ function revMeno(day, luogo){
 function revTempoAnteprima(day, luogo, T){
   var r=revListaTempo(day, luogo, T);
   var h='<div class="eyebrow amb">Seduta '+day+' in '+T+' minuti</div><h2 style="margin:3px 0 8px">'+esc(PLAN[day].name)+'</h2>'+
-    '<div class="xs mut">Riscaldamento '+warmMin(day)+'′ compreso. Restano gli esercizi che valgono di più per la settimana; il primo resta sempre.</div><div class="card" style="margin-top:8px">'+
+    '<div class="xs mut">Riscaldamento '+((typeof riscMinuti==="function")? riscMinuti(day, T) : warmMin(day))+'′ compreso. Restano gli esercizi che valgono di più per la settimana; il primo resta sempre.</div><div class="card" style="margin-top:8px">'+
     r.lista.map(function(x){ return '<div class="between sm" style="padding:5px 0"><span>'+esc(x.n)+'</span><b>'+x.s+'×'+x.lo+(x.hi!==x.lo? '-'+x.hi : '')+'</b></div>'; }).join("")+'</div>'+
     (r.cambi.length? '<div class="xs" style="color:var(--amb);margin-top:6px">'+esc(r.cambi.map(function(c){ return c.tipo==="via"? "senza "+c.n : c.n+" "+c.da+"→"+c.a+" serie"; }).join(" · "))+'</div>' : '')+
     '<div class="xs mut" style="margin-top:6px">Circa '+r.min+' minuti.</div>'+
@@ -557,6 +558,7 @@ function revTestoCoach(){
   var dec=Object.keys(S.revDec||{}).filter(function(k){ return giorniFa(S.revDec[k].ts)<=14; });
   if(dec.length) L.push("Decisioni dell'utente sulle proposte, ultimi 14 giorni: "+dec.map(function(k){ return k.split("|").slice(1,3).join(" ")+" = "+S.revDec[k].r; }).join("; "));
   L.push("Camminate e corse del coach: "+attTesto());
+  if(typeof riscTestoCoach==="function"){ L.push("Riscaldamento di ogni seduta (blocco scoliosi + attivazione dagli schemi + serie di avvicinamento dal carico di lavoro, 5.0):"); riscTestoCoach().forEach(function(x){ L.push("- "+x); }); }
   var wx=Object.keys(WARM_X); L.push("Riscaldamenti del coach: "+(wx.length? wx.map(function(k){ return (k==="*"? "tutte" : k)+" ("+WARM_X[k].map(function(x){ return x.n; }).join(", ")+")"; }).join("; ") : "quello di base in tutte le sedute"));
   return L;
 }
@@ -571,7 +573,7 @@ document.addEventListener("click", function(ev){
   if(a==="revperche"){ revPerche(); return; }
   if(a==="revmeno"){ revMeno(d, el.dataset.l||"casa"); return; }
   if(a==="revtempo"){ revTempoAnteprima(d, el.dataset.l||"casa", +v); return; }
-  if(a==="revtempook"){ var r=revListaTempo(d, el.dataset.l||"casa", +v); closeSheet(); startSession(d, false, false, el.dataset.l||"casa", r.lista); return; }
+  if(a==="revtempook"){ var r=revListaTempo(d, el.dataset.l||"casa", +v); closeSheet(); startSession(d, false, false, el.dataset.l||"casa", r.lista); if(S.draft){ S.draft.tempo=+v; save(); render(); } return; }
   if(a==="attsi"){ attSegna(v, +el.dataset.m||1); render(); toast("Segnata"); return; }
   if(a==="attno"){ attSegna(v, 0); render(); return; }
 });

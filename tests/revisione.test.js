@@ -139,16 +139,18 @@ test('riscaldamento del coach: per una seduta o per tutte, e si torna a quello d
   const v = [{ n: 'Cyclette', d: 'agile', sec: 180 }, { n: 'Attivazione del giorno' }];
   const c = nuovo([{ ts: 'x', ops: [{ op: 'riscaldamento', d: 'B', v }] }]);
   const b = c.warmDi('B');
-  assert.deepEqual(b.map(x => x.n), ['Cyclette', 'Attivazione del giorno']);
+  assert.deepEqual(b.map(x => x.n), ['Cyclette', 'Attivazione del giorno', 'Serie di avvicinamento'], 'dalla 5.0 l\'avvicinamento si aggiunge anche a quello del coach');
   assert.ok(b[1].d.length > 5, 'l\'attivazione prende il testo del giorno');
-  assert.equal(c.warmDi('A').length, c.WARM.length, 'le altre sedute restano come prima');
+  assert.equal(c.warmDi('A').length, c.WARM.length + 1, 'le altre sedute: base + avvicinamento');
   assert.match(c.previewPatch({ ops: [{ op: 'riscaldamento', d: 'B', v }] })[0], /Riscaldamento della seduta B: Cyclette 180″/);
   assert.match(c.briefing(), /Riscaldamenti del coach: B \(Cyclette, Attivazione del giorno\)/);
   c.startSession('B', false, false, 'casa');
-  assert.equal(c.S.draft.warm.length, 2);
+  assert.equal(c.S.draft.warm.length, 3);
   c.S.draft = null;
   const c2 = nuovo([{ ts: 'x', ops: [{ op: 'riscaldamento', v }] }, { ts: 'y', ops: [{ op: 'riscaldamento', base: true }] }]);
-  assert.equal(c2.warmDi('B').length, c2.WARM.length);
+  assert.equal(c2.warmDi('B').length, c2.WARM.length + 1);
+  const c3 = nuovo([{ ts: 'x', ops: [{ op: 'riscaldamento', d: 'B', v: [{ n: 'Cyclette', sec: 180 }, { n: 'Attivazione del giorno', avvicinamento: false }] }] }]);
+  assert.equal(c3.warmDi('B').length, 2, 'il coach può togliere l\'avvicinamento');
   assert.match(c2.patchControllo({ ops: [{ op: 'riscaldamento', d: 'Z', v }] })[0], /non esiste/);
 });
 

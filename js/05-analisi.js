@@ -664,7 +664,7 @@ function statoRows(){
 function sessEta(){
   var d=S.draft; if(!d) return {late:false};
   var p=PLAN[d.day], sec=0;
-  if(d.warm && !d.warm.every(Boolean)) sec += 360*(1 - d.warm.filter(Boolean).length/d.warm.length);
+  if(d.warm && !d.warm.every(Boolean)) sec += warmMin(d.day)*60*(1 - d.warm.filter(Boolean).length/d.warm.length);
   d.ex.forEach(function(e,i){
     var def=e.def||p.ex[i]; if(!def) return;
     var m=meta(e.n), left=Math.max(0, (def.s||0)-e.sets.length);
