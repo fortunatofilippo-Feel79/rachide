@@ -225,6 +225,11 @@ var CONS_KPI={
     m:"Sospiro ciclico 5′ e una pausa vera a metà giornata, lontano dallo schermo.", tec:"Mettila in agenda come un appuntamento."}; }},
   resp:       {fonti:["gollwitzer"], f:function(){ return {t:"Respirazione 4-7 stasera",
     m:"Respirazione 4-7 appena ti metti a letto.", tec:"Legata a quel gesto, sempre lo stesso."}; }},
+  forza:      {fonti:["acsm09","piano"], f:function(){ var f=(typeof forzaStato==="function")? forzaStato() : null, g=f&&f.giu[0], sl=weightSlope();
+    return {t:"Forza ferma: prima le cause",
+    m:(sl.ok && sl.stato==="sotto"? "Il peso è sotto il corridoio: è la causa più probabile, si sistema col cibo (regola 10). " : "")+
+      (g? g.n+" è "+REV_STATO[g.stato]+": accetta o rifiuta la proposta nella seduta preparata prima della sua seduta." : "Chiudi il top del range con RIR 1-2: è quello che fa salire il carico."),
+    tec:"Guarda Progressi → Revisione prima della seduta."}; }},
   aderenza:   {fonti:["gollwitzer"], f:function(){ var pe=consSeduta(); return {t:"La prossima seduta con l'ora",
     m:(pe? "Oggi seduta "+pe.d+(pe.ora? " alle "+pe.ora : "")+"." : "Fissa adesso giorno e ora della prossima seduta.")+" Se manca tempo, la versione da 15′ vale.", tec:"Se-allora con l'ora della seduta."}; }},
   serie_gruppo:{fonti:["schoenfeld"], f:function(){ return {t:"Gruppi fuori range",
@@ -245,7 +250,7 @@ var CONS_KPI={
 var CONS_ORDINE=["proteine","pendenza","kcal","giorni_cibo","vita_altezza",
   "hrv7","fc7","sonno7","stress7","reflusso7","dolore","passi","ipopnea","mobilita",
   "completezza","camminate","svelta","mente","resp",
-  "aderenza","serie_gruppo","serie_dure","top_range","record","cedimenti","durata","asimmetria"];
+  "forza","aderenza","serie_gruppo","serie_dure","top_range","record","cedimenti","durata","asimmetria"];
 /* tutto in verde: un gesto per tenere l'area piu' debole dell'indice */
 var CONS_TIENI={
   recupero:"a letto alla stessa ora anche nel fine settimana", testa:"sospiro ciclico 5′ dopo pranzo",

@@ -78,13 +78,18 @@ function revTolti(){
   return out;
 }
 /* il blocco comincia quando l'esercizio e' rientrato nel piano, o dopo una pausa di piu' di 4 settimane */
-var REV_PAUSA=28;
+var REV_PAUSA=28, REV_SALE=5;
 function revInizio(n, date){
   var i=date.length-1;
   while(i>0 && (s2d(date[i])-s2d(date[i-1]))/86400000<=REV_PAUSA) i--;
   var da=date[i], en=revEntrata(n);
   if(en && s2d(en)>s2d(da)) da=en;
   return da;
+}
+/* da quale data si giudica un esercizio: l'inizio del blocco attuale */
+function revDa(n){
+  var dd=[...new Set(histAll(n).filter(function(r){ return dataOk(r.date); }).map(function(r){ return r.date; }))].sort(function(a,b){ return s2d(a)-s2d(b); });
+  return dd.length? revInizio(n, dd) : null;
 }
 function revEsercizio(n){
   var h=histAll(n).filter(function(r){ return dataOk(r.date); });
@@ -106,12 +111,15 @@ function revEsercizio(n){
   var stessoCarico=ultimiK.every(function(o){ return o.load===ult.load && o.band===ult.band; });
   var maxPrima=prima.reduce(function(a,o){ return Math.max(a,o.v); }, 0);
   var maxK=ultimiK.reduce(function(a,o){ return Math.max(a,o.v); }, 0);
-  if(ss.length>=K && stessoCarico && !ultimiK.some(function(o){ return o.top; }) && (!prima.length || maxK<=maxPrima*1.01)) stato="stallo";
-  else if(ss.length>=3 && ult.v<0.9*Math.max.apply(null, ss.slice(-4,-1).map(function(o){ return o.v; }))) stato="calo";
-  else if(ss.length>=2 && (ult.v>ss[Math.max(0, ss.length-1-K)].v*1.005 || ult.load>ss[Math.max(0, ss.length-1-K)].load || ultimiK.some(function(o){ return o.top; }))) stato="salita";
   /* forza stimata: ultima settimana contro 4 settimane prima */
   var vec=ss.filter(function(o){ return giorniFa(o.date)>=21 && giorniFa(o.date)<=42; });
   var delta=vec.length? Math.round((ult.v/vec[vec.length-1].v-1)*100) : null;
+  /* 5.0: se nelle 4 settimane la forza e' salita di almeno REV_SALE%, le ultime sedute ferme sono
+     consolidamento dopo un salto di carico, non stallo (doppia progressione) */
+  var sale = delta!=null && delta>=REV_SALE;
+  if(ss.length>=K && stessoCarico && !sale && !ultimiK.some(function(o){ return o.top; }) && (!prima.length || maxK<=maxPrima*1.01)) stato="stallo";
+  else if(ss.length>=3 && ult.v<0.9*Math.max.apply(null, ss.slice(-4,-1).map(function(o){ return o.v; }))) stato="calo";
+  else if(ss.length>=2 && (ult.v>ss[Math.max(0, ss.length-1-K)].v*1.005 || ult.load>ss[Math.max(0, ss.length-1-K)].load || ultimiK.some(function(o){ return o.top; }))) stato="salita";
   var cap=false; try{ var rd=readiness(def); cap=!!rd.cap; }catch(e){}
   if(cap && stato!=="calo") stato="tetto";
   var dato=ss.length+" sedute in "+sett+" settimane · ultima "+ult.date+(ult.load? " a "+ult.load+" kg" : ult.band? " banda "+ult.band : "")+

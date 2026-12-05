@@ -17,6 +17,8 @@
    Le soglie sono scelte del progetto, da rivedere col coach.
    ============================================================ */
 var STO_TIT=["Via libera","Avanti con giudizio","Giornata da gestire"];
+/* 5.0: senza seduta oggi il titolo parla di recupero, non di allenamento (niente "avanti" seguito da "recupera") */
+var STO_TIT_RIPOSO=["Recupero nella norma","Recupero: un segnale da guardare","Recupero da gestire"];
 var STO_COL=["var(--ok)","var(--amb)","var(--alert)"];
 var STO_DOLORE=3;          /* dolore al mattino da cui una zona conta per la seduta (regola 15) */
 var STO_CARICO=1.3;        /* serie dure dei 7 giorni rispetto alla media delle 4 settimane prima */
@@ -246,7 +248,7 @@ function cardStato(lista, conSeduta){
   var st=statoOggi(), pr=conSeduta? proposteOggi(lista) : [];
   var h='<div class="card" style="border-color:'+STO_COL[st.lvl]+'"><div class="between"><div class="eyebrow" style="color:'+STO_COL[st.lvl]+'">Stato di oggi</div>'+
     '<button class="lnk" data-a="stoinfo">Come lo calcolo?</button></div>'+
-    '<h2 style="margin:5px 0 8px;font-size:18px">'+STO_TIT[st.lvl]+'</h2>';
+    '<h2 style="margin:5px 0 8px;font-size:18px">'+(conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl]+'</h2>';
   st.segnali.forEach(function(x){
     var c = x.lvl==null ? "var(--faint)" : STO_COL[x.lvl];
     h+='<div class="strow"><i style="background:'+c+'"></i><span class="sn">'+esc(x.n)+'</span><span class="sv">'+esc(x.t)+'</span></div>';

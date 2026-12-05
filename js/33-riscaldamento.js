@@ -93,6 +93,14 @@ warmDi=function(day){
   var av=riscAvvicinamento(day) || {n:"Serie di avvicinamento", d:"Oggi niente pesi in testa: fai la prima serie del primo esercizio a metà sforzo, poi parti.", sec:60, fig:""};
   return base.concat([av]);
 };
+/* una riga nella card della seduta: cosa prepara il riscaldamento di oggi */
+function riscRiga(day){
+  var w=warmDi(day), at=w.filter(function(x){ return x.n==="Attivazione del giorno"; })[0], av=w.filter(function(x){ return x.n==="Serie di avvicinamento"; })[0];
+  var parti=["blocco scoliosi"];
+  if(at) parti.push(at.d.split(" · ")[0]);
+  if(av && av.kg) parti.push("avvicinamento "+av.es.replace(" manubri","").replace(" manubrio","")+" "+av.kg.map(function(v){ return meta(av.es).tot? dec(v/2) : dec(v); }).join(" e ")+" kg"+(meta(av.es).tot? " per manubrio" : ""));
+  return '<div class="xs mut" style="margin-top:8px"><b style="color:var(--glow)">Riscaldamento '+warmMin(day)+'′</b> · '+esc(parti.join(" · "))+'</div>';
+}
 function riscTestoCoach(){
   var out=[];
   giorniBase().forEach(function(d){

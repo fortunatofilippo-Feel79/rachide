@@ -20,7 +20,9 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Benessere**: un indice da 0 a 100 su sei aree (recupero, testa, corpo, movimento, nutrizione, digestione e respiro), al massimo tre cose da fare nella settimana e le letture incrociate dei tuoi dati (per esempio notti corte e HRV, stress e reflusso).
 - **Salute**: HRV e FC a riposo con fascia personale, HybridCharge di Zepp (letto insieme a HRV, FC e sonno, non come segnale in più), sonno, stress, reflusso, dolore 0-10 in qualsiasi zona (mattino, seduta, singolo esercizio), misure, mobilità, simmetria. I numeri del mattino si scrivono a mano da Zepp.
 - **Briefing sul foglio**: il riassunto per il coach (KPI, stato, progressioni, revisione delle sedute, diagnosi, benessere) va da solo nella scheda `App_Coach` del foglio quando cambia, così il coach lo legge senza copia e incolla (script del foglio 3.3).
-- **Cruscotto KPI** con definizione, bersaglio, fonte e andamento a 12 settimane di ogni indicatore; serie per gruppo sul corpo; forza stimata; HRV, costanza e dolore nel tempo; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
+- **Riscaldamento personalizzato** (circa 8′): blocco scoliosi, attivazione per lo schema del primo multiarticolare della seduta e due serie di avvicinamento (40% e 80% del carico di oggi) che salgono con la progressione.
+- **Oggi per momento**: prima della seduta stato, seduta preparata e riscaldamento; dopo, cibo e sera; la settimana in una riga che si apre.
+- **Cruscotto KPI** per l'obiettivo massa: tre risultati (forza sui multiarticolari, peso nel corridoio, serie per gruppo), le cause che li muovono e i controlli che si accendono solo fuori bersaglio; ogni indicatore con definizione, bersaglio, fonte e andamento. Progressi in quattro schede (Settimana, Forza, Revisione, KPI), con un solo giudizio per esercizio; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
 
 Tutte le definizioni (KPI, schede del foglio, regole del motore, operazioni di patch) sono in [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md), generato dal codice.
 
@@ -60,6 +62,8 @@ js/29-consiglio.js      il consiglio del giorno, con le cause gia' escluse
 js/30-aggiungi.js       aggiungere un pasto: frequenti, componi, catalogo, scrivi
 js/31-libreria.js       libreria degli esercizi di casa (torre, manubri, bande, corpo libero) e Modifica seduta
 js/32-revisione.js      revisione delle sedute: stato delle progressioni, equilibrio dei gruppi, proposte, meno tempo, camminate
+js/33-riscaldamento.js  riscaldamento personalizzato: attivazione per schema e serie di avvicinamento
+js/34-cruscotto.js      cruscotto in tre livelli, KPI forza, Forza e Revisione dal piano, schede di Progressi
 js/vendor/              ZXing 0.23.0 (lettura dei codici a barre, Apache 2.0)
 js/99-avvio.js          avvio, service worker
 sw.js                   funzionamento offline

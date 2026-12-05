@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "4.21.0";
+var VERSIONE_APP = "5.0.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -515,9 +515,13 @@ var FONTI={
   schuit:{t:"Schuitenmaker et al. 2022 · posizione nel sonno e reflusso notturno, Am J Gastroenterol 117:346", u:"https://doi.org/10.14309/ajg.0000000000001588"},
   montreal:{t:"Vakil et al. 2006 · definizione di Montreal della malattia da reflusso, Am J Gastroenterol 101:1900", u:"https://pubmed.ncbi.nlm.nih.gov/16928254/"},
   aragon:{t:"Schoenfeld e Aragon 2018 · proteine per pasto, J Int Soc Sports Nutr 15:10", u:"https://pubmed.ncbi.nlm.nih.gov/29497353/"},
-  piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""}
+  piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""},
+  acsm09:{t:"ACSM 2009 · Progression models in resistance training for healthy adults, Med Sci Sports Exerc 41:687", u:"https://pubmed.ncbi.nlm.nih.gov/19204579/"},
+  acsm26:{t:"ACSM 2026 · Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults (overview of reviews), Med Sci Sports Exerc", u:"https://acsm.org/resistance-training-guidelines-update/"}
 };
 var KPI=[
+  {id:"forza", area:"Allenamento", nome:"Forza sui multiarticolari", unita:"%", freq:"a ogni seduta",
+   come:"Multiarticolari del piano (pesi, bande e corpo libero) in salita o al limite dei dischi / multiarticolari con almeno 2 sedute nel blocco attuale. Lo stato di ogni esercizio è quello della revisione delle sedute: salita, fermo, stallo, calo. Due esercizi in stallo o in calo fanno rosso", bersaglio:"≥ 50% in salita, nessuno in calo", ok:50, att:25, verso:"su", fonte:"acsm09", fonti:["acsm09","acsm26"]},
   {id:"aderenza", area:"Allenamento", nome:"Aderenza", unita:"%", freq:"settimanale",
    come:"Sedute fatte / sedute previste: quelle del piano della settimana adattato ai tuoi giorni, se c'è; altrimenti il bersaglio (4, oppure 2 in settimana di picco, meno i riposi programmati). Massimo 100%", bersaglio:"100%", ok:100, att:75, verso:"su", fonte:"piano"},
   {id:"serie_gruppo", area:"Allenamento", nome:"Serie per gruppo nel range", unita:"gruppi", freq:"settimanale",
@@ -569,3 +573,8 @@ var KPI=[
   {id:"svelta", area:"Abitudini", nome:"Camminata svelta 30′", unita:"/7", freq:"ultimi 7 giorni",
    come:"Giorni con la camminata svelta da 30′ segnata la sera (regola 76: al ritmo in cui parli ma non canti, almeno 1 h dopo un pasto pieno). Separata dalle camminate lente dopo i pasti. L'allenamento aerobico alza l'HRV a riposo", bersaglio:"≥ 3 su 7", ok:3, att:2, verso:"su", fonte:"sandercock"}
 ];
+/* 5.0: obiettivo massa. Tre risultati, le cause che li muovono, il resto sono controlli
+   che si accendono solo fuori bersaglio (decisione di Filippo del 05/12/2026) */
+var KPI_RUOLO={forza:"risultato", pendenza:"risultato", serie_gruppo:"risultato",
+  aderenza:"causa", serie_dure:"causa", top_range:"causa", proteine:"causa", kcal:"causa", sonno7:"causa"};
+KPI.forEach(function(k){ k.ruolo=KPI_RUOLO[k.id]||"controllo"; });

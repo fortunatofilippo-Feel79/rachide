@@ -332,23 +332,23 @@ function diagnose(){
     if(w<PLAN_W0 || w>cur) return false;
     if(!S.sess.some(function(s){ return s.w===w && !isRest(s); })) return false;
     return w<cur || statoSettimana(w).ok; }).pop();
-  /* 1. stallo o carico troppo alto */
+  /* 1. stallo, carico leggero, crollo nella seduta.
+     5.0: lo stallo e' quello della revisione (revEsercizio) e si guarda solo il blocco attuale
+     dell'esercizio: la diagnosi non puo' dire "scendi" mentre la revisione dice "in salita". */
   var seen={};
-  Object.keys(PLAN).forEach(function(d){
-    PLAN[d].ex.forEach(function(e){
-      if(seen[e.n]||e.sec) return; seen[e.n]=1;
-      var h=hist(e.n); if(h.length<3) return;
+  giorniBase().forEach(function(d){
+    (((PLAN||{})[d]||{}).ex||[]).forEach(function(e){
+      if(seen[e.n]||e.sec||meta(e.n).sec) return; seen[e.n]=1;
+      var da=(typeof revDa==="function")? revDa(e.n) : null;
+      var h=hist(e.n).filter(function(r){ return !da || s2d(r.date)>=s2d(da); }); if(h.length<3) return;
       var dates=[...new Set(h.map(r=>r.date))].slice(-3);
       if(dates.length<3) return;
       var rows=dates.map(d2=>h.filter(r=>r.date===d2)[0]);
-      var sameLoad = rows.every(r=>r.load===rows[0].load) && rows[0].load>0;
-      var neverTop = rows.every(r=>!r.top);
       var lastDate = dates[dates.length-1], rec = recoveryNote(lastDate);
-      var alTetto = !e.b && rows[0].load>=caricoDisponibile(e.n);   /* al limite dei dischi di casa */
-      if(sameLoad && neverTop) out.push({k:"stallo", t:e.n,
-        m: alTetto ? "Tre sessioni a "+rows[0].load+" kg, il massimo dei dischi di casa, senza chiudere il top del range. Non scendere: tieni il carico, recupero di 2 minuti e punta alle ripetizioni."
-                   : "Tre sessioni a "+rows[0].load+" kg senza mai chiudere il top del range. Il carico è sopra la capacità attuale: scendi di 2 kg e ricostruisci."
-          + (rec? " ⚠ Recupero l'ultima volta: "+rec+". Il calo può venire da lì, non dal carico — verifica su un giorno riposato prima di scendere." : "")});
+      var rv=(typeof revEsercizio==="function")? revEsercizio(e.n) : null;
+      if(rv && rv.stato==="stallo") out.push({k:"stallo", t:e.n,
+        m: rv.dato+". Per la revisione è in stallo: prima della seduta "+d+" la seduta preparata ti propone il cambio (variante o range di ripetizioni). Fino ad allora tieni il carico e punta alle ripetizioni."
+          + (rec? " ⚠ Recupero l'ultima volta: "+rec+". Il calo può venire da lì, non dal carico: decidi su un giorno riposato." : "")});
       var hiRir = rows.filter(r=>r.rir!==null && r.rir>=3).length;
       if(hiRir>=2) out.push({k:"leggero", t:e.n,
         m:"RIR 3 o più su due sessioni: non è allenante. Sali di carico o passa alla variante successiva."});
@@ -390,7 +390,8 @@ function diagnose(){
   /* 3a. dolore in qualsiasi zona: da 3 in seduta (regola 15), non rientrato al mattino, ricorrente */
   dolDiagnosi().forEach(function(x){ out.push(x); });
   /* 3. segnali articolari */
-  var sig=S.sess.filter(s=>s.sig).slice(-3);
+  /* 5.0: solo gli ultimi 28 giorni; quelli vecchi restano nelle note del coach */
+  var sig=S.sess.filter(s=>s.sig && dataOk(s.date) && giorniFa(s.date)<=28).slice(-3);
   if(sig.length) out.push({k:"segnale", t:"Ultimo segnale articolare: "+sig[sig.length-1].date,
     m:sig[sig.length-1].note||"Registrato nel tracker."});
   /* 4. composizione */

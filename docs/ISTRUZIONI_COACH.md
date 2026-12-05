@@ -1,4 +1,4 @@
-# Istruzioni per il progetto del coach · dalla 4.19 (aggiornate alla 4.21)
+# Istruzioni per il progetto del coach · dalla 4.19 (aggiornate alla 5.0)
 
 Procedura completa della revisione delle sedute. Il coach la legge dal `main` su GitHub (https://raw.githubusercontent.com/fortunatofilippo-Feel79/rachide/main/docs/ISTRUZIONI_COACH.md), insieme a `DATI_E_KPI.md` per le definizioni e gli esempi delle operazioni: dopo ogni merge è già aggiornata.
 
@@ -38,7 +38,9 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 - `seduta`, `togliseduta`, `rimettiseduta`: il numero di sedute e cosa contengono;
 - `regole`: le soglie con cui l'app prepara la seduta (`stallo`, `bloccoMin`, `bloccoMax`, `maxCambi`, `maxSerie`, `coppie`, `freq`, `prio`, `ordine`, `tgt`);
 - `ordine`: l'ordine degli esercizi di una seduta;
-- `riscaldamento`: il riscaldamento di una seduta o di tutte;
+- `riscaldamento`: il riscaldamento di una seduta o di tutte. Dalla 5.0 l'app aggiunge da sola l'attivazione per lo schema del primo multiarticolare e due serie di avvicinamento (40% e 80% del carico di lavoro) sul primo esercizio pesante: si aggiungono anche al tuo riscaldamento; per toglierle metti `"avvicinamento": false` in una voce;
 - `attivita`: camminata, camminata svelta, corsetta, bici o mobilità negli altri giorni, con i minuti.
 
 **Formato della risposta settimanale.** Prima tre righe su cosa va e cosa no (progressioni, gruppi, coppie). Poi i cambi con il perché e la fonte. Poi la patch in un unico blocco JSON `{"nota":"…","ops":[…]}`.
+
+**Come leggere i KPI (5.0, obiettivo massa).** Prima i tre risultati: `forza` (multiarticolari del piano in salita), `pendenza` (peso nel corridoio), `serie_gruppo`. Se uno non è verde, cerca la causa fra `aderenza`, `serie_dure`, `top_range`, `proteine`, `kcal`, `sonno7`. Gli altri sono controlli: parlane solo se sono fuori bersaglio. Lo stato di ogni esercizio nel briefing è lo stesso che vede Filippo in Progressi → Revisione e nella seduta preparata: non dare indicazioni di carico che lo contraddicono; se non sei d'accordo, segnalalo e proponi una patch.
