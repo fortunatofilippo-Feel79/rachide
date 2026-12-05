@@ -303,11 +303,13 @@ function exCard(e,i,def){
   /* carico o banda */
   if(def.b){
     h+='<div class="pills" style="margin-top:10px">'+BANDS.map(b=>'<button class="pill '+(e.band===b?"on":"")+'" data-a="band" data-i="'+i+'" data-v="'+b+'">'+b+'</button>').join("")+'</div>';
-  } else if(!m.sec && (def.L || e.load)){
+  } else if(!m.sec && (def.L || e.load || (typeof usaPesi==="function" && usaPesi(e.n)))){
     h+='<div class="row" style="margin-top:10px"><div class="eyebrow" style="width:52px">Carico</div>'+
        '<div class="step" style="flex:1"><button data-a="load-" data-i="'+i+'">−</button>'+
        '<div class="val">'+e.load+'<small>kg</small></div>'+
        '<button data-a="load+" data-i="'+i+'">+</button></div></div>';
+    var cpt=(typeof caricoPartenzaTesto==="function")? caricoPartenzaTesto(def) : "";
+    if(cpt) h+='<div class="xs mut" style="margin-top:4px">'+esc(cpt)+'</div>';
   }
 
   /* serie fatte */

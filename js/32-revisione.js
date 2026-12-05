@@ -18,7 +18,7 @@
    ============================================================ */
 
 /* ---------- regole: di fabbrica, il coach le cambia ---------- */
-var REG_DEF={stallo:3, bloccoMin:4, bloccoMax:6, maxCambi:2, maxSerie:3, coppie:1.5, freq:2, prio:[], settimane:4};
+var REG_DEF={stallo:3, bloccoMin:4, bloccoMax:6, maxCambi:2, maxSerie:3, coppie:1.5, freq:2, prio:[], settimane:4, ordine:1};
 var REG=JSON.parse(JSON.stringify(REG_DEF));
 var TGT_BASE=JSON.parse(JSON.stringify(TGT));
 var ATT={};
@@ -28,7 +28,7 @@ function regReset(){
   Object.keys(TGT_BASE).forEach(function(k){ TGT[k]=TGT_BASE[k].slice(); });
   WARM_X={}; ATT={};
 }
-var REG_LIMITI={stallo:[2,8], bloccoMin:[2,12], bloccoMax:[3,16], maxCambi:[0,4], maxSerie:[0,6], coppie:[1.1,3], freq:[1,4], settimane:[2,8]};
+var REG_LIMITI={stallo:[2,8], bloccoMin:[2,12], bloccoMax:[3,16], maxCambi:[0,4], maxSerie:[0,6], coppie:[1.1,3], freq:[1,4], settimane:[2,8], ordine:[0,1]};
 function regApplica(op){
   Object.keys(REG_LIMITI).forEach(function(k){ var v=+op[k], l=REG_LIMITI[k];
     if(op[k]!==undefined && isFinite(v)) REG[k]=Math.max(l[0], Math.min(l[1], v)); });
@@ -42,7 +42,7 @@ function regTesto(){
   Object.keys(REG_DEF).forEach(function(k){ if(JSON.stringify(REG[k])!==JSON.stringify(REG_DEF[k])) d.push(k+" "+JSON.stringify(REG[k])); });
   Object.keys(TGT).forEach(function(g){ if(TGT_BASE[g] && (TGT[g][0]!==TGT_BASE[g][0] || TGT[g][1]!==TGT_BASE[g][1])) d.push(g+" "+TGT[g].join("-")); });
   return "stallo "+REG.stallo+" sedute · blocco "+REG.bloccoMin+"-"+REG.bloccoMax+" settimane · al massimo "+REG.maxCambi+" esercizi cambiati e "+REG.maxSerie+" serie per seduta · coppie fino a "+String(REG.coppie).replace(".",",")+
-    " · frequenza "+REG.freq+"/sett"+(REG.prio.length? " · priorità: "+REG.prio.join(", ") : "")+(d.length? " · cambiate dal coach: "+d.join("; ") : " · tutte di fabbrica");
+    " · frequenza "+REG.freq+"/sett"+(REG.ordine? " · ordine: multiarticolari pesanti prima" : " · ordine: quello del coach")+(REG.prio.length? " · priorità: "+REG.prio.join(", ") : "")+(d.length? " · cambiate dal coach: "+d.join("; ") : " · tutte di fabbrica");
 }
 
 /* ---------- 1 · lo stato di ogni esercizio ---------- */
@@ -60,9 +60,39 @@ function revDef(n){
   var d=null; Object.keys(PLAN||{}).forEach(function(k){ if(d || PLAN[k].via) return; PLAN[k].ex.forEach(function(x){ if(!d && x.n===n) d=x; }); });
   return d || (typeof extraDef==="function"? extraDef(n) : {n:n, s:3, lo:8, hi:12});
 }
+/* quando un esercizio e' entrato (o rientrato) nel piano: l'ultima patch che l'ha messo */
+function revEntrata(n){
+  var best=null;
+  (S.patches||[]).forEach(function(p){ (p.ops||[]).forEach(function(o){
+    var dentro=(o.op==="add" && o.ex && o.ex.n===n) || (o.op==="sostituisci" && (typeof o.con==="string"? o.con : o.con&&o.con.n)===n) ||
+      (o.op==="seduta" && Array.isArray(o.ex) && o.ex.some(function(x){ return x && x.n===n; }));
+    var d=o._ts||p.ts; if(dentro && dataOk(d) && (!best || s2d(d)>s2d(best))) best=d; }); });
+  return best;
+}
+/* gli esercizi che il coach ha tolto di recente (non le patch dell'app): non si ripropongono */
+function revTolti(){
+  var out={};
+  (S.patches||[]).forEach(function(p){ if(p.app) return; (p.ops||[]).forEach(function(o){
+    var d=o._ts||p.ts; if(!dataOk(d) || giorniFa(d)>REG.bloccoMax*7) return;
+    if(o.op==="del" || o.op==="sostituisci") out[o.n]=d; }); });
+  return out;
+}
+/* il blocco comincia quando l'esercizio e' rientrato nel piano, o dopo una pausa di piu' di 4 settimane */
+var REV_PAUSA=28;
+function revInizio(n, date){
+  var i=date.length-1;
+  while(i>0 && (s2d(date[i])-s2d(date[i-1]))/86400000<=REV_PAUSA) i--;
+  var da=date[i], en=revEntrata(n);
+  if(en && s2d(en)>s2d(da)) da=en;
+  return da;
+}
 function revEsercizio(n){
   var h=histAll(n).filter(function(r){ return dataOk(r.date); });
-  if(!h.length) return {n:n, sedute:0, stato:"nuovo", sett:0, dato:"mai registrato"};
+  if(h.length){
+    var dd=[...new Set(h.map(function(r){ return r.date; }))].sort(function(a,b){ return s2d(a)-s2d(b); }), da=revInizio(n, dd);
+    h=h.filter(function(r){ return s2d(r.date)>=s2d(da); });
+  }
+  if(!h.length) return {n:n, sedute:0, stato:"nuovo", sett:0, dato:"nuovo nel piano: nessuna seduta dal rientro"};
   var def=revDef(n), per={}, ord=[];
   h.forEach(function(r){ var o=per[r.date]; if(!o){ o=per[r.date]={date:r.date, v:0, load:0, band:"", top:false, righe:[]}; ord.push(r.date); }
     o.v=Math.max(o.v, revValore(r)); o.load=Math.max(o.load, r.load||0); o.band=r.band||o.band; o.righe.push(r); });
@@ -153,7 +183,8 @@ function revBase(n){ return String(n).toLowerCase().replace(/\s*\(.*\)\s*$/, "")
 function revVariante(n, day){
   var v=VARIANTI[n]; if(v && v.next && EX[v.next]) return {n:v.next, buono:true};
   var i=libInfo(n), m=meta(n), dentro=PLAN[day].ex.map(function(x){ return x.n; }), liv=i.liv||1;
-  var c=libTutti().filter(function(k){ var j=libInfo(k); return k!==n && revBase(k)!==revBase(n) && j.pat===i.pat && j.pat && j.pat!=="mob" && EX[k] && dentro.indexOf(k)<0 && LIB_ESCLUSI.indexOf(k)<0; });
+  var tolti=revTolti();
+  var c=libTutti().filter(function(k){ var j=libInfo(k); return k!==n && revBase(k)!==revBase(n) && j.pat===i.pat && j.pat && j.pat!=="mob" && EX[k] && dentro.indexOf(k)<0 && LIB_ESCLUSI.indexOf(k)<0 && !tolti[k]; });
   var recente=function(k){ var h=histAll(k); return h.length? giorniFa(h[h.length-1].date) : 999; };
   var mu=function(k){ var t=tecHas(k)? tecDef(k) : null; return t && t.m && t.m[0] || ""; }, mu0=mu(n);
   var forma=function(k){ var j=libInfo(k), mk=mu(k); return (meta(k).g===m.g?0:50)+(mu0 && mk && mk!==mu0? 25 : 0)+(meta(k).t===m.t?0:(meta(k).t==="iso")!==(m.t==="iso")?20:10)+(j.eq===i.eq?0:15)+((j.liv||1)>liv+1?30:0); };
@@ -161,7 +192,8 @@ function revVariante(n, day){
   c.sort(function(a,b){ return punti(a)-punti(b) || a.localeCompare(b); });
   if(!c.length || forma(c[0])>=50) return null;
   /* buono: stesso gruppo e muscolo, e un multiarticolare resta multiarticolare con lo stesso attrezzo */
-  var f=forma(c[0]), ok=f<=10 ? !(m.t==="comp" && meta(c[0]).t!=="comp") : (f<=15 && m.t!=="comp");
+  /* coi manubri non si passa a bande o corpo libero: si perderebbe carico (si cambia il range) */
+  var f=forma(c[0]), ok=f<=10 ? !(m.t==="comp" && meta(c[0]).t!=="comp") : (f<=15 && m.t!=="comp" && !(i.eq==="manubri" && libInfo(c[0]).eq!=="manubri"));
   return {n:c[0], buono:ok};
 }
 /* il range che cambia: piu' ripetizioni se il range e' basso, meno (e piu' carico) se e' alto.
@@ -216,7 +248,7 @@ function revProposte(day){
     if((cs[g]||0)>0 || cambi>=REG.maxCambi+1) return;
     var nu=revNuovoPer(g, day); if(!nu) return;
     var ex=exNorm({n:nu, s:2}); if(minutiSeduta(p.ex.concat([ex]))>mins*1.15) return;
-    serie+=2; add({id:day+"|nuovo|"+nu+"|"+chiave, tipo:"nuovo", n:nu, t:"+ "+nu+" (2 serie)", why:motivo, ops:[{op:"add", d:day, ex:ex}]});
+    serie+=2; add({id:day+"|nuovo|"+nu+"|"+chiave, tipo:"nuovo", n:nu, t:"+ "+nu+" (2 serie)", why:motivo, ops:[revAddOp(day, ex)]});
   };
   /* b · gruppi sotto il range nelle ultime 2 settimane (o nel piano, se non ci sono dati), e quelli in priorita' */
   gr.filter(function(g){ return g.stato==="sotto"; }).forEach(function(g){
@@ -244,11 +276,124 @@ function revProposte(day){
       var nu=libTutti().filter(function(k){ return EX[k] && pats.indexOf(libInfo(k).pat)>=0 && !PLAN[day].ex.some(function(x){ return x.n===k; }) && (libInfo(k).liv||1)<=2 && LIB_ESCLUSI.indexOf(k)<0; })
         .sort(function(a,b){ return revEsercizio(b).sedute-revEsercizio(a).sedute || a.localeCompare(b); })[0];
       if(!nu) return; var ex=exNorm({n:nu, s:2}); if(minutiSeduta(p.ex.concat([ex]))>mins*1.15) return;
-      serie+=2; add({id:day+"|coppia|"+c.k+"|"+nu, tipo:"nuovo", n:nu, t:"+ "+nu+" (2 serie)", why:motivo, ops:[{op:"add", d:day, ex:ex}]});
+      serie+=2; add({id:day+"|coppia|"+c.k+"|"+nu, tipo:"nuovo", n:nu, t:"+ "+nu+" (2 serie)", why:motivo, ops:[revAddOp(day, ex)]});
     }
   });
+  /* e · ordine: multiarticolari pesanti prima, poi complementari, isolamenti, core */
+  var od=revOrdine(day);
+  if(od) add({id:day+"|ordine|"+od.v.join(">"), tipo:"ordine", n:"#ordine", t:"Ordine: "+od.v.join(" → "), why:od.why, ops:[{op:"ordine", d:day, v:od.v}]});
   return out;
 }
+
+/* ---------- 4b · l'ordine degli esercizi nella seduta ----------
+   Fonti: ACSM 2009 (Med Sci Sports Exerc 41:687, PMID 19204579): gruppi grandi prima dei
+   piccoli, multiarticolari prima dei monoarticolari, intensità alta prima della bassa.
+   Nunes 2021 (Eur J Sport Sci, PMID 32077380): la forza cresce di più negli esercizi messi
+   all'inizio; per l'ipertrofia l'ordine conta poco. Simão 2012 (Sports Med 42:251): le
+   priorità vanno per prime. Scelte del progetto: le fasce qui sotto; fra i multiarticolari
+   l'ordine del coach (alterna spinta e tirata), nelle altre fasce prima il carico piu' alto
+   (a parita', l'ordine del coach); un complementare con range fino a 6
+   ripetizioni è ad alta intensità e sta coi multiarticolari. */
+var REV_FASCE=["multiarticolari", "complementari", "isolamenti", "core"];
+function revFascia(x){
+  var n=x.n||x, m=meta(n), pat=libInfo(n).pat, nome=String(n).toLowerCase();
+  if(m.sec || m.g==="Core" || pat==="core" || /plank|dead bug|bird-dog|hollow|crunch|pallof/.test(nome)) return 3;
+  if(m.t==="iso" || ["spalle","braccia","polp"].indexOf(pat)>=0 || /curl|alzate|fly|face pull|kick back|extension|french|calf|pull-apart/.test(nome)) return 2;
+  if(m.t==="comp") return 0;
+  return (x.lo && x.lo<=6)? 0 : 1;
+}
+/* dentro la fascia dei multiarticolari resta l'ordine del coach; nelle altre prima il carico piu' alto
+   (piu' chili = muscoli piu' grandi, come chiede ACSM: grandi prima dei piccoli) */
+function revOrdina(lista){
+  var pr=REG.prio||[];
+  return lista.map(function(x, i){ var f=revFascia(x); return {x:x, i:i, f:f, p:pr.indexOf(meta(x.n).g)>=0? 0 : 1, kg:(f>0 && !x.b)? (suggestLoad(x)||0) : 0}; })
+    .sort(function(a,b){ return a.f-b.f || a.p-b.p || b.kg-a.kg || a.i-b.i; }).map(function(o){ return o.x; });
+}
+function revOrdine(day){
+  if(!REG.ordine) return null;
+  var p=PLAN[day]; if(!p || p.ex.length<3) return null;
+  var ora=p.ex.map(function(x){ return x.n; }), v=revOrdina(p.ex).map(function(x){ return x.n; });
+  if(ora.join("|")===v.join("|")) return null;
+  var fuori=p.ex.filter(function(x, i){ return v.indexOf(x.n)<i; }).map(function(x){ return x.n+" ("+REV_FASCE[revFascia(x)]+")"; });
+  return {v:v, why:"in questa seduta "+fuori.join(", ")+(fuori.length===1? " viene" : " vengono")+" dopo esercizi di una fascia più leggera. Prima i multiarticolari pesanti, poi i complementari, gli isolamenti e il core: si tiene l'intensità dove serve e la forza cresce di più negli esercizi fatti all'inizio (ACSM 2009; Nunes 2021). Fra i multiarticolari resta l'ordine del coach; nelle altre fasce prima il carico più alto"};
+}
+/* un esercizio aggiunto va dopo l'ultimo della sua fascia, non in fondo */
+function revAddOp(day, ex){
+  var f=revFascia(ex), dopo=null;
+  (PLAN[day].ex||[]).forEach(function(x){ if(revFascia(x)<=f) dopo=x.n; });
+  var op={op:"add", d:day, ex:ex}; if(dopo && dopo!==PLAN[day].ex[PLAN[day].ex.length-1].n) op.after=dopo;
+  return op;
+}
+
+/* ---------- 4c · il carico di partenza di un esercizio coi manubri mai fatto ----------
+   Prima la seduta mostrava il carico solo se c'era uno storico: un esercizio nuovo coi
+   manubri restava senza peso (Glute bridge con manubrio, 05/12/2026). Ora:
+   1. se fai gia' un esercizio coi manubri dello stesso schema, il carico si stima dalla sua
+      forza (Epley con le ripetizioni di riserva) per il massimo del range nuovo con 3 di
+      riserva, e un 10% in meno perche' e' un esercizio diverso (scelta del progetto);
+   2. altrimenti e' un carico di prova: l'80% del carico piu' leggero che usi coi manubri per
+      lo stesso gruppo, e la prima serie dice se salire o scendere;
+   arrotondato al passo dei dischi, mai oltre i dischi di casa. Fitbod fa lo stesso con i
+   dati di altri utenti; qui ci sono solo i tuoi, quindi si parte prudenti. */
+function usaPesi(n){ var m=meta(n); return !m.band && !m.sec && libInfo(n).eq==="manubri"; }
+function revE1(r){
+  var best=0, cc=(typeof carichiDi==="function")? carichiDi(r) : [];
+  (r.reps||[]).forEach(function(x, j){ var L=cc[j]||r.load||0; if(L>0 && x>0 && x<=20){ var v=L*(1+(x+(r.rir==null? 2 : +r.rir||0))/30); if(v>best) best=v; } });
+  return best;
+}
+function caricoPartenza(def){
+  var n=def && def.n; if(!n || def.b || def.L || !usaPesi(n)) return null;
+  if(histAll(n).some(function(r){ return r.load>0; })) return null;
+  var m=meta(n), pat=libInfo(n).pat, step=stepOf(n), cap=caricoDisponibile(n), hi=def.hi||libRx(n)&&libRx(n).hi||12;
+  var recenti=S.log.filter(function(r){ return r.load>0 && r.ex!==n && dataOk(r.date) && giorniFa(r.date)<=120 && usaPesi(r.ex); });
+  var tondo=function(v){ return Math.max(step, Math.min(cap, Math.floor(v/step+1e-9)*step)); };
+  var perUno=function(ex, v){ return meta(ex).tot? v/2 : v; };
+  /* 1 · stesso schema */
+  var stessi=recenti.filter(function(r){ return pat && libInfo(r.ex).pat===pat; });
+  if(stessi.length){
+    var ult=stessi[stessi.length-1].ex, rr=stessi.filter(function(r){ return r.ex===ult; }), d0=rr[rr.length-1].date;
+    var e1=Math.max.apply(null, rr.filter(function(r){ return r.date===d0; }).map(revE1));
+    var kg=perUno(ult, e1)/(1+(hi+3)/30)*0.9; if(m.tot) kg*=2;
+    return {kg:tondo(kg), da:ult, prova:false};
+  }
+  /* 2 · prova: dal carico piu' leggero dello stesso gruppo */
+  var gr=recenti.filter(function(r){ return meta(r.ex).g===m.g; });
+  if(gr.length){
+    var ult2={}; gr.forEach(function(r){ ult2[r.ex]=perUno(r.ex, r.load); });
+    var min=Math.min.apply(null, Object.keys(ult2).map(function(k){ return ult2[k]; }));
+    return {kg:tondo(min*0.8*(m.tot?2:1)), da:null, prova:true};
+  }
+  return {kg:step, da:null, prova:true};
+}
+var _suggestLoad0=suggestLoad;
+suggestLoad=function(def){
+  var v=_suggestLoad0(def); if(v>0 || !def) return v;
+  var c=caricoPartenza(def); return c? c.kg : v;
+};
+function caricoPartenzaTesto(def){
+  var c=caricoPartenza(def); if(!c) return "";
+  return c.prova
+    ? "Carico di prova: è la prima volta. Se chiudi la prima serie con più di 3 ripetizioni di riserva sali di "+stepOf(def.n)+" kg, se non arrivi a "+(def.lo||"")+" scendi."
+    : "Carico di partenza stimato da "+c.da+" (stesso movimento), con 3 ripetizioni di riserva. Se la prima serie è facile, sali.";
+}
+
+/* ---------- 4d · il carico scritto nella nota ----------
+   Una serie coi manubri registrata a 0 kg con il peso scritto nella nota («Ho usato un
+   manubrio di 6kg») prende quel peso. Un solo numero in kg, fra 1 e 60: se ce n'e' piu' di
+   uno non si indovina. */
+function caricoDaNota(){
+  var n=0;
+  (S.log||[]).forEach(function(r){
+    if(!r || r.load>0 || r.band || !usaPesi(r.ex)) return;
+    var k=String(r.note||"").match(/(\d+(?:[.,]\d+)?)\s*kg\b/gi); if(!k || k.length!==1) return;
+    var v=parseFloat(k[0].replace(",", ".")); if(!(v>=1 && v<=60)) return;
+    r.load=v; n++;
+  });
+  return n;
+}
+var _statoDaSalvato0=statoDaSalvato;
+statoDaSalvato=function(saved){ var ok=_statoDaSalvato0(saved); caricoDaNota(); return ok; };
+(function(){ var ad=SYNC.adopt; SYNC.adopt=function(d, t0){ ad.call(this, d, t0); caricoDaNota(); }; })();
 function revDecidi(id, r){ S.revDec=S.revDec||{}; S.revDec[id]={r:r, ts:today()}; cfgTocca("revisione"); }
 function revApplica(day, ids){
   var ps=revProposte(day).filter(function(x){ return ids.indexOf(x.id)>=0; });
