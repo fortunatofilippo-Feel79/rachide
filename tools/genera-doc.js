@@ -52,7 +52,7 @@ const COLONNE = {
     attesa: 'decisione di non salire', prog: 'stato della progressione (scelta, in coda, dischi, attrezzo, fermo)', note: 'nota tecnica del piano', agg: 'data di aggiornamento'
   },
   stato: {
-    w: 'settimana', dal: 'lunedì', al: 'domenica', sedute: 'sedute fatte', bersaglio: 'sedute del bersaglio (4, 2 in picco, meno i riposi): solo per l\'aderenza, lo stato della settimana conta i muscoli', previste: 'sedute previste dal piano della settimana (il bersaglio se non c\'è un piano)', settimana: 'stato della settimana: piena, tenuta, rotta o aperta (vedi Catena delle settimane)',
+    w: 'settimana', dal: 'lunedì', al: 'domenica', sedute: 'sedute fatte', bersaglio: 'sedute del bersaglio (4, 2 in picco, meno i riposi): solo per l\'aderenza, lo stato della settimana conta i muscoli', previste: 'sedute previste dal piano della settimana più quelle fatte fuori dal piano (il bersaglio se non c\'è un piano)', settimana: 'stato della settimana: piena, tenuta, rotta o aperta (vedi Catena delle settimane)',
     riposi: 'riposi programmati', min: 'durata media', en: 'energia media', top: '% serie al top del range', ton: 'kg sollevati con i pesi (esatti)',
     ton_bande_stima: 'kg stimati con le bande (valore nominale × 0,7)', ton_corpo_stima: 'kg stimati a corpo libero (quota del peso; push-up circa 72%)',
     serie_dure: 'serie dure della settimana, somma per gruppo col conteggio frazionario (RIR 4+ vale mezza)', serie_dure_pct: '% di serie chiuse a RIR 0-3 o senza RIR',

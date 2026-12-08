@@ -440,7 +440,8 @@ function viewProg(){
      '<div class="xs mut">'+(stk.n>0? stk.n+' settimane di fila'+(stk.tenute? ' · '+stk.tenute+' in mantenimento' : '') : 'catena da riavviare')+'</div></div>';
   var stl=statoSettimana(last.w);
   h+='<div class="hero">'+
-     cell("Sessioni", last.n+"/"+last.target, last.rest?" +"+last.rest+"R":"", "settimana "+STATO_SETT[stl.stato].t,
+     /* regola 7: la settimana si conta a muscoli, quindi la prima cella sono i gruppi al minimo */
+     cell("Gruppi al minimo", (7-stl.sotto.length)+"/7", "", last.n+(last.n===1?" seduta":" sedute")+" · "+STATO_SETT[stl.stato].t,
           stl.stato==="piena"?"var(--ok)":stl.stato==="tenuta"?"var(--glow)":"var(--amb)")+
      cell("Serie dure", dec(last.sdure), "",
           (d!==null? (d>=0?"\u25b2 +":"\u25bc ")+d+"% vs "+prev.w : "pesi, bande e corpo libero"),

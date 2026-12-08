@@ -36,8 +36,11 @@ function kpi(w){
     if(r.rir===null || r.rir===undefined) return; rirN++; if(r.rir===0) rir0++; });
   var b=S.ben.filter(x=>x.w===w && reflDi(x)!=null);
   var m=S.mis.filter(x=>x.w===w)[0];
-  /* sedute previste: quelle del piano della settimana, se c'e'; altrimenti il bersaglio */
-  var pv=(typeof seduteDelPiano==="function")? seduteDelPiano(w).filter(function(e){ return e.stato!=="riposo"; }).length : 0, previste=pv||target;
+  /* sedute previste: quelle del piano della settimana piu' quelle fatte fuori dal piano
+     (un piano rifatto a meta' settimana non conta le sedute gia' fatte); senza piano, il bersaglio */
+  var sp=(typeof seduteDelPiano==="function")? seduteDelPiano(w).filter(function(e){ return e.stato!=="riposo"; }) : [];
+  var fuoriPiano=sp.length? ss.filter(function(s){ return !sp.some(function(e){ return e.d===s.day && e.stato==="fatta"; }); }).length : 0;
+  var pv=sp.length+fuoriPiano, previste=pv||target;
   return {w:w, n:ss.length, rest:rest, target:target, previste:previste, ader:Math.min(100, Math.round(ss.length/previste*100)),
     dur:dur.length?Math.round(dur.reduce((a,b)=>a+b,0)/dur.length):null,
     en:en.length?+(en.reduce((a,b)=>a+b,0)/en.length).toFixed(1):null,

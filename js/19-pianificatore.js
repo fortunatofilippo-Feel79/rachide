@@ -416,7 +416,10 @@ function briefingPiano(){
   if(sed.length) L.push("- piano"+(pianoSett(w).da==="coach"?" del coach":" dell'app")+": "+sed.map(sedutaTestoCoach).join(" · "));
   else L.push("- nessun piano salvato per questa settimana");
   var mancano=giorniSettimana(w).filter(function(d){ return !sedutaCoperta(w,d); });
-  L.push("- sedute ancora da fare: "+(mancano.join(", ")||"nessuna")+" · giorni che restano: "+dateSettimana(w).filter(function(d){ return giorniFa(d)<=0; }).map(function(d){ return giornoTesto(w,d); }).join(" · "));
+  var daFare=sed.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; }).map(function(e){ return e.d+" "+ggDi(e.data); });
+  var sw=statoSettimana(w);
+  L.push("- stato della settimana (regola 7): "+STATO_SETT[sw.stato].t+" · gruppi al minimo "+(7-sw.sotto.length)+" su 7"+(sw.sottoMant.length? " · sotto il mantenimento: "+sw.sottoMant.join(", ") : ""));
+  L.push("- "+(sed.length? "sedute del piano ancora da fare: "+(daFare.join(", ")||"nessuna") : "sedute A-D non ancora coperte: "+(mancano.join(", ")||"nessuna"))+" · giorni che restano: "+dateSettimana(w).filter(function(d){ return giorniFa(d)<=0; }).map(function(d){ return giornoTesto(w,d); }).join(" · "));
   var restano=sed.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; });
   var g=restano.length? generaSettimana(w, {fisse:restano}) : generaSettimana(w), bil=bilancioDa(g);
   if(!restano.length && g.sedute.length) L.push("- proposta dell'app per i giorni che restano: "+g.sedute.map(sedutaTestoCoach).join(" · "));
@@ -429,7 +432,7 @@ function briefingPiano(){
     if(g1.sedute.length){ L.push("- proposta dell'app per la settimana "+w1+": "+g1.sedute.map(sedutaTestoCoach).join(" · ")+(g1.fuori.length?" · non entrano: "+g1.fuori.join(", "):""));
       var b1=bilancioDa(g1); if(b1.buchi.length) L.push("- con questa disponibilità restano sotto: "+b1.buchi.join(", ")); }
   } else L.push("DISPONIBILITA' SETTIMANA "+w1+" (dalla chiusura): fuori casa "+((ch.fuori||[]).join(" ")||"nessun giorno")+" · senza tempo "+((ch.occupati||[]).join(" ")||"nessun giorno")+" · giorni scelti per le sedute "+((ch.giorni||[]).join(" ")||"non scelti")+(ch.mom?" · "+ch.mom:""));
-  L.push("Formato del piano (da incollare in Coach): {\"nota\":\"…\",\"ops\":[{\"op\":\"settimana\",\"w\":"+w1+",\"nota\":\"…\",\"giorni\":{\"lun\":\"casa 60\",\"mar\":\"fuori 30\",\"mer\":\"no\"},\"sedute\":[{\"g\":\"lun\",\"d\":\"A\",\"l\":\"casa\",\"ora\":\"07:30\",\"t\":60}]}]} · g: lun..dom · d: A B C D (E1 E2 in settimana di picco) · l: casa (pesi), bande, corpo · t: 30, 60 o 90 minuti · giorni: casa, fuori (con le bande), fuori0 (senza niente), no. L'app adatta gli esercizi di ogni seduta al tempo e al bilancio dei gruppi; la proposta dell'app qui sopra si può confermare così com'è.");
+  L.push("Formato del piano (da incollare in Coach): {\"nota\":\"…\",\"ops\":[{\"op\":\"settimana\",\"w\":"+w1+",\"nota\":\"…\",\"giorni\":{\"lun\":\"casa 60\",\"mar\":\"fuori 30\",\"mer\":\"no\"},\"sedute\":[{\"g\":\"lun\",\"d\":\"A\",\"l\":\"casa\",\"ora\":\"07:30\",\"t\":60}]}]} · g: lun..dom · d: A B C D (E1 E2 in settimana di picco) · l: casa (pesi), bande, corpo · t: 15, 30, 45, 60 o 90 minuti · picco: true o false (facoltativo: senza, solo E1/E2 = picco, sedute A-D = niente picco) · giorni: casa, fuori (con le bande), fuori0 (senza niente), no. L'app adatta gli esercizi di ogni seduta al tempo e al bilancio dei gruppi; la proposta dell'app qui sopra si può confermare così com'è.");
   return L.join("\n");
 }
 function pianoRigheStato(w){
