@@ -87,6 +87,8 @@ function briefing(){
   L.push("Composti a cedimento, settimana "+lw+": "+k.rir0+" su "+k.rirN+" · lato più duro: "+(duroTxt(k.duro)||"non registrato"));
   var rc=recSettimana(lw);
   if(rc) L.push("Tempo medio fra le serie, settimana "+lw+": "+rc);
+  if(typeof fattoriTempo==="function"){ var ft=fattoriTempo(), NT={comp:"multiarticolari", compl:"complementari", iso:"isolamenti", core:"core"};
+    L.push("Tempi della seduta (proposta 42): recuperi reali / previsti, ultimi 28 giorni: "+(Object.keys(NT).map(function(t){ return ft[t]? NT[t]+" "+dec(Math.round(ft[t].v*100)/100)+" ("+ft[t].n+")" : NT[t]+" 1 (pochi dati)"; }).join(" · "))+" · "+CAMBIO_DISCHI_S+" s per ogni cambio di dischi. La durata stimata di ogni seduta li usa."); }
   var m=ultimoValido(S.mis);
   if(m) L.push("Misure "+m.date+": peso "+(m.peso||"-")+" · torace "+(m.torace||"-")+" · vita "+(m.vita||"-")+
     ((m.vita&&m.torace)?" · V/T "+(m.vita/m.torace).toFixed(3):""));

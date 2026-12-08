@@ -33,8 +33,49 @@ var RISC_MIN=5, CAMBIO_S=30, LAVORO_S=40, TOLL=1.05;
 var CAP_SEDUTA=10, SERIE_MIN=2, SERIE_MAX=5;
 
 /* ---------- quanto dura ---------- */
-function secSerie(x){ var m=meta(x.n), lav=m.sec? (+x.hi||40) : LAVORO_S; if(x.u||m.uni) lav*=2; return lav+(REST[m.t]||75); }
-function minutiSeduta(lista){ var s=0; (lista||[]).forEach(function(x){ if(x.s>0) s+=x.s*secSerie(x)+CAMBIO_S; }); return RISC_MIN+s/60; }
+function secSerieBase(x){ var m=meta(x.n), lav=m.sec? (+x.hi||40) : LAVORO_S; if(x.u||m.uni) lav*=2; return lav+(REST[m.t]||75); }
+/* ---------- proposta 42 (08/12/2026): i tempi dai tuoi dati ----------
+   1. Recuperi: per ogni tipo di esercizio (multiarticolare, complementare, isolamento, core)
+      il rapporto fra il tempo reale fra una serie e l'altra (campo rec del log, recupero
+      piu' serie) e quello previsto, mediana degli ultimi 28 giorni. Servono almeno 5
+      esercizi; il fattore sta fra 0,8 e 2.
+   2. Dischi: 45 s per ogni cambio di carico coi manubri, fra un esercizio e il successivo
+      e dentro un esercizio con carichi diversi per serie (regola 78). I 45 s sono una
+      scelta del progetto, da ricalibrare con i dati. */
+var CAMBIO_DISCHI_S=45, TEMPI_GIORNI=28, TEMPI_MIN_N=5, TEMPI_FATT=[0.8, 2];
+var _TF={k:"", f:{}};
+function fattoriTempo(){
+  var log=(typeof S!=="undefined" && S && S.log)? S.log : [], k=log.length+"|"+(typeof today==="function"? today() : "");
+  if(_TF.k===k) return _TF.f;
+  var per={}, visti={};
+  log.forEach(function(r){
+    if(r.rec==null || !(r.rec>0) || !r.date || !dataOk(r.date) || giorniFa(r.date)>TEMPI_GIORNI || giorniFa(r.date)<0) return;
+    var kk=r.date+"|"+r.ex; if(visti[kk]) return; visti[kk]=1;           /* un lato solo per gli unilaterali */
+    var m=meta(r.ex), d=defPerNome(r.ex), prev=secSerieBase(Object.assign({}, d, {n:r.ex, u:d.u||!!r.side}));
+    if(!m.t || !(prev>0)) return;
+    (per[m.t]=per[m.t]||[]).push(r.rec/prev);
+  });
+  var f={};
+  Object.keys(per).forEach(function(t){ var a=per[t]; if(a.length<TEMPI_MIN_N) return;
+    f[t]={v:Math.min(TEMPI_FATT[1], Math.max(TEMPI_FATT[0], mediana(a))), n:a.length}; });
+  _TF={k:k, f:f};
+  return f;
+}
+function secSerie(x){ var t=meta(x.n).t, f=fattoriTempo()[t]; return secSerieBase(x)*(f? f.v : 1); }
+/* i cambi di carico coi manubri in una seduta, nell'ordine degli esercizi */
+function cambiDischi(lista){
+  var n=0, prec=null;
+  (lista||[]).forEach(function(x){
+    if(!(x.s>0) || x.b || !(+x.L>0) || meta(x.n).band) return;
+    var ps=(typeof pianoSerie==="function")? pianoSerie(x) : null;
+    var primo=(ps && !ps.tutte)? ps.alto : +x.L, ultimo=(ps && !ps.tutte)? ps.base : +x.L;
+    if(prec!=null && primo!==prec) n++;
+    if(primo!==ultimo) n++;
+    prec=ultimo;
+  });
+  return n;
+}
+function minutiSeduta(lista){ var s=0; (lista||[]).forEach(function(x){ if(x.s>0) s+=x.s*secSerie(x)+CAMBIO_S; }); return RISC_MIN+(s+cambiDischi(lista)*CAMBIO_DISCHI_S)/60; }
 function contributi(lista){
   var g={};
   (lista||[]).forEach(function(x){ var gg=meta(x.n).g, n=x.s||0; if(!n) return;
