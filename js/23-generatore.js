@@ -1,7 +1,7 @@
 /* ============================================================
    GENERATORE — le sedute della settimana, scelte e adattate
    Per ogni giorno che resta dici dove sei (casa; fuori con le bande;
-   fuori senza niente; occupato) e quanto tempo hai (30, 60 o 90 minuti).
+   fuori senza niente; occupato) e quanto tempo hai (15, 30, 45, 60 o 90 minuti).
    L'app prova tutte le combinazioni di sedute e giorni e tiene quella
    che chiude meglio la settimana. Poi adatta gli esercizi:
    1. toglie le serie oltre il massimo settimanale di un gruppo;
@@ -23,7 +23,12 @@
 var POSTI=[["casa","Casa","pesi, bande o niente"],["fuori","Fuori · bande","in trasferta con le bande"],["fuori0","Fuori · niente","in trasferta senza attrezzi"],["no","Occupato","niente allenamento"]];
 var POSTO_MOD={casa:["casa","bande","corpo"], fuori:["bande","corpo"], fuori0:["corpo"], no:[]};
 var MOD_NOME={casa:"Pesi", bande:"Bande", corpo:"Corpo libero"};
-var TEMPI=[30,60,90], TEMPO_STD=60;
+var TEMPI=[15,30,45,60,90], TEMPO_STD=60;
+/* il tempo piu' vicino fra quelli che si possono scegliere */
+function tempoVicino(t){ t=+t||TEMPO_STD; return TEMPI.reduce(function(a,b){ return Math.abs(b-t)<Math.abs(a-t)? b : a; }); }
+/* esercizi da evitare in questa generazione (seduta jolly vicino a un pasto: regola 81) */
+var _ESCL=null;
+function esclusoGen(n){ return !!(_ESCL && _ESCL(n)); }
 var RISC_MIN=5, CAMBIO_S=30, LAVORO_S=40, TOLL=1.05;
 var CAP_SEDUTA=10, SERIE_MIN=2, SERIE_MAX=5;
 
@@ -160,7 +165,7 @@ function adatta(ss, fatte, pieno){
           var lista=((RIEMPI[g]||{})[s.l])||[];
           for(var j=0;j<lista.length;j++){
             var n=lista[j]; if(s.lista.some(function(x){ return x.n===n; })) continue;
-            if(!EX[n]) continue;
+            if(!EX[n] || esclusoGen(n)) continue;
             var dnew=Object.assign(defPerNome(n), {s:2, agg:true, perG:g}); dnew.sPiano=defPerNome(n).s||3;
             var sec2=2*secSerie(dnew)+CAMBIO_S; if(sec2/60>libero) continue;
             if((cs[g]||0)+2>CAP_SEDUTA) continue;
@@ -195,7 +200,7 @@ function adatta(ss, fatte, pieno){
             if((cs[g]||0)+1>CAP_SEDUTA) return;
             var opz=[];
             prova.forEach(function(x){ if(x.s>0 && meta(x.n).g===g && x.s<Math.min(SERIE_MAX,(x.sPiano||3)+2)) opz.push({x:x, k:1, sec:secSerie(x)}); });
-            if(!opz.length){ var nn=(((RIEMPI[g]||{})[s.l])||[]).filter(function(n){ return EX[n] && !prova.some(function(x){ return x.n===n && x.s>0; }); })[0];
+            if(!opz.length){ var nn=(((RIEMPI[g]||{})[s.l])||[]).filter(function(n){ return EX[n] && !esclusoGen(n) && !prova.some(function(x){ return x.n===n && x.s>0; }); })[0];
               if(nn){ var dn=Object.assign(defPerNome(nn), {s:2, agg:true, perG:g}); dn.sPiano=defPerNome(nn).s||3; opz.push({nuovo:dn, k:2, sec:2*secSerie(dn)+CAMBIO_S}); } }
             opz.forEach(function(a){
               if(a.sec/60>libero) return;
@@ -263,6 +268,10 @@ function permutazioni(arr){
 /* o: {dispo:{data:posto}, tempo:{data:min}, fissa:{d:data}, forza:{data:l}, fisse:[{data,d,l}], pref:[{data,d}]} */
 function generaSettimana(w, o){
   o=o||{};
+  var esclPrima=_ESCL; _ESCL=o.escludi||null;
+  try{ return generaSettimana_(w, o); } finally { _ESCL=esclPrima; }
+}
+function generaSettimana_(w, o){
   var dispo=o.dispo||{}, tempo=o.tempo||{}, fissa=o.fissa||{}, forza=o.forza||{};
   var posto=function(d){ return dispo[d] || dispoGiorno(w, d); };
   var tmin=function(d){ return +tempo[d] || tempoGiorno(w, d); };
@@ -283,7 +292,7 @@ function generaSettimana(w, o){
     return ass.map(function(a){
       var ps=posto(a.data), l=a.l || (forza[a.data] && modOk(ps, forza[a.data]) ? forza[a.data] : modDefault(ps));
       if(ps==="no") l=a.l||"casa";
-      return {data:a.data, d:a.d, l:l, T:tmin(a.data), lista:sedutaBase(a.d, l)};
+      return {data:a.data, d:a.d, l:l, T:tmin(a.data), lista:sedutaBase(a.d, l).filter(function(x){ return !esclusoGen(x.n); })};
     }).sort(function(x,y){ return s2d(x.data)-s2d(y.data); });
   };
   var candidati=[];

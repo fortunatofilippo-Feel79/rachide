@@ -31,11 +31,16 @@ document.addEventListener("click", function(ev){
   if(a==="pricalcola"){ pianoRicalcola(); return; }
   if(a==="dispoP"||a==="dispoT"){ dispoTocca(el); return; }
   if(a==="corpo30"){ avvia30(); return; }
+  if(a==="jolly"){ jollyApri(); return; }
+  if(a==="jt"){ JS.t=+v; jollySheet(); return; }
+  if(a==="jl"){ JS.i=+v||0; jollySheet(); return; }
+  if(a==="jp"){ JS.pasto=!JS.pasto; jollySheet(); return; }
+  if(a==="jgo"){ jollyAvvia(); return; }
   if(a==="catinfo"){ sheet('<div class="eyebrow glow">La catena</div><h2 style="margin:4px 0 8px">Come si conta una settimana</h2>'+
-    '<div class="flag info" style="border-color:var(--ok)"><b style="color:var(--ok)">Piena</b><div>Hai fatto tutte le sedute del bersaglio, oppure hai portato tutti e 7 i gruppi al minimo di serie dure, con qualsiasi numero di sedute.</div></div>'+
-    '<div class="flag info"><b>Tenuta</b><div>Almeno 2 sedute e tutte quelle del piano adattato ai tuoi giorni, ma qualche gruppo resta sotto. Conta nella catena (barra a righe). Dopo 3 di fila l\'app avvisa.</div></div>'+
-    '<div class="flag stop"><b>Rotta</b><div>Meno di 2 sedute, nessun piano, oppure una seduta del piano saltata senza ricalcolare la settimana. Se manca una seduta, l\'app propone 30′ a corpo libero.</div></div>'+
-    '<div class="xs mut" style="margin-top:8px">A parità di volume la frequenza conta poco (Iversen 2021); con l\'intensità mantenuta poche sedute conservano forza e massa per qualche settimana (Spiering 2021).</div>'+
+    '<div class="flag info" style="border-color:var(--ok)"><b style="color:var(--ok)">Piena</b><div>Tutti e 7 i gruppi al minimo di serie dure (10, core 6), con qualsiasi numero di sedute.</div></div>'+
+    '<div class="flag info"><b>Mantenimento</b><div>Ogni gruppo almeno a un terzo del minimo (4 serie, core 2). Conta nella catena (barra a righe); dopo 3 di fila l\'app avvisa.</div></div>'+
+    '<div class="flag stop"><b>Sotto</b><div>Un gruppo è rimasto sotto il terzo. Se manca poco, una seduta jolly da 15-30′ basta.</div></div>'+
+    '<div class="xs mut" style="margin-top:8px">A parità di serie la frequenza conta poco (Pelland 2026); un terzo della dose ha mantenuto la massa nei più giovani, non del tutto negli over 60 (Bickel 2011). Regola 7.</div>'+
     '<button class="btn ghost" style="margin-top:12px" data-a="x">Chiudi</button>'); return; }
   if(a==="p30"){ piano30(); return; }
   if(a==="pposto"){ var dd=el.dataset.date; PS.dispo[dd]=v; if(PS.forza[dd] && !modOk(v, PS.forza[dd])) delete PS.forza[dd];
@@ -434,6 +439,7 @@ async function commitSession(){
     warm:d.warm.every(Boolean), sig: (dol!=null && dol>=DOL_CAMBIA), dol:dol, dolz:dolStr(dm),
     ora:valOra("fOra")||oraDa(d.t0), pasto:valOra("fPasto"),
     note:document.getElementById("fNote").value});
+  if(d.jolly && typeof pianoRiadatta==="function") pianoRiadatta(w);
   S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); V="prog"; window._sy=0; render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);
