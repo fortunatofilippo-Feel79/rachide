@@ -169,3 +169,16 @@ test('seduta jolly: entra nel piano al posto della stessa seduta di un altro gio
   assert.ok(!sed.some(e => e.data === '02/11/2026'), 'la saltata esce dal piano');
   assert.equal(c.S.tempo[40][c.today()], 30);
 });
+
+test('il piano del coach segna o toglie la settimana di picco (5.1.1)', () => {
+  const c = ctx0();
+  c.S.picco = { 40: true };
+  assert.deepEqual([...c.giorniSettimana(40)], ['E1', 'E2']);
+  c.pianoApplica({ op: 'settimana', w: 40, sedute: [{ g: 'mer', d: 'B', l: 'casa', t: 45 }, { g: 'gio', d: 'A', l: 'casa', t: 30 }] });
+  assert.ok(!c.S.picco[40], 'con sedute A-D il picco si toglie');
+  assert.deepEqual([...c.giorniSettimana(40)], ['A', 'B', 'C', 'D']);
+  c.pianoApplica({ op: 'settimana', w: 41, sedute: [{ g: 'lun', d: 'E1', l: 'casa', t: 30 }, { g: 'mer', d: 'E2', l: 'casa', t: 30 }] });
+  assert.equal(c.S.picco[41], true, 'solo E1 ed E2: picco');
+  c.pianoApplica({ op: 'settimana', w: 41, picco: false, sedute: [{ g: 'lun', d: 'E1', l: 'casa', t: 30 }] });
+  assert.ok(!c.S.picco[41], 'picco false lo toglie comunque');
+});
