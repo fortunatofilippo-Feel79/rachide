@@ -162,6 +162,12 @@ function pianoApplica(op){
   p.sedute.forEach(function(e){ if(e.t){ p.tempo[e.data]=e.t; } });
   if(Object.keys(p.tempo).length) S.tempo[p.w]=Object.assign({}, S.tempo[p.w]||{}, p.tempo);
   S.pianoSett=S.pianoSett||{};
+  /* la settimana di picco la decide il piano (regola 55, dalla 5.1 non c'e' piu' l'interruttore):
+     "picco":true o false la segna o la toglie; senza il campo, un piano con sedute A-D la toglie */
+  S.picco=S.picco||{};
+  var conPicco = op.picco===true || (op.picco!==false && p.sedute.length>0 && p.sedute.every(function(e){ return /^E\d/.test(e.d); }));
+  if(conPicco) S.picco[p.w]=true; else if(op.picco===false || p.sedute.length) delete S.picco[p.w];
+  cfgTocca("picco");
   S.pianoSett[p.w]={ts:Date.now(), da:"coach", nota:p.nota, sedute:adattaFisse(p.w, p.sedute)};
   cfgTocca("settimane");
   return true;
