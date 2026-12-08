@@ -88,7 +88,7 @@ function viewOggi(){
   if(completa || (stw.ok && !stw.aperte)) pStato=cardStato([], false);
   if(completa){
     h+='<div class="card" style="border-color:var(--ok)"><div class="eyebrow" style="color:var(--ok)">Settimana completa</div>'+
-       '<h2 style="margin:5px 0 6px">'+(pk?"Due su due":"Quattro su quattro")+'</h2>'+
+       '<h2 style="margin:5px 0 6px">'+(stw.stato==="piena"? "Tutti i gruppi al minimo" : "Tutte le sedute del piano fatte")+'</h2>'+
        '<div class="sm mut">Il recupero fa parte del programma quanto le sessioni. Se vuoi allenarti lo stesso, apri le altre sedute qui sotto.</div></div>';
   } else if(stw.ok && !stw.aperte){
     h+=cardSettimanaFatta(w, stw, next);
@@ -118,8 +118,7 @@ function viewOggi(){
        (lu!=="casa"? '<div class="xs mut" style="margin-top:8px">'+(lu==="bande"?"Con le bande":"Senza attrezzi")+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>':"")+
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
        '<button class="btn pri" style="margin-top:12px" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
-       (p.ess? '' : '<div class="grid2" style="margin-top:8px"><button class="btn sm ghost" style="width:100%" data-a="revmeno" data-d="'+next+'" data-l="'+lu+'">Meno tempo</button>'+
-       '<button class="btn sm ghost" style="width:100%" data-a="mini" data-d="'+next+'">Giornata storta · 15′</button></div>')+
+       '<button class="btn sm ghost" style="width:100%;margin-top:8px" data-a="jolly">Quanto tempo hai? · 15-90′</button>'+
        '</div>';
     if(typeof cardRevisione==="function") h+=cardRevisione(next, lu);
     h+=coachBadge(next);
@@ -132,15 +131,17 @@ function viewOggi(){
   var pChius=cardChiusura(w, completa);
   var _h2=h; h='';
   /* 4 · la settimana: sette giorni, cosa e' fatto e cosa e' previsto */
-  var target=bersaglio(w, riposi.length), sedPiano=seduteDelPiano(w), salt=saltate(w);
+  var sedPiano=seduteDelPiano(w), salt=saltate(w);
   var SW=STATO_SETT[stw.stato];
+  var restanoP=sedPiano.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; });
   h+='<div class="card"><div class="between"><div class="eyebrow">La settimana</div>'+
      '<div class="xs" style="font-weight:700;color:var(--mut)">'+
-     fatte.length+' su '+target+(riposi.length?' <span style="color:var(--dim)">· '+riposi.length+' riposo'+(riposi.length>1?'i':'')+'</span>':'')+
+     fatte.length+(fatte.length===1?' seduta':' sedute')+
      ' <span class="stchip" style="color:'+SW.c+';border-color:'+SW.c+'">'+SW.t+(stw.ok?' ✓':'')+'</span></div></div>';
   h+=cardSettimanaRail(w, sedPiano);
+  h+='<div class="eyebrow" style="margin:12px 0 6px">Serie dure per gruppo · fatte e previste</div>'+barreBilancio(bilancio(w, restanoP));
   h+='<div class="xs mut" style="margin-top:6px">Tocca un giorno per segnarlo a casa, fuori con le bande, fuori senza niente o occupato. Il tempo di ogni giorno si sceglie in «Adatta la settimana».</div>';
-  if(salt.length) h+='<div class="flag disc" style="margin-top:10px">↻<div><b>'+(salt.length>1?'Sedute del piano non fatte: ':'Seduta del piano non fatta: ')+esc(salt.map(function(e){ return e.d+" ("+ggDi(e.data)+")"; }).join(", "))+'.</b> Nessun problema: adatta la settimana ai giorni che restano.</div></div>';
+  if(salt.length) h+='<div class="flag disc" style="margin-top:10px">↻<div><b>'+(salt.length>1?'Sedute del piano non fatte: ':'Seduta del piano non fatta: ')+esc(salt.map(function(e){ return e.d+" ("+ggDi(e.data)+")"; }).join(", "))+'.</b> Nessun problema: una seduta jolly oggi, o adatta la settimana ai giorni che restano.<button class="btn sm" style="margin-top:8px;width:100%" data-a="jolly">Quanto tempo hai?</button></div></div>';
   var pp=pianoSett(w);
   if(pp){ var pr=sedPiano.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; });
     if(pr.length) h+='<div class="xs" style="margin-top:8px;color:var(--glow)">Piano'+(pp.da==="coach"?' del coach':'')+': '+esc(pianoTesto(w, pr))+'</div>';
@@ -160,27 +161,23 @@ function viewOggi(){
       cells+='<i class="'+(wd.stato==="piena"?"on":wd.stato==="tenuta"?"ten":(ww===wN?"cur":""))+'" title="'+ww+': '+STATO_SETT[wd.stato].t+'"></i>'; }
     h+='<div class="stk">'+cells+'</div>'+
        '<div class="xs mut" style="margin-top:6px">'+
-       (stk.n>0? '<b style="color:var(--ok)">'+stk.n+' settiman'+(stk.n>1?'e':'a')+' di fila</b>'+(stk.tenute? ', di cui '+stk.tenute+' tenut'+(stk.tenute>1?'e':'a')+' (barra a righe).' : ' piene.')
+       (stk.n>0? '<b style="color:var(--ok)">'+stk.n+' settiman'+(stk.n>1?'e':'a')+' di fila</b>'+(stk.tenute? ', di cui '+stk.tenute+' in mantenimento (barra a righe).' : ' piene.')
                : 'La catena si conta a settimane, non a giorni: un giorno saltato non rompe niente.')+
        (stk.curOpen&&!completa?' Questa è ancora aperta.':'')+
        ' <button class="lnk" data-a="catinfo">Come si conta?</button></div>';
-    if(stk.avviso) h+='<div class="flag disc" style="margin-top:8px">⚠<div><b>'+stk.tenuteFila+' settimane tenute di fila.</b> Tenere va bene per qualche settimana, ma il mantenimento a lungo diventa regressione: prova a liberare un giorno o a dare 90′ a una seduta per chiudere tutti i gruppi.</div></div>';
+    if(stk.avviso) h+='<div class="flag disc" style="margin-top:8px">⚠<div><b>'+stk.tenuteFila+' settimane di mantenimento di fila.</b> Mantenere va bene per qualche settimana, ma il mantenimento a lungo diventa regressione: prova a liberare un giorno o a dare 90′ a una seduta per chiudere tutti i gruppi.</div></div>';
   }
-  h+='<details class="altro"'+(pk?' open':'')+'><summary>Altre opzioni della settimana</summary>';
-  if(!completa) h+='<button class="btn sm ghost" style="width:100%;margin-top:8px" data-a="restday">Segna un giorno come riposo programmato</button>';
-  h+='<button class="btn sm ghost" style="width:100%;margin-top:8px" data-a="picco">'+
-     (pk? "Torna alle 4 sedute questa settimana" : "Settimana di picco: 2 sedute essenziali da 30′")+'</button>';
-  h+='<div class="xs mut" style="margin-top:6px">'+(pk? 'Due sedute brevi a tutto corpo, carichi invariati: con l\'intensità mantenuta bastano a conservare forza e massa per settimane (Spiering 2021).' : 'Il riposo programmato abbassa il bersaglio di una seduta. La settimana di picco sostituisce le 4 sedute con 2 essenziali. Per i giorni pieni di solito basta «Adatta la settimana».')+'</div></details>';
   h+='</div>';
 
   var pSett=h; h=_h2;
   var pCibo=cardCibo();
   var _h3=h; h='';
   /* 6 · tutto il resto, chiuso in una riga */
+  /* T1 e T2 non si scelgono piu' qui (proposta 41): il luogo bande o corpo libero adatta gia' ogni seduta */
   var altre=giorniTutti().filter(function(d){ return d!==next && !/^T\d/.test(d); });
-  h+='<details class="more"><summary>Altre sedute e trasferta</summary>';
+  h+='<details class="more"><summary>Altre sedute</summary>';
   h+='<div class="card">';
-  altre.concat(["T1","T2"]).forEach(function(d){
+  altre.forEach(function(d){
     var p=PLAN[d]; if(!p) return;
     var trasf=p.sede!=="Casa";
     h+='<button class="item" data-a="open" data-d="'+d+'"><div class="badge">'+d+'</div>'+
@@ -203,7 +200,7 @@ function viewOggi(){
   var fattaOggi=S.sess.some(function(s){ return s.date===today() && !isRest(s); });
   var fase = fattaOggi? "fatta" : (!completa && !(stw.ok && !stw.aperte) && !futuraHero)? "prima" : "riposo";
   var vpN=next? voceDelPiano(next) : null;
-  var settSum='La settimana · '+fatte.length+' su '+bersaglio(w, riposi.length)+' · '+STATO_SETT[stw.stato].t+(stw.ok?' ✓':'')+
+  var settSum='La settimana · '+STATO_SETT[stw.stato].t+(stw.ok?' ✓':'')+(stw.sotto.length? ' · sotto il minimo: '+stw.sotto.length+' gruppi' : '')+
     (fase!=="prima" && next && !completa? ' · prossima '+next+(vpN&&vpN.data&&vpN.data!==today()? ' '+GG_NOME[ggDi(vpN.data)].slice(0,3).toLowerCase()+' '+(+vpN.data.slice(0,2)) : '') : '');
   var rigaSett=function(dentro){ return '<details class="more settrow"'+(pk?' open':'')+'><summary>'+esc(settSum)+'</summary>'+dentro+'</details>'; };
   if(fase==="prima"){
@@ -215,6 +212,14 @@ function viewOggi(){
     h+=pAgenda+pCons+pCibo+pAtt+pUltima.replace(">Ultima sessione<", ">Seduta di oggi fatta ✓<");
     h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
   } else {
+    /* giorno senza seduta: se una seduta del piano e' saltata o un gruppo rischia di restare
+       sotto il mantenimento, la seduta jolly in testa (regola 81) */
+    var saltR=saltate(w), rskR=(!completa && dispoGiorno(w, today())!=="no")? rischioSettimana(w) : {serve:0};
+    if(!completa && dispoGiorno(w, today())!=="no" && (saltR.length || rskR.serve))
+      h+='<div class="card" style="border-color:var(--amb)"><div class="eyebrow amb">Seduta jolly</div>'+
+        '<h2 style="margin:5px 0 6px">'+(saltR.length? 'Saltata: '+esc(saltR.map(function(e){ return e.d+" ("+GG_NOME[ggDi(e.data)].toLowerCase()+")"; }).join(", ")) : 'Un gruppo resta indietro')+'</h2>'+
+        '<div class="sm mut">'+(rskR.serve? 'A fine settimana '+esc(rskR.gruppi.join(", "))+' '+(rskR.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento. ' : '')+'Se oggi hai un po\' di tempo, l\'app costruisce la seduta dai gruppi più indietro. Facoltativa.</div>'+
+        '<button class="btn" style="margin-top:12px" data-a="jolly">Quanto tempo hai?</button></div>';
     h+=pAgenda+pCons+pStato+pAtt+pCibo;
     h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
   }
@@ -432,7 +437,7 @@ function viewProg(){
   h+=progTabs(dg);
   if(PROG_TAB==="sett"){
   h+='<div class="between" style="margin:14px 0 0"><div class="eyebrow glow">Settimana '+last.w+'</div>'+
-     '<div class="xs mut">'+(stk.n>0? stk.n+' settimane di fila'+(stk.tenute? ' · '+stk.tenute+' tenute' : '') : 'catena da riavviare')+'</div></div>';
+     '<div class="xs mut">'+(stk.n>0? stk.n+' settimane di fila'+(stk.tenute? ' · '+stk.tenute+' in mantenimento' : '') : 'catena da riavviare')+'</div></div>';
   var stl=statoSettimana(last.w);
   h+='<div class="hero">'+
      cell("Sessioni", last.n+"/"+last.target, last.rest?" +"+last.rest+"R":"", "settimana "+STATO_SETT[stl.stato].t,

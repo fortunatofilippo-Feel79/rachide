@@ -261,32 +261,40 @@ function mobAsym(rec, k){
    La catena è settimanale, non giornaliera: una giornata saltata
    non rompe niente, così non scatta l'effetto "tanto ho già rotto".
    ============================================================ */
-/* ---------- la settimana: piena, tenuta, rotta ----------
-   Si conta quello che ottieni, non quante volte ti alleni: a parita' di volume la
-   frequenza cambia poco (Iversen 2021).
-   - piena: tutte le sedute del bersaglio (4, 2 in picco, meno i riposi), oppure
-     tutti e 7 i gruppi al minimo di serie dure, con qualsiasi numero di sedute;
-   - tenuta: almeno 2 sedute e tutte quelle del piano adattato ai tuoi giorni (nessuna
-     saltata, nessuna ancora da fare), ma qualche gruppo sotto. Con l'intensita'
-     mantenuta poche sedute conservano forza e massa per qualche settimana (Spiering 2021);
-   - rotta: settimana finita con meno di 2 sedute, o con una seduta del piano saltata
-     e la settimana non ricalcolata;
-   - aperta: la settimana in corso, finche' non e' piena o tenuta.
-   Piene e tenute fanno la catena. Dopo 3 tenute di fila l'app avvisa: il mantenimento
-   a lungo diventa regressione (soglia scelta dal progetto). */
-var SEDUTE_MIN=2, TENUTE_MAX=3;
+/* ---------- la settimana: piena, mantenimento, sotto (regola 7, dall'08/12) ----------
+   Si contano i muscoli, non le sedute: a parita' di serie la frequenza cambia poco
+   (Pelland 2026; Schoenfeld 2019).
+   - piena: tutti e 7 i gruppi al minimo di serie dure (10, core 6), con qualsiasi
+     numero di sedute;
+   - mantenimento (chiave "tenuta"): ogni gruppo almeno un terzo del minimo (4 serie,
+     core 2). Un terzo della dose ha mantenuto la massa nei 20-35enni, non del tutto
+     nei 60-75enni (Bickel 2011): e' una soglia minima, non un obiettivo. Nella
+     settimana in corso vale solo quando il piano non ha piu' sedute da fare. Nella
+     settimana di picco E1 ed E2 fatte valgono come scarico (regola 55);
+   - sotto (chiave "rotta"): settimana finita con un gruppo sotto il terzo;
+   - aperta: la settimana in corso, finche' non e' piena o in mantenimento.
+   Piene e mantenimenti fanno la catena. Dopo 3 mantenimenti di fila l'app avvisa:
+   il mantenimento a lungo diventa regressione (soglia scelta dal progetto). */
+var TENUTE_MAX=3, MANT_FRAZ=1/3;
+function minMant(g){ return TGT[g]? Math.ceil(TGT[g][0]*MANT_FRAZ) : 0; }
 function statoSettimana(w){
   var ss=S.sess.filter(function(s){ return s.w===w; });
   var real=ss.filter(function(s){ return !isRest(s); }).length, rp=ss.filter(isRest).length, tg=bersaglio(w, rp);
   var grp=serieGruppo(S.log.filter(function(r){ return r.w===w; }));
   var sotto=Object.keys(TGT).filter(function(g){ return (grp[g]||0)<TGT[g][0]-0.01; });
+  var sottoMant=Object.keys(TGT).filter(function(g){ return (grp[g]||0)<minMant(g)-0.01; });
   var sed=(typeof seduteDelPiano==="function")? seduteDelPiano(w) : [];
   var aperte=sed.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; }).length;
   var salt=sed.filter(function(e){ return e.stato==="saltata"; }).length;
-  var out={w:w, real:real, target:tg, rp:rp, sotto:sotto, piano:sed.length, aperte:aperte, saltate:salt, stato:"aperta"};
-  if(real>=tg || (real>=1 && !sotto.length)) out.stato="piena";
-  else if(real>=SEDUTE_MIN && sed.length && !aperte && !salt) out.stato="tenuta";
-  else if(w<weekOf(today())) out.stato="rotta";
+  var passata=w<weekOf(today());
+  /* settimana di picco (regola 55): E1 ed E2 fatte valgono come scarico, anche sotto il terzo:
+     per una o due settimane basta tenere l'intensita' (Spiering 2021) */
+  var scarico=picco(w) || (sed.length>0 && sed.every(function(e){ return /^E\d/.test(e.d); }));
+  var out={w:w, real:real, target:tg, rp:rp, grp:grp, sotto:sotto, sottoMant:sottoMant, piano:sed.length, aperte:aperte, saltate:salt, scarico:scarico, stato:"aperta"};
+  if(real>=1 && !sotto.length) out.stato="piena";
+  else if(real>=1 && !sottoMant.length && (passata || !aperte)) out.stato="tenuta";
+  else if(scarico && real>=1 && !aperte && !salt) out.stato="tenuta";
+  else if(passata) out.stato="rotta";
   out.ok=(out.stato==="piena"||out.stato==="tenuta");
   return out;
 }
@@ -300,17 +308,15 @@ function streak(){
   }
   return {n:c, tenute:ten, tenuteFila:fila, curOpen:!cur, avviso:fila>=TENUTE_MAX};
 }
-/* quante sedute mancano per tenere la settimana in corso, con il piano o i giorni che restano */
+/* i gruppi che a fine settimana resterebbero sotto il mantenimento, con quello che e' fatto
+   e quello che resta nel piano (o che l'app propone per i giorni che restano) */
 function rischioSettimana(w){
-  var s=statoSettimana(w); if(s.ok) return {serve:0, s:s};
-  var prev=s.aperte;
-  if(!s.piano && typeof dateSettimana==="function"){
-    var mancano=giorniSettimana(w).filter(function(d){ return !sedutaCoperta(w,d); }).length;
-    var liberi=dateSettimana(w).filter(function(d){ return giorniFa(d)<0 || (giorniFa(d)===0 && !S.sess.some(function(x){ return x.date===d && !isRest(x); })); })
-      .filter(function(d){ return dispoGiorno(w,d)!=="no"; }).length;
-    prev=Math.min(mancano, liberi);
-  }
-  return {serve:Math.max(0, SEDUTE_MIN-s.real-prev), s:s};
+  var s=statoSettimana(w); if(s.ok || s.scarico) return {serve:0, gruppi:[], s:s};
+  var restano=seduteDelPiano(w).filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; }), bil;
+  if(restano.length) bil=bilancio(w, restano);
+  else bil=bilancioDa(generaSettimana(w));
+  var gruppi=Object.keys(bil.gruppi).filter(function(g){ return bil.gruppi[g].tot<minMant(g)-0.01; });
+  return {serve:gruppi.length? 1 : 0, gruppi:gruppi, s:s};
 }
 
 /* ============================================================

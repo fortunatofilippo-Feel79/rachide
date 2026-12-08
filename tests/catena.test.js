@@ -31,45 +31,57 @@ test('piena anche con meno sedute, se tutti i gruppi arrivano al minimo', () => 
   assert.equal(s.stato, 'piena');
 });
 
-test('tenuta: almeno 2 sedute e tutto il piano adattato fatto', () => {
+test('mantenimento: ogni gruppo almeno un terzo del minimo, con qualsiasi numero di sedute (regola 7)', () => {
   const c = ctx0();
-  piano(c, 39, [['A', '26/10/2026'], ['C', '29/10/2026']]);
-  fai(c, 'A', '26/10/2026'); fai(c, 'C', '29/10/2026');
+  fai(c, 'B', '26/10/2026'); fai(c, 'C', '29/10/2026');   /* nessun piano: contano i muscoli */
   const s = c.statoSettimana(39);
   assert.equal(s.stato, 'tenuta');
-  assert.ok(s.sotto.includes('Gambe'));
+  assert.equal(c.STATO_SETT[s.stato].t, 'mantenimento');
+  assert.deepEqual([...s.sottoMant], []);
+  assert.ok(s.sotto.length > 0, 'qualche gruppo sotto il minimo');
   assert.equal(c.weekDone(39).ok, true);
+  assert.equal(c.minMant('Petto'), 4); assert.equal(c.minMant('Core'), 2);
 });
 
-test('rotta: una seduta del piano saltata, o meno di 2 sedute, o nessun piano', () => {
+test('sotto: un gruppo resta sotto il terzo, anche con due sedute', () => {
   const c = ctx0();
-  piano(c, 39, [['A', '26/10/2026'], ['C', '29/10/2026'], ['D', '31/10/2026']]);
-  fai(c, 'A', '26/10/2026'); fai(c, 'C', '29/10/2026');
-  assert.equal(c.statoSettimana(39).stato, 'rotta', 'la D saltata e la settimana non ricalcolata');
-  const c2 = ctx0();
-  piano(c2, 39, [['A', '26/10/2026']]); fai(c2, 'A', '26/10/2026');
-  assert.equal(c2.statoSettimana(39).stato, 'rotta', 'una seduta sola');
-  const c3 = ctx0();
-  fai(c3, 'A', '26/10/2026'); fai(c3, 'C', '29/10/2026');
-  assert.equal(c3.statoSettimana(39).stato, 'rotta', 'due sedute senza piano non bastano');
+  fai(c, 'A', '26/10/2026'); fai(c, 'C', '29/10/2026');   /* parte alta due volte: gambe a zero */
+  const s = c.statoSettimana(39);
+  assert.equal(s.stato, 'rotta');
+  assert.equal(c.STATO_SETT[s.stato].t, 'sotto');
+  assert.ok(s.sottoMant.includes('Gambe'));
+  const c2 = ctx0(); fai(c2, 'A', '26/10/2026');
+  assert.equal(c2.statoSettimana(39).stato, 'rotta', 'una seduta sola non basta');
 });
 
-test('la settimana in corso resta aperta finche\' il piano non e\' fatto', () => {
+test('la settimana in corso resta aperta finche\' il piano ha sedute da fare', () => {
   const c = ctx0();
-  piano(c, 40, [['A', '02/11/2026'], ['C', '05/11/2026']]);
-  fai(c, 'A', '02/11/2026');
+  piano(c, 40, [['B', '02/11/2026'], ['C', '05/11/2026']]);
+  fai(c, 'B', '02/11/2026');
   assert.equal(c.statoSettimana(40).stato, 'aperta');
   fai(c, 'C', '03/11/2026');   /* fatta oggi invece che giovedi': conta lo stesso */
   assert.equal(c.statoSettimana(40).stato, 'tenuta');
 });
 
-test('catena: le tenute contano, e dopo 3 di fila arriva l\'avviso', () => {
+test('settimana di picco: E1 ed E2 fatte valgono come scarico (regola 55)', () => {
+  const c = ctx0();
+  piano(c, 39, [['E1', '26/10/2026'], ['E2', '28/10/2026']]);
+  fai(c, 'E1', '26/10/2026'); fai(c, 'E2', '28/10/2026');
+  const s = c.statoSettimana(39);
+  assert.equal(s.scarico, true);
+  assert.equal(s.stato, 'tenuta');
+  const c2 = ctx0();
+  piano(c2, 39, [['E1', '26/10/2026'], ['E2', '28/10/2026']]); fai(c2, 'E1', '26/10/2026');
+  assert.equal(c2.statoSettimana(39).stato, 'rotta', 'E2 saltata: niente scarico');
+});
+
+test('catena: i mantenimenti contano, e dopo 3 di fila arriva l\'avviso', () => {
   const c = ctx0();
   const lun = w => c.settimanaDate(w).dal;
   const giorno = (w, k) => { const d = c.s2d(lun(w)); d.setDate(d.getDate() + k); return c.d2s(d); };
-  /* 35 e 36 piene, 37 38 39 tenute */
+  /* 35 e 36 piene, 37 38 39 in mantenimento */
   [35, 36].forEach(w => ['A', 'B', 'C', 'D'].forEach((d, i) => fai(c, d, giorno(w, i * 2 > 6 ? 6 : i * 2))));
-  [37, 38, 39].forEach(w => { piano(c, w, [['A', giorno(w, 0)], ['C', giorno(w, 3)]]); fai(c, 'A', giorno(w, 0)); fai(c, 'C', giorno(w, 3)); });
+  [37, 38, 39].forEach(w => { fai(c, 'B', giorno(w, 0)); fai(c, 'C', giorno(w, 3)); });
   const k = c.streak();
   assert.equal(k.n, 5);
   assert.equal(k.tenute, 3);
@@ -90,11 +102,12 @@ test('aderenza: sedute fatte su quelle del piano, non sempre su 4', () => {
   assert.equal(c2.kpi(39).ader, 25);
 });
 
-test('rischio: se mancano sedute per arrivare a 2, mezz\'ora a corpo libero oggi', () => {
+test('rischio: i gruppi che a fine settimana resterebbero sotto il mantenimento', () => {
   const c = ctx0();
   c.S.dispo = { 40: {} }; c.dateSettimana(40).forEach(d => { c.S.dispo[40][d] = 'no'; });
   const r = c.rischioSettimana(40);
-  assert.equal(r.serve, 2, 'nessuna seduta e nessun giorno libero');
+  assert.equal(r.serve, 1);
+  assert.equal(r.gruppi.length, 7, 'nessuna seduta e nessun giorno libero');
   const sd = c.seduta30();
   assert.ok(sd, 'oggi si puo\' fare');
   assert.equal(sd.l, 'corpo');
@@ -106,18 +119,53 @@ test('rischio: se mancano sedute per arrivare a 2, mezz\'ora a corpo libero oggi
   assert.equal(c.rischioSettimana(40).serve, 0);
 });
 
-test('nel pianificatore, l\'aggiunta di 30 minuti a corpo libero tiene la settimana', () => {
+test('nel pianificatore, 30 minuti a corpo libero in piu\' avvicinano il mantenimento', () => {
   const c = ctx0();
   c.S.dispo = { 40: {} }; c.dateSettimana(40).forEach(d => { c.S.dispo[40][d] = 'no'; });
   c.S.dispo[40]['05/11/2026'] = 'casa';
   c.sheet = () => {}; c.toast = () => {};
   c.pianoApri();
   assert.equal(c.PS.sedute.length, 1);
+  const sotto = () => { const b = c.bilancioDa(c.PS.g); return Object.keys(b.gruppi).filter(g => b.gruppi[g].tot < c.minMant(g)).length; };
+  const prima = sotto();
   assert.equal(c.statoPrevisto(40, c.PS.sedute, c.bilancioDa(c.PS.g)), 'rotta');
   c.piano30();
   assert.equal(c.PS.sedute.length, 2);
   const nuova = c.PS.sedute.find(e => e.data !== '05/11/2026');
   assert.equal(nuova.l, 'corpo');
   assert.equal(nuova.t, 30);
-  assert.equal(c.statoPrevisto(40, c.PS.sedute, c.bilancioDa(c.PS.g)), 'tenuta');
+  assert.ok(sotto() < prima, 'meno gruppi sotto il terzo');
+});
+
+test('seduta jolly: tempo, luogo e pasto vicino (regola 81)', () => {
+  const c = ctx0();
+  assert.deepEqual([...c.TEMPI], [15, 30, 45, 60, 90]);
+  assert.equal(c.tempoVicino(20), 15); assert.equal(c.tempoVicino(40), 45); assert.equal(c.tempoVicino(75), 60);
+  [[30, 'casa', 'casa'], [45, 'casa', 'corpo'], [60, 'fuori', 'bande'], [30, 'fuori0', 'corpo']].forEach(([t, po, l]) => {
+    const sd = c.sedutaJolly(t, po, l, false);
+    assert.ok(sd, t + ' ' + l);
+    assert.equal(sd.l, l); assert.equal(sd.data, c.today()); assert.equal(sd.t, t);
+    const lista = c.listaSeduta(sd);
+    assert.ok(c.minutiSeduta(lista) <= t * c.TOLL + 0.5, t + ' ' + l + ': ' + c.minutiSeduta(lista).toFixed(1));
+    if (l !== 'casa') lista.forEach(x => assert.ok(!(x.L > 0), x.n + ' senza pesi'));
+  });
+  const corta = c.listaSeduta(c.sedutaJolly(15, 'casa', 'corpo', false));
+  assert.ok(corta.length >= 1 && corta.length <= 3);
+  const vicino = c.listaSeduta(c.sedutaJolly(45, 'casa', 'corpo', true));
+  assert.ok(vicino.length > 0);
+  vicino.forEach(x => assert.ok(!c.vicinoPastoNo(x.n), x.n + ' vicino al pasto'));
+});
+
+test('seduta jolly: entra nel piano al posto della stessa seduta di un altro giorno', () => {
+  const c = ctx0();
+  piano(c, 40, [['A', '02/11/2026'], ['B', '05/11/2026'], ['C', '06/11/2026'], ['D', '07/11/2026']]);
+  c.startSession = () => {}; c.toast = () => {};
+  /* lunedi' la A e' saltata: oggi (martedi') 30' a corpo libero */
+  const sd = c.sedutaJolly(30, 'casa', 'corpo', false);
+  c.avviaJolly(sd);
+  const sed = c.S.pianoSett[40].sedute;
+  assert.equal(sed.filter(e => e.data === c.today()).length, 1);
+  assert.equal(sed.filter(e => e.d === sd.d).length, 1, 'la stessa seduta non resta anche in un altro giorno');
+  assert.ok(!sed.some(e => e.data === '02/11/2026'), 'la saltata esce dal piano');
+  assert.equal(c.S.tempo[40][c.today()], 30);
 });

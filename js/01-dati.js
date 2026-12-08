@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.0.1";
+var VERSIONE_APP = "5.1.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -491,6 +491,9 @@ var FONTI={
   schoenfeld:{t:"Schoenfeld, Ogborn, Krieger 2017 · J Sports Sci", u:"https://core.ac.uk/download/200371264.pdf"},
   carichi:{t:"Schoenfeld et al. 2017 · carichi leggeri e pesanti, J Strength Cond Res", u:"https://pubmed.ncbi.nlm.nih.gov/28834797/"},
   remmert:{t:"Remmert et al. 2025 · volume per seduta, meta-regressioni (preprint SportRxiv)", u:"https://sportrxiv.org/index.php/server/preprint/view/537"},
+  pelland:{t:"Pelland et al. 2026 · volume e frequenza settimanali, meta-regressioni (SportRxiv)", u:"https://sportrxiv.org/index.php/server/preprint/view/460"},
+  bickel:{t:"Bickel, Cross, Bamman 2011 · dose per mantenere, Med Sci Sports Exerc 43:1177", u:"https://pubmed.ncbi.nlm.nih.gov/21131862/"},
+  kikuchi:{t:"Kikuchi, Nakazato 2017 · push-up e panca a carico pari, J Exerc Sci Fit 15:37", u:"https://pubmed.ncbi.nlm.nih.gov/29541130/"},
   iversen:{t:"Iversen et al. 2021 · allenamento quando il tempo è poco, Sports Med 51:2079", u:"https://pubmed.ncbi.nlm.nih.gov/34125411/"},
   suprak:{t:"Suprak et al. 2011 · quota del peso nel push-up, J Strength Cond Res 25:497", u:"https://pubmed.ncbi.nlm.nih.gov/20179649"},
   bazvalle:{t:"Baz-Valle et al. 2022 · J Hum Kinet 81:199", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877/"},
