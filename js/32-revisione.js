@@ -249,7 +249,7 @@ function revProposte(day){
     var es=p.ex.filter(function(x){ return meta(x.n).g===g && !toccati[x.n] && (x.s||3)<5; })
       .sort(function(a,b){ return (meta(a.n).t==="comp"?0:1)-(meta(b.n).t==="comp"?0:1); })[0];
     if(es){
-      if(minutiSeduta(p.ex.concat([Object.assign({}, es, {s:1})]))>mins*1.1) return;
+      if(minutiSeduta(p.ex)+secSerie(es)/60>mins*1.1) return;
       serie++; add({id:day+"|piu|"+es.n+"|"+chiave, tipo:"piu", n:es.n, t:"+1 serie "+es.n+" ("+(es.s||3)+" → "+((es.s||3)+1)+")", why:motivo, ops:[{op:"set", d:day, n:es.n, s:(es.s||3)+1}]});
       return;
     }
@@ -277,7 +277,7 @@ function revProposte(day){
     var def=REV_COPPIE.filter(function(x){ return x.k===c.k; })[0], lato=c.indietro;
     var es=p.ex.filter(function(x){ return !toccati[x.n] && (x.s||3)<5 && revLatoCoppia(def, lato, x.n, 1)>=1; })[0];
     var motivo=c.t+": "+c.testo+". È indietro "+(lato==="a"? c.na : c.nb);
-    if(es){ if(minutiSeduta(p.ex.concat([Object.assign({}, es, {s:1})]))>mins*1.1) return;
+    if(es){ if(minutiSeduta(p.ex)+secSerie(es)/60>mins*1.1) return;
       serie++; add({id:day+"|coppia|"+c.k+"|"+es.n, tipo:"piu", n:es.n, t:"+1 serie "+es.n+" ("+(es.s||3)+" → "+((es.s||3)+1)+")", why:motivo, ops:[{op:"set", d:day, n:es.n, s:(es.s||3)+1}]}); return; }
     if(def.a && cambi<REG.maxCambi+1){
       var g=null, pats=lato==="a"? def.a : def.b;

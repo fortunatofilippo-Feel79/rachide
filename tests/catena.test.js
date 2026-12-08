@@ -194,3 +194,27 @@ test('aderenza con il piano rifatto a meta\' settimana (5.1.2)', () => {
   k = c.kpi(40);
   assert.equal(k.previste, 4); assert.equal(k.ader, 75);
 });
+
+test('tempi della seduta dai dati reali (proposta 42)', () => {
+  const c = ctx0();
+  const base = c.minutiSeduta(c.PLAN.C.ex);
+  /* complementari che recuperano il 50% in piu' del previsto, 6 esercizi negli ultimi 28 giorni */
+  const compl = Object.keys(c.EX).filter(n => c.meta(n).t === 'compl' && !c.meta(n).sec && !c.meta(n).uni).slice(0, 6);
+  compl.forEach((n, i) => { const d = c.defPerNome(n); const prev = c.secSerieBase(Object.assign({}, d, { n }));
+    c.S.log.push({ id: 't' + i, w: 40, date: '02/11/2026', day: 'C', ex: n, side: '', load: 10, reps: [10, 10, 10], rir: 2, rec: prev * 1.5 }); });
+  const f = c.fattoriTempo();
+  assert.ok(Math.abs(f.compl.v - 1.5) < 0.01, JSON.stringify(f));
+  assert.ok(!f.comp, 'pochi dati sui multiarticolari: fattore 1');
+  assert.ok(c.minutiSeduta(c.PLAN.C.ex) > base);
+  /* fattore fra 0,8 e 2 */
+  c.S.log.forEach(r => { r.rec = r.rec * 10; }); c.S.log.push({ id: 'z', w: 40, date: '02/11/2026', day: 'C', ex: 'Box Squat', side: '', load: 0, reps: [1], rir: 2 });
+  assert.equal(c.fattoriTempo().compl.v, 2);
+});
+
+test('cambi di dischi: fra esercizi con carichi diversi, non per bande o corpo libero', () => {
+  const c = ctx0();
+  const L = [{ n: 'Floor Press manubri', s: 3, L: 20 }, { n: 'Rematore manubri', s: 3, L: 20 }, { n: 'Shoulder Press manubri', s: 3, L: 14 }, { n: 'Push-up', s: 3 }, { n: 'Curl bicipiti manubri', s: 3, L: 8 }];
+  assert.equal(c.cambiDischi(L), 2, '20 -> 20 nessun cambio, 20 -> 14 uno, il push-up no, 14 -> 8 uno');
+  const senza = c.minutiSeduta(L.map(x => Object.assign({}, x, { L: 0 })));
+  assert.ok(Math.abs(c.minutiSeduta(L) - senza - 2 * c.CAMBIO_DISCHI_S / 60) < 0.01);
+});
