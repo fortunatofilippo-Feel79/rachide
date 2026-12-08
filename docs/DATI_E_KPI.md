@@ -1,6 +1,6 @@
 # Dati e KPI di Rachide
 
-> File generato da `tools/genera-doc.js` a partire dal codice dell'app (versione 5.1.1). Non modificarlo a mano: cambia le definizioni in `js/01-dati.js` e rigeneralo con `node tools/genera-doc.js`.
+> File generato da `tools/genera-doc.js` a partire dal codice dell'app (versione 5.1.2). Non modificarlo a mano: cambia le definizioni in `js/01-dati.js` e rigeneralo con `node tools/genera-doc.js`.
 
 Riferimento per il coach: che cosa misura l'app, quando, con quale formula e quale bersaglio, da dove viene ogni bersaglio, come sono fatte le schede del foglio e quali regole applica il motore da solo.
 
@@ -267,7 +267,7 @@ Stati: **ok**, **attenzione**, **fuori**, **dati insufficienti**. I KPI settiman
 | `al` | domenica |
 | `sedute` | sedute fatte |
 | `bersaglio` | sedute del bersaglio (4, 2 in picco, meno i riposi): solo per l'aderenza, lo stato della settimana conta i muscoli |
-| `previste` | sedute previste dal piano della settimana (il bersaglio se non c'è un piano) |
+| `previste` | sedute previste dal piano della settimana più quelle fatte fuori dal piano (il bersaglio se non c'è un piano) |
 | `settimana` | stato della settimana: piena, tenuta, rotta o aperta (vedi Catena delle settimane) |
 | `riposi` | riposi programmati |
 | `min` | durata media |

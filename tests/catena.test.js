@@ -182,3 +182,15 @@ test('il piano del coach segna o toglie la settimana di picco (5.1.1)', () => {
   c.pianoApplica({ op: 'settimana', w: 41, picco: false, sedute: [{ g: 'lun', d: 'E1', l: 'casa', t: 30 }] });
   assert.ok(!c.S.picco[41], 'picco false lo toglie comunque');
 });
+
+test('aderenza con il piano rifatto a meta\' settimana (5.1.2)', () => {
+  const c = ctx0();
+  fai(c, 'E1', '02/11/2026'); fai(c, 'C', '03/11/2026');
+  piano(c, 40, [['B', '04/11/2026'], ['A', '05/11/2026']]);
+  let k = c.kpi(40);
+  assert.equal(k.previste, 4, '2 del piano + 2 gia\' fatte fuori dal piano');
+  assert.equal(k.ader, 50);
+  fai(c, 'B', '04/11/2026');
+  k = c.kpi(40);
+  assert.equal(k.previste, 4); assert.equal(k.ader, 75);
+});
