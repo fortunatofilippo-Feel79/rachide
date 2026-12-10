@@ -314,3 +314,14 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
   - La soglia di 1,3 lascia margine all'errore della formula del metabolismo (oltre il 10% sul singolo, Frankenfield 2005).
   - Una finestra di 28 giorni reagisce più lentamente: un cambio di calorie si vede in modo affidabile dopo 2-3 settimane. Per questo i 14 giorni restano visibili.
 - **Test.** tests/peso-calorie.test.js (5): giornate complete e oggi aperto; pendenza a 28 giorni e segnale a 14 con un fine settimana d'acqua; peso di tendenza senza ritardo, pesata anomala smorzata, rientri esclusi; forbice del fabbisogno; quadro non coerente senza proposte dalle calorie e con la regola sulla pendenza attiva.
+
+## 24. Alcol e condimenti nelle calorie · 5.9.2 (decisa il 10/12/2026)
+- **Da dove nasce.** Dopo la 5.9.1 restava un divario fra il fabbisogno dai dati e la formula. Le risposte: l'olio «nei piatti pronti dovrebbe esserci»; bevande e alcol non finiscono nel cibo, si segna solo il «sì» la mattina dopo.
+- **Sui dati veri (28 giorni).** 4 serate con alcol, tutte con cena fuori, e alcol mai contato nelle calorie. Circa un pranzo o una cena su quattro scritti per ingredienti (pasta, carne, pesce) senza olio né sugo. Stima: 30-55 kcal al giorno dall'alcol e 40-50 dai condimenti.
+- **Cosa cambia.**
+  - **Alcol dal mattino.** Con «Alcol ieri sera: sì» il modulo del mattino chiede quanto per tipo: vino (125 ml), birra (33 cl), aperitivo o cocktail, superalcolico. Le voci vanno nel fuori pasto della sera prima con i valori del catalogo; un'unità vale circa 12 g di alcol ([ISS](https://www.epicentro.iss.it/passi/indicatori/alcol)). Salvare di nuovo il mattino riscrive, non somma; «No» le toglie. L'alcol già scritto a mano nel cibo non si duplica.
+  - **Promemoria del condimento.** Sotto pranzo e cena scritti per ingredienti, nella scheda Cibo e nel foglio del pasto: «+ 1 cucchiaio d'olio · + 2 · Va bene così». Un cucchiaio vale 10 g, circa 90 kcal. Non compare per i piatti pronti del catalogo (condimento compreso), i piatti con il loro nome, i prodotti letti col codice, mensa e ristorante. Si può usare anche sui giorni passati, dalla scelta del giorno nel foglio del pasto.
+- **Scelte e limiti.**
+  - Le quantità per tipo usano le porzioni del catalogo; un cocktail vale circa 150 kcal (spritz), un gin tonic o un mojito qualcosa di più.
+  - Il promemoria si basa sul nome delle voci: un piatto già condito con un nome generico («Pasta») lo chiede lo stesso. Basta «Va bene così» una volta per quel pasto.
+- **Test.** tests/alcol-condimento.test.js (4): alcol nella sera prima con le sue calorie, riscritto e tolto; niente doppioni con l'alcol scritto a mano; quali pasti chiedono il condimento; olio a cucchiai e «va bene così».

@@ -575,7 +575,7 @@ function jollySheet(){
   if(!JS.lista) JS.lista=jollyBisogni(JS.t, L[1], JS.pasto, w);
   var manca=jollyManca(w), senza=fineSettimana(null), conB=fineSettimana(JS.lista), conP=jollyFinePiano(sd);
   /* la scelta di partenza: quello che manca; la seduta del piano solo se lascia meno gruppi
-     sotto il mantenimento o il minimo, o se non manca niente da aggiungere */
+     sotto il mantenimento o il minimo, o se non manca va bene così */
   if(!JS.modo){
     JS.modo="bisogni";
     if(sd && conP){ var qb=cortaQualita(conB.tot).slice(0,2), qp=cortaQualita(conP.tot).slice(0,2); if(cortaMeglio(qp, qb)>0 || !JS.lista.length) JS.modo="piano"; }

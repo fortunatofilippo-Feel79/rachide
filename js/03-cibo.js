@@ -140,8 +140,9 @@ function cibTot(g){
   });
   return t;
 }
-async function cibSave(g,date){
-  var dt=date||cibDate(), b=benOn(dt);
+/* scrive la giornata nella riga benessere (la crea se manca), senza salvare */
+function cibScrivi(g, dt){
+  var b=benOn(dt);
   if(!b){
     b={date:dt, w:weekOf(dt), refl:null, resp:false, camm:null, hrv:null, hc:null,
        sonno:null, alc:false, peso:null, rhr:null, stress:null, mente:null,
@@ -153,6 +154,11 @@ async function cibSave(g,date){
   b.cibP=Math.round(t.p); b.cibC=Math.round(t.c); b.cibG=Math.round(t.g);
   if(t.a>0 || b.cibA) b.cibA=Math.round(t.a);
   benTouch(dt);
+  return b;
+}
+async function cibSave(g,date){
+  var dt=date||cibDate();
+  cibScrivi(g, dt);
   var ok=await save();
   if(SYNC.on()) doPush(false);
   if(!ok) toast("NON salvato: vedi la scheda Coach");
@@ -193,6 +199,102 @@ function cibProposta(){
 }
 
 /* ---------- voci ---------- */
+/* ---------- l'alcol della sera, dall'aggiornamento del mattino (5.9.2) ----------
+   Il mattino segnava solo «alcol sì/no» e il cibo non lo sapeva: le calorie della
+   serata restavano fuori dal diario, dal KPI e dal fabbisogno. Ora il mattino chiede
+   quanto e cosa, e lo mette nel fuori pasto della sera prima con i valori del catalogo
+   (un bicchiere, una birra piccola o un bicchierino: circa 12 g di alcol, l'unità
+   alcolica dell'ISS). Le voci hanno alm:1 e si riscrivono a ogni salvataggio del
+   mattino, non si sommano. L'alcol scritto a mano nel cibo non si tocca. */
+var ALC_TIPI=[["vino","Vino","bicchiere da 125 ml"],["birra","Birra","bottiglia piccola da 33 cl"],
+  ["cocktail","Aperitivo o cocktail","spritz, gin tonic"],["super","Superalcolico","bicchierino: amaro, grappa"]];
+function alcSera(dataMattino){ var d=s2d(dataMattino); d.setDate(d.getDate()-1); return d2s(d); }
+/* quanto e' gia' segnato per quella sera: dal mattino (per tipo) e a mano (grammi) */
+function alcConteggi(dataMattino){
+  var g=cibDay(alcSera(dataMattino)), out={manuale:0};
+  ALC_TIPI.forEach(function(t){ out[t[0]]=0; });
+  MEALS.forEach(function(m){ (g[m.k]||[]).forEach(function(v){
+    if(v.alm){ var t=ALC_TIPI.filter(function(x){ return x[1]===v.n; })[0]; if(t) out[t[0]]+=v.q||1; }
+    else if(v.a>0) out.manuale+=(v.a||0)*(v.q||1);
+  }); });
+  out.manuale=Math.round(out.manuale);
+  return out;
+}
+/* riscrive le voci del mattino nella sera prima; true se qualcosa e' cambiato. Non salva:
+   salva chi chiama (il modulo del mattino) */
+function alcSegna(dataMattino, conteggi){
+  var dt=alcSera(dataMattino), g=cibDay(dt), prima=JSON.stringify(g);
+  g.ex=(g.ex||[]).filter(function(v){ return !v.alm; });
+  ALC_TIPI.forEach(function(t){
+    var n=Math.round(+(conteggi && conteggi[t[0]])||0), x=alimTrova(t[1]);
+    if(n<=0 || !x) return;
+    var v=voceDaCento(x, x.porz); delete v.gr;
+    v.d=t[2]+" · dal mattino"; v.q=n; v.alm=1;
+    g.ex.push(v);
+  });
+  if(JSON.stringify(g)===prima) return false;
+  cibScrivi(g, dt);
+  return true;
+}
+/* il pezzo del modulo del mattino, sotto «Alcol ieri sera» */
+function alcCampo(dataMattino, aperto){
+  var c=alcConteggi(dataMattino), h='<div id="bAlcQ" class="alcq'+(aperto? '' : ' hide')+'">';
+  if(c.manuale) return h+'<div class="xs mut">Ieri sera hai già '+c.manuale+' g di alcol nel cibo: non lo aggiungo di nuovo.</div></div>';
+  h+='<div class="xs mut mb8">Quanto? Va nel fuori pasto di ieri, con le sue calorie. Un bicchiere, una birra piccola o un bicchierino valgono circa 12 g di alcol.</div>';
+  ALC_TIPI.forEach(function(t){
+    h+='<div class="alcr"><span class="f1"><b class="sm">'+t[1]+'</b> <span class="xs mut">'+t[2]+'</span></span>'+
+      '<button class="pill" data-a="alcq" data-k="'+t[0]+'" data-v="-1" aria-label="meno">−</button>'+
+      '<b class="alcn" id="alcq_'+t[0]+'">'+c[t[0]]+'</b>'+
+      '<button class="pill" data-a="alcq" data-k="'+t[0]+'" data-v="1" aria-label="più">+</button></div>';
+  });
+  return h+'</div>';
+}
+/* le quantita' scelte nel modulo; null se il modulo non le mostra */
+function alcDalModulo(si){
+  if(typeof document==="undefined" || !document.getElementById("alcq_vino")) return null;
+  var out={};
+  ALC_TIPI.forEach(function(t){ var e=document.getElementById("alcq_"+t[0]); out[t[0]]= si && e? (+e.textContent||0) : 0; });
+  return out;
+}
+
+/* ---------- condimento dimenticato (5.9.2) ----------
+   Nei piatti pronti del catalogo il condimento c'e'; nei pasti scritti per ingredienti
+   (pasta, carne, pesce, verdure) l'olio di cottura e il sugo restano fuori se non li
+   segni. Sui dati veri era circa un pranzo o una cena su quattro. Sotto il pasto: un
+   tocco per aggiungere 1 o 2 cucchiai d'olio (10 g l'uno, la porzione del catalogo),
+   oppure «va bene così» (cond, nella giornata). Mai un blocco. */
+var CIB_BASE=/\b(pasta|riso|pastina|cous ?cous|farro|orzo|quinoa|gnocchi|polenta|pollo|cosce|tacchino|manzo|vitello|maiale|fettina|filetto|bistecca|lonza|salmone|merluzzo|nasello|orata|branzino|spigola|platessa|sogliola|pesce|gamberi|calamari|seppie|polpo|uova|uovo|verdur\w*|zucchin\w*|melanzan\w*|peperon\w*|spinaci|bietol\w*|broccol\w*|cavol\w*|fagiolin\w*|insalata|lattuga|rucola|carot\w*|patate|ceci|lenticch\w*|fagiol\w*|piselli|legumi)\b/;
+var CIB_PIATTO=/\b(con|al|allo|alla|alle|ai|agli|in)\b|brodo|fritt|impanat|cotolett|forno|arrost|zuppa|minestr|vellutat|risott|lasagn|gratin|gateau|sformat|polpett|spezzatin|stufat|frittat|parmigian|\bsod[oie]\b|lessat|bollit|\bpure|mensa|ristorante|pizza|panin|piadin|kebab|sushi|poke|hamburger|nugget|stinco/;
+var CIB_CONDITO=/\b(olio|burro|sugo|sughi|pesto|ragu|maionese|condimento|salsa|panna|besciamella|margarina|strutto|lardo|pancetta|guanciale)\b/;
+var CIB_OLIO="Olio extravergine d'oliva";
+function cibVoceDaCondire(v){
+  if(!v || v.w || v.bc || v.alm || /\u00b7/.test(v.n||"")) return false;   /* stime, prodotti col codice, alcol */
+  var x=alimTrova(v.n); if(x && (x.cat==="pia" || x.cat==="bev")) return false;  /* piatti pronti: condimento compreso */
+  var n=alimNorma(v.n);
+  return CIB_BASE.test(n) && !CIB_PIATTO.test(n);
+}
+function cibCondManca(g, mk){
+  if(mk!=="pra" && mk!=="cen") return false;
+  var it=g[mk]||[]; if(!it.length || (g.cond||[]).indexOf(mk)>=0) return false;
+  if(it.some(function(v){ return CIB_CONDITO.test(alimNorma(v.n)); })) return false;
+  return it.some(cibVoceDaCondire);
+}
+function cibCondRiga(mk, foglio){
+  var f=foglio? ' data-f="1"' : '';
+  return '<div class="cond mt8"><div class="xs"><b>'+esc(meal(mk).n)+'</b>: niente olio né sugo segnati. Se c\'erano, aggiungili: contano.</div>'+
+    '<div class="pills mt4"><button class="pill" data-a="cibcond" data-m="'+mk+'" data-v="1"'+f+'>+ 1 cucchiaio d\'olio</button>'+
+    '<button class="pill" data-a="cibcond" data-m="'+mk+'" data-v="2"'+f+'>+ 2</button>'+
+    '<button class="pill" data-a="cibcond" data-m="'+mk+'" data-v="0"'+f+'>Va bene così</button></div></div>';
+}
+async function cibCondimento(mk, n){
+  var g=cibDay();
+  if(!n){ g.cond=g.cond||[]; if(g.cond.indexOf(mk)<0) g.cond.push(mk); return cibSave(g); }
+  var x=alimTrova(CIB_OLIO); if(!x) return false;
+  var v=voceDaCento(x, 10*n); v.d=(n===1? "1 cucchiaio" : n+" cucchiai")+" · "+v.d;
+  (g[mk]||(g[mk]=[])).push(cibNuova(v));
+  return cibSave(g);
+}
+
 /* ora della voce (hh:mm), solo per le voci aggiunte oggi: l'ultimo pasto pieno
    prima della seduta (regola 52) si legge da qui invece di riscriverlo */
 function cibOraOra(){ var d=new Date(); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
@@ -484,6 +586,7 @@ function cardCibo(){
        '</button>';
   });
   h+='</div>';
+  ["pra","cen"].forEach(function(k){ if(cibCondManca(g, k)) h+=cibCondRiga(k, false); });
   var mkOra=cibPastoOra(g);
   h+='<div class="grid2 mt12"><button class="btn pri sm" data-a="aggapri" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>'+
     '<button class="btn sm" data-a="alimscrivi" data-m="'+mkOra+'">Scrivi</button></div>';
@@ -539,6 +642,7 @@ function formPasto(mk, cat){
          '<button class="vx" data-a="cibdel" data-m="'+mk+'" data-i="'+i+'" aria-label="togli">✕</button></div></div>';
     });
     h+='</div>';
+    if(cibCondManca(g, mk)) h+=cibCondRiga(mk, true);
     var pq=cibProtPasto(mk, t);
     if(pq){
       h+='<div class="xs" style="margin:-4px 0 6px;color:var(--amb)">'+esc(pq)+'</div>';

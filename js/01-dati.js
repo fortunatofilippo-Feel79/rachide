@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.9.1";
+var VERSIONE_APP = "5.9.2";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -532,6 +532,7 @@ var FONTI={
   fao04:{t:"FAO/WHO/UNU 2004 · Human energy requirements: livello di attività 1,40-1,69 per una vita sedentaria", u:"https://www.fao.org/4/y5686e/y5686e07.htm"},
   cleveland79:{t:"Cleveland 1979 · regressione locale robusta (LOWESS), J Am Stat Assoc 74:829", u:"https://www.tandfonline.com/doi/abs/10.1080/01621459.1979.10481038"},
   walker:{t:"Walker · The Hacker's Diet, media mobile esponenziale al 10% e il suo ritardo", u:"https://fourmilab.ch/hackdiet/www/subsubsection1_2_4_0_4_4.html"},
+  iss_alcol:{t:"ISS EpiCentro · unità alcolica: circa 12 g di alcol (un bicchiere di vino, una lattina di birra, un bicchierino)", u:"https://www.epicentro.iss.it/passi/indicatori/alcol"},
   piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""},
   acsm09:{t:"ACSM 2009 · Progression models in resistance training for healthy adults, Med Sci Sports Exerc 41:687", u:"https://pubmed.ncbi.nlm.nih.gov/19204579/"},
   acsm26:{t:"ACSM 2026 · Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults (overview of reviews), Med Sci Sports Exerc", u:"https://acsm.org/resistance-training-guidelines-update/"}

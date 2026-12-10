@@ -158,6 +158,8 @@ document.addEventListener("click", function(ev){
   if(a==="chiusw"){ formChiusura(); return; }
   if(a==="savechiusw"){ saveChiusura(); return; }
   if(a==="pasto"){ formPasto(el.dataset.m, el.dataset.c); return; }
+  if(a==="alcq"){ var ne=document.getElementById("alcq_"+el.dataset.k); if(ne) ne.textContent=Math.max(0, Math.min(12, (+ne.textContent||0)+(+el.dataset.v||0))); return; }
+  if(a==="cibcond"){ var mkc=el.dataset.m, fc=el.dataset.f; cibCondimento(mkc, +el.dataset.v||0).then(function(){ render(); if(fc) formPasto(mkc); }); return; }
   if(a==="cibsalta"){ cibSalta(el.dataset.m).then(function(){ closeSheet(); render(); }); return; }
   if(a==="cibday"){ CIB_DAY=+el.dataset.v||0; render(); formPasto(el.dataset.m, el.dataset.c); return; }
   if(a==="cibadd"){ if(typeof AGG!=="undefined" && AGG.scegli){ var cx=cibFind(el.dataset.n); if(cx) aggScelto(cx); return; }
@@ -237,6 +239,8 @@ document.addEventListener("click", function(ev){
   if(gg && gg.classList.contains("pill")){ gg.classList.toggle("on"); return; }
   var sdp=ev.target.closest("[data-sd]");
   if(sdp){ var cw=document.getElementById("bCittaW"); if(cw) cw.style.display = sdp.dataset.sd==="Fuori" ? "block" : "none"; }
+  var axp=ev.target.closest("#bAlc [data-x]");
+  if(axp){ var aq=document.getElementById("bAlcQ"); if(aq) aq.classList.toggle("hide", axp.dataset.x!=="1"); }
   /* nt = dolore di notte, sv = camminata svelta: senza qui i loro «Sì» non si potevano scegliere.
      5.9: tp = camminata continua o a intervalli, pc = percorso solito */
   var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn","tp","pc"];
@@ -543,6 +547,7 @@ function formBen(date, isAdd, momento){
     '<div id="bCittaW" style="display:'+(sede==="Fuori"?"block":"none")+'"><input type="text" id="bCitta" placeholder="Dove (es. Parma)" value="'+esc(b.citta||(sede==="Fuori"?(ie.citta||""):""))+'"></div>'+
     '<label class="fld"><span class="eyebrow">Alcol ieri sera</span><div class="pills" id="bAlc">'+
       '<button class="pill '+(b.alc?"":"on")+'" data-x="0">No</button><button class="pill '+(b.alc?"on":"")+'" data-x="1">Sì</button></div></label>'+
+    alcCampo(dt, !!b.alc)+
     '<label class="fld"><span class="eyebrow">Bruciore di stomaco stanotte · 0 nessuno · 3 forte'+hi(ie.refln)+'</span><div class="pills" id="bRefN">'+
       [0,1,2,3].map(v=>'<button class="pill '+(b.refln===v?"on":"")+'" data-rn="'+v+'">'+v+'</button>').join("")+'</div></label>'+
     '<div class="scala">Solo la notte appena passata, da quando sei andato a letto: bruciore, acido in gola, tosse o risvegli per il reflusso. <b>0</b> niente · <b>1</b> lieve, non ti ha svegliato · <b>2</b> ti ha disturbato o svegliato una volta · <b>3</b> forte: più risvegli, ti sei dovuto alzare o prendere qualcosa. Quello del giorno lo segni stasera.</div>'+
@@ -600,8 +605,10 @@ async function saveBen(origDate){
   var avv=controlloBen(rec);
   if(avv.length && !confirm("Valori insoliti:\n- "+avv.join("\n- ")+"\n\nSalvo lo stesso?")) return;
   var delDate = (origDate && origDate!==dt) ? origDate : null; /* data cambiata: la vecchia riga va rimossa */
+  var alcN=alcDalModulo(rec.alc);   /* 5.9.2: quanto e cosa, nel fuori pasto della sera prima */
   S.ben = S.ben.filter(x=>x.date!==dt && x.date!==(delDate||dt)); S.ben.push(rec);
   benTouch(dt); if(delDate && S.dirtyBen) delete S.dirtyBen[delDate];
+  if(alcN) alcSegna(dt, alcN);
   var okS=await save(); closeSheet(); render();
   if(SYNC.on()){ doPush(false); if(delDate){ try{ await SYNC.pushDelete({ben:[delDate]}); }catch(e){} } }
   toast(okS?"Benessere salvato":"NON salvato: vedi la scheda Coach");
