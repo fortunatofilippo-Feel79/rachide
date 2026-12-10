@@ -37,8 +37,12 @@ test('va e torna dal foglio: Sì, No, vuoto se non segnata', () => {
 test('il modulo della sera chiede la camminata svelta e la salva', () => {
   const fs = require('node:fs'), path = require('node:path');
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', '10-azioni.js'), 'utf8');
-  assert.match(src, /id="bSv"/);
+  /* 5.9: il campo (Sì/No, minuti, FC media, tipo, percorso) e' in 40-aerobica.js, uguale nella sera e nel tasto + */
+  const aer = fs.readFileSync(path.join(__dirname, '..', 'js', '40-aerobica.js'), 'utf8');
+  assert.match(src, /campoSvelta\(b, dt\)/);
+  assert.match(aer, /id="bSv"/);
   assert.match(src, /svelta: c\("#bSv"\)/);
+  assert.match(src, /aerobDaForm\(rec\)/);
 });
 
 test('lettura incrociata: camminata svelta e HRV del mattino dopo', () => {

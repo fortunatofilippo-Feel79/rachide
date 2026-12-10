@@ -224,6 +224,11 @@ function revNuovoPer(g, day, pat){
 function revDecisa(id){ var x=(S.revDec||{})[id]; if(!x) return null; if(x.r==="no" && giorniFa(x.ts)>14) return null; return x.r; }
 function revProposte(day){
   var p=PLAN && PLAN[day]; if(!p || p.via || /^[TE]\d/.test(day)) return [];
+  /* 5.9: una seduta total body e' fatta di esercizi di A-D: valgono le proposte di quelle sedute
+     sugli esercizi che ha, e i cambi entrano in A-D (la total body si ricostruisce da li') */
+  if(p.tb){ var nomi=p.ex.map(function(x){ return x.n; }), out0=[], visti0={};
+    (p.da||[]).forEach(function(d0){ revProposte(d0).forEach(function(x){ if(nomi.indexOf(x.n)>=0 && !visti0[x.id]){ visti0[x.id]=1; out0.push(x); } }); });
+    return out0; }
   var out=[], cambi=0, serie=0, toccati={};
   var add=function(o){ if(toccati[o.n]) return; if(revDecisa(o.id)) return; toccati[o.n]=1; out.push(o); };
   /* a · esercizi: stallo, oppure blocco finito senza salita */

@@ -249,6 +249,7 @@ function kpiValori(){
   put("completezza", mat, mat+" su 7");
   var cm=mediaUltimi("camm",7); put("camminate", cm==null?null:r1(cm), cm==null? "–" : dec(r1(cm)));
   var sv=sveltaSettimana(); put("svelta", sv.segnate? sv.fatte : null, sv.segnate? sv.fatte+" su 7" : "–");
+  if(typeof aerobKpi==="function") aerobKpi(put);
   return out;
 }
 /* camminata svelta (regola 76): quante negli ultimi 7 giorni, e quante sere l'hanno segnata (Si' o No) */

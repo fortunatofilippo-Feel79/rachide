@@ -23,7 +23,8 @@
 var POSTI=[["casa","Casa","pesi, bande o niente"],["fuori","Fuori · bande","in trasferta con le bande"],["fuori0","Fuori · niente","in trasferta senza attrezzi"],["no","Occupato","niente allenamento"]];
 var POSTO_MOD={casa:["casa","bande","corpo"], fuori:["bande","corpo"], fuori0:["corpo"], no:[]};
 var MOD_NOME={casa:"Pesi", bande:"Bande", corpo:"Corpo libero"};
-var TEMPI=[15,30,45,60,90], TEMPO_STD=60;
+/* 5.9: anche 75′ (3 sedute total body da 75′ portano la settimana al minimo; da 60′ no) */
+var TEMPI=[15,30,45,60,75,90], TEMPO_STD=60;
 /* il tempo piu' vicino fra quelli che si possono scegliere */
 function tempoVicino(t){ t=+t||TEMPO_STD; return TEMPI.reduce(function(a,b){ return Math.abs(b-t)<Math.abs(a-t)? b : a; }); }
 /* esercizi da evitare in questa generazione (seduta jolly vicino a un pasto: regola 81) */
@@ -156,7 +157,9 @@ var RIEMPI={
 
 /* ---------- valore di una serie per la settimana ---------- */
 /* t = totale del gruppo contando questa serie: sotto il minimo vale molto, nel range sempre meno, oltre il massimo quasi niente */
-function valoreUnita(t, r){ if(t<=r[0]) return 3; if(t<=r[1]) return 1-0.6*(t-r[0])/(r[1]-r[0]); return 0.05; }
+/* 5.9: togliere una serie che porta il gruppo sotto il mantenimento costa molto di piu':
+   con poco tempo (2 sedute da 60') le serie lunghe delle gambe erano le prime a sparire */
+function valoreUnita(t, r){ if(t-1<Math.ceil(r[0]*MANT_FRAZ)-0.01) return 8; if(t<=r[0]) return 3; if(t<=r[1]) return 1-0.6*(t-r[0])/(r[1]-r[0]); return 0.05; }
 function valoreTogli(x, tot, primo){
   var m=meta(x.n), v=0;
   if(TGT[m.g]) v+=valoreUnita(tot[m.g]||0, TGT[m.g]);
@@ -374,8 +377,10 @@ function accorciaBil(lista0, o){
       for(i=0;i<n;i++) if(scelta[i]>s0[i]){ var gi=meta(tutti[i].n).g; riceve.push(gi); if(ricevePrima[gi]) rotto=true; }
       if(riceve.length){
         var m=rotto? 0 : o.margine;
+        /* 5.9: un gruppo che riceve e cede insieme conta per il saldo: se alla fine scende
+           (via 5 serie, dentro 2) e' un donatore come gli altri */
         for(i=0;i<n;i++) if(scelta[i]<s0[i]){ var gx=meta(tutti[i].n).g;
-          if(riceve.indexOf(gx)<0 && TGT[gx] && (tot[gx]||0)<TGT[gx][0]+m-0.01) return; }
+          if(TGT[gx] && (tot[gx]||0)<TGT[gx][0]+m-0.01 && (riceve.indexOf(gx)<0 || (tot[gx]||0)<(tot0[gx]||0)-0.01)) return; }
       }
     }
     var P=0;
@@ -412,7 +417,8 @@ function accorciaTesto(cambi){
 function punteggio(ss, tot, o){
   var p=0, nota={};
   Object.keys(TGT).forEach(function(g){ var t=tot[g]||0, r=TGT[g];
-    if(t<r[0]) p+=(r[0]-t)*3; if(t>r[1]) p+=(t-r[1]); });
+    if(t<r[0]) p+=(r[0]-t)*3; if(t>r[1]) p+=(t-r[1]);
+    if(t<minMant(g)-0.01) p+=(minMant(g)-t)*6; });
   ss.forEach(function(s){ var m=minutiSeduta(s.lista); if(m>s.T*TOLL) p+=(m-s.T*TOLL)*2;
     s.lista.forEach(function(x){ if(s.l==="casa" && meta(x.n).t==="comp") p-=0.02*x.s; }); });
   /* giorni attaccati: meglio distanziare, soprattutto se lavorano gli stessi gruppi */
@@ -428,7 +434,7 @@ function punteggio(ss, tot, o){
   /* restare vicini al piano che c'e' gia' */
   (o.pref||[]).forEach(function(e){ var s=ss.filter(function(x){ return x.d===e.d; })[0]; if(s && s.data!==e.data) p+=1.5; if(!s) p+=1; });
   /* a parita', l'ordine naturale A B C D */
-  var ord=ss.map(function(s){ return giorniSettimana(o.w).indexOf(s.d); });
+  var gs=o.giorni||giorniSettimana(o.w), ord=ss.map(function(s){ return gs.indexOf(s.d); });
   for(var a=0;a<ord.length;a++) for(var b=a+1;b<ord.length;b++) if(ord[a]>ord[b]) p+=0.03;
   void nota;
   return p;
@@ -464,7 +470,8 @@ function generaSettimana_(w, o){
   var ls=S.log.filter(function(r){ return r.w===w; }), fatte=serieGruppo(ls);
   /* 5.3: o.extra = serie che contano come gia' fatte (la seduta di oggi non ancora salvata) */
   if(o.extra) Object.keys(o.extra).forEach(function(g){ fatte[g]=(fatte[g]||0)+o.extra[g]; });
-  var mancano=giorniSettimana(w).filter(function(d){ return !sedutaCoperta(w, d); });
+  /* 5.9: o.giorni = le sedute di una struttura scelta ma non ancora salvata (2-3 total body o A-D) */
+  var mancano=(o.giorni||giorniSettimana(w)).filter(function(d){ return !sedutaCoperta(w, d); });
   var dates=dateSettimana(w).filter(function(d){
     if(giorniFa(d)>0) return false;
     if(giorniFa(d)===0 && S.sess.some(function(s){ return s.date===d && !isRest(s); })) return false;
@@ -498,7 +505,7 @@ function generaSettimana_(w, o){
     });
   }
   if(!candidati.length){ out.fuori=mancano.slice(); return out; }
-  var opz={w:w, ieri:ieri, pref:o.pref||[]};
+  var opz={w:w, ieri:ieri, pref:o.pref||[], giorni:o.giorni||null};
   /* primo giro veloce (solo tempo), poi il giro completo sui migliori */
   var veloci=candidati.map(function(c){ var ss=crea(c), t=adatta(ss, fatte, false); return {c:c, p:punteggio(ss, t, opz)}; })
     .sort(function(a,b){ return a.p-b.p; }).slice(0, 14);

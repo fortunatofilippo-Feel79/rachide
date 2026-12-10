@@ -280,6 +280,14 @@ function pianoApplica(op){
   var conPicco = op.picco===true || (op.picco!==false && p.sedute.length>0 && p.sedute.every(function(e){ return /^E\d/.test(e.d); }));
   if(conPicco) S.picco[p.w]=true; else if(op.picco===false || p.sedute.length) delete S.picco[p.w];
   cfgTocca("picco");
+  /* 5.9: la struttura segue le sedute del piano (2A-2B o 3A-3C = total body, A-D = piano);
+     "struttura":2, 3 o 4 la sceglie esplicitamente */
+  if(typeof strutturaImposta==="function"){
+    var tbN=(p.sedute.length && p.sedute.every(function(e){ return PLAN[e.d] && PLAN[e.d].tb; }))? PLAN[p.sedute[0].d].tb : 0;
+    if(op.struttura!=null) strutturaImposta(p.w, +op.struttura);
+    else if(tbN) strutturaImposta(p.w, tbN);
+    else if(p.sedute.length && !conPicco) strutturaImposta(p.w, 0);
+  }
   S.pianoSett[p.w]={ts:Date.now(), da:"coach", nota:p.nota, sedute:adattaFisse(p.w, p.sedute)};
   cfgTocca("settimane");
   return true;
@@ -324,11 +332,19 @@ function pianoApri(){
   var restano=esist.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; });
   restano.forEach(function(e){ if(modOk(dispo[e.data], e.l) && e.l!==modDefault(dispo[e.data])) forza[e.data]=e.l; });
   PS={w:w, dispo:dispo, tempo:tempo, forza:forza, fissa:{}, pref:restano.map(function(e){ return {data:e.data, d:e.d, ora:e.ora}; })};
+  /* 5.9: prima della prima seduta si sceglie quante sedute e quanti minuti; a settimana nuova
+     (niente piano, niente giorni segnati) l'app parte da quello che fai di solito */
+  PS.dispo0=Object.assign({}, dispo); PS.n=null; PS.tmin=null;
+  if(typeof strutturaLibera==="function" && strutturaLibera(w)){
+    PS.n=strutturaDi(w) || giorniBase().length;
+    if(!pianoSett(w) && !(S.dispo||{})[w]){ var so=seduteSolite(); PS.n=strutturaDi(w) || ((so===2 || so===3)? so : giorniBase().length); if(!(S.tempo||{})[w]) PS.tmin=minutiSoliti(); pianoStrutturaApplica(PS.n); }
+  }
   pianoCalcola(); pianoSheet();
 }
 function pianoCalcola(){
-  PS.g=generaSettimana(PS.w, {dispo:PS.dispo, tempo:PS.tempo, forza:PS.forza, fissa:PS.fissa, pref:PS.pref});
+  PS.g=generaSettimana(PS.w, {dispo:PS.dispo, tempo:PS.tempo, forza:PS.forza, fissa:PS.fissa, pref:PS.pref, giorni:PS.n? strutturaChiavi(PS.n) : null});
   PS.sedute=PS.g.sedute; PS.eccesso=PS.g.fuori.length;
+  PS.consiglio=(PS.n && typeof pianoConsiglio==="function")? pianoConsiglio() : null;
 }
 function pianoRicalcola(){ PS.fissa={}; PS.forza={}; PS.pref=[]; pianoCalcola(); pianoSheet(); }
 /* toccare una seduta la tiene ferma dov'e': cambia solo quello che hai toccato */
@@ -338,6 +354,7 @@ function pianoSheet(){
   var fatteN=S.sess.filter(function(s){ return s.w===w && !isRest(s); }).length;
   var h='<div class="eyebrow amb">Adatta la settimana '+w+'</div><h2 style="margin:4px 0 4px;font-size:20px">Cosa resta da fare</h2>'+
     '<div class="sm mut">'+(fatteN? 'Hai fatto '+fatteN+(fatteN===1?' seduta':' sedute')+'. ' : '')+'Per ogni giorno che resta scegli dove sei e quanto tempo hai: l\'app sceglie le sedute e le adatta per portare tutti i gruppi al minimo di serie.</div>';
+  h+=(typeof pianoStrutturaHtml==="function")? pianoStrutturaHtml() : '';
   h+='<div class="eyebrow" style="margin:14px 0 4px">I giorni che restano</div><div class="pgiorni">';
   disp.forEach(function(data){
     var dv=PS.dispo[data], i=date.indexOf(data), oggiF=(data===today()), fatta=oggiF && S.sess.some(function(s){ return s.date===data && !isRest(s); });
@@ -379,6 +396,7 @@ function pianoSheet(){
   h+='<div class="eyebrow" style="margin:16px 0 6px">Bilancio a fine settimana · serie dure per gruppo</div>'+barreBilancio(bil);
   var sp=statoPrevisto(w, PS.sedute, bil), SP=STATO_SETT[sp];
   h+='<div class="stprev" style="border-color:'+SP.c+'"><span>Se fai queste sedute la settimana è</span><b style="color:'+SP.c+'">'+SP.t+'</b></div>';
+  if(typeof aerobRigaPiano==="function" && w===weekOf(today())) h+=aerobRigaPiano(w, PS.sedute);
   if(sp==="rotta"){
     var c30=giorniRestano(w).filter(function(d){ return PS.dispo[d]==="no"; }), sm=Object.keys(bil.gruppi).filter(function(g){ return bil.gruppi[g].tot<minMant(g)-0.01; });
     h+='<div class="flag disc mt8">⚠<div><b>'+esc(sm.join(", "))+' '+(sm.length>1?'restano':'resta')+' sotto il mantenimento.</b> '+(c30.length? 'Mezz\'ora a corpo libero in un giorno che hai segnato occupato può bastare.<button class="btn sm w100 mt8" data-a="p30">Aggiungi 30′ a corpo libero</button>' : 'Non restano giorni: la catena riparte la prossima settimana.')+'</div></div>';
@@ -397,6 +415,7 @@ function pianoSalva(){
   if(!PS) return;
   S.dispo=S.dispo||{}; S.dispo[PS.w]=Object.assign({}, PS.dispo);
   S.tempo=S.tempo||{}; S.tempo[PS.w]=Object.assign({}, PS.tempo);
+  if(PS.n && typeof strutturaLibera==="function" && strutturaLibera(PS.w)) strutturaImposta(PS.w, PS.n);
   var gia=seduteDelPiano(PS.w).filter(function(e){ return e.stato==="fatta"||e.stato==="riposo"; }).map(function(e){ return {data:e.data,d:e.d,l:e.l,ora:e.ora}; });
   S.pianoSett=S.pianoSett||{};
   S.pianoSett[PS.w]={ts:Date.now(), da:"app", nota:"", sedute:gia.concat(PS.sedute.map(function(e){ return {data:e.data, d:e.d, l:e.l, ora:e.ora, t:e.t, agg:e.agg, ser:e.ser, via:e.via}; }))};
@@ -565,7 +584,7 @@ function jollySheet(){
   var h='<div class="eyebrow amb">Seduta jolly</div><h2 class="jh2">Quanto tempo hai?</h2>'+
     '<div class="sm mut">'+(giaOggi? 'Oggi hai già fatto '+esc(oggi.map(function(s){ return s.day==="J"? "una jolly" : "la "+s.day; }).join(" e "))+': la jolly aggiunge solo complementari, isolamento e core, diversi da quelli di oggi.'
       : 'La jolly guarda tutto quello che hai fatto nella settimana e quello che il piano prevede nei giorni dopo, e propone quello che serve a chiuderla.')+'</div>'+
-    '<div class="seg mt12 c5">'+TEMPI.map(function(t){ return '<button class="'+(JS.t===t?"on":"")+'" data-a="jt" data-v="'+t+'"><b>'+t+'′</b></button>'; }).join("")+'</div>'+
+    '<div class="seg mt12 c6">'+TEMPI.map(function(t){ return '<button class="'+(JS.t===t?"on":"")+'" data-a="jt" data-v="'+t+'"><b>'+t+'′</b></button>'; }).join("")+'</div>'+
     '<div class="seg mt8 c2">'+JOLLY_LUOGHI.map(function(x,i){ var q=x[2].split(" · "); return '<button class="'+(JS.i===i?"on":"")+'" data-a="jl" data-v="'+i+'"><b>'+esc(q[0])+'</b><span>'+esc(q[1])+'</span></button>'; }).join("")+'</div>'+
     '<label class="sm jpasto"><input type="checkbox" data-a="jp"'+(JS.pasto?" checked":"")+'> Ho mangiato da meno di 2 ore</label>'+
     (JS.pasto? '<div class="xs c-att mt4">Regola 52: meglio aspettare. Intanto la seduta non ha esercizi a testa in giù o che comprimono l\'addome.</div>' : '');
@@ -676,6 +695,9 @@ function sedutaTestoCoach(e){ var c=cambiTesto(e); return ggDi(e.data)+" "+e.dat
 function briefingPiano(){
   var w=weekOf(today()), L=[], sed=seduteDelPiano(w), ch=(S.chiusure||{})[w]||{};
   L.push("PIANO DELLA SETTIMANA "+w);
+  if(typeof strutturaDi==="function"){ var stN=strutturaDi(w);
+    L.push("- struttura: "+(picco(w)? "settimana di picco (E1-E2)" : stN? stN+" sedute total body ("+TB_CHIAVI[stN].join(", ")+", fatte con gli esercizi di "+giorniBase().join("-")+")" : giorniBase().length+" sedute ("+giorniBase().join(", ")+")")+
+      (strutturaLibera(w)? " · si può ancora cambiare: \"struttura\":2, 3 o 4 nell'op settimana" : "")); }
   if(sed.length) L.push("- piano"+(pianoSett(w).da==="coach"?" del coach":" dell'app")+": "+sed.map(sedutaTestoCoach).join(" · "));
   else L.push("- nessun piano salvato per questa settimana");
   var mancano=giorniSettimana(w).filter(function(d){ return !sedutaCoperta(w,d); });
@@ -688,6 +710,10 @@ function briefingPiano(){
   if(!restano.length && g.sedute.length) L.push("- proposta dell'app per i giorni che restano: "+g.sedute.map(sedutaTestoCoach).join(" · "));
   L.push("- bilancio serie dure a fine settimana: "+Object.keys(bil.gruppi).map(function(k){ var r=bil.gruppi[k]; return k+" "+dec(Math.round(r.tot*2)/2)+(r.stato==="sotto"?" (sotto)":r.stato==="sopra"?" (sopra)":""); }).join(" · "));
   var gs=giorniSenzaPesi(); if(gs!=null) L.push("- giorni dall'ultima seduta con i pesi: "+gs);
+  if(typeof aerobPiano==="function"){ var ap=aerobPiano(w), ut=ukkTest().slice(-2);
+    L.push("- camminate (5.9, solo camminata svelta all'aperto: niente corsa per il reflusso): bersaglio "+ap.t+"′, fatti "+ap.fatti+"′"+(ap.intervalli? ", "+ap.intervalli+" a intervalli" : "")+
+      (ap.cam.length? " · prossime: "+ap.cam.map(function(c){ return ggDi(c.data)+" "+c.min+"′"+(c.tipo==="intervalli"? " intervalli" : ""); }).join(", ") : "")+
+      " · test 2 km: "+(ut.length? ut.map(function(t){ return t.data+" VO2max "+t.vo2; }).join(" → ") : "mai fatto")+(ukkDovuto()? " (da fare)" : "")); }
   var w1=w+1, dsp=(S.dispo||{})[w1];
   if(dsp && Object.keys(dsp).length){
     L.push("DISPONIBILITA' SETTIMANA "+w1+" (dalla chiusura): "+dateSettimana(w1).map(function(d){ return giornoTesto(w1,d); }).join(" · ")+(ch.mom?" · momento: "+ch.mom:""));

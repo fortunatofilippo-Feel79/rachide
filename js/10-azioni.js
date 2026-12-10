@@ -62,6 +62,12 @@ document.addEventListener("click", function(ev){
   if(a==="pposto"){ var dd=el.dataset.date; PS.dispo[dd]=v; if(PS.forza[dd] && !modOk(v, PS.forza[dd])) delete PS.forza[dd];
     Object.keys(PS.fissa).forEach(function(k){ if(PS.fissa[k]===dd && v==="no") delete PS.fissa[k]; }); pianoCalcola(); pianoSheet(); return; }
   if(a==="ptempo"){ PS.tempo[el.dataset.date]=+v; pianoCalcola(); pianoSheet(); return; }
+  if(a==="pstrut"){ pianoStruttura(+v); return; }
+  if(a==="ukk"){ ukkSheet(); return; }
+  if(a==="aerobinfo"){ aerobInfo(); return; }
+  if(a==="ukksalva"){ var ur=ukkSalva((document.getElementById("ukkT")||{}).value, (document.getElementById("ukkF")||{}).value);
+    if(ur.err){ toast(ur.err); return; } save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast("VO₂max stimato "+dec(ur.vo2)+" ml/kg/min"); return; }
+  if(a==="pmin"){ pianoMinuti(+v); return; }
   if(a==="pdispo1"){ var d1=el.dataset.date, w1=weekOf(d1); if(giorniFa(d1)>0) return; S.dispo=S.dispo||{}; var cc=["casa","fuori","fuori0","no"], cur=dispoGiorno(w1,d1);
     S.dispo[w1]=S.dispo[w1]||{}; S.dispo[w1][d1]=cc[(cc.indexOf(cur)+1)%4]; cfgTocca("settimane"); save(); render(); toast(GG_NOME[ggDi(d1)]+" "+d1.slice(0,5)+": "+({casa:"a casa",fuori:"fuori con le bande",fuori0:"fuori senza attrezzi",no:"occupato"}[S.dispo[w1][d1]])+". Adatta la settimana per ricalcolare"); return; }
   if(a==="psl"){ pianoFissaTutto(); PS.forza[PS.sedute[i].data]=v; pianoCalcola(); pianoSheet(); return; }
@@ -231,8 +237,9 @@ document.addEventListener("click", function(ev){
   if(gg && gg.classList.contains("pill")){ gg.classList.toggle("on"); return; }
   var sdp=ev.target.closest("[data-sd]");
   if(sdp){ var cw=document.getElementById("bCittaW"); if(cw) cw.style.display = sdp.dataset.sd==="Fuori" ? "block" : "none"; }
-  /* nt = dolore di notte, sv = camminata svelta: senza qui i loro «Sì» non si potevano scegliere */
-  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn"];
+  /* nt = dolore di notte, sv = camminata svelta: senza qui i loro «Sì» non si potevano scegliere.
+     5.9: tp = camminata continua o a intervalli, pc = percorso solito */
+  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn","tp","pc"];
   for(var i=0;i<keys.length;i++){
     var b=ev.target.closest("[data-"+keys[i]+"]");
     if(b && b.classList.contains("pill")){
@@ -549,9 +556,7 @@ function formBen(date, isAdd, momento){
     '<div class="scala"><b>0</b> niente · <b>1</b> lieve: un episodio breve, non ti disturba · <b>2</b> bruciore o rigurgito più volte, o che ti disturba · <b>3</b> forte: ti fa smettere quello che fai, cambiare posizione o prendere qualcosa. Conta da stamattina a adesso, <b>anche dopo cena</b>. La notte la segni domattina.</div>'+
     '<label class="fld"><span class="eyebrow">Camminate dopo i pasti · bersaglio 2'+hi(ie.camm)+'</span><div class="pills" id="bCam">'+
       [0,1,2].map(v=>'<button class="pill '+(b.camm===v?"on":"")+'" data-c="'+v+'">'+v+'</button>').join("")+'</div></label>'+
-    '<label class="fld"><span class="eyebrow">Camminata svelta 30′ · regola 76'+(sveltaSettimana().fatte? ' · '+sveltaSettimana().fatte+' su 3 in 7 giorni' : '')+'</span><div class="pills" id="bSv">'+
-      '<button class="pill '+(b.svelta?"":"on")+'" data-sv="0">No</button><button class="pill '+(b.svelta?"on":"")+'" data-sv="1">Sì</button></div></label>'+
-    '<div class="scala">Al ritmo in cui parli ma non canti, almeno 1 h dopo un pasto pieno. È diversa dalle camminate lente dopo i pasti qui sopra: quelle non contano qui.</div>'+
+    campoSvelta(b, dt)+'<div class="scala">È diversa dalle camminate lente dopo i pasti qui sopra: quelle non contano qui.</div>'+
     '<label class="fld"><span class="eyebrow">Respirazione 4-7</span><div class="pills" id="bResp">'+
       '<button class="pill '+(b.resp?"":"on")+'" data-p="0">No</button><button class="pill '+(b.resp?"on":"")+'" data-p="1">Sì</button></div></label>'+
     '<label class="fld"><span class="eyebrow">Stress · 0 nessuno · 3 marcato'+hi(ie.stress)+'</span><div class="pills" id="bStr">'+
@@ -590,6 +595,8 @@ async function saveBen(origDate){
     sede: c("#bSede")? (sedeEl? sedeEl.dataset.sd : (prev.sede||"")) : (prev.sede||""),
     citta: c("#bSede")? ((sedeEl && sedeEl.dataset.sd==="Fuori" && cit)? cit.value.trim() : "") : (prev.citta||""),
     note: nt? nt.value : (prev.note||"")});
+  /* 5.9: minuti, FC media, tipo e percorso della camminata svelta */
+  if(typeof aerobDaForm==="function") aerobDaForm(rec);
   var avv=controlloBen(rec);
   if(avv.length && !confirm("Valori insoliti:\n- "+avv.join("\n- ")+"\n\nSalvo lo stesso?")) return;
   var delDate = (origDate && origDate!==dt) ? origDate : null; /* data cambiata: la vecchia riga va rimossa */
@@ -903,7 +910,7 @@ function patchControllo(pt){
   return (pt.ops||[]).map(function(o){
     var strut=["set","del","add","dischi"].indexOf(o.op)>=0, day=o.d ? P[o.d] : null, msg=null;
     if(strut || (o.op==="nota" && o.d)){
-      if(!day || day.jolly) msg=day? "J è la seduta jolly: i suoi esercizi li sceglie l'app ogni volta" : "il giorno «"+o.d+"» non esiste";
+      if(!day || day.jolly || day.tb) msg=!day? "il giorno «"+o.d+"» non esiste" : day.tb? "le sedute total body si costruiscono da A-D: cambia la seduta da cui viene l'esercizio" : "J è la seduta jolly: i suoi esercizi li sceglie l'app ogni volta";
       else if((o.op==="set"||o.op==="del") && !day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
       else if(o.op==="add" && (!o.ex || day.ex.some(function(e){ return e.n===o.ex.n; }))) msg=o.ex ? "«"+o.ex.n+"» c'è già nel giorno "+o.d : "esercizio mancante";
     }
@@ -913,8 +920,8 @@ function patchControllo(pt){
       else if(o.ex && !o.ex.every(function(x){ return x && x.n; })) msg="un esercizio della seduta non ha il nome (n)";
     }
     if(o.op==="togliseduta"||o.op==="rimettiseduta"||o.op==="sostituisci"||o.op==="ordine"){
-      if(!day || day.jolly) msg=day? "J è la seduta jolly: i suoi esercizi li sceglie l'app ogni volta" : "il giorno «"+o.d+"» non esiste";
-      else if(o.op==="togliseduta" && !/^[TE]\d/.test(o.d) && Object.keys(P).filter(function(d){ return !/^[TE]\d/.test(d) && !P[d].via && !P[d].extra && !P[d].jolly; }).length<=1) msg="è l'ultima seduta di casa: non si toglie";
+      if(!day || day.jolly || day.tb) msg=!day? "il giorno «"+o.d+"» non esiste" : day.tb? "le sedute total body si costruiscono da A-D: cambia la seduta da cui viene l'esercizio" : "J è la seduta jolly: i suoi esercizi li sceglie l'app ogni volta";
+      else if(o.op==="togliseduta" && !/^[TE]\d/.test(o.d) && Object.keys(P).filter(function(d){ return !/^[TE]\d/.test(d) && !P[d].via && !P[d].extra && !P[d].jolly && !P[d].tb; }).length<=1) msg="è l'ultima seduta di casa: non si toglie";
       else if(o.op==="sostituisci"){ var cn=typeof o.con==="string"? o.con : (o.con&&o.con.n);
         if(!day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
         else if(!cn) msg="manca l'esercizio che entra (con)";

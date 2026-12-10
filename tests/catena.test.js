@@ -139,8 +139,9 @@ test('nel pianificatore, 30 minuti a corpo libero in piu\' avvicinano il manteni
 
 test('seduta jolly: tempo, luogo e pasto vicino (regola 81)', () => {
   const c = ctx0();
-  assert.deepEqual([...c.TEMPI], [15, 30, 45, 60, 90]);
-  assert.equal(c.tempoVicino(20), 15); assert.equal(c.tempoVicino(40), 45); assert.equal(c.tempoVicino(75), 60);
+  /* 5.9: anche 75′ (3 sedute total body da 75′ chiudono la settimana) */
+  assert.deepEqual([...c.TEMPI], [15, 30, 45, 60, 75, 90]);
+  assert.equal(c.tempoVicino(20), 15); assert.equal(c.tempoVicino(40), 45); assert.equal(c.tempoVicino(70), 75); assert.equal(c.tempoVicino(80), 75);
   [[30, 'casa', 'casa'], [45, 'casa', 'corpo'], [60, 'fuori', 'bande'], [30, 'fuori0', 'corpo']].forEach(([t, po, l]) => {
     const sd = c.sedutaJolly(t, po, l, false);
     assert.ok(sd, t + ' ' + l);

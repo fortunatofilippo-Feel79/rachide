@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.8.0";
+var VERSIONE_APP = "5.9.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -518,6 +518,14 @@ var FONTI={
   schuit:{t:"Schuitenmaker et al. 2022 · posizione nel sonno e reflusso notturno, Am J Gastroenterol 117:346", u:"https://doi.org/10.14309/ajg.0000000000001588"},
   montreal:{t:"Vakil et al. 2006 · definizione di Montreal della malattia da reflusso, Am J Gastroenterol 101:1900", u:"https://pubmed.ncbi.nlm.nih.gov/16928254/"},
   aragon:{t:"Schoenfeld e Aragon 2018 · proteine per pasto, J Int Soc Sports Nutr 15:10", u:"https://pubmed.ncbi.nlm.nih.gov/29497353/"},
+  who2020:{t:"Bull et al. 2020 · linee guida OMS su attività fisica e sedentarietà, Br J Sports Med 54:1451", u:"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7719906/"},
+  oja91:{t:"Oja et al. 1991 · test dei 2 km per la forma cardiorespiratoria degli adulti sani, Int J Sports Med 12:356", u:"https://pubmed.ncbi.nlm.nih.gov/1917218/"},
+  laukkanen00:{t:"Laukkanen et al. 2000 · il test dei 2 km rileva i cambi dopo l'allenamento, Int J Sports Med 21:113", u:"https://www.thieme-connect.com/products/ejournals/abstract/10.1055/s-2000-8872"},
+  kodama09:{t:"Kodama et al. 2009 · forma cardiorespiratoria e mortalità, meta-analisi, JAMA 301:2024", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC2951585"},
+  murtagh15:{t:"Murtagh et al. 2015 · camminare e fattori di rischio, meta-analisi, Prev Med 72:34", u:"https://pubmed.ncbi.nlm.nih.gov/25579505/"},
+  nemoto07:{t:"Nemoto et al. 2007 · camminata a intervalli nei 40-60enni, Mayo Clin Proc 82:803", u:"https://pubmed.ncbi.nlm.nih.gov/17605959/"},
+  clark89:{t:"Clark et al. 1989 · reflusso durante corsa, bici e pesi, JAMA 261:3599", u:"https://jamanetwork.com/journals/jama/article-abstract/377776"},
+  garber11:{t:"Garber et al. 2011 · posizione ACSM su quantità e qualità dell'esercizio, Med Sci Sports Exerc 43:1334", u:"https://pubmed.ncbi.nlm.nih.gov/21694556/"},
   piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""},
   acsm09:{t:"ACSM 2009 · Progression models in resistance training for healthy adults, Med Sci Sports Exerc 41:687", u:"https://pubmed.ncbi.nlm.nih.gov/19204579/"},
   acsm26:{t:"ACSM 2026 · Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults (overview of reviews), Med Sci Sports Exerc", u:"https://acsm.org/resistance-training-guidelines-update/"}
@@ -574,7 +582,16 @@ var KPI=[
   {id:"camminate", area:"Abitudini", nome:"Camminate dopo i pasti", unita:"/giorno", freq:"media 7 giorni",
    come:"Camminate brevi dopo pranzo e cena (0-2). Abbassano la glicemia dopo il pasto", bersaglio:"≥ 1,5", ok:1.5, att:1, verso:"su", fonte:"buffey"},
   {id:"svelta", area:"Abitudini", nome:"Camminata svelta 30′", unita:"/7", freq:"ultimi 7 giorni",
-   come:"Giorni con la camminata svelta da 30′ segnata la sera (regola 76: al ritmo in cui parli ma non canti, almeno 1 h dopo un pasto pieno). Separata dalle camminate lente dopo i pasti. L'allenamento aerobico alza l'HRV a riposo", bersaglio:"≥ 3 su 7", ok:3, att:2, verso:"su", fonte:"sandercock"}
+   come:"Giorni con la camminata svelta da 30′ segnata la sera (regola 76: al ritmo in cui parli ma non canti, almeno 1 h dopo un pasto pieno). Separata dalle camminate lente dopo i pasti. L'allenamento aerobico alza l'HRV a riposo", bersaglio:"≥ 3 su 7", ok:3, att:2, verso:"su", fonte:"sandercock"},
+  /* 5.9: le camminate nel piano e i KPI aerobici */
+  {id:"aerob_min", area:"Abitudini", nome:"Minuti di camminata svelta", unita:"′", freq:"ultimi 7 giorni",
+   come:"Minuti di camminata svelta all'aperto (con i minuti registrati; un «Sì» senza minuti vale 30′). Il piano parte da 90′ e sale di 10′ ogni 2 settimane se bruciore e recupero tengono, fino a 150′", bersaglio:"≥ 150′ (OMS)", ok:150, att:90, verso:"su", fonte:"who2020"},
+  {id:"vo2", area:"Recupero e salute", nome:"VO₂max stimato, test dei 2 km", unita:" ml/kg/min", freq:"ogni 4 settimane",
+   come:"Test UKK: 2 km in piano più veloce possibile, FC all'arrivo; il VO₂max si stima da tempo, FC, età e BMI (Oja e Tuxworth 1995). L'errore è di 3-5 ml/kg/min (Laukkanen 2000): conta la tendenza fra un test e l'altro. +1 MET (3,5 ml/kg/min) = −13% di mortalità (Kodama 2009)", bersaglio:"stabile o in salita", verso:"su", fonte:"oja91"},
+  {id:"fc_cam", area:"Recupero e salute", nome:"FC media della camminata, percorso solito", unita:" bpm", freq:"ultime 4 settimane",
+   come:"Media della FC delle camminate continue sul percorso solito (dallo Zepp), contro le 4 settimane prima. A parità di percorso, se scende il cuore lavora meno", bersaglio:"stabile o in discesa", verso:"giu", fonte:"murtagh15"},
+  {id:"bruciore_cam", area:"Recupero e salute", nome:"Bruciore nei giorni di camminata", unita:"/3", freq:"ultime 4 settimane",
+   come:"Bruciore della sera (0-3) nei giorni con la camminata svelta, contro gli altri giorni. Se sale, la progressione si ferma: è il controllo di sicurezza per il reflusso", bersaglio:"< 1 e non sopra gli altri giorni", ok:0.99, att:1.5, verso:"giu", fonte:"clark89"}
 ];
 /* 5.0: obiettivo massa. Tre risultati, le cause che li muovono, il resto sono controlli
    che si accendono solo fuori bersaglio (decisione di Filippo del 05/12/2026) */

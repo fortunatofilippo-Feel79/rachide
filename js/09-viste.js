@@ -129,6 +129,8 @@ function viewOggi(){
   }
   var pSed=h; h=_h;
   var pAtt=(typeof cardAttivita==="function")? cardAttivita() : "";
+  /* 5.9: la camminata del giorno, dal piano delle camminate */
+  if(typeof aerobAvvia==="function"){ aerobAvvia(); pAtt+=cardCamminata(); }
   var pBen=(typeof rigaBenessereSett==="function")? rigaBenessereSett() : "";
   var pProg=cardProg();
   if(pProg && !/flag stop|Carichi congelati/.test(pProg)){ var tp=/<h2[^>]*>([^<]*)</.exec(pProg);
@@ -161,8 +163,10 @@ function viewOggi(){
     '<div class="sm mut">'+(fase==="fatta"? 'Se oggi trovi ancora tempo, la jolly aggiunge solo quello che serve: complementari, isolamento e core, diversi da quelli di oggi.' :
       'La jolly guarda quello che hai fatto e propone solo gli esercizi che servono, nel tempo che hai.')+' Oppure mettila in un altro giorno.</div>'+
     '<div class="grid2 mt12"><button class="btn" data-a="jolly">Quanto tempo hai?</button><button class="btn ghost" data-a="piano">Un altro giorno</button></div></div>';
+  /* 5.9: a inizio settimana, prima di tutto quante sedute e quanti minuti */
+  var pPianifica=(typeof cardPianificaSettimana==="function")? cardPianificaSettimana(w) : "";
   if(fase==="prima"){
-    h+=pStato+pSed+pProg+pAtt+pAgenda+pCons;
+    h+=pPianifica+pStato+pSed+pProg+pAtt+pAgenda+pCons;
     h+=rigaSett(pSett+pChius)+pBen;
     h+='<details class="more"><summary>Cibo di oggi</summary>'+pCibo+'</details>';
     h+=pAltre;
@@ -180,7 +184,7 @@ function viewOggi(){
         '<h2 style="margin:5px 0 6px">'+(saltR.length? 'Saltata: '+esc(saltR.map(function(e){ return e.d+" ("+GG_NOME[ggDi(e.data)].toLowerCase()+")"; }).join(", ")) : 'Un gruppo resta indietro')+'</h2>'+
         '<div class="sm mut">'+(rskR.serve? 'A fine settimana '+esc(rskR.gruppi.join(", "))+' '+(rskR.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento. ' : '')+'Se oggi hai un po\' di tempo, l\'app costruisce la seduta dai gruppi più indietro. Facoltativa.</div>'+
         '<button class="btn mt12" data-a="jolly">Quanto tempo hai?</button></div>';
-    h+=pAgenda+pCons+pStato+pAtt+pCibo;
+    h+=pPianifica+pAgenda+pCons+pStato+pAtt+pCibo;
     h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
   }
   h+='<div style="height:24px"></div></div>';
@@ -237,7 +241,8 @@ function listaSedute(next, w){
   /* T1 e T2 non si scelgono qui (proposta 41): il luogo bande o corpo libero adatta gia' ogni seduta */
   var fatteW=S.sess.filter(function(s){ return s.w===w && !isRest(s); }).map(function(s){ return s.day; });
   var h='<div class="card">';
-  giorniTutti().filter(function(d){ return !/^T\d/.test(d); }).forEach(function(d){
+  /* 5.9: in una settimana total body le sue sedute vengono prima */
+  ((typeof sedutePerStruttura==="function" && sedutePerStruttura(w)) || []).concat(giorniTutti()).filter(function(d){ return !/^T\d/.test(d); }).forEach(function(d){
     var p=PLAN[d]; if(!p) return;
     var trasf=p.sede!=="Casa", st=d===next? '<span class="xs b7 c-act">prossima</span>' : fatteW.indexOf(d)>=0? '<span class="xs b7 c-ok">fatta ✓</span>' : '';
     h+='<button class="item" data-a="open" data-d="'+d+'"><div class="badge">'+d+'</div>'+
