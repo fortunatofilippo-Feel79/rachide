@@ -857,7 +857,7 @@ function nav(){
       ' aria-label="'+i[1]+'" aria-current="'+(V===i[0]?"page":"false")+'">'+
       '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[i[0]]+'</svg>'+badge+
       '<span class="lb">'+i[1]+'</span></button>';
-  }).join("");
+  }).join("")+'<button class="plus" data-a="piu" aria-label="Registra: pasto, mattino, sera, dolore, peso e misure, camminata">+</button>';
 }
 
 function render(){

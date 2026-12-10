@@ -132,6 +132,11 @@ document.addEventListener("click", function(ev){
   if(a==="freeze"){ var n=+el.dataset.w||3; S.freeze={until:weekOf(today())+n-1, note:"Fase di stabilizzazione"}; cfgTocca("freeze"); save(); render(); toast("Carichi congelati fino alla settimana "+S.freeze.until); return; }
   if(a==="unfreeze"){ S.freeze=null; cfgTocca("freeze"); save(); render(); toast("Congelamento rimosso"); return; }
   if(a==="mis"){ formMis(); return; }
+  /* 5.7: il tasto + (proposta 48) */
+  if(a==="piu"){ piuApri(); return; }
+  if(a==="piudol"){ piuDolore(); return; }
+  if(a==="piucam"){ piuCamminata(); return; }
+  if(a==="benm"||a==="bens"){ agendaApri(a); return; }
   if(a==="savemis"){ saveMis(); return; }
   if(a==="ben"){ formBen(el.dataset.d||null, false, el.dataset.m||undefined); return; }
   if(a==="chiusw"){ formChiusura(); return; }
