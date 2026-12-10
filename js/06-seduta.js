@@ -257,10 +257,16 @@ function buildPlan(){
   (S.patches||[]).forEach(function(pt,pi){ (pt.ops||[]).forEach(function(op,oi){
     op._ts = pt.ts || String(pi); op._k = pi+"."+oi; applyOp(P, op);
   }); });
+  /* 5.8: la jolly a bisogni. Non e' una seduta del piano: gli esercizi li sceglie la jolly
+     ogni volta (ognuno porta la sua prescrizione) e non copre nessuna seduta A-D. */
+  P.J={name:"Jolly · completa la settimana", sede:"Casa", dischi:"solo bande", min:30, jolly:true, ex:[]};
   return P;
 }
-/* una seduta nuova si chiama con una lettera o due caratteri: non deve confondersi con trasferte e picco */
-function sedKeyOk(d){ return typeof d==="string" && /^[A-Z][A-Z0-9]?$/.test(d) && !/^[TE]\d/.test(d); }
+/* una seduta nuova si chiama con una lettera o due caratteri: non deve confondersi con trasferte e picco.
+   J e' della jolly (5.8). */
+function sedKeyOk(d){ return typeof d==="string" && /^[A-Z][A-Z0-9]?$/.test(d) && !/^[TE]\d/.test(d) && d!=="J"; }
+/* il nome di una seduta salvata: «Jolly» o «Giorno A» */
+function nomeSeduta(day){ return day==="J"? "Jolly" : "Giorno "+day; }
 /* un esercizio scritto dal coach o dall'editor: serie e ripetizioni che mancano vengono dalla libreria */
 function exNorm(x){
   var d=(typeof extraDef==="function")? extraDef(x.n) : {s:3, lo:8, hi:12};

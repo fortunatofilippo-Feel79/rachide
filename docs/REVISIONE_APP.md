@@ -239,3 +239,28 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Risultato sulla settimana 45 vera** (oggi A, 60′, prima di decidere): senza cambi 6 su 7, bicipiti 9 su 10, 62′. «Chiudi la settimana oggi»: 7 su 7 in 60′ (senza Trazioni negative, + 3 serie di Curl bicipiti manubri). «Seduta più corta»: 50′, bicipiti 9,5 su 10 (la regola vecchia: 8 su 10). Le due proposte si possono autorizzare insieme: vale la più corta.
 - **Correzione rispetto alla proposta.** Nella proposta avevo scritto «via la Shoulder Press, dentro 3 serie di curl, stima 59′». Con il motore di oggi e la sostituzione di stamattina la seduta che chiude è un'altra: restano Floor Press, Rematore, Shoulder Press, Dip e Plank; escono le Trazioni negative, entrano 3 serie di curl.
 - **Test.** tests/settimana45.test.js (5): accorcia 7 su 7 nella settimana tipo 45, il gradino più corto a parità, «Chiudi la settimana oggi» solo se autorizzata, niente proposta se non è l'ultima seduta, il taglio che segue la sostituzione e torna con «Cambia idea».
+
+## 21. La jolly a bisogni · 5.8.0 (decisa il 10/12/2026)
+- **Il problema, sul foglio del 10/12.** Dopo la A di oggi la settimana 45 era 4 sedute su 4, in mantenimento, con i bicipiti a 8 su 10 e venerdì-domenica occupati. «Seduta jolly» non proponeva niente e diceva «le sedute della settimana sono tutte fatte: oggi è recupero». Il motivo: la jolly era una seduta del piano (qui la D) rifatta dal generatore, e il generatore salta un giorno che ha già una seduta. Venerdì, con 15′, la D adattata era 2 serie di Glute bridge e 2 di Rematore: bicipiti 9, 6 su 7. La struttura restava quella della D, e il tasto stava nella riga chiusa «La settimana».
+- **La decisione.** «Anche se abbiamo delle sedute standard, devo poter adattare le sedute ogni volta in modo flessibile; la jolly vede tutto quello che è stato fatto e propone esercizi incrementali, anche nella stessa giornata, per bilanciare il lavoro a completamento della settimana.»
+- **Cosa cambia.**
+  - **La jolly parte da quello che manca.** Conta le serie dure fatte nella settimana più quelle che il piano prevede nei giorni dopo. Poi aggiunge una serie alla volta dove vale di più: prima i gruppi sotto il mantenimento, poi quelli sotto il minimo, poi, se resta tempo, i gruppi più bassi, mai oltre metà della fascia. Ogni esercizio ha 2-4 serie e viene dalla lista di riempimento per attrezzo (casa, corpo libero, bande), tutta già nel piano o nelle sue alternative. La seduta sta nel tempo scelto.
+  - **Anche lo stesso giorno.** Dopo un'altra seduta: niente composti pesanti, niente esercizi già fatti oggi; restano complementari, isolamento e core. Con «Ho mangiato da meno di 2 ore» restano fuori gli esercizi a testa in giù o che comprimono l'addome (regola 52).
+  - **Si cambia prima di iniziare.** Serie in più o in meno, ✕ per togliere, «Aggiungi un esercizio» (prima i gruppi che mancano), «Ricalcola». La scheda dice cosa manca («Bicipiti 8 → 10») e come finisce la settimana senza e con la jolly, aggiornati a ogni modifica.
+  - **Seduta J.** Si salva come «Jolly» e non copre nessuna seduta del piano: la D resta da fare, se c'è un giorno. Le sedute che restano si riadattano come dopo ogni seduta. La lettera J è riservata: il coach non può usarla per una seduta nuova.
+  - **La seduta del piano resta una scelta.** «Seduta D del piano · adattata al tempo», nella stessa scheda, sposta la D a oggi come prima. Si parte da lì solo dal tasto «Quanto tempo hai?» della seduta di oggi, o se lascia meno gruppi sotto il minimo. Nella previsione la seduta spostata conta una volta sola.
+  - **In Oggi, «Completa la settimana».** Dopo la seduta, o in un giorno libero, compare in cima con «Mancano bicipiti 2 serie», «Quanto tempo hai?» e «Un altro giorno» (che apre «Adatta la settimana»). Compare solo se la settimana non si chiude da sola: un gruppo resta sotto il minimo e non ci sono più sedute in piano né giorni liberi, oppure le sedute della settimana sono già fatte. Il lunedì, con la settimana davanti, non compare.
+- **Risultato sul foglio vero.** Giovedì 10/12 alle 18, dopo la A: con 15′ e i pesi, 4 serie di curl bicipiti, circa 14′, e la settimana chiude 7 su 7. Con 30′: Hip thrust con banda 3, curl 4, Side plank 2 (29′), sempre 7 su 7. Venerdì o sabato con 15′: 4 serie di curl, 7 su 7, contro il 6 su 7 della D adattata. Nel browser: Inizia apre la seduta «Jolly · completa la settimana» con gli esercizi scelti; salvata, la settimana diventa piena e la card sparisce. Nessun errore.
+- **Scelte e limiti.**
+  - Le serie in più si fermano a metà della fascia. Da 10 serie a settimana si cresce di più ([Schoenfeld 2017](https://core.ac.uk/download/200371264.pdf)); ogni serie in più rende un po' meno (Pelland 2026, preprint).
+  - Lo stesso giorno niente composti pesanti: è una scelta di prudenza per la schiena. Gli studi su due sedute nello stesso giorno sono pochi e piccoli, e non li ho potuti verificare.
+  - Un modello simile è quello di Fitbod, che stima il recupero di ogni gruppo e costruisce l'allenamento dai gruppi più freschi ([How Fitbod Creates Your Workout](https://help.fitbod.me/hc/en-us/articles/360004429814-How-Fitbod-Creates-Your-Workout)). Qui il criterio sono le serie che mancano alla settimana, non la freschezza.
+- **Test.** tests/jolly.test.js (8):
+  - stesso giorno: solo complementari e isolamento, nel tempo, 7 su 7;
+  - prima quello che manca, poi metà fascia;
+  - esercizi vicino a un pasto;
+  - scheda con modifiche ed effetto;
+  - Inizia come seduta J senza coprire la D;
+  - venerdì: si parte da quello che manca, la D è a un tocco e non conta due volte;
+  - la card in Oggi c'è dopo la seduta e non il lunedì;
+  - J riservata.
