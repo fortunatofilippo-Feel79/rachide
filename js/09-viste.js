@@ -13,11 +13,11 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;",
 function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 
 /* ---------- top bar ---------- */
-function topbar(title, sub){
+function topbar(title, sub, destra){
   var d=S.draft, clock="";
   if(d){ clock='<div class="clock'+(sessEta().late?" warn":"")+'" id="sclock">'+clockTxt()+'</div>'; }
   return '<header class="top"><div class="wrap"><div class="toprow"><div>'+
-    '<div class="eyebrow">'+esc(sub)+'</div><h1>'+esc(title)+'</h1></div>'+clock+'</div></div></header>';
+    '<div class="eyebrow">'+esc(sub)+'</div><h1>'+esc(title)+'</h1></div>'+clock+(destra||"")+'</div></div></header>';
 }
 
 /* versione nuova pronta: un tocco per passarci */
@@ -706,14 +706,14 @@ function cardProposta(compatta){
     '<button class="btn pri mt12" data-a="propvedi">Vedi cosa cambia</button>'+
     (compatta ? '' : '<button class="btn ghost mt8" data-a="propno">Non applicare</button>')+'</div>';
 }
+var COACH_IMP=false, COACH_STO=false;
 function viewCoach(){
-  var h=topbar("Coach","Il ponte verso la chat \u00b7 v"+VERSIONE_APP);
+  if(COACH_IMP) return viewCoachImp();
+  var h=topbar("Coach","Il ponte verso la chat \u00b7 v"+VERSIONE_APP,
+    '<button class="ingr" data-a="cimp" aria-label="Impostazioni">⚙</button>');
   h+='<div class="wrap">';
   h+=bannerVersione();
   h+=cardProposta(false);
-  h+='<div class="card"><div class="eyebrow glow">Come funziona</div>'+
-     '<div class="sm mt8">L\'app decide quello che si decide con una regola: carichi, tetti, doppia progressione, KPI. '+
-     'Quello che richiede un giudizio — cambiare esercizio, ridistribuire il volume, leggere un segnale — lo porti in chat con il briefing qui sotto.</div></div>';
   var sy=SYNC.on();
   h+='<div class="card" style="border-color:'+(sy?(SYNC.state==="ok"?"var(--ok)":"var(--amb)"):"var(--glow)")+'">'+
      '<div class="between"><div class="eyebrow '+(sy?"":"glow")+'">Collegamento al foglio</div>'+
@@ -779,22 +779,39 @@ function viewCoach(){
   h+='<div class="card"><div class="sm">La proposta della domenica compare da sola in cima a questa pagina e in Oggi. Se non arriva, copia il codice dalla scheda Settimana del documento e tocca qui: vedi l\'anteprima e decidi tu se applicarlo.</div>'+
      (S.propScript===false ? '<div class="xs mut mt8">Lo script del foglio non passa ancora le proposte: per ora vale il copia e incolla.</div>' : '')+
      '<button class="btn pri mt12" data-a="pincolla">Incolla e vedi cosa cambia</button>'+
-     '<textarea id="patchT" class="mt12" placeholder=\'oppure incolla qui a mano: {"nota":"…","ops":[…]}\'></textarea>'+
-     '<button class="btn pri mt12" data-a="pprev">Vedi cosa cambia</button>'+
+     '<details class="inc mt8"><summary class="sm b6">Incolla a mano</summary>'+
+     '<textarea id="patchT" class="mt8" placeholder=\'{"nota":"…","ops":[…]}\'></textarea>'+
+     '<button class="btn pri mt12" data-a="pprev">Vedi cosa cambia</button></details>'+
      (SYNC.on() ? '<button class="btn ghost mt8" data-a="propcheck">Controlla se c\'è una proposta</button>' : '')+'</div>';
   var ps=S.patches||[];
   if(ps.length){
     h+='<div class="card"><div class="between"><div class="eyebrow">Storico modifiche · '+ps.length+'</div>'+
        '<button class="btn sm ghost" data-a="prev">Annulla ultima</button></div>';
-    ps.slice().reverse().forEach(function(p){
+    var psv=ps.slice().reverse(); if(!COACH_STO) psv=psv.slice(0,3);
+    psv.forEach(function(p){
       h+='<div style="margin-top:11px;padding-top:11px;border-top:1px solid var(--line)">'+
          '<div class="sm b6">'+esc(p.nota||"senza nota")+'</div>'+
          '<div class="xs mut">'+esc(p.ts)+' · '+(p.ops||[]).length+' modifiche</div></div>';
     });
+    if(ps.length>3) h+='<button class="lnk sm mt12" data-a="csto">'+(COACH_STO?"Mostra solo le ultime 3":"Mostra tutte ("+ps.length+")")+'</button>';
     h+='</div>';
   }
+  /* le impostazioni stanno dietro l'ingranaggio: qui resta il lavoro col coach */
+  var bk0=backupState();
+  if(bk0.due || Store.ok===false)
+    h+='<button class="flag stop mt12 w100 ta-l" data-a="cimp"><b>!</b><div>'+(Store.ok===false?'<b>Il salvataggio non funziona.</b> ':'')+(bk0.due?'<b>Backup da fare</b> ('+(bk0.never?'mai fatto':bk0.days+' giorni')+'). ':'')+'Apri le impostazioni ›</div></button>';
+  h+='<button class="btn ghost mt16" data-a="cimp">⚙ Impostazioni · promemoria, carichi, dati</button>';
+  h+='<div style="height:30px"></div></div>';
+  return h;
+}
 
-
+/* 5.7: impostazioni del coach, dietro l'ingranaggio */
+function viewCoachImp(){
+  var h=topbar("Impostazioni","Coach · v"+VERSIONE_APP, '<button class="ingr" data-a="cimp" aria-label="Torna al Coach">‹ Coach</button>');
+  h+='<div class="wrap">';
+  h+='<div class="card"><div class="eyebrow glow">Come funziona</div>'+
+     '<div class="sm mt8">L\'app decide quello che si decide con una regola: carichi, tetti, doppia progressione, KPI. '+
+     'Quello che richiede un giudizio — cambiare esercizio, ridistribuire il volume, leggere un segnale — lo porti in chat con il briefing.</div></div>';
   /* quando registrare: promemoria nel calendario, suoni */
   h+=cardPromemoria();
 

@@ -7,7 +7,9 @@ document.addEventListener("click", function(ev){
   var def = d ? ((e && e.def) ? e.def : PLAN[d.day].ex[i]) : null;
   window._sy = window.scrollY;
 
-  if(a==="nav"){ V=v; window._sy=0; render(); return; }
+  if(a==="nav"){ V=v; window._sy=0; COACH_IMP=false; render(); return; }
+  if(a==="cimp"){ COACH_IMP=!COACH_IMP; window._sy=0; render(); return; }
+  if(a==="csto"){ COACH_STO=!COACH_STO; render(); return; }
   /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
   if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
   if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }

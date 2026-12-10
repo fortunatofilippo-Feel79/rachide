@@ -734,7 +734,7 @@ html{color-scheme:dark}
 .mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
 .mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.m0{margin:0}
 .my4-8{margin:4px 0 8px}.my4-12{margin:4px 0 12px}
-.f1{flex:1}.ta-r{text-align:right}.fwrap{flex-wrap:wrap}.w100{width:100%}
+.f1{flex:1}.ta-r{text-align:right}.ta-l{text-align:left}.fwrap{flex-wrap:wrap}.w100{width:100%}
 .b6{font-weight:600}.b7{font-weight:700}
 .c-act{color:var(--glow)}.c-ok{color:var(--ok)}.c-att{color:var(--amb)}.c-stop{color:var(--alert)}
 /* nelle miniature della libreria le scritte del disegno non si leggono (3-7 px): via */
@@ -846,3 +846,8 @@ nav.tabs button.plus::before{display:none}
 .crow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}
 .crow:last-child{border-bottom:0}
 .crow .f1>b,.crow .f1>span{display:block}
+
+/* 5.7 Coach: impostazioni dietro l'ingranaggio */
+.ingr{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--bone);font-size:17px;font-weight:700;white-space:nowrap}
+button.flag{font:inherit;cursor:pointer}
+details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
