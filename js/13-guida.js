@@ -250,11 +250,39 @@ function libCard(x, azione){
   return '<button class="libc" data-a="'+(azione||"guida")+'" data-n="'+esc(x.n)+'" data-s="'+esc(libCerca(x))+'">'+fig+
     '<b>'+esc(x.n)+'</b><span>'+esc(x.tag.risc? "riscaldamento" : [libEqNome(x.eq), m.g&&m.g!=="—"? m.g : ""].filter(Boolean).join(" · "))+'</span></button>';
 }
+/* 5.7: la scheda Esercizi diventa Piano, in tre parti (proposta 48):
+   la settimana, le sedute, la libreria degli esercizi */
+var PIANO_SEZ="sett";
 function viewEsercizi(){
+  var sez=[["sett","Settimana"],["sed","Sedute"],["lib","Libreria"]];
+  var h=topbar("Piano", "Settimana "+weekOf(today())+" · sedute · esercizi");
+  h+='<div class="wrap"><div class="seg3 mt12" role="tablist">'+sez.map(function(x){
+    return '<button role="tab" aria-selected="'+(PIANO_SEZ===x[0])+'" class="'+(PIANO_SEZ===x[0]?"on":"")+'" data-a="pianosez" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
+  if(PIANO_SEZ==="sett") return h+pianoSettimana()+'<div class="sesfondo"></div></div>';
+  if(PIANO_SEZ==="sed") return h+pianoSedute()+'<div class="sesfondo"></div></div>';
+  return h+libreria()+'</div>';
+}
+function pianoBase(){
+  var w=weekOf(today()), giorni=giorniSettimana(w);
+  var fatte=S.sess.filter(function(s){ return s.w===w && !isRest(s); });
+  var next=giorni.filter(function(d){ return !sedutaCoperta(w, d); })[0];
+  var pNext=prossimaDelPiano(w);
+  if(pNext && giorni.indexOf(pNext.d)>=0 && !sedutaCoperta(w, pNext.d)) next=pNext.d;
+  return {w:w, giorni:giorni, fatte:fatte, next:next, completa:!next, stw:statoSettimana(w)};
+}
+function pianoSettimana(){
+  var b=pianoBase();
+  return '<div class="mt12">'+cardSettimana(b.w, b.fatte, b.giorni, b.completa, b.stw)+cardChiusura(b.w, b.completa)+'</div>';
+}
+function pianoSedute(){
+  var b=pianoBase();
+  return '<div class="sm mut mt12">Tocca una seduta per farla adesso, anche se non è quella del giorno.</div>'+
+    '<div class="mt8">'+listaSedute(b.next, b.w)+'</div>'+
+    '<button class="btn mt12" data-a="sedlista">✎ Modifica le sedute del piano</button>';
+}
+function libreria(){
   var tutti=libIndice(), lista=tutti.filter(libPasso);
-  var h=topbar("Esercizi", tutti.length+" con la scheda: come ti metti, come ti muovi, cosa senti");
-  h+='<div class="wrap">';
-  h+='<button class="btn mt12" data-a="sedlista">✎ Modifica le sedute del piano</button>';
+  var h='<div class="xs mut mt12">'+tutti.length+' esercizi con la scheda: come ti metti, come ti muovi, cosa senti.</div>';
   h+='<input type="search" id="libq" placeholder="Cerca: nome, muscolo, attrezzo" value="'+esc(LIB_Q)+'" class="mt12" aria-label="Cerca un esercizio">';
   var pill=function(f){ return '<button class="pill'+(LIBF.eq===f[0]?" on":"")+'" data-a="libf" data-v="'+f[0]+'">'+f[1]+'</button>'; };
   h+='<div class="libf"><div class="pills">'+[["tutti","Tutti"]].concat(LIB_EQ).map(pill).join("")+'</div></div>';
@@ -274,7 +302,6 @@ function viewEsercizi(){
   h+='<div class="eyebrow" style="margin:16px 0 6px">I tre segnali che fermano la serie</div><div class="card">';
   STOPS.forEach(function(s){ h+='<div class="flag stop">•<div>'+esc(s)+'</div></div>'; });
   h+='</div><div style="height:24px"></div>';
-  h+='</div>';
   setTimeout(function(){ if(LIB_Q) libFiltra(LIB_Q); }, 0);
   return h;
 }

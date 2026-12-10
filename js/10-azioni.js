@@ -10,6 +10,7 @@ document.addEventListener("click", function(ev){
   if(a==="nav"){ V=v; window._sy=0; COACH_IMP=false; render(); return; }
   if(a==="cimp"){ COACH_IMP=!COACH_IMP; window._sy=0; render(); return; }
   if(a==="csto"){ COACH_STO=!COACH_STO; render(); return; }
+  if(a==="pianosez"){ PIANO_SEZ=v; V="es"; window._sy=0; render(); return; }
   /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
   if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
   if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }
@@ -102,7 +103,7 @@ document.addEventListener("click", function(ev){
     var st=stepOf(e.n), nv=e.load+(a==="load+"?st:-st);
     e.load=Math.max(0,nv);
     save(); render();
-    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» nel Coach");
+    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» in Coach → ⚙ Impostazioni");
     return;
   }
   if(a==="v+"||a==="v-"){ e.cur.v=Math.max(0,e.cur.v+(a==="v+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }

@@ -74,7 +74,7 @@ function sesAvvisi(e, i, def){
   var r=readiness(def), pg=progressioni(), scelta=!!(pg.scelta && pg.scelta.n===e.n);
   if(r.ready){
     if(r.cap) h+='<div class="flag info mt8"><b>'+(r.dischi? "Dischi" : r.fine? "Scala" : "Attrezzo")+'</b><div>'+esc(r.why.charAt(0).toUpperCase()+r.why.slice(1))+'.'+
-      (r.dischi? ' <span class="mut">Quando li hai, aggiorna «Dischi di casa» nel Coach: la salita riparte da sola.</span>' : '')+'</div></div>';
+      (r.dischi? ' <span class="mut">Quando li hai, aggiorna «Dischi di casa» in Coach → ⚙ Impostazioni: la salita riparte da sola.</span>' : '')+'</div></div>';
     else if(scelta) h+='<div class="flag up mt8"><b>↑</b><div><b>'+esc(pg.scelta.why)+'</b><br>'+esc(pg.scelta.come)+
       (pg.scelta.livello? '<button class="btn sm w100 mt8" data-a="livello" data-n="'+esc(e.n)+'" data-l="'+pg.scelta.livello+'">Passo al livello '+pg.scelta.livello+'</button>' : '')+'</div></div>';
     else if(pg.recupero) h+='<div class="xs mut mt8">Pronto per salire, ma oggi hai scelto di tenere i carichi: il recupero è basso.</div>';

@@ -851,3 +851,8 @@ nav.tabs button.plus::before{display:none}
 .ingr{min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--bone);font-size:17px;font-weight:700;white-space:nowrap}
 button.flag{font:inherit;cursor:pointer}
 details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
+/* 5.7 Piano: la riga che porta alle sedute, come le righe che si aprono */
+.more1{display:flex;justify-content:space-between;align-items:center;width:100%;margin:14px 0;padding:13px 14px;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--surf);font-size:15px;font-weight:600;color:var(--mut);text-align:left}
+.more1 span{font-size:17px;color:var(--dim)}
+.item .c-act,.item .c-ok{white-space:nowrap}
