@@ -99,6 +99,117 @@ function bilancio(w, sedute){
   });
   return {gruppi:out, buchi:buchi};
 }
+/* ---------- 5.3 · la settimana vista da oggi (proposta 51, approvata il 10/12/2026) ----------
+   Le decisioni si prendono al mattino e si cambiano durante il giorno: per ognuna l'app
+   mostra come finisce la settimana, con e senza. Le serie di fine settimana sono quelle
+   gia' fatte, piu' la seduta di oggi come la farai, piu' le sedute del piano nei giorni dopo. */
+function seduteFuture(w){ var oggi=today(); return seduteDelPiano(w).filter(function(e){ return e.stato==="futura" && e.data!==oggi; }); }
+function serieGiaFatte(w){ return serieGruppo(S.log.filter(function(r){ return r.w===w; })); }
+function sommaGruppi(tot, c){ Object.keys(c||{}).forEach(function(g){ tot[g]=(tot[g]||0)+c[g]; }); return tot; }
+/* le serie che contano per i tagli di oggi: fatte nella settimana e previste nei giorni dopo */
+function fattePerOggi(w){
+  w=w||weekOf(today());
+  var tot=serieGiaFatte(w);
+  seduteFuture(w).forEach(function(e){ sommaGruppi(tot, contributi(listaSeduta(e))); });
+  return tot;
+}
+/* oggi e' l'ultima occasione della settimana: nessuna seduta dopo nel piano e nessun giorno libero dopo */
+function ultimaDellaSettimana(w){
+  w=w||weekOf(today());
+  if(seduteFuture(w).length) return false;
+  return !dateSettimana(w).some(function(d){ return giorniFa(d)<0 && dispoGiorno(w, d)!=="no"; });
+}
+/* serie dure per gruppo a fine settimana se oggi fai 'lista' (null: senza la seduta di oggi) */
+function fineSettimana(lista, w){
+  w=w||weekOf(today());
+  var tot=fattePerOggi(w); if(lista) sommaGruppi(tot, contributi(lista));
+  var gr=Object.keys(TGT);
+  var sotto=gr.filter(function(g){ return (tot[g]||0)<TGT[g][0]-0.01; });
+  var mant=gr.filter(function(g){ return (tot[g]||0)<minMant(g)-0.01; });
+  return {tot:tot, sotto:sotto, mant:mant, ok:gr.length-sotto.length, n:gr.length, futuro:seduteFuture(w).length, ultima:ultimaDellaSettimana(w)};
+}
+/* «7 su 7 gruppi · piena» oppure «6 su 7 · bicipiti 9 su 10» */
+function fineTesto(f){
+  if(!f.sotto.length) return f.ok+" su "+f.n+" gruppi · piena";
+  return f.ok+" su "+f.n+" · "+f.sotto.map(function(g){ return g.toLowerCase()+" "+dec(r1(f.tot[g]||0))+" su "+TGT[g][0]; }).join(", ");
+}
+/* come si chiama la previsione: fine settimana se oggi e' l'ultima o il piano copre il resto */
+function fineEtichetta(f){ return (f.ultima || f.futuro)? "Fine settimana" : "Dopo oggi"; }
+
+/* ---------- 5.3 · il resto della settimana si ricalcola da solo (proposta 51) ----------
+   Dopo una decisione, dopo una seduta salvata e al primo accesso del giorno le sedute dei
+   giorni DOPO oggi si riadattano: serie ed esercizi, mai giorno, luogo o minuti (quelli li
+   decidi tu, in «Adatta la settimana»). La seduta di oggi cambia solo con le tue decisioni.
+   Regole di stabilita' (decise il 10/12/2026): il piano cambia solo se migliora qualcosa che
+   conta (meno gruppi sotto il minimo, meno sedute fuori dal loro tempo, meno gruppi oltre il
+   massimo) e il vecchio resta per «Annulla». Dopo un «Annulla» il giorno non si rifa' piu'. */
+function listaOggiPrevista(w){
+  var oggi=today();
+  if(S.sess.some(function(s){ return s.date===oggi && !isRest(s); })) return null;   /* gia' nel log */
+  var e=seduteDelPiano(w).filter(function(x){ return x.data===oggi && x.stato==="oggi"; })[0]; if(!e) return null;
+  var l=(typeof luogoOggi==="function")? luogoOggi() : e.l, lista=(l===e.l)? listaSeduta(e) : listaPerOggi(e.d, l);
+  return (typeof stoApplicaLista==="function")? stoApplicaLista(lista) : lista;
+}
+function statoFuturo(w, sedute, extra){
+  var tot=sommaGruppi(serieGiaFatte(w), extra), fuori=0, oggi=today();
+  (sedute||[]).forEach(function(e){
+    if(e.data===oggi || giorniFa(e.data)>=0 || sedutaCoperta(w, e.d)) return;
+    var l=listaSeduta(e); sommaGruppi(tot, contributi(l));
+    if(e.t && minutiSeduta(l)>e.t*TOLL+0.5) fuori++;
+  });
+  var sotto=0, sopra=0; Object.keys(TGT).forEach(function(g){ if((tot[g]||0)<TGT[g][0]-0.01) sotto++; if((tot[g]||0)>TGT[g][1]+0.01) sopra++; });
+  return {punti:sotto*10+fuori*3+sopra, sotto:sotto, fuori:fuori, sopra:sopra};
+}
+function diffSedute(prima, dopo){
+  var out=[], oggi=today();
+  (dopo||[]).forEach(function(e){
+    if(e.data===oggi || giorniFa(e.data)>=0) return;
+    var v=(prima||[]).filter(function(x){ return x.d===e.d && x.data===e.data; })[0]; if(!v) return;
+    var a=listaSeduta(v), b=listaSeduta(e), r=[];
+    b.forEach(function(x){ var y=a.filter(function(z){ return z.n===x.n; })[0];
+      if(!y) r.push("+ "+x.s+"× "+x.n); else if(y.s!==x.s) r.push(x.n+" "+y.s+"→"+x.s); });
+    a.forEach(function(y){ if(!b.some(function(x){ return x.n===y.n; })) r.push("senza "+y.n); });
+    if(r.length) out.push(e.d+" "+(GG_NOME[ggDi(e.data)]||"").toLowerCase()+" "+e.data.slice(0,5)+": "+r.join(", "));
+  });
+  return out;
+}
+function settimanaRiadatta(motivo){
+  var w=weekOf(today()), p=pianoSett(w); if(!p || !(p.sedute||[]).length) return null;
+  if(p.fermo===today()) return null;
+  var fut=seduteFuture(w); if(!fut.length) return null;
+  var oggiL=listaOggiPrevista(w), extra=oggiL? contributi(oggiL) : {};
+  var g=generaSettimana(w, {fisse:fut.map(function(e){ return {data:e.data, d:e.d, l:e.l}; }), extra:extra});
+  var nuove=p.sedute.map(function(e){
+    var x=g.sedute.filter(function(s){ return s.d===e.d && s.data===e.data; })[0];
+    return x? Object.assign({}, e, {agg:x.agg, ser:x.ser, via:x.via}) : e;
+  });
+  var a=statoFuturo(w, p.sedute, extra), b=statoFuturo(w, nuove, extra);
+  if(!(b.punti<a.punti)) return null;
+  var diff=diffSedute(p.sedute, nuove); if(!diff.length) return null;
+  S.pianoUndo={w:w, data:today(), ts:Date.now(), motivo:motivo||"", sedute:p.sedute, testo:diff.join(" · ")};
+  p.sedute=nuove; p.ts=Date.now(); cfgTocca("settimane");
+  return S.pianoUndo;
+}
+function pianoAnnulla(){
+  var u=S.pianoUndo; if(!u) return false;
+  var p=pianoSett(u.w); if(!p){ delete S.pianoUndo; return false; }
+  p.sedute=u.sedute; p.ts=Date.now(); p.fermo=today(); delete S.pianoUndo; cfgTocca("settimane");
+  return true;
+}
+/* la riga in Oggi dopo un ricalcolo: cosa e' cambiato e «Annulla» */
+function rigaRicalcolo(){
+  var u=S.pianoUndo; if(!u || u.data!==today() || u.w!==weekOf(today())) return "";
+  return '<div class="flag info" style="margin-top:12px"><b>↻</b><div><b>Settimana riadattata.</b> '+esc(u.testo)+
+    ' <button class="lnk" data-a="pundo">Annulla</button> <button class="lnk" data-a="pundok">Va bene</button></div></div>';
+}
+/* al primo accesso del giorno: il piano si allinea a ieri e ai tempi aggiornati */
+function ricalcoloDelGiorno(){
+  if(S.ricalcGiorno===today()) return null;
+  S.ricalcGiorno=today();
+  var r=settimanaRiadatta("mattino"); save();
+  return r;
+}
+
 /* allarme sulla forza: i carichi pesanti non si toccano da troppo */
 function giorniSenzaPesi(){
   var ult=S.sess.filter(function(s){ return !isRest(s) && s.mod==="Pesi"; }).sort(function(a,b){ return s2d(b.date)-s2d(a.date); })[0];
@@ -334,11 +445,6 @@ function avviaJolly(sd){
   if(S.draft) S.draft.jolly=true;
 }
 function avvia30(){ avviaJolly(seduta30()); }
-/* dopo una jolly le sedute che restano nel piano si riadattano a quello che e' stato fatto */
-function pianoRiadatta(w){
-  var p=pianoSett(w); if(!p || !(p.sedute||[]).length) return;
-  p.sedute=adattaFisse(w, p.sedute); p.ts=Date.now(); cfgTocca("settimane");
-}
 var JS={t:30, i:0, pasto:false};
 function jollyApri(){
   var w=weekOf(today()), dv=dispoGiorno(w, today());

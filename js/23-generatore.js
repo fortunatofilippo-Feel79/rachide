@@ -31,6 +31,7 @@ var _ESCL=null;
 function esclusoGen(n){ return !!(_ESCL && _ESCL(n)); }
 var RISC_MIN=5, CAMBIO_S=30, LAVORO_S=40, TOLL=1.05;
 var CAP_SEDUTA=10, SERIE_MIN=2, SERIE_MAX=5;
+var SCAMBIO_MARGINE=4;   /* 5.3: si toglie a un gruppo solo se resta almeno 4 serie sopra il minimo (scelta del progetto) */
 
 /* ---------- quanto dura ---------- */
 function secSerieBase(x){ var m=meta(x.n), lav=m.sec? (+x.hi||40) : LAVORO_S; if(x.u||m.uni) lav*=2; return lav+(REST[m.t]||75); }
@@ -222,22 +223,31 @@ function adatta(ss, fatte, pieno){
       else { best.x.s++; aggiungiTot(tot, best.x, 1); best.s.cambi.push({n:best.x.n, tipo:"piu", perche:"per "+best.g}); }
     }
     /* 4 · se il tempo e' finito ma un gruppo resta sotto: si scambia una serie di un gruppo
-       gia' nel range con una del gruppo che manca, quando conviene davvero */
-    var giri=30;
-    while(giri--){
+       gia' nel range con una del gruppo che manca, quando conviene davvero.
+       5.3 (proposta 53): solo nell'ultima seduta della settimana (prima ci sono altri giorni
+       per recuperare), mai da un multiarticolare e solo da un gruppo che resta almeno
+       SCAMBIO_MARGINE serie sopra il minimo. Eccezione: se il gruppo che manca e' sotto il
+       mantenimento (settimana rotta), il donatore puo' scendere fino al suo minimo, finche'
+       quel gruppo non arriva al mantenimento */
+    var giri=30, ultima=ss.length? ss[ss.length-1] : null;
+    while(giri-- && ultima){
       var buchi2=Object.keys(TGT).filter(function(g){ return (tot[g]||0)<TGT[g][0]-0.01; });
       if(!buchi2.length) break;
       var sc=null;
-      ss.forEach(function(s){
+      [ultima].forEach(function(s){
         var vivi=s.lista.filter(function(x){ return x.s>0; });
         vivi.forEach(function(rx, ri){
-          var gx=meta(rx.n).g; if(buchi2.indexOf(gx)>=0) return;
+          var gx=meta(rx.n).g; if(buchi2.indexOf(gx)>=0 || meta(rx.n).t==="comp") return;
           var tutto=rx.s<=SERIE_MIN; if(tutto && (s.lista.indexOf(rx)===0 || vivi.length<=3)) return;
           var k=tutto? rx.s : 1, loss=valoreTogli(rx, tot, s.lista.indexOf(rx)===0)*k;
+          var resta=TGT[gx]? (tot[gx]||0)-k-TGT[gx][0] : 99;
+          if(resta<-0.01) return;
           var t0=Object.assign({}, tot); aggiungiTot(t0, rx, -k);
           var prova=s.lista.map(function(x){ return x===rx? Object.assign({}, x, {s:x.s-k}) : x; });
           var cs=contributi(prova), libero=s.T*TOLL-minutiSeduta(prova);
           buchi2.forEach(function(g){
+            var rotto=(tot[g]||0)<minMant(g)-0.01;
+            if(resta<(rotto? 0 : SCAMBIO_MARGINE)-0.01) return;
             if((cs[g]||0)+1>CAP_SEDUTA) return;
             var opz=[];
             prova.forEach(function(x){ if(x.s>0 && meta(x.n).g===g && x.s<Math.min(SERIE_MAX,(x.sPiano||3)+2)) opz.push({x:x, k:1, sec:secSerie(x)}); });
@@ -259,8 +269,120 @@ function adatta(ss, fatte, pieno){
       else { sc.a.x.s++; aggiungiTot(tot, sc.a.x, 1); sc.s.cambi.push({n:sc.a.x.n, tipo:"piu", perche:"per "+sc.g}); }
       sc.s.lista=sc.s.lista.filter(function(x){ return x.s>0; });
     }
+    /* 5 · se un gruppo e' ancora sotto, l'ultima seduta prova lo scambio da piu' donatori
+       (per un esercizio nuovo servono 2 serie: una sola tolta non basta). Stesse regole di
+       accorciaBil: niente multiarticolari, niente primo esercizio, margine ai donatori */
+    var sotto=function(t){ return Object.keys(TGT).filter(function(g){ return (t[g]||0)<TGT[g][0]-0.01; }); };
+    var buco=function(t){ return Object.keys(TGT).reduce(function(a,g){ return a+Math.max(0, TGT[g][0]-(t[g]||0)); }, 0); };
+    if(ultima && sotto(tot).length){
+      var altre=Object.assign({}, tot), cu=contributi(ultima.lista);
+      Object.keys(cu).forEach(function(g){ altre[g]=(altre[g]||0)-cu[g]; });
+      var rb=accorciaBil(ultima.lista, {T:ultima.T, fatte:altre, ultima:true, luogo:ultima.l, margine:SCAMBIO_MARGINE});
+      var nuovi=sotto(rb.tot).filter(function(g){ return sotto(tot).indexOf(g)<0; });
+      if(!nuovi.length && buco(rb.tot)<buco(tot)-0.99){
+        rb.cambi.forEach(function(c){ ultima.cambi.push({n:c.n, tipo:c.tipo, perche:c.tipo==="nuovo"||c.tipo==="piu"? "per "+(c.g||meta(c.n).g) : "per fare spazio"}); });
+        ultima.lista=rb.lista;
+        Object.keys(rb.tot).forEach(function(g){ tot[g]=rb.tot[g]; });
+      }
+    }
   }
   return tot;
+}
+
+/* ---------- 5.3 · accorciare una seduta guardando la settimana (proposta 52) ----------
+   Serve a ridurre la fatica: meno serie e meno minuti, carichi uguali. Una seduta ha
+   pochi esercizi, quindi si provano tutte le combinazioni e si tiene quella che lascia
+   meno buchi nella settimana (serie gia' fatte + sedute che restano + questa), con paletti:
+   - il primo esercizio e i multiarticolari (comp) restano interi: non si toccano;
+   - complementari, isolamenti e core scendono fino a 2 serie o escono (ne restano almeno 3);
+   - tempo entro o.T (con la tolleranza TOLL) e serie totali entro il tetto o.cap.
+   Se e' l'ultima seduta della settimana, un gruppo che resterebbe sotto il minimo puo'
+   prendere una serie in piu' su un suo esercizio o un esercizio nuovo da 2-3 serie
+   (RIEMPI, con l'attrezzo del luogo). Con o.margine (lo scambio della proposta 53) chi
+   cede serie a un altro gruppo deve restare almeno o.margine serie sopra il minimo,
+   oppure al minimo se il gruppo che riceve e' sotto il mantenimento.
+   A parita' di buchi vince la seduta piu' vicina al piano (si tolgono prima gli isolamenti).
+   o: {T, cap, fatte, ultima, luogo, margine}. Ritorna {lista, cambi, min, serie, tot}. */
+function accorciaBil(lista0, o){
+  o=o||{};
+  var base=(lista0||[]).filter(function(x){ return (x.s||0)>0; })
+    .map(function(x){ return Object.assign({}, x, {s:x.s, sPiano:x.sPiano||x.s||3}); });
+  var lim=(o.T||TEMPO_STD)*TOLL, cap=o.cap!=null? o.cap : Infinity, fatte=o.fatte||{};
+  var comp=function(x){ return meta(x.n).t==="comp"; };
+  var tot0=Object.assign({}, fatte); base.forEach(function(x){ aggiungiTot(tot0, x, x.s); });
+  var sottoG=Object.keys(TGT).filter(function(g){ return (tot0[g]||0)<TGT[g][0]-0.01; });
+  /* le scelte per ogni esercizio */
+  var piu=function(x){ return o.ultima && sottoG.indexOf(meta(x.n).g)>=0 && x.s<Math.min(SERIE_MAX, x.sPiano+1); };
+  var cand=base.map(function(x, i){
+    if(i===0 || comp(x)) return [x.s];
+    var v=[0]; for(var k=SERIE_MIN;k<=x.s;k++) v.push(k);
+    if(piu(x)) v.push(x.s+1);
+    return v;
+  });
+  var nuovi=[];
+  if(o.ultima) sottoG.forEach(function(g){
+    var nn=(((RIEMPI[g]||{})[o.luogo||"casa"])||[]).filter(function(n){ return EX[n] && !esclusoGen(n) && !base.some(function(x){ return x.n===n; }); })[0];
+    if(!nn) return;
+    var dn=Object.assign(defPerNome(nn), {s:0, agg:true, perG:g}); dn.sPiano=defPerNome(nn).s||3;
+    nuovi.push(dn); cand.push([0, 2, 3]);
+  });
+  var tutti=base.concat(nuovi), n=tutti.length;
+  /* troppe combinazioni: si tengono solo 0, 2 e il valore del piano */
+  var conta=cand.reduce(function(a,v){ return a*v.length; }, 1);
+  if(conta>20000) cand=cand.map(function(v, i){ if(v.length<=3) return v; var s0=tutti[i].s;
+    return v.filter(function(k){ return k===0 || k===SERIE_MIN || k===s0; }); });
+  var sec=tutti.map(function(x){ return secSerie(x); });
+  var gr=tutti.map(function(x){ var c={}; aggiungiTot(c, x, 1); return c; });
+  var s0=tutti.map(function(x){ return x.s||0; });
+  var ricevePrima={}; Object.keys(TGT).forEach(function(g){ ricevePrima[g]=(tot0[g]||0)<minMant(g)-0.01; });
+  var vivoMin=Math.min(3, base.length);
+  var best=null, corto=null, scelta=new Array(n);
+  function valuta(){
+    var vivi=0, serie=0, secTot=0;
+    for(var i=0;i<n;i++){ if(scelta[i]>0){ vivi++; serie+=scelta[i]; secTot+=scelta[i]*sec[i]+CAMBIO_S; } }
+    if(vivi<vivoMin || serie>cap) return;
+    /* se niente sta nel tempo, si tiene la combinazione piu' corta */
+    if(RISC_MIN+secTot/60>lim+1e-9){ if(!best && (!corto || secTot<corto.sec)) corto={sec:secTot, s:scelta.slice()}; return; }
+    var tot=Object.assign({}, fatte);
+    for(i=0;i<n;i++) if(scelta[i]>0) Object.keys(gr[i]).forEach(function(g){ tot[g]=(tot[g]||0)+gr[i][g]*scelta[i]; });
+    /* lo scambio: chi riceve e chi cede */
+    if(o.margine!=null){
+      var riceve=[], rotto=false;
+      for(i=0;i<n;i++) if(scelta[i]>s0[i]){ var gi=meta(tutti[i].n).g; riceve.push(gi); if(ricevePrima[gi]) rotto=true; }
+      if(riceve.length){
+        var m=rotto? 0 : o.margine;
+        for(i=0;i<n;i++) if(scelta[i]<s0[i]){ var gx=meta(tutti[i].n).g;
+          if(riceve.indexOf(gx)<0 && TGT[gx] && (tot[gx]||0)<TGT[gx][0]+m-0.01) return; }
+      }
+    }
+    var P=0;
+    Object.keys(TGT).forEach(function(g){ var t=tot[g]||0, r=TGT[g];
+      P+=3*Math.max(0, r[0]-t)+3*Math.max(0, minMant(g)-t)+Math.max(0, t-r[1]); });
+    for(i=0;i<n;i++){ var d=scelta[i]-s0[i], t2=meta(tutti[i].n).t;
+      if(d<0) P+=-d*(t2==="compl"? 0.08 : 0.05);
+      if(d>0) P+=d*0.05+(s0[i]===0? 0.3 : 0); }
+    if(!best || P<best.P-1e-9) best={P:P, s:scelta.slice(), tot:tot};
+  }
+  (function giro(i){
+    if(i===n){ valuta(); return; }
+    for(var k=0;k<cand[i].length;k++){ scelta[i]=cand[i][k]; giro(i+1); }
+  })(0);
+  var pick=best || corto, lista;
+  if(pick) lista=tutti.map(function(x, i){ return Object.assign({}, x, {s:pick.s[i]}); });
+  else lista=base;   /* nemmeno il tetto delle serie si rispetta tenendo i multiarticolari: resta il piano */
+  var out=lista.filter(function(x){ return x.s>0; });
+  var tot=Object.assign({}, fatte); out.forEach(function(x){ aggiungiTot(tot, x, x.s); });
+  var cambi=[];
+  (lista0||[]).forEach(function(x){ var y=out.filter(function(z){ return z.n===x.n; })[0], a=x.s||0;
+    if(!a) return;
+    if(!y) cambi.push({n:x.n, tipo:"via", da:a, a:0});
+    else if(y.s!==a) cambi.push({n:x.n, tipo:y.s<a? "meno" : "piu", da:a, a:y.s}); });
+  out.forEach(function(y){ if(!(lista0||[]).some(function(x){ return x.n===y.n && (x.s||0)>0; })) cambi.push({n:y.n, tipo:"nuovo", da:0, a:y.s, g:y.perG}); });
+  return {lista:out, cambi:cambi, min:Math.round(minutiSeduta(out)), serie:out.reduce(function(a,x){ return a+x.s; }, 0), tot:tot};
+}
+/* una riga leggibile dei cambi di accorciaBil */
+function accorciaTesto(cambi){
+  return (cambi||[]).map(function(c){ return c.tipo==="via"? "senza "+c.n : c.tipo==="nuovo"? "+ "+c.a+"× "+c.n : c.n+" "+c.da+"→"+c.a; }).join(" · ");
 }
 
 /* ---------- il punteggio di una settimana: piu' basso e' meglio ---------- */
@@ -306,7 +428,7 @@ function permutazioni(arr){
   var out=[]; arr.forEach(function(x,i){ permutazioni(arr.slice(0,i).concat(arr.slice(i+1))).forEach(function(p){ out.push([x].concat(p)); }); });
   return out;
 }
-/* o: {dispo:{data:posto}, tempo:{data:min}, fissa:{d:data}, forza:{data:l}, fisse:[{data,d,l}], pref:[{data,d}]} */
+/* o: {dispo:{data:posto}, tempo:{data:min}, fissa:{d:data}, forza:{data:l}, fisse:[{data,d,l}], pref:[{data,d}], extra:{gruppo:serie}} */
 function generaSettimana(w, o){
   o=o||{};
   var esclPrima=_ESCL; _ESCL=o.escludi||null;
@@ -317,6 +439,8 @@ function generaSettimana_(w, o){
   var posto=function(d){ return dispo[d] || dispoGiorno(w, d); };
   var tmin=function(d){ return +tempo[d] || tempoGiorno(w, d); };
   var ls=S.log.filter(function(r){ return r.w===w; }), fatte=serieGruppo(ls);
+  /* 5.3: o.extra = serie che contano come gia' fatte (la seduta di oggi non ancora salvata) */
+  if(o.extra) Object.keys(o.extra).forEach(function(g){ fatte[g]=(fatte[g]||0)+o.extra[g]; });
   var mancano=giorniSettimana(w).filter(function(d){ return !sedutaCoperta(w, d); });
   var dates=dateSettimana(w).filter(function(d){
     if(giorniFa(d)>0) return false;

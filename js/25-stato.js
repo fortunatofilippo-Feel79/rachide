@@ -163,10 +163,12 @@ function proposteOggi(lista){
   /* 2 · accorcia: giornata rossa, oppure due segnali fra sonno, testa, carico, cibo, giorni di fila */
   var deb=["sonno","testa","carico","cibo","fila"].filter(function(k){ return sg[k] && sg[k].lvl>=1; });
   if(lista.length>1 && (st.lvl>=2 || deb.length>=2)){
-    var corta=stoAccorcia(lista), tolte=0; lista.forEach(function(x,i){ tolte+=(x.s||0)-(corta[i].s||0); });
-    if(tolte>0) out.push({id:"accorcia|"+oggi, tipo:"accorcia", t:"Accorcia la seduta: "+tolte+" serie in meno",
+    /* 5.3 (proposta 52): la seduta accorciata la sceglie la settimana, non la posizione in lista */
+    var cr=stoCorta(lista), s0=serieTot(lista), m0=Math.round(minutiSeduta(lista));
+    if(cr.serie<s0) out.push({id:"accorcia|"+oggi, tipo:"accorcia", t:"Seduta più corta: "+cr.serie+" serie invece di "+s0+", circa "+cr.min+"′",
       perche:"Segnali: "+(deb.length? deb.map(function(k){ return sg[k].n.toLowerCase()+" ("+sg[k].t+")"; }).join("; ") : st.perche)+".",
-      effetto:"Il primo esercizio resta intero, gli altri perdono una serie (mai sotto 2): circa "+Math.round(minutiSeduta(lista)-minutiSeduta(corta))+" minuti in meno. I carichi non cambiano."});
+      effetto:"Carichi uguali, circa "+Math.max(0, m0-cr.min)+" minuti in meno: "+accorciaTesto(cr.cambi)+". Primo esercizio e multiarticolari restano interi; il resto si taglia dove la settimana ne ha meno bisogno.",
+      con:cr.lista, senza:lista});
   }
   /* 3 · una zona che fa male: cambia gli esercizi che la caricano, dove c'e' un'alternativa */
   var zone=stoZone();
@@ -175,7 +177,8 @@ function proposteOggi(lista){
     if(!toccati.length) return;
     var cambi=[], restano=[];
     toccati.forEach(function(x){ var a=stoAlternativa(x, z); if(a) cambi.push([x.n, a]); else restano.push(x.n); });
-    out.push({id:"zona|"+z+"|"+oggi, tipo:"zona", zona:z, cambi:cambi, restano:restano,
+    var conZ=lista.map(function(x){ var c=cambi.filter(function(q){ return q[0]===x.n; })[0]; return c? Object.assign(altDef(c[1]), {n:c[1], s:x.s}) : x; });
+    out.push({id:"zona|"+z+"|"+oggi, tipo:"zona", zona:z, cambi:cambi, restano:restano, con:conZ, senza:lista,
       t:zonaNome(z)+" "+zone[z].v+"/10: "+(cambi.length? "cambia "+cambi.length+" esercizi"+(cambi.length===1?"o":"") : "attenzione su "+restano.length+" esercizi"+(restano.length===1?"o":"")),
       perche:"Segnalata "+zone[z].da+". Questi esercizi la caricano: "+toccati.map(function(x){ return x.n; }).join(", ")+".",
       effetto:(cambi.length? "Per oggi: "+cambi.map(function(c){ return c[0]+" → "+c[1]; }).join("; ")+". " : "")+
@@ -193,7 +196,35 @@ function proposteOggi(lista){
   });
   return out;
 }
-/* una serie in meno su tutto tranne il primo esercizio, mai sotto 2 */
+function serieTot(lista){ return (lista||[]).reduce(function(a,x){ return a+(x.s||0); }, 0); }
+/* 5.3: la seduta accorciata. Serie: mai piu' di quante ne lascerebbe il taglio di una serie
+   per esercizio (stoAccorcia, la regola fino alla 5.2). Tempo: si parte da 15 minuti meno del
+   minore fra tempo a disposizione e stima e si sale di 5 alla volta, mai oltre i minuti della
+   regola vecchia, finche' la settimana non finisce almeno come con la regola vecchia
+   (prima i gruppi sotto il mantenimento, poi quelli sotto il minimo, poi le serie che mancano). */
+var _CORTA={k:"", v:null};
+function cortaQualita(tot){
+  var g=Object.keys(TGT), mant=0, sotto=0, buco=0;
+  g.forEach(function(k){ var t=tot[k]||0; if(t<minMant(k)-0.01) mant++; if(t<TGT[k][0]-0.01){ sotto++; buco+=TGT[k][0]-t; } });
+  return [mant, sotto, Math.round(buco*2)/2];
+}
+function cortaMeglio(a, b){ for(var i=0;i<a.length;i++){ if(a[i]!==b[i]) return a[i]<b[i]? 1 : -1; } return 0; }
+function stoCorta(lista){
+  var w=weekOf(today()), k=JSON.stringify((lista||[]).map(function(x){ return [x.n, x.s]; }))+"|"+S.log.length+"|"+today()+"|"+JSON.stringify((pianoSett(w)||{}).sedute||[])+"|"+JSON.stringify((S.dispo||{})[w]||{});
+  if(_CORTA.k===k) return _CORTA.v;
+  var B=tempoGiorno(w, today()), est=minutiSeduta(lista), vecchia=stoAccorcia(lista), fatte=fattePerOggi(w);
+  var Tmin=Math.max(15, Math.round(Math.min(B, est)-15)), Tmax=Math.max(Tmin, Math.round(minutiSeduta(vecchia)));
+  var tv=Object.assign({}, fatte); vecchia.forEach(function(x){ aggiungiTot(tv, x, x.s||0); });
+  var qv=cortaQualita(tv), o={cap:serieTot(vecchia), fatte:fatte, ultima:ultimaDellaSettimana(w), luogo:(typeof luogoOggi==="function"? luogoOggi() : "casa")};
+  var v=null;
+  for(var T=Tmin; T<=Tmax; T+=5){
+    v=accorciaBil(lista, Object.assign({T:T}, o)); v.T=T;
+    if(cortaMeglio(cortaQualita(v.tot), qv)>=0) break;
+  }
+  _CORTA={k:k, v:v};
+  return v;
+}
+/* una serie in meno su tutto tranne il primo esercizio, mai sotto 2 (fino alla 5.2; resta come tetto delle serie) */
 function stoAccorcia(lista){
   return lista.map(function(x,i){ return i===0 ? Object.assign({}, x) : Object.assign({}, x, {s:Math.max(Math.min(2, x.s||2), (x.s||2)-1)}); });
 }
@@ -210,7 +241,11 @@ function stoApplicaLista(lista){
       return Object.assign(altDef(a), {n:a, s:x.s, da:x.n, zona:z, perZona:true});
     });
   });
-  if(stoDecisa("accorcia|"+oggi)==="ok") out=stoAccorcia(out).map(function(x,i){ if(x.s<lista[i].s) x.corta=true; return x; });
+  if(stoDecisa("accorcia|"+oggi)==="ok"){
+    var prima=out;
+    out=stoCorta(out).lista.map(function(x){ var y=prima.filter(function(z){ return z.n===x.n; })[0], c=Object.assign({}, x);
+      if(!y) c.perAccorcia=true; else if((c.s||0)<(y.s||0)) c.corta=true; return c; });
+  }
   return out;
 }
 /* il carico con cui partire: quello suggerito, o il gradino sotto se hai accettato di scendere */
@@ -227,17 +262,25 @@ function propNotaEsercizio(e, def){
   if(def.perZona) h+='<div class="flag info" style="margin-top:9px"><b>⟲</b><div>Oggi al posto di '+esc(def.da)+': la zona '+esc(zonaNome(def.zona).toLowerCase())+' era segnalata.</div></div>';
   else if(def.zona) h+='<div class="flag disc" style="margin-top:9px"><b>⚠</b><div>Carica la zona '+esc(zonaNome(def.zona).toLowerCase())+', segnalata oggi. Fino a 5/10 continua; se sale, ferma la serie e tocca ⚠ Dolore.</div></div>';
   if(def.scesoDa) h+='<div class="flag info" style="margin-top:9px"><b>↓</b><div><b>'+e.load+' kg invece di '+def.scesoDa+'.</b> Due sedute pulite fino al top del range, poi risali.</div></div>';
-  if(def.corta) h+='<div class="xs mut" style="margin-top:8px">Seduta accorciata: una serie in meno, carico invariato.</div>';
+  if(def.corta) h+='<div class="xs mut" style="margin-top:8px">Seduta accorciata: meno serie, carico invariato.</div>';
+  if(def.perAccorcia) h+='<div class="xs mut" style="margin-top:8px">Entrato nella seduta accorciata: il gruppo era l\'unico sotto il minimo della settimana.</div>';
   return h;
 }
 
+/* ---------- 5.3 · l'effetto sulla settimana, prima del si' (proposta 51) ---------- */
+function stoEffetto(p){
+  if(!p.con || !p.senza || typeof fineSettimana!=="function") return "";
+  var a=fineSettimana(p.con), b=fineSettimana(p.senza);
+  if(a.ok===b.ok && a.sotto.join()===b.sotto.join()) return '<div class="xs" style="margin-top:4px;color:var(--mut)"><b>'+fineEtichetta(a)+'.</b> Uguale con e senza: '+esc(fineTesto(a))+'.</div>';
+  return '<div class="xs" style="margin-top:4px"><b>'+fineEtichetta(a)+'.</b> <span style="color:'+(a.ok>=b.ok?'var(--ok)':'var(--amb)')+'">'+(a.ok>=b.ok?'✓':'▲')+' Con il sì: '+esc(fineTesto(a))+'</span> · <span style="color:'+(b.ok>a.ok?'var(--ok)':'var(--amb)')+'">'+(b.ok>a.ok?'✓':'▲')+' senza: '+esc(fineTesto(b))+'</span></div>';
+}
 /* ---------- la scheda in Oggi ---------- */
 function stoProposta(p){
   var d=stoDecisa(p.id);
   var h='<div class="prop" style="margin-top:10px'+(d==="ok"? ";border-color:var(--ok)" : d==="no"? ";opacity:.7" : "")+'">'+
     '<div class="sm" style="font-weight:700">'+esc(p.t)+'</div>'+
     '<div class="xs mut" style="margin-top:4px"><b>Perché.</b> '+esc(p.perche)+'</div>'+
-    '<div class="xs mut" style="margin-top:3px"><b>Cosa cambia.</b> '+esc(p.effetto)+'</div>';
+    '<div class="xs mut" style="margin-top:3px"><b>Cosa cambia.</b> '+esc(p.effetto)+'</div>'+stoEffetto(p);
   if(!d) h+='<div class="grid2" style="margin-top:9px"><button class="btn sm pri" data-a="stook" data-id="'+esc(p.id)+'">Autorizzo</button>'+
     '<button class="btn sm ghost" data-a="stono" data-id="'+esc(p.id)+'">No, resto sul piano</button></div>';
   else h+='<div class="between" style="margin-top:8px"><div class="xs" style="font-weight:700;color:'+(d==="ok"?"var(--ok)":"var(--mut)")+'">'+(d==="ok"? "Autorizzata ✓" : "Rifiutata: resta il piano")+'</div>'+
@@ -306,8 +349,10 @@ document.addEventListener("click", function(ev){
     stoDecidi(id, a==="stook"? "ok" : a==="stono"? "no" : null);
     /* le proposte sul target del cibo si applicano subito; quelle sulla seduta quando la apri */
     if(a==="stook" && sulTarget && typeof fabApplica==="function") fatto=fabApplica(id);
+    /* 5.3: la decisione cambia la seduta di oggi; i giorni dopo si riadattano, se serve */
+    var rc=(!sulTarget && typeof settimanaRiadatta==="function")? settimanaRiadatta("decisione") : null;
     save(); render(); if(SYNC.on()) doPush(false);
-    toast(a==="stook"? (fatto || "Autorizzata: vale dalla prossima seduta che apri") : a==="stono"? (sulTarget? "Rifiutata: il target resta com'è" : "Rifiutata: resta il piano") : "Proposta riaperta");
+    toast((a==="stook"? (fatto || "Autorizzata: vale per la seduta di oggi") : a==="stono"? (sulTarget? "Rifiutata: il target resta com'è" : "Rifiutata: resta il piano") : "Proposta riaperta: la seduta torna quella del piano")+(rc? " · settimana riadattata" : ""));
     return;
   }
   if(a==="stoinfo"){ stoInfo(); return; }

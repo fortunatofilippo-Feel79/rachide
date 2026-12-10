@@ -29,6 +29,8 @@ document.addEventListener("click", function(ev){
   if(a==="posf"){ posScegli(v); return; }
   if(a==="piano"){ pianoApri(); return; }
   if(a==="pricalcola"){ pianoRicalcola(); return; }
+  if(a==="pundo"){ if(pianoAnnulla()){ save(); render(); toast("Settimana come prima: oggi non la riadatto più"); } return; }
+  if(a==="pundok"){ if(S.pianoUndo){ delete S.pianoUndo; save(); render(); } return; }
   if(a==="dispoP"||a==="dispoT"){ dispoTocca(el); return; }
   if(a==="corpo30"){ avvia30(); return; }
   if(a==="jolly"){ jollyApri(); return; }
@@ -439,7 +441,8 @@ async function commitSession(){
     warm:d.warm.every(Boolean), sig: (dol!=null && dol>=DOL_CAMBIA), dol:dol, dolz:dolStr(dm),
     ora:valOra("fOra")||oraDa(d.t0), pasto:valOra("fPasto"),
     note:document.getElementById("fNote").value});
-  if(d.jolly && typeof pianoRiadatta==="function") pianoRiadatta(w);
+  /* 5.3: dopo ogni seduta (jolly compresa) i giorni dopo si riadattano, con le regole di stabilita' */
+  if(typeof settimanaRiadatta==="function") settimanaRiadatta("seduta");
   S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); V="prog"; window._sy=0; render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);

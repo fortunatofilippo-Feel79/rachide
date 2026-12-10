@@ -402,14 +402,48 @@ function caricoDaNota(){
 var _statoDaSalvato0=statoDaSalvato;
 statoDaSalvato=function(saved){ var ok=_statoDaSalvato0(saved); caricoDaNota(); return ok; };
 (function(){ var ad=SYNC.adopt; SYNC.adopt=function(d, t0){ ad.call(this, d, t0); caricoDaNota(); }; })();
-function revDecidi(id, r){ S.revDec=S.revDec||{}; S.revDec[id]={r:r, ts:today()}; cfgTocca("revisione"); }
+function revDecidi(id, r, t){ S.revDec=S.revDec||{}; S.revDec[id]={r:r, ts:today()}; if(t) S.revDec[id].t=t; cfgTocca("revisione"); }
+/* 5.3: una modifica al piano per ogni proposta accettata, segnata con la proposta (rev):
+   cosi' «Cambia idea» la toglie da sola, fino a quando la seduta non parte */
 function revApplica(day, ids){
   var ps=revProposte(day).filter(function(x){ return ids.indexOf(x.id)>=0; });
   if(!ps.length) return 0;
-  var ops=[].concat.apply([], ps.map(function(x){ return x.ops; }));
-  ps.forEach(function(x){ revDecidi(x.id, "si"); });
-  sedPatch("Seduta "+day+" preparata: "+ps.map(function(x){ return x.t; }).join(" · "), ops);
+  ps.forEach(function(x){
+    revDecidi(x.id, "si", x.t);
+    S.patches=S.patches||[];
+    S.patches.push({ts:today(), nota:"Seduta "+day+" preparata: "+x.t, ops:x.ops, app:true, rev:x.id});
+  });
+  cfgTocca("patches"); PLAN=buildPlan(); save();
+  if(typeof SYNC!=="undefined" && SYNC.on()) doPush(false);
   return ps.length;
+}
+/* le decisioni di oggi su una seduta, per «Cambia idea» */
+function revDecOggi(day){
+  return Object.keys(S.revDec||{}).filter(function(k){ return k.split("|")[0]===day && S.revDec[k].ts===today(); });
+}
+/* «Cambia idea»: vale finche' la seduta di quel giorno non e' partita o fatta, e se dopo
+   non ci sono altre modifiche al piano su quella seduta (quelle si annullano da Coach) */
+function revCambia(id){
+  var x=(S.revDec||{})[id]; if(!x) return "";
+  var day=id.split("|")[0];
+  if((S.draft && S.draft.day===day) || S.sess.some(function(s){ return s.date===today() && s.day===day; })) return "La seduta è già partita: la scelta vale per questa volta";
+  if(x.r==="si"){
+    var ps=S.patches||[], i=-1; ps.forEach(function(pt, j){ if(pt.rev===id) i=j; });
+    if(i<0) return "Questa modifica si annulla da Coach";
+    var dopo=ps.slice(i+1).some(function(pt){ return !pt.rev && (pt.ops||[]).some(function(o){ return o.d===day; }); });
+    if(dopo) return "Dopo ci sono altre modifiche a questa seduta: si annulla da Coach";
+    ps.splice(i, 1); cfgTocca("patches"); PLAN=buildPlan();
+  }
+  delete S.revDec[id]; cfgTocca("revisione");
+  return "ok";
+}
+/* l'effetto sulla settimana di una proposta che aggiunge serie */
+function revEffetto(x, day, luogo){
+  if(typeof fineSettimana!=="function" || (x.tipo!=="piu" && x.tipo!=="nuovo")) return "";
+  var senza=(typeof stoApplicaLista==="function")? stoApplicaLista(listaPerOggi(day, luogo)) : listaPerOggi(day, luogo), con;
+  if(x.tipo==="piu") con=senza.map(function(y){ return y.n===x.n? Object.assign({}, y, {s:(y.s||0)+1}) : y; });
+  else con=senza.concat([Object.assign(exNorm({n:x.n, s:2}), {s:2})]);
+  return stoEffetto({con:con, senza:senza});
 }
 
 /* ---------- 5 · con meno tempo: la stessa seduta accorciata ----------
@@ -511,11 +545,14 @@ function cardRevisione(day, luogo){
   if(ps.length){
     h+='<div class="xs mut" style="margin:4px 0 6px">Dai tuoi progressi e dall\'equilibrio fra i gruppi. Quello che accetti entra nel piano: si annulla da Coach.</div>';
     ps.forEach(function(x){
-      h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="sm"><b>'+esc(x.t)+'</b></div><div class="xs mut" style="margin-top:2px">'+esc(x.why)+'</div>'+
+      h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="sm"><b>'+esc(x.t)+'</b></div><div class="xs mut" style="margin-top:2px">'+esc(x.why)+'</div>'+revEffetto(x, day, luogo)+
         '<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-a="revsi" data-d="'+day+'" data-v="'+esc(x.id)+'">Sì</button><button class="btn sm ghost" data-a="revno" data-d="'+day+'" data-v="'+esc(x.id)+'">No</button></div></div>';
     });
     if(ps.length>1) h+='<button class="btn pri" style="margin-top:8px" data-a="revtutte" data-d="'+day+'">Accetta tutte ('+ps.length+')</button>';
-  } else h+='<div class="sm" style="margin-top:6px;color:var(--ok)">Nessun cambio: progressioni e gruppi sono in equilibrio per questa seduta.</div>';
+  } else if(!revDecOggi(day).length) h+='<div class="sm" style="margin-top:6px;color:var(--ok)">Nessun cambio: progressioni e gruppi sono in equilibrio per questa seduta.</div>';
+  revDecOggi(day).forEach(function(k){ var x=S.revDec[k];
+    h+='<div class="between" style="padding:8px 0;border-top:1px solid var(--line)"><div class="xs"><b>'+esc(x.t||k.split("|").slice(1).join(" "))+'</b> · <span style="color:'+(x.r==="si"?"var(--ok)":"var(--mut)")+'">'+(x.r==="si"? "nel piano ✓" : "rifiutata")+'</span></div>'+
+      '<button class="lnk" data-a="revx" data-v="'+esc(k)+'">Cambia idea</button></div>'; });
   return h+'</div>';
 }
 function revMeno(day, luogo){
@@ -575,9 +612,11 @@ function revTestoCoach(){
 document.addEventListener("click", function(ev){
   var el=ev.target.closest("[data-a]"); if(!el) return;
   var a=el.dataset.a, d=el.dataset.d, v=el.dataset.v;
-  if(a==="revsi"){ var n=revApplica(d, [v]); render(); toast(n? "Entrata nel piano" : "Già decisa"); return; }
-  if(a==="revno"){ revDecidi(v, "no"); save(); if(SYNC.on()) doPush(false); render(); toast("Va bene: non la ripropongo per 14 giorni"); return; }
-  if(a==="revtutte"){ var k=revApplica(d, revProposte(d).map(function(x){ return x.id; })); render(); toast(k+" cambi entrati nel piano"); return; }
+  var riad=function(){ var r=(typeof settimanaRiadatta==="function")? settimanaRiadatta("revisione") : null; save(); return r? " · settimana riadattata" : ""; };
+  if(a==="revsi"){ var n=revApplica(d, [v]); var t1=riad(); render(); toast((n? "Entrata nel piano: puoi cambiare idea fino a Inizia" : "Già decisa")+t1); return; }
+  if(a==="revno"){ var tt=(revProposte(d).filter(function(x){ return x.id===v; })[0]||{}).t; revDecidi(v, "no", tt); save(); if(SYNC.on()) doPush(false); render(); toast("Va bene: non la ripropongo per 14 giorni"); return; }
+  if(a==="revtutte"){ var k=revApplica(d, revProposte(d).map(function(x){ return x.id; })); var t2=riad(); render(); toast(k+" cambi entrati nel piano"+t2); return; }
+  if(a==="revx"){ var esito=revCambia(v); if(esito==="ok"){ var t3=riad(); if(SYNC.on()) doPush(false); render(); toast("Proposta riaperta"+t3); } else toast(esito); return; }
   if(a==="revperche"){ revPerche(); return; }
   if(a==="revmeno"){ revMeno(d, el.dataset.l||"casa"); return; }
   if(a==="revtempo"){ revTempoAnteprima(d, el.dataset.l||"casa", +v); return; }

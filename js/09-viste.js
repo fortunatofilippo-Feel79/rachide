@@ -41,6 +41,8 @@ function stripEsercizi(lista){
 }
 function viewOggi(){
   if(S.draft) return viewSession();
+  /* 5.3: al primo accesso del giorno il resto della settimana si allinea (proposta 51) */
+  if(typeof ricalcoloDelGiorno==="function") ricalcoloDelGiorno();
   var w=weekOf(today()), tutte=S.sess.filter(function(s){ return s.w===w; });
   var fatte=tutte.filter(function(s){ return !isRest(s); });
   var riposi=tutte.filter(isRest);
@@ -117,9 +119,11 @@ function viewOggi(){
        ((lu==="casa" && p.dischi!=="solo bande")? '<div class="xs" style="color:var(--amb);margin-top:8px">Dischi '+esc(p.dischi)+'</div>':"")+
        (lu!=="casa"? '<div class="xs mut" style="margin-top:8px">'+(lu==="bande"?"Con le bande":"Senza attrezzi")+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>':"")+
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
+       (!futura && typeof fineSettimana==="function"? (function(){ var f=fineSettimana(lista); return '<div class="xs" style="margin-top:8px;color:'+(f.sotto.length?'var(--amb)':'var(--ok)')+'"><b>'+(f.sotto.length?'▲ ':'✓ ')+fineEtichetta(f)+':</b> '+esc(fineTesto(f))+(f.ultima?' · è l\'ultima seduta della settimana':'')+'</div>'; })() : "")+
        '<button class="btn pri" style="margin-top:12px" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
        '<button class="btn sm ghost" style="width:100%;margin-top:8px" data-a="jolly">Quanto tempo hai? · 15-90′</button>'+
        '</div>';
+    if(typeof rigaRicalcolo==="function") h+=rigaRicalcolo();
     if(typeof cardRevisione==="function") h+=cardRevisione(next, lu);
     h+=coachBadge(next);
     h+=cardRischio(w, rischioSettimana(w));
