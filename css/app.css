@@ -168,6 +168,8 @@ td.n{text-align:right;font-weight:600}
 .chart .fit{stroke-width:2;fill:none;stroke-linecap:round}
 .chart .pt{fill:var(--bone)}
 .chart .pt.out{fill:none;stroke:var(--dim);stroke-width:1.5}
+.chart .trend{fill:none;stroke:var(--glow);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+.chart .pt.raw{fill:var(--dim)}
 .chart .lab{fill:var(--dim);font-size:13px;font-weight:700;letter-spacing:.1em}
 
 /* ---------- v2: hero progressi ---------- */
@@ -736,7 +738,7 @@ html{color-scheme:dark}
 .my4-8{margin:4px 0 8px}.my4-12{margin:4px 0 12px}
 .f1{flex:1}.ta-r{text-align:right}.ta-l{text-align:left}.fwrap{flex-wrap:wrap}.w100{width:100%}
 .b6{font-weight:600}.b7{font-weight:700}
-.c-act{color:var(--glow)}.c-ok{color:var(--ok)}.c-att{color:var(--amb)}.c-stop{color:var(--alert)}
+.c-act{color:var(--glow)}.c-bone{color:var(--bone)}.c-ok{color:var(--ok)}.c-att{color:var(--amb)}.c-stop{color:var(--alert)}
 /* nelle miniature della libreria le scritte del disegno non si leggono (3-7 px): via */
 .figmini svg text{display:none}
 

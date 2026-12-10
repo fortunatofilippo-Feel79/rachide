@@ -177,7 +177,8 @@ function cibProposta(){
   var sl=weightSlope();
   if(!sl || !sl.ok) return null;
   /* con abbastanza giornate registrate per intero la proposta parte dal dispendio misurato (scheda Fabbisogno) */
-  if(typeof fabReale==="function" && fabReale().ok) return null;
+  /* se i dati non tornano (fabReale().plausibile false) decide la sola pendenza, come prima del fabbisogno */
+  if(typeof fabReale==="function"){ var fr=fabReale(); if(fr.ok && fr.plausibile) return null; }
   var off=S.cibOff||0;
   if(S.cibOffTs){
     var giorni=(new Date().getTime()-s2d(S.cibOffTs).getTime())/86400000;
@@ -402,19 +403,36 @@ function cibHint(r, g){
   }
   return {main:main, sub:sub};
 }
-/* media dei 7 giorni. Le giornate con una voce ancora stimata restano fuori: la stima
-   provvisoria vale «quanto manca a chiudere il pasto», quindi porterebbe la media sul target da sola. */
+/* giornata registrata per intero: colazione, pranzo e cena fatti o segnati come saltati,
+   nessuna voce stimata, almeno 1200 kcal (sotto e' quasi sempre un pasto dimenticato).
+   E' la stessa regola del fabbisogno: KPI calorie e dispendio contano le stesse giornate. */
+function giornataCompleta(b){
+  if(!b || !(b.cibJ||b.cibL) || !dataOk(b.date)) return false;
+  if(cibStimato(b.date)) return false;
+  var d=cibDay(b.date);
+  if(!["col","pra","cen"].every(function(k){ return (d[k]||[]).length || pastoSaltato(d, k); })) return false;
+  return kcalGiorno(b)>=1200;
+}
+/* media degli ultimi 7 giorni chiusi. Prima contava ogni giorno con almeno un pasto,
+   compreso oggi a meta': la media scendeva da sola ogni pomeriggio e un pranzo dimenticato
+   valeva come un giorno di dieta. Ora entrano solo le giornate complete; oggi entra quando
+   e' completa, e finche' non lo e' i 7 giorni finiscono ieri. Le giornate con una voce
+   ancora stimata restano fuori: la stima provvisoria vale «quanto manca a chiudere il pasto»,
+   quindi porterebbe la media sul target da sola. */
 function cibWeek(){
-  var n=0, st=0, s={p:0,c:0,g:0,k:0}, now=new Date().setHours(23,59,59,999);
+  var inizio=giornataCompleta(benOn(today()))? 0 : 1;
+  var n=0, st=0, inc=0, s={p:0,c:0,g:0,k:0};
   S.ben.forEach(function(b){
-    if(!(b.cibP||b.cibC||b.cibG)) return;
-    var d=(now-s2d(b.date).getTime())/86400000;
-    if(d<0||d>7) return;
-    if(typeof cibStimato==="function" && cibStimato(b.date)){ st++; return; }
-    n++; s.p+=b.cibP||0; s.c+=b.cibC||0; s.g+=b.cibG||0; s.k+=4*(b.cibP||0)+4*(b.cibC||0)+9*(b.cibG||0)+7*(b.cibA||0);
+    if(!(b.cibP||b.cibC||b.cibG) || !dataOk(b.date)) return;
+    var d=giorniDa(b.date);
+    if(d<0 || d>inizio+6) return;
+    if(cibStimato(b.date)){ st++; return; }
+    if(d<inizio) return;                       /* oggi, ancora aperto */
+    if(!giornataCompleta(b)){ inc++; return; }
+    n++; s.p+=b.cibP||0; s.c+=b.cibC||0; s.g+=b.cibG||0; s.k+=kcalGiorno(b);
   });
-  if(!n) return st? {n:0, stime:st, p:0, c:0, g:0, kcal:0} : null;
-  return {n:n, stime:st, p:s.p/n/BLK.p, c:s.c/n/BLK.c, g:s.g/n/BLK.g, kcal:Math.round(s.k/n)};
+  if(!n) return (st||inc)? {n:0, stime:st, incomplete:inc, oggi:!inizio, p:0, c:0, g:0, kcal:0} : null;
+  return {n:n, stime:st, incomplete:inc, oggi:!inizio, p:s.p/n/BLK.p, c:s.c/n/BLK.c, g:s.g/n/BLK.g, kcal:Math.round(s.k/n)};
 }
 
 /* ============================================================
@@ -476,8 +494,9 @@ function cardCibo(){
   if(hint.sub) h+='<div class="xs mut mt4">'+esc(hint.sub)+'</div>';
 
   var w=cibWeek();
-  if(w && w.n) h+='<div class="xs mut mt8">Media 7 giorni: '+(kc? kfmt(w.kcal)+' kcal \u00b7 '+Math.round(w.p*BLK.p)+' g di proteine' : b1(w.p)+'P \u00b7 '+b1(w.c)+'C \u00b7 '+b1(w.g)+'G')+' su '+
-    w.n+' giornat'+(w.n>1?"e":"a")+(w.n<4?'. Troppo poche per fidarsi.':'. Il target \u00e8 settimanale.')+'</div>';
+  if(w && w.n) h+='<div class="xs mut mt8">Media degli ultimi 7 giorni '+(w.oggi? 'con oggi' : 'fino a ieri')+': '+(kc? kfmt(w.kcal)+' kcal \u00b7 '+Math.round(w.p*BLK.p)+' g di proteine' : b1(w.p)+'P \u00b7 '+b1(w.c)+'C \u00b7 '+b1(w.g)+'G')+' su '+
+    w.n+' giornat'+(w.n>1?"e":"a")+' complet'+(w.n>1?"e":"a")+(w.n<4?'. Troppo poche per fidarsi.':'. Il target \u00e8 settimanale.')+'</div>';
+  if(w && w.incomplete) h+='<div class="xs mut mt4">'+w.incomplete+' giornat'+(w.incomplete>1?"e":"a")+' incomplet'+(w.incomplete>1?"e":"a")+' (manca un pasto principale o sono meno di 1200 kcal): fuori dalla media. Se un pasto l\'hai saltato, segnalo come saltato.</div>';
   if(w && w.stime) h+='<div class="xs mt4 c-att">'+w.stime+' giornat'+(w.stime>1?"e":"a")+' con voci ancora stimate: fuori dalla media finch\u00e9 non sono convertite.</div>';
   if(typeof fabRiga==="function") h+=fabRiga();
 

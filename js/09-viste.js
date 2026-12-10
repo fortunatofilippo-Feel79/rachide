@@ -577,8 +577,11 @@ function cardSpinta(){
        '<small style="font-size:13px;font-weight:600;color:var(--mut)"> g/sett</small></div>'+
        '<div class="xs" style="font-weight:700;color:'+scol+';text-align:right">'+sTxt+'</div></div>';
     h+='<div class="mt8">'+pesoChart(sl)+'</div>';
+    var trd=pesoTendenza(), tUl=trd.length? trd[trd.length-1] : null, slb=weightSlopeBreve();
     h+='<div class="xs mut mt4">'+sl.n+' pesate su '+sl.days+' giorni'+
-       (sl.skipped?' \u00b7 '+sl.skipped+' rientro'+(sl.skipped>1?'i':'')+' escluso':'')+'</div>';
+       (sl.skipped?' \u00b7 '+sl.skipped+' rientro'+(sl.skipped>1?'i':'')+' escluso':'')+
+       (tUl? ' \u00b7 peso di tendenza '+dec(r1(tUl.kg))+' kg (la linea morbida: toglie le oscillazioni di un giorno)' : '')+'</div>';
+    if(slb.ok) h+='<div class="xs mut mt4">Ultimi 14 giorni: '+(slb.g>0?"+":"")+kfmt(slb.g)+' g/sett. \u00c8 il segnale precoce: reagisce prima, ma basta un fine settimana con alcol o una cena salata per spostarlo. Decide la retta dei 28 giorni.</div>';
     if(sl.noisy) h+='<div class="flag info mt8">\u24d8<div>Le pesate pulite non bastavano: qui dentro ci sono anche i rientri da trasferta. La pendenza e\' indicativa, non usarla da sola per cambiare le calorie.</div></div>';
     if(sl.stato==="sotto") h+='<div class="flag disc mt8">\u26a0<div>Sotto il corridoio. Se hai stalli aperti, la causa e\' probabilmente qui: guarda il cibo prima dei carichi.</div></div>';
     if(sl.stato==="sopra") h+='<div class="flag disc mt8">\u26a0<div>Sopra il corridoio. Controlla vita/torace alla prossima misura: il surplus puo\' essere troppo aggressivo.</div></div>';

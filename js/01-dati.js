@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.9.0";
+var VERSIONE_APP = "5.9.1";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -526,6 +526,12 @@ var FONTI={
   nemoto07:{t:"Nemoto et al. 2007 · camminata a intervalli nei 40-60enni, Mayo Clin Proc 82:803", u:"https://pubmed.ncbi.nlm.nih.gov/17605959/"},
   clark89:{t:"Clark et al. 1989 · reflusso durante corsa, bici e pesi, JAMA 261:3599", u:"https://jamanetwork.com/journals/jama/article-abstract/377776"},
   garber11:{t:"Garber et al. 2011 · posizione ACSM su quantità e qualità dell'esercizio, Med Sci Sports Exerc 43:1334", u:"https://pubmed.ncbi.nlm.nih.gov/21694556/"},
+  hall11:{t:"Hall et al. 2011 · energia per kg di grasso (39,5 MJ) e di tessuto magro (7,6 MJ), Lancet 378:826", u:"https://pubmed.ncbi.nlm.nih.gov/21872751/"},
+  orsama14:{t:"Orsama et al. 2014 · il peso sale nel fine settimana e scende in settimana, Obesity Facts", u:"https://pubmed.ncbi.nlm.nih.gov/24504358/"},
+  turicchi20:{t:"Turicchi et al. 2020 · tendenza e oscillazioni del peso giornaliero, PLoS One 15:e0232152", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7192384/"},
+  fao04:{t:"FAO/WHO/UNU 2004 · Human energy requirements: livello di attività 1,40-1,69 per una vita sedentaria", u:"https://www.fao.org/4/y5686e/y5686e07.htm"},
+  cleveland79:{t:"Cleveland 1979 · regressione locale robusta (LOWESS), J Am Stat Assoc 74:829", u:"https://www.tandfonline.com/doi/abs/10.1080/01621459.1979.10481038"},
+  walker:{t:"Walker · The Hacker's Diet, media mobile esponenziale al 10% e il suo ritardo", u:"https://fourmilab.ch/hackdiet/www/subsubsection1_2_4_0_4_4.html"},
   piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""},
   acsm09:{t:"ACSM 2009 · Progression models in resistance training for healthy adults, Med Sci Sports Exerc 41:687", u:"https://pubmed.ncbi.nlm.nih.gov/19204579/"},
   acsm26:{t:"ACSM 2026 · Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults (overview of reviews), Med Sci Sports Exerc", u:"https://acsm.org/resistance-training-guidelines-update/"}
@@ -549,12 +555,12 @@ var KPI=[
    come:"Minuti medi per seduta. Oltre i 90 secondi di recupero non si guadagna ipertrofia: il tempo morto si taglia", bersaglio:"≤ 70 min", ok:70, att:80, verso:"giu", fonte:"singer"},
   {id:"asimmetria", area:"Allenamento", nome:"Asimmetria sinistra/destra", unita:"%", freq:"settimanale",
    come:"|ripetizioni sx − dx| / media, solo esercizi a un lato con entrambi i lati nella stessa seduta", bersaglio:"≤ 10%", ok:10, att:15, verso:"giu", fonte:"piano"},
-  {id:"pendenza", area:"Corpo e cibo", nome:"Pendenza del peso", unita:"g/sett", freq:"mobile 14-28 giorni",
-   come:"Retta sulle pesate del mattino, esclusi i rientri da trasferta. Riferimento in letteratura: 0,25-0,5% del peso a settimana per chi si allena da poco", bersaglio:"corridoio del piano", verso:"range", fonte:"iraki"},
-  {id:"proteine", area:"Corpo e cibo", nome:"Proteine per kg", unita:"g/kg", freq:"media 7 giorni",
-   come:"Proteine medie giornaliere registrate / ultimo peso", bersaglio:"≥ 1,6 g/kg", ok:1.6, att:1.4, verso:"su", fonte:"morton"},
-  {id:"kcal", area:"Corpo e cibo", nome:"Calorie rispetto al target", unita:"%", freq:"media 7 giorni",
-   come:"Calorie medie (4·P + 4·C + 9·G) / target del piano alimentare. Vale con almeno 4 giornate registrate", bersaglio:"entro ±10%", ok:10, att:20, verso:"scarto", fonte:"piano"},
+  {id:"pendenza", area:"Corpo e cibo", nome:"Pendenza del peso", unita:"g/sett", freq:"ultimi 28 giorni",
+   come:"Retta sulle pesate del mattino degli ultimi 28 giorni, esclusi i rientri da trasferta: gli stessi giorni del fabbisogno, e quattro fine settimana invece di due. I 14 giorni si mostrano accanto come segnale precoce. Riferimento in letteratura: 0,25-0,5% del peso a settimana per chi si allena da poco", bersaglio:"corridoio del piano", verso:"range", fonte:"iraki"},
+  {id:"proteine", area:"Corpo e cibo", nome:"Proteine per kg", unita:"g/kg", freq:"ultimi 7 giorni chiusi",
+   come:"Proteine medie delle giornate registrate per intero / ultimo peso", bersaglio:"≥ 1,6 g/kg", ok:1.6, att:1.4, verso:"su", fonte:"morton"},
+  {id:"kcal", area:"Corpo e cibo", nome:"Calorie rispetto al target", unita:"%", freq:"ultimi 7 giorni chiusi",
+   come:"Calorie medie (4·P + 4·C + 9·G + 7·alcol) delle sole giornate registrate per intero (colazione, pranzo e cena fatti o saltati, nessuna stima, almeno 1200 kcal) / target del piano alimentare. Oggi entra solo quando è completa. Vale con almeno 4 giornate complete", bersaglio:"entro ±10%", ok:10, att:20, verso:"scarto", fonte:"piano"},
   {id:"giorni_cibo", area:"Corpo e cibo", nome:"Giornate di cibo registrate", unita:"/7", freq:"ultimi 7 giorni",
    come:"Giorni con almeno un pasto registrato", bersaglio:"≥ 5 su 7", ok:5, att:3, verso:"su", fonte:"piano"},
   {id:"vita_altezza", area:"Corpo e cibo", nome:"Rapporto vita/altezza", unita:"", freq:"ogni 14 giorni",

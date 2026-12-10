@@ -103,7 +103,7 @@ function briefing(){
     L.push("- Dischi di casa: "+dischiCasa()+" kg per manubrio (Box Squat "+2*dischiCasa()+" in tutto). Nessun tetto di carico (21/11).");
     var fq=fabQuadro();
     L.push("- Fabbisogno: "+(fq.formula.ok? "formula "+fq.formula.tdee+" kcal (riposo "+fq.formula.bmr+" × "+dec(fq.formula.pal)+")" : "formula non calcolabile (manca "+fq.formula.manca.join(", ")+")")+
-      " · "+(fq.reale.ok? "dai dati "+fq.reale.tdee+" kcal ± "+fq.reale.margine+" ("+fq.reale.n+" giornate complete, "+fq.reale.mangiato+" kcal mangiate, peso "+(fq.reale.pendenza>0?"+":"")+fq.reale.pendenza+" g/sett)" : "dai dati non ancora: "+fq.reale.why)+
+      " · "+(fq.reale.ok? "dai dati "+fq.reale.tdeeLo+"-"+fq.reale.tdeeHi+" kcal ± "+fq.reale.margine+" (stessi 28 giorni: "+fq.reale.n+" giornate complete, "+fq.reale.mangiato+" kcal mangiate, peso "+(fq.reale.pendenza>0?"+":"")+fq.reale.pendenza+" g/sett; forbice fra aumento tutto grasso e metà magro)"+(fq.incoerente? " — NON COERENTE: sotto "+FAB_PAL_MIN+" × riposo, probabile cibo non segnato o acqua; nessuna proposta dalle calorie" : "") : "dai dati non ancora: "+fq.reale.why)+
       " · target "+fq.target.kcal+" kcal ("+fq.target.p+"P "+fq.target.c+"C "+fq.target.g+"G)"+(fq.proposte.length? " · proposta aperta: "+fq.proposte.map(function(x){ return x.t; }).join("; ") : ""));
     var bx=beneIndice();
     L.push("- Benessere: "+(bx.indice==null? "dati insufficienti" : bx.indice+"/100")+" · "+bx.aree.map(function(a){ return a.n+" "+(a.punti==null?"-":a.punti); }).join(" · "));
@@ -149,12 +149,16 @@ function briefing(){
     ") su "+sl2.n+" pesate in "+sl2.days+" giorni"+(sl2.skipped?", "+sl2.skipped+" rientro escluso":"")+
     (sl2.noisy?" — ATTENZIONE: include i rientri da trasferta, dato indicativo":""));
   else L.push("- non calcolabile: "+(sl2.why||"dati insufficienti"));
+  var slb2=weightSlopeBreve(), trd2=pesoTendenza();
+  if(slb2.ok) L.push("- segnale precoce, ultimi 14 giorni: "+(slb2.g>0?"+":"")+slb2.g+" g/sett (più rumoroso: un fine settimana lo sposta)");
+  if(trd2.length) L.push("- peso di tendenza (regressione locale su ±10 giorni, senza ritardo): "+trd2[trd2.length-1].kg+" kg");
   var wb2=S.ben.filter(function(x){ return x.passi||x.ipo; }).slice(-1)[0];
   if(wb2) L.push("- ultimo riepilogo settimanale: passi "+(wb2.passi||"-")+"/giorno, ipopnea "+(wb2.ipo==null?"-":wb2.ipo)+"/h ("+wb2.date+")");
   var cw=cibWeek(), ctg=cibTarget();
   L.push("- cibo, target "+ctg.kcal+" kcal"+(ctg.off?" (ricalibrato di "+(ctg.off>0?"+":"")+ctg.off+")":""));
-  if(cw) L.push("- cibo, media 7 giorni: "+b1(cw.p)+"P / "+b1(ctg.p/BLK.p)+" \u00b7 "+
-    b1(cw.c)+"C / "+b1(ctg.c/BLK.c)+" \u00b7 "+b1(cw.g)+"G / "+b1(ctg.g/BLK.g)+" (su "+cw.n+" giornate registrate)");
+  if(cw && cw.n) L.push("- cibo, media degli ultimi 7 giorni "+(cw.oggi?"con oggi":"fino a ieri")+": "+cw.kcal+" kcal \u00b7 "+b1(cw.p)+"P / "+b1(ctg.p/BLK.p)+" \u00b7 "+
+    b1(cw.c)+"C / "+b1(ctg.c/BLK.c)+" \u00b7 "+b1(cw.g)+"G / "+b1(ctg.g/BLK.g)+" (su "+cw.n+" giornate complete"+(cw.incomplete? ", "+cw.incomplete+" incomplete escluse" : "")+")");
+  else if(cw) L.push("- cibo: nessuna giornata completa negli ultimi 7 giorni"+(cw.incomplete? " ("+cw.incomplete+" incomplete)" : ""));
   else L.push("- cibo: nessuna giornata registrata nell'ultima settimana");
   var pend=cibDaStimare(14);
   if(pend.length){
