@@ -582,26 +582,26 @@ function cardProg(){
     h+='<div class="card" style="border-color:var(--amb);border-style:dashed;background:rgba(224,164,88,.06)">'+
        '<div class="between"><div class="eyebrow amb">Carichi congelati · fino alla settimana '+S.freeze.until+'</div>'+
        '<button class="btn sm ghost" data-a="unfreeze">Sblocca</button></div>'+
-       (S.freeze.note?'<div class="xs mut" style="margin-top:6px">'+esc(S.freeze.note)+'</div>':"")+
-       (pg.coda.length?'<div class="xs mut" style="margin-top:8px">In coda: '+esc(pg.coda.map(function(u){ return u.n; }).join(", "))+'.</div>'
-                      :'<div class="xs mut" style="margin-top:8px">Nessuna progressione in coda.</div>')+'</div>';
+       (S.freeze.note?'<div class="xs mut mt8">'+esc(S.freeze.note)+'</div>':"")+
+       (pg.coda.length?'<div class="xs mut mt8">In coda: '+esc(pg.coda.map(function(u){ return u.n; }).join(", "))+'.</div>'
+                      :'<div class="xs mut mt8">Nessuna progressione in coda.</div>')+'</div>';
     return h;
   }
   if(pg.recupero){
     h+='<div class="card" style="border-color:var(--amb)">'+
        '<div class="eyebrow amb">Carichi fermi · oggi</div>'+
-       '<div class="sm" style="margin-top:6px"><b>Recupero basso: '+esc(pg.recupero.parts.join(" · "))+'.</b> Hai scelto di non salire di carico oggi: la progressione riparte dalla prossima seduta. Puoi cambiare idea nello Stato di oggi.</div>'+
-       (pg.coda.length?'<div class="xs mut" style="margin-top:8px">Pronte, in attesa: '+esc(pg.coda.map(function(u){ return u.n; }).join(", "))+'.</div>':'')+'</div>';
+       '<div class="sm mt8"><b>Recupero basso: '+esc(pg.recupero.parts.join(" · "))+'.</b> Hai scelto di non salire di carico oggi: la progressione riparte dalla prossima seduta. Puoi cambiare idea nello Stato di oggi.</div>'+
+       (pg.coda.length?'<div class="xs mut mt8">Pronte, in attesa: '+esc(pg.coda.map(function(u){ return u.n; }).join(", "))+'.</div>':'')+'</div>';
     return h;
   }
   if(!pg.scelta) return "";
   var s=pg.scelta;
-  h+='<div class="card prog"><div class="between"><div class="eyebrow" style="color:var(--ok)">Prossima progressione</div>'+
+  h+='<div class="card prog"><div class="between"><div class="eyebrow c-ok">Prossima progressione</div>'+
      '<div class="xs mut">giorno '+esc(s.day)+'</div></div>'+
-     '<h2 style="margin:6px 0 2px;font-size:16px">'+esc(s.n)+'</h2>'+
+     '<h2 style="margin:6px 0 2px;font-size:17px">'+esc(s.n)+'</h2>'+
      '<div class="sm" style="color:var(--ok);font-weight:700">'+esc(s.why)+'</div>'+
-     '<div class="sm mut" style="margin-top:6px">'+esc(s.come)+'</div>'+
-     (pg.coda.length?'<div class="xs mut" style="margin-top:8px">Una alla volta. In coda: '+esc(pg.coda.map(function(x){ return x.n; }).join(", "))+'.</div>':'')+
+     '<div class="sm mut mt8">'+esc(s.come)+'</div>'+
+     (pg.coda.length?'<div class="xs mut mt8">Una alla volta. In coda: '+esc(pg.coda.map(function(x){ return x.n; }).join(", "))+'.</div>':'')+
      '</div>';
   return h;
 }
@@ -752,7 +752,7 @@ function festeggia(rec){
   try{
     var o=document.createElement("div"); o.className="prb";
     var dots=""; for(var i=0;i<14;i++) dots+='<i style="--a:'+Math.round(i*360/14)+'deg"></i>';
-    o.innerHTML='<div class="prc">'+dots+'<div class="prt"><div class="eyebrow" style="color:var(--amb)">Nuovo record'+
+    o.innerHTML='<div class="prc">'+dots+'<div class="prt"><div class="eyebrow c-att">Nuovo record'+
       (rec.tipo==="carico"?" di carico":"")+'</div><div class="prv">'+esc(rec.txt)+'</div></div></div>';
     document.body.appendChild(o); bip(3);
     var via=function(){ if(o.parentNode) o.parentNode.removeChild(o); };
@@ -770,7 +770,7 @@ function cardRecord(){
     h+='<div class="vrow"><div class="badge" style="color:var(--amb);border-color:rgba(224,164,88,.5)">'+(x.tipo==="carico"?"↑":"★")+'</div>'+
        '<div class="vtxt"><b>'+esc(x.ex)+'</b><span class="xs mut">'+esc(x.txt)+' · '+x.date.slice(0,5)+'</span></div></div>';
   });
-  h+='<div class="xs mut" style="margin-top:8px">★ più ripetizioni allo stesso carico · ↑ carico mai usato prima. '+pr.length+' record in tutto.</div></div>';
+  h+='<div class="xs mut mt8">★ più ripetizioni allo stesso carico · ↑ carico mai usato prima. '+pr.length+' record in tutto.</div></div>';
   return h;
 }
 
@@ -835,7 +835,7 @@ function cardChiusura(w, completa){
   if(ch || !(completa || dom)) return "";
   return '<button class="card" data-a="chiusw" style="display:block;width:100%;text-align:left;border-color:var(--amb);background:rgba(224,164,88,.06)">'+
     '<div class="eyebrow amb">Chiusura della settimana '+w+'</div>'+
-    '<h2 style="margin:5px 0 4px;font-size:16px">Tre domande, un minuto</h2>'+
+    '<h2 style="margin:5px 0 4px;font-size:17px">Tre domande, un minuto</h2>'+
     '<div class="xs mut">Cosa ha funzionato, una cosa da cambiare, dove sei e quanto tempo hai la settimana prossima. Il coach ci costruisce il piano.</div></button>';
 }
 /* passi e ipopnea della settimana: vivono sulla riga benessere del giorno in cui li scrivi */
@@ -848,7 +848,7 @@ function salvaSettZepp(passi, ipo, dove){
 }
 function formChiusura(){
   var w=weekOf(today()), ch=(S.chiusure||{})[w]||{}, sw=settZepp(w);
-  sheet('<div class="eyebrow amb">Chiusura della settimana '+w+'</div><h2 style="margin:4px 0 10px">Tre domande, un minuto</h2>'+
+  sheet('<div class="eyebrow amb">Chiusura della settimana '+w+'</div><h2 class="my4-12">Tre domande, un minuto</h2>'+
     '<label class="fld"><span class="eyebrow">1 · Cosa è andato bene?</span><textarea id="cwBene" placeholder="Anche una cosa piccola">'+esc(ch.bene||"")+'</textarea></label>'+
     '<label class="fld"><span class="eyebrow">2 · Una cosa da cambiare</span><textarea id="cwCambia" placeholder="Una sola, concreta">'+esc(ch.cambia||"")+'</textarea></label>'+
     '<div class="fld"><span class="eyebrow">3 · Dove sei la settimana prossima e quanto tempo hai?</span>'+
@@ -857,15 +857,15 @@ function formChiusura(){
     '<div class="xs mut" style="margin:10px 0 4px">Quando ti alleni di solito</div>'+
     '<div class="pills" id="cwMo">'+["mattina","primo pomeriggio","sera"].map(function(m){
         return '<button class="pill'+(ch.mom===m?" on":"")+'" data-mo="'+m+'">'+m+'</button>'; }).join("")+'</div>'+
-    '<div class="flag info" style="margin-top:10px"><b>Se-allora</b><div>Pensa ogni giorno così: «se è lunedì mattina, allora alleno». '+
+    '<div class="flag info mt12"><b>Se-allora</b><div>Pensa ogni giorno così: «se è lunedì mattina, allora alleno». '+
       'Un piano legato a un momento preciso regge meglio di un\'intenzione generica.</div></div>'+
     /* la domenica in un modulo solo: anche i due numeri della settimana da Zepp */
-    '<div class="eyebrow" style="margin-top:14px">4 · Da Zepp, la media della settimana</div>'+
+    '<div class="eyebrow mt16">4 · Da Zepp, la media della settimana</div>'+
     '<div class="grid2"><label class="fld"><span class="eyebrow">Passi al giorno</span><input type="number" inputmode="numeric" id="wPassi" value="'+(sw.passi||"")+'"></label>'+
     '<label class="fld"><span class="eyebrow">Ipopnea · eventi/ora</span><input type="number" step="0.1" inputmode="decimal" id="wIpo" value="'+(sw.ipo==null?"":sw.ipo)+'"></label></div>'+
     '<div class="xs mut">I passi servono a leggere il peso (se la pendenza cala e i passi salgono, la causa è il movimento). L\'ipopnea non guida l\'allenamento: è un andamento da mostrare al medico se resta sopra 5.</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="savechiusw">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn pri mt16" data-a="savechiusw">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 async function saveChiusura(){
   var w=weekOf(today());

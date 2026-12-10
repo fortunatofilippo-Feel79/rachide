@@ -7,8 +7,19 @@ document.addEventListener("click", function(ev){
   var def = d ? ((e && e.def) ? e.def : PLAN[d.day].ex[i]) : null;
   window._sy = window.scrollY;
 
-  if(a==="nav"){ V=v; window._sy=0; render(); return; }
-  if(a==="open"){ startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
+  if(a==="nav"){ V=v; window._sy=0; COACH_IMP=false; render(); return; }
+  if(a==="cimp"){ COACH_IMP=!COACH_IMP; window._sy=0; render(); return; }
+  if(a==="csto"){ COACH_STO=!COACH_STO; render(); return; }
+  if(a==="pianosez"){ PIANO_SEZ=v; V="es"; window._sy=0; render(); return; }
+  /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
+  if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
+  if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }
+  if(a==="riprendi"){ SES.ridotta=false; V="oggi"; window._sy=0; render(); return; }
+  if(a==="sesclassica"){ S.sedutaClassica=!S.sedutaClassica; SES.ed=null; window._sy=0; save(); render();
+    toast(S.sedutaClassica? "Vista di prima: per tornare alla tabella c'è «Vista nuova» in fondo" : "Vista nuova: tocca il RIR per chiudere la serie"); return; }
+  if(a==="sesed"){ var kk=el.dataset.k; SES.ed=(SES.ed && SES.ed.i===i && SES.ed.k===kk)? null : {i:i, k:kk}; render(); return; }
+  if(a==="sesriga"){ SES.ed=(SES.ed && SES.ed.i===i && SES.ed.k==="riga" && SES.ed.j===j)? null : {i:i, k:"riga", j:j}; render(); return; }
+  if(a==="sesrir"){ serieChiudi(e, def, i, +v); return; }
   if(a==="warm"){ d.warm[i]=!d.warm[i]; render(); return; }
   if(a==="wall"){ var all=d.warm.every(Boolean); d.warm=d.warm.map(()=>!all); render(); return; }
   if(a==="tip"){ guideSheet(def.n, def.tip); return; }
@@ -29,6 +40,8 @@ document.addEventListener("click", function(ev){
   if(a==="posf"){ posScegli(v); return; }
   if(a==="piano"){ pianoApri(); return; }
   if(a==="pricalcola"){ pianoRicalcola(); return; }
+  if(a==="pundo"){ if(pianoAnnulla()){ save(); render(); toast("Settimana come prima: oggi non la riadatto più"); } return; }
+  if(a==="pundok"){ if(S.pianoUndo){ delete S.pianoUndo; save(); render(); } return; }
   if(a==="dispoP"||a==="dispoT"){ dispoTocca(el); return; }
   if(a==="corpo30"){ avvia30(); return; }
   if(a==="jolly"){ jollyApri(); return; }
@@ -36,12 +49,12 @@ document.addEventListener("click", function(ev){
   if(a==="jl"){ JS.i=+v||0; jollySheet(); return; }
   if(a==="jp"){ JS.pasto=!JS.pasto; jollySheet(); return; }
   if(a==="jgo"){ jollyAvvia(); return; }
-  if(a==="catinfo"){ sheet('<div class="eyebrow glow">La catena</div><h2 style="margin:4px 0 8px">Come si conta una settimana</h2>'+
-    '<div class="flag info" style="border-color:var(--ok)"><b style="color:var(--ok)">Piena</b><div>Tutti e 7 i gruppi al minimo di serie dure (10, core 6), con qualsiasi numero di sedute.</div></div>'+
+  if(a==="catinfo"){ sheet('<div class="eyebrow glow">La catena</div><h2 class="my4-8">Come si conta una settimana</h2>'+
+    '<div class="flag info" style="border-color:var(--ok)"><b class="c-ok">Piena</b><div>Tutti e 7 i gruppi al minimo di serie dure (10, core 6), con qualsiasi numero di sedute.</div></div>'+
     '<div class="flag info"><b>Mantenimento</b><div>Ogni gruppo almeno a un terzo del minimo (4 serie, core 2). Conta nella catena (barra a righe); dopo 3 di fila l\'app avvisa.</div></div>'+
     '<div class="flag stop"><b>Sotto</b><div>Un gruppo è rimasto sotto il terzo. Se manca poco, una seduta jolly da 15-30′ basta.</div></div>'+
-    '<div class="xs mut" style="margin-top:8px">A parità di serie la frequenza conta poco (Pelland 2026); un terzo della dose ha mantenuto la massa nei più giovani, non del tutto negli over 60 (Bickel 2011). Regola 7.</div>'+
-    '<button class="btn ghost" style="margin-top:12px" data-a="x">Chiudi</button>'); return; }
+    '<div class="xs mut mt8">A parità di serie la frequenza conta poco (Pelland 2026); un terzo della dose ha mantenuto la massa nei più giovani, non del tutto negli over 60 (Bickel 2011). Regola 7.</div>'+
+    '<button class="btn ghost mt12" data-a="x">Chiudi</button>'); return; }
   if(a==="p30"){ piano30(); return; }
   if(a==="pposto"){ var dd=el.dataset.date; PS.dispo[dd]=v; if(PS.forza[dd] && !modOk(v, PS.forza[dd])) delete PS.forza[dd];
     Object.keys(PS.fissa).forEach(function(k){ if(PS.fissa[k]===dd && v==="no") delete PS.fissa[k]; }); pianoCalcola(); pianoSheet(); return; }
@@ -90,24 +103,15 @@ document.addEventListener("click", function(ev){
     var st=stepOf(e.n), nv=e.load+(a==="load+"?st:-st);
     e.load=Math.max(0,nv);
     save(); render();
-    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» nel Coach");
+    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» in Coach → ⚙ Impostazioni");
     return;
   }
   if(a==="v+"||a==="v-"){ e.cur.v=Math.max(0,e.cur.v+(a==="v+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
   if(a==="l+"||a==="l-"){ e.cur.S=Math.max(0,e.cur.S+(a==="l+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
   if(a==="r+"||a==="r-"){ e.cur.D=Math.max(0,e.cur.D+(a==="r+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
-  if(a==="set"){
-    suonoPronto(); suono("serie"); if(hold && hold.i===i) hold=null;
-    var rec0=recordLive(e, def);
-    var sl=(!def.b && !meta(e.n).sec)? e.load : null;
-    e.sets.push(def.u ? {S:e.cur.S, D:e.cur.D, t:Date.now(), load:sl} : {v:e.cur.v, t:Date.now(), load:sl});
-    if(e.piano && e.sets.length===e.piano.k && e.load===e.piano.alto){ e.load=e.piano.base; toast("Dalla prossima serie "+dec(e.piano.base)+" kg (regola 78)"); }
-    startRest(meta(e.n).t, e.n); save(); render();
-    if(rec0) festeggia(rec0);
-    return;
-  }
-  if(a==="undo"){ e.sets.splice(j,1); if(e.piano && e.sets.length<e.piano.k) e.load=e.piano.alto; save(); render(); return; }
-  if(a==="rir"){ var jj=el.dataset.j!==undefined ? +el.dataset.j : e.sets.length-1; if(e.sets[jj]) e.sets[jj].rir=+v;
+  if(a==="set"){ serieChiudi(e, def, i, null); return; }
+  if(a==="undo"){ e.sets.splice(j,1); SES.ed=null; if(e.piano && e.sets.length<e.piano.k) e.load=e.piano.alto; save(); render(); return; }
+  if(a==="rir"){ var jj=el.dataset.j!==undefined ? +el.dataset.j : e.sets.length-1; if(e.sets[jj]) e.sets[jj].rir=+v; SES.ed=null;
     /* il RIR dell'esercizio e' quello dell'ultima serie che lo ha */
     for(var q=e.sets.length-1;q>=0;q--){ if(e.sets[q].rir!=null){ e.rir=e.sets[q].rir; break; } }
     save(); render(); suono("conto");
@@ -131,6 +135,15 @@ document.addEventListener("click", function(ev){
   if(a==="freeze"){ var n=+el.dataset.w||3; S.freeze={until:weekOf(today())+n-1, note:"Fase di stabilizzazione"}; cfgTocca("freeze"); save(); render(); toast("Carichi congelati fino alla settimana "+S.freeze.until); return; }
   if(a==="unfreeze"){ S.freeze=null; cfgTocca("freeze"); save(); render(); toast("Congelamento rimosso"); return; }
   if(a==="mis"){ formMis(); return; }
+  /* 5.7: il tasto + (proposta 48) */
+  if(a==="piu"){ piuApri(); return; }
+  if(a==="piudol"){ piuDolore(); return; }
+  if(a==="piucam"){ piuCamminata(); return; }
+  if(a==="benm"||a==="bens"){ agendaApri(a); return; }
+  /* 5.7: Corpo come pannello (proposta 49) */
+  if(a==="cpar"){ cparApri(v); return; }
+  if(a==="ccard"){ ccardApri(v); return; }
+  if(a==="cbene"){ sheet(cardBenessere()+'<button class="btn ghost mt12" data-a="x">Chiudi</button>'); return; }
   if(a==="savemis"){ saveMis(); return; }
   if(a==="ben"){ formBen(el.dataset.d||null, false, el.dataset.m||undefined); return; }
   if(a==="chiusw"){ formChiusura(); return; }
@@ -238,13 +251,13 @@ function restForm(){
   var w=weekOf(today()), tutte=S.sess.filter(function(s){ return s.w===w; });
   var liberi=giorniSettimana(w).filter(function(d){ return !sedutaCoperta(w, d); });
   if(!liberi.length){ toast("La settimana è già coperta."); return; }
-  sheet('<div class="eyebrow amb">Riposo programmato</div><h2 style="margin:4px 0 8px">Un giorno deciso a tavolino</h2>'+
+  sheet('<div class="eyebrow amb">Riposo programmato</div><h2 class="my4-8">Un giorno deciso a tavolino</h2>'+
     '<div class="sm mut">Non è una sessione saltata: è recupero previsto. Non conta come mancata e abbassa il bersaglio della settimana. Così l\'aderenza resta onesta.</div>'+
     '<label class="fld"><span class="eyebrow">Quale giorno copri</span><div class="pills" id="rDay">'+
       liberi.map(function(d,i){ return '<button class="pill'+(i===0?" on":"")+'" data-q="'+d+'">'+d+'</button>'; }).join("")+'</div></label>'+
     '<label class="fld"><span class="eyebrow">Motivo (per te, fra un mese)</span><textarea id="rNote" placeholder="Es. trasferta Brescia, HRV bassa, scelta a monte"></textarea></label>'+
-    '<button class="btn amb" style="margin-top:14px" data-a="saverest">Segna riposo</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn pri mt16" data-a="saverest">Segna riposo</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 async function saveRest(){
   var w=weekOf(today());
@@ -270,7 +283,7 @@ async function saveRest(){
 function verWarn(){
   if(!SYNC.on()) return "";
   if((SYNC.ver||1)>=2) return "";
-  return '<div class="flag stop" style="margin-top:10px">⚠<div><b>Script del foglio non aggiornato.</b> Questa modifica resta solo nell\'app e sparisce alla prossima sincronizzazione. Aggiorna lo script (te l\'ho dato) perché diventi definitiva.</div></div>';
+  return '<div class="flag stop mt12">⚠<div><b>Script del foglio non aggiornato.</b> Questa modifica resta solo nell\'app e sparisce alla prossima sincronizzazione. Aggiorna lo script (te l\'ho dato) perché diventi definitiva.</div></div>';
 }
 function isoDay(s){ /* "gg/mm/aaaa" → "aaaa-mm-gg" per input date */
   var m=String(s||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m? m[3]+"-"+m[2]+"-"+m[1] : "";
@@ -281,20 +294,20 @@ function fromIso(s){ /* "aaaa-mm-gg" → "gg/mm/aaaa" */
 function editSess(id){
   var s=S.sess.filter(function(x){ return x.id===id; })[0]; if(!s){ toast("Sessione non trovata"); return; }
   var rest=isRest(s);
-  sheet('<div class="eyebrow amb">Modifica sessione</div><h2 style="margin:4px 0 10px">Giorno '+s.day+' · '+s.date+'</h2>'+
+  sheet('<div class="eyebrow amb">Modifica sessione</div><h2 class="my4-12">Giorno '+s.day+' · '+s.date+'</h2>'+
     '<label class="fld"><span class="eyebrow">Data</span><input type="date" id="eDate" value="'+isoDay(s.date)+'"></label>'+
-    (rest? '<div class="sm mut" style="margin-top:10px">Questo è un riposo programmato. Puoi cambiarne la data, la nota, o cancellarlo.</div>'
-         : '<div class="grid2" style="margin-top:10px">'+
+    (rest? '<div class="sm mut mt12">Questo è un riposo programmato. Puoi cambiarne la data, la nota, o cancellarlo.</div>'
+         : '<div class="grid2 mt12">'+
            '<label class="fld"><span class="eyebrow">Durata (min)</span><input type="number" id="eMin" value="'+(s.min||"")+'"></label>'+
            '<label class="fld"><span class="eyebrow">Energia 1-5</span><input type="number" id="eEn" value="'+(s.en||"")+'"></label></div>'+
            '<label class="fld"><span class="eyebrow">Segnale articolare</span><div class="pills" id="eSig">'+
              '<button class="pill '+(s.sig?"":"on")+'" data-sig="0">No</button><button class="pill '+(s.sig?"on":"")+'" data-sig="1">Sì</button></div></label>')+
     '<label class="fld"><span class="eyebrow">Note</span><textarea id="eNote">'+esc(s.note||"")+'</textarea></label>'+
     verWarn()+
-    '<button class="btn pri" style="margin-top:14px" data-a="esesssave" data-id="'+id+'">Salva le modifiche</button>'+
+    '<button class="btn pri mt16" data-a="esesssave" data-id="'+id+'">Salva le modifiche</button>'+
     '<button class="btn ghost" style="margin-top:8px;color:var(--alert)" data-a="esessdel" data-id="'+id+'">Cancella la sessione</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Chiudi</button>'+
-    (rest?"":'<div class="xs mut" style="margin-top:10px">Le ripetizioni e i carichi dei singoli esercizi non si modificano da qui: dimmelo se ti serve e lo aggiungo.</div>'));
+    '<button class="btn ghost mt8" data-a="x">Chiudi</button>'+
+    (rest?"":'<div class="xs mut mt12">Le ripetizioni e i carichi dei singoli esercizi non si modificano da qui: dimmelo se ti serve e lo aggiungo.</div>'));
 }
 async function saveSessEdit(id){
   var s=S.sess.filter(function(x){ return x.id===id; })[0]; if(!s) return;
@@ -343,13 +356,13 @@ async function delBen(date){
    non e' il volume di oggi ma l'identita' di chi si allena. */
 function miniSheet(day){
   var p=PLAN[day], keep=eserciziPer(day, luogoOggi()).slice(0,2).map(function(x){ return x.n; });
-  sheet('<div class="eyebrow amb">Sessione minima</div><h2 style="margin:4px 0 8px">Giorno '+day+' \u00b7 due esercizi</h2>'+
+  sheet('<div class="eyebrow amb">Sessione minima</div><h2 class="my4-8">Giorno '+day+' \u00b7 due esercizi</h2>'+
     '<div class="sm">Riscaldamento completo, poi solo <b>'+esc(keep.join(" e "))+'</b>. Quindici minuti.</div>'+
-    '<div class="sm mut" style="margin-top:8px">Conta come sessione fatta e non spezza la catena. '+
+    '<div class="sm mut mt8">Conta come sessione fatta e non spezza la catena. '+
     'Gli altri esercizi restano nel piano: non li stai saltando, li stai rimandando.</div>'+
-    '<div class="xs mut" style="margin-top:8px">Se poi ti accorgi di stare bene, continua pure oltre i due: puoi loggare tutto.</div>'+
-    '<button class="btn amb" style="margin-top:14px" data-a="minigo" data-d="'+day+'">Inizia la minima</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<div class="xs mut mt8">Se poi ti accorgi di stare bene, continua pure oltre i due: puoi loggare tutto.</div>'+
+    '<button class="btn pri mt16" data-a="minigo" data-d="'+day+'">Inizia la minima</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 /* versione ridotta (45'): i primi 4 esercizi del giorno, cioe' i composti.
    Gli altri restano nel piano e si possono aggiungere da «Aggiungi un esercizio».
@@ -403,12 +416,12 @@ function closeSession(){
       [1,2,3,4,5].map(v=>'<button class="pill" data-en="'+v+'">'+v+'</button>').join("")+'</div></label>'+
     '<div class="grid2"><label class="fld"><span class="eyebrow">Iniziata alle</span><input type="time" id="fOra" value="'+oraDa(d.t0)+'"></label>'+
     '<label class="fld"><span class="eyebrow">Ultimo pasto pieno alle</span><input type="time" id="fPasto" value="'+esc(d.pasto||pastoDaDiario||"")+'"></label></div>'+
-    '<div class="xs mut" style="margin-top:4px">L\'ora d\'inizio viene dal cronometro'+(pastoDaDiario && !d.pasto? ', quella del pasto dal diario del cibo' : '')+'. Il pasto pieno va finito almeno 2 ore prima (regola 52): serve a leggere il bruciore.</div>'+
+    '<div class="xs mut mt4">L\'ora d\'inizio viene dal cronometro'+(pastoDaDiario && !d.pasto? ', quella del pasto dal diario del cibo' : '')+'. Il pasto pieno va finito almeno 2 ore prima (regola 52): serve a leggere il bruciore.</div>'+
     dolEditor("s", dolDaSeduta(d), "Dolore durante la seduta · il massimo per zona")+
-    '<div class="xs mut" style="margin-top:4px">Da 3, o se sale fra le serie, la prossima volta cambi esercizio su quella zona; sopra 5 si ferma la serie (regola 15). Le zone segnate sugli esercizi sono già qui.</div>'+
+    '<div class="xs mut mt4">Da 3, o se sale fra le serie, la prossima volta cambi esercizio su quella zona; sopra 5 si ferma la serie (regola 15). Le zone segnate sugli esercizi sono già qui.</div>'+
     '<label class="fld"><span class="eyebrow">Note</span><textarea id="fNote" placeholder="Cosa è successo oggi"></textarea></label>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="savesess">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Torna indietro</button>');
+    '<button class="btn pri mt16" data-a="savesess">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Torna indietro</button>');
 }
 async function commitSession(){
   var d=S.draft, p=PLAN[d.day];
@@ -439,7 +452,8 @@ async function commitSession(){
     warm:d.warm.every(Boolean), sig: (dol!=null && dol>=DOL_CAMBIA), dol:dol, dolz:dolStr(dm),
     ora:valOra("fOra")||oraDa(d.t0), pasto:valOra("fPasto"),
     note:document.getElementById("fNote").value});
-  if(d.jolly && typeof pianoRiadatta==="function") pianoRiadatta(w);
+  /* 5.3: dopo ogni seduta (jolly compresa) i giorni dopo si riadattano, con le regole di stabilita' */
+  if(typeof settimanaRiadatta==="function") settimanaRiadatta("seduta");
   S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); V="prog"; window._sy=0; render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);
@@ -454,11 +468,11 @@ async function commitSession(){
   }
   var bk=backupState();
   if(bk.due) setTimeout(function(){
-    sheet('<div class="eyebrow amb">Prima di chiudere</div><h2 style="margin:4px 0 10px">Fai il backup</h2>'+
+    sheet('<div class="eyebrow amb">Prima di chiudere</div><h2 class="my4-12">Fai il backup</h2>'+
       '<div class="sm">'+(bk.never? "Non ne hai ancora fatto uno. " : "L'ultimo è di "+bk.days+" giorni fa. ")+
       'Da allora hai registrato <b>'+bk.since+' sessioni</b>: è quello che perderesti se il telefono cancellasse i dati del sito.</div>'+
-      '<button class="btn pri" style="margin-top:14px" data-a="dlj">Scarica il backup</button>'+
-      '<button class="btn ghost" style="margin-top:8px" data-a="x">Più tardi</button>');
+      '<button class="btn pri mt16" data-a="dlj">Scarica il backup</button>'+
+      '<button class="btn ghost mt8" data-a="x">Più tardi</button>');
   }, 900);
 }
 
@@ -466,13 +480,13 @@ async function commitSession(){
 function formMis(){
   /* il peso di stamattina e' gia' nel benessere: non si riscrive */
   var bo=benOn(today()), pm=(bo && bo.peso)? bo.peso : "";
-  sheet('<div class="eyebrow">Misure</div><h2 style="margin:4px 0 10px">'+today()+'</h2>'+
+  sheet('<div class="eyebrow">Misure</div><h2 class="my4-12">'+today()+'</h2>'+
     ["peso|Peso (kg)","torace|Torace (cm)","bic|Bicipite (cm)","coscia|Coscia (cm)","vita|Vita (cm)"].map(function(f){
       var a=f.split("|"); return '<label class="fld"><span class="eyebrow">'+a[1]+(a[0]==="peso" && pm? ' · da stamattina' : '')+'</span><input type="number" step="0.1" inputmode="decimal" id="m_'+a[0]+'" value="'+(a[0]==="peso"? pm : "")+'"></label>';
     }).join("")+
     '<label class="fld"><span class="eyebrow">Note</span><input type="text" id="m_note"></label>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="savemis">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn pri mt16" data-a="savemis">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 async function saveMis(){
   var g=id=>{ var v=document.getElementById(id).value; return v===""?null:+v; };
@@ -499,11 +513,11 @@ function formBen(date, isAdd, momento){
   var sede = b.sede || ie.sede || "Casa";
   var mat = momento!=="sera", ser = momento!=="mattina";
   var titolo = isAdd ? "Aggiungi un giorno" : (dt!==today()? "Modifica · "+dt : (momento==="mattina"?"Mattino · ":momento==="sera"?"Sera · ":"")+dt);
-  var h='<div class="eyebrow">Benessere'+(momento? ' · '+(mat?"al risveglio, 1 minuto":"prima di dormire, 30 secondi") : '')+'</div><h2 style="margin:4px 0 10px">'+titolo+'</h2>'+
-    (isAdd?'<div class="sm mut" style="margin-bottom:8px">Un giorno saltato: scegli la data e compila. È un dato nuovo, si aggiunge al foglio senza problemi.</div>':"")+
+  var h='<div class="eyebrow">Benessere'+(momento? ' · '+(mat?"al risveglio, 1 minuto":"prima di dormire, 30 secondi") : '')+'</div><h2 class="my4-12">'+titolo+'</h2>'+
+    (isAdd?'<div class="sm mut mb8">Un giorno saltato: scegli la data e compila. È un dato nuovo, si aggiunge al foglio senza problemi.</div>':"")+
     (editDate?'<label class="fld"><span class="eyebrow">Data</span><input type="date" id="bDate" value="'+isoDay(dt)+'"></label>':'<input type="hidden" id="bDate" value="'+isoDay(dt)+'">');
   if(mat){
-    h+='<div class="eyebrow glow" style="margin-top:6px">Da Zepp · nell\'ordine in cui li trovi</div>'+
+    h+='<div class="eyebrow glow mt8">Da Zepp · nell\'ordine in cui li trovi</div>'+
     '<div class="grid3">'+
       '<label class="fld"><span class="eyebrow">HRV notte</span><input type="number" inputmode="numeric" id="bHrv" value="'+(b.hrv||"")+'"'+ph(ie.hrv)+'></label>'+
       '<label class="fld"><span class="eyebrow">FC riposo</span><input type="number" inputmode="numeric" id="bRhr" value="'+(b.rhr||"")+'"'+ph(ie.rhr)+'></label>'+
@@ -512,7 +526,7 @@ function formBen(date, isAdd, momento){
     '<div class="grid2">'+
       '<label class="fld"><span class="eyebrow">Sonno ore.minuti</span><input type="text" inputmode="decimal" id="bSonno" value="'+sonnoHM(b.sonno)+'"'+(ph(sonnoHM(ie.sonno))||' placeholder="6.40"')+'></label>'+
       '<label class="fld"><span class="eyebrow glow">Peso mattino kg</span><input type="number" step="0.1" inputmode="decimal" id="bPeso" value="'+(b.peso||"")+'"'+ph(ie.peso)+'></label></div>'+
-    '<div class="xs mut" style="margin-top:6px">In grigio il valore di ieri: i numeri non si precompilano, così non copi per sbaglio quelli vecchi. In trasferta il peso lascialo vuoto.</div>'+
+    '<div class="xs mut mt8">In grigio il valore di ieri: i numeri non si precompilano, così non copi per sbaglio quelli vecchi. In trasferta il peso lascialo vuoto.</div>'+
     '<label class="fld"><span class="eyebrow">Dove hai dormito</span><div class="pills" id="bSede">'+
       '<button class="pill '+(sede!=="Fuori"?"on":"")+'" data-sd="Casa">Casa</button><button class="pill '+(sede==="Fuori"?"on":"")+'" data-sd="Fuori">Fuori casa</button></div></label>'+
     '<div id="bCittaW" style="display:'+(sede==="Fuori"?"block":"none")+'"><input type="text" id="bCitta" placeholder="Dove (es. Parma)" value="'+esc(b.citta||(sede==="Fuori"?(ie.citta||""):""))+'"></div>'+
@@ -545,9 +559,9 @@ function formBen(date, isAdd, momento){
     '<label class="fld"><span class="eyebrow">Note</span><input type="text" id="bNote" value="'+esc(b.note||"")+'"></label>';
   }
   h+=((!isAdd && dt!==today())?verWarn():"")+
-    '<button class="btn pri" style="margin-top:14px" data-a="saveben"'+((!isAdd && dt!==today())?' data-d="'+esc(dt)+'"':'')+'>Salva</button>'+
-    ((!isAdd && dt!==today())?'<button class="btn ghost" style="margin-top:8px" data-a="bendel" data-d="'+esc(dt)+'">Cancella questo giorno</button>':"")+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>';
+    '<button class="btn pri mt16" data-a="saveben"'+((!isAdd && dt!==today())?' data-d="'+esc(dt)+'"':'')+'>Salva</button>'+
+    ((!isAdd && dt!==today())?'<button class="btn ghost mt8" data-a="bendel" data-d="'+esc(dt)+'">Cancella questo giorno</button>':"")+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>';
   sheet(h);
 }
 async function saveBen(origDate){
@@ -585,14 +599,14 @@ var SIMQ=[["Floor Press","I due manubri arrivano in alto insieme?"],["Box Squat"
   ["Split-stance RDL","I due lati scendono alla stessa profondità?"],["Bird-dog","I due lati sono ugualmente stabili?"]];
 function purgaSheet(){
   var n=conteggiaRotte();
-  sheet('<div class="eyebrow amb">Conferma</div><h2 style="margin:4px 0 8px">Rimuovere '+n+' righe?</h2>'+
+  sheet('<div class="eyebrow amb">Conferma</div><h2 class="my4-8">Rimuovere '+n+' righe?</h2>'+
     '<div class="sm">Hanno la data mancante o illeggibile: l\'app non pu\u00f2 collocarle in nessuna settimana, '+
     'quindi non sono gi\u00e0 visibili da nessuna parte.</div>'+
-    '<div class="sm mut" style="margin-top:8px">L\'operazione tocca solo la copia sul telefono. '+
+    '<div class="sm mut mt8">L\'operazione tocca solo la copia sul telefono. '+
     'Il foglio cambia solo quando premi Invia tutto.</div>'+
-    '<div class="flag disc" style="margin-top:10px">\u26a0<div>Se non hai ancora scaricato il backup, annulla e fallo prima.</div></div>'+
-    '<button class="btn amb" style="margin-top:14px" data-a="purgago">S\u00ec, rimuovile</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<div class="flag disc mt12">\u26a0<div>Se non hai ancora scaricato il backup, annulla e fallo prima.</div></div>'+
+    '<button class="btn amb mt16" data-a="purgago">S\u00ec, rimuovile</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 async function purgaVai(){
   var tolte=0;
@@ -614,18 +628,18 @@ function formMob(){
   MOB.forEach(function(t){
     h+='<div class="card" style="margin:10px 0;padding:12px">'+
        '<button class="between" style="width:100%;text-align:left" data-a="mobhow" data-k="'+t.k+'">'+
-       '<div class="sm" style="font-weight:600">'+esc(t.n)+' <span class="mut xs">'+t.u+'</span></div>'+
+       '<div class="sm b6">'+esc(t.n)+' <span class="mut xs">'+t.u+'</span></div>'+
        '<div class="ch" style="color:var(--dim);font-size:17px">?</div></button>';
-    if(t.bi) h+='<div class="grid2" style="margin-top:8px">'+
-       '<label class="fld" style="margin:0"><span class="eyebrow" style="color:var(--amb)">Sinistra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_s" value="'+((l&&l[t.k+"_s"])||"")+'"></label>'+
-       '<label class="fld" style="margin:0"><span class="eyebrow glow">Destra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_d" value="'+((l&&l[t.k+"_d"])||"")+'"></label></div>';
+    if(t.bi) h+='<div class="grid2 mt8">'+
+       '<label class="fld m0"><span class="eyebrow c-att">Sinistra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_s" value="'+((l&&l[t.k+"_s"])||"")+'"></label>'+
+       '<label class="fld m0"><span class="eyebrow glow">Destra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_d" value="'+((l&&l[t.k+"_d"])||"")+'"></label></div>';
     else h+='<label class="fld" style="margin:8px 0 0"><span class="eyebrow">Valore</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'" value="'+((l&&l[t.k])||"")+'"></label>';
     h+='</div>';
   });
   h+='<label class="fld"><span class="eyebrow">Note</span><input type="text" id="mbNote"></label>'+
-     (l?'<div class="xs mut" style="margin-top:8px">I campi mostrano i valori dell\'ultima rilevazione ('+esc(l.date)+'): sovrascrivili.</div>':"")+
-     '<button class="btn pri" style="margin-top:14px" data-a="savemob">Salva</button>'+
-     '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>';
+     (l?'<div class="xs mut mt8">I campi mostrano i valori dell\'ultima rilevazione ('+esc(l.date)+'): sovrascrivili.</div>':"")+
+     '<button class="btn pri mt16" data-a="savemob">Salva</button>'+
+     '<button class="btn ghost mt8" data-a="x">Annulla</button>';
   sheet(h);
 }
 async function saveMob(){
@@ -647,22 +661,22 @@ async function saveMob(){
 }
 function mobHow(k){
   var t=MOB.filter(function(x){ return x.k===k; })[0]; if(!t) return;
-  sheet('<div class="eyebrow">Come si misura</div><h2 style="margin:4px 0 10px">'+esc(t.n)+'</h2>'+
+  sheet('<div class="eyebrow">Come si misura</div><h2 class="my4-12">'+esc(t.n)+'</h2>'+
     '<div class="sm">'+esc(t.how)+'</div>'+
-    '<div class="xs mut" style="margin-top:10px">'+(t.up?"Più alto è meglio.":"Più basso è meglio.")+
+    '<div class="xs mut mt12">'+(t.up?"Più alto è meglio.":"Più basso è meglio.")+
     (t.bi?" Il confronto fra i due lati conta più del valore assoluto.":"")+'</div>'+
-    '<button class="btn ghost" style="margin-top:14px" data-a="mobback">Torna ai test</button>');
+    '<button class="btn ghost mt16" data-a="mobback">Torna ai test</button>');
 }
 
 function formSim(){
   sheet('<div class="eyebrow">Check simmetria · settimana '+weekOf(today())+'</div>'+
     SIMQ.map(function(q,i){
-      return '<div style="margin-top:14px"><div style="font-weight:650">'+q[0]+'</div><div class="sm mut">'+q[1]+'</div>'+
+      return '<div class="mt16"><div style="font-weight:650">'+q[0]+'</div><div class="sm mut">'+q[1]+'</div>'+
         '<div class="pills" id="q'+i+'" style="margin-top:6px">'+["Sì","No","Non verificato"].map(o=>'<button class="pill" data-q="'+o+'">'+o+'</button>').join("")+'</div>'+
         '<div class="pills" id="s'+i+'"><button class="pill" data-s="Sinistro">Limita sx</button><button class="pill" data-s="Destro">Limita dx</button><button class="pill" data-s="Uguale">Uguale</button></div></div>';
     }).join("")+
-    '<button class="btn pri" style="margin-top:16px" data-a="savesim">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn pri mt16" data-a="savesim">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 async function saveSim(){
   SIMQ.forEach(function(q,i){
@@ -686,16 +700,16 @@ async function storageTest(){
   lines.push(okS ? "Salvataggio reale dei tuoi dati: riuscito ("+Math.round(Store.bytes/1024)+" KB)" : "Salvataggio reale: FALLITO");
   if(!okS) pass=false;
   sheet('<div class="eyebrow '+(pass?"glow":"amb")+'">Verifica salvataggio</div>'+
-    '<h2 style="margin:4px 0 10px">'+(pass?"Funziona":"Non funziona")+'</h2>'+
+    '<h2 class="my4-12">'+(pass?"Funziona":"Non funziona")+'</h2>'+
     lines.map(l=>'<div class="flag '+(/FALLIT|NESSUN|Errore/.test(l)?"stop":"info")+'">•<div>'+esc(l)+'</div></div>').join("")+
-    (pass?'<div class="sm mut" style="margin-top:10px">Chiudi e riapri l\'app: il contenuto deve restare '+S.sess.length+' sessioni e '+S.log.length+' righe di log.</div>'
-        :'<div class="sm" style="margin-top:10px">Finché è così, l\'unico archivio affidabile è il backup .json. Scaricalo prima di chiudere.</div>')+
-    '<button class="btn pri" style="margin-top:14px" data-a="dlj">Scarica il backup</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Chiudi</button>');
+    (pass?'<div class="sm mut mt12">Chiudi e riapri l\'app: il contenuto deve restare '+S.sess.length+' sessioni e '+S.log.length+' righe di log.</div>'
+        :'<div class="sm mt12">Finché è così, l\'unico archivio affidabile è il backup .json. Scaricalo prima di chiudere.</div>')+
+    '<button class="btn pri mt16" data-a="dlj">Scarica il backup</button>'+
+    '<button class="btn ghost mt8" data-a="x">Chiudi</button>');
   render();
 }
 async function syncDiag(){
-  sheet('<div class="eyebrow amb">Diagnostica collegamento</div><div class="sm mut" style="margin-top:8px">Sto provando…</div>');
+  sheet('<div class="eyebrow amb">Diagnostica collegamento</div><div class="sm mut mt8">Sto provando…</div>');
   var res=await SYNC.diagnose();
   var framed=res[0] && res[0].bad;
   var netKo=res.filter(r=>/bloccat/.test(r.v)).length>=1;
@@ -710,23 +724,23 @@ async function syncDiag(){
     : "Qualcosa non torna: guarda le righe rosse qui sopra.";
   sheet('<div class="eyebrow amb">Diagnostica collegamento</div>'+
     res.map(r=>'<div class="flag '+(r.bad?"stop":"info")+'"><b>'+esc(r.t)+'</b><div>'+esc(r.v)+'</div></div>').join("")+
-    '<div class="flag disc" style="margin-top:10px"><b>Verdetto</b><div>'+esc(verdetto)+'</div></div>'+
-    '<div class="sm mut" style="margin-top:10px">Controprova decisiva: apri lo stesso indirizzo in Safari. Se lì vedi i dati in JSON, il foglio è a posto e il problema è solo dove gira l\'app.</div>'+
-    '<button class="btn ghost" style="margin-top:12px" data-a="x">Chiudi</button>');
+    '<div class="flag disc mt12"><b>Verdetto</b><div>'+esc(verdetto)+'</div></div>'+
+    '<div class="sm mut mt12">Controprova decisiva: apri lo stesso indirizzo in Safari. Se lì vedi i dati in JSON, il foglio è a posto e il problema è solo dove gira l\'app.</div>'+
+    '<button class="btn ghost mt12" data-a="x">Chiudi</button>');
 }
 function syncForm(){
   var c=S.sync||{};
-  sheet('<div class="eyebrow glow">Collegamento al foglio</div><h2 style="margin:4px 0 10px">Collega questo telefono</h2>'+
+  sheet('<div class="eyebrow glow">Collegamento al foglio</div><h2 class="my4-12">Collega questo telefono</h2>'+
     '<div class="sm mut">Li ottieni installando lo script nel foglio: Estensioni → Apps Script, incolli il codice, esegui installa e poi il deployment come app web.</div>'+
-    '<div class="flag info" style="margin-top:8px">•<div><b>Telefono nuovo?</b> Incolla nel primo campo il <b>codice di collegamento</b> (inizia con RACHIDE1:) preso dal vecchio telefono in Coach → Telefono nuovo: basta quello. Va bene anche il link di prova con <b>?k=</b> stampato da <i>verifica</i>.</div></div>'+
+    '<div class="flag info mt8">•<div><b>Telefono nuovo?</b> Incolla nel primo campo il <b>codice di collegamento</b> (inizia con RACHIDE1:) preso dal vecchio telefono in Coach → Telefono nuovo: basta quello. Va bene anche il link di prova con <b>?k=</b> stampato da <i>verifica</i>.</div></div>'+
     '<label class="fld"><span class="eyebrow">Codice di collegamento, oppure indirizzo del deployment (finisce con /exec)</span>'+
     '<input type="text" id="syU" value="'+esc(c.url||"")+'" placeholder="https://script.google.com/macros/s/…/exec"></label>'+
     '<label class="fld"><span class="eyebrow">Frase segreta (la stessa dello script)</span>'+
     '<input type="text" id="syK" value="'+esc(c.secret||"")+'" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
-    '<button class="btn sm ghost" style="width:100%;margin-top:8px" data-a="sgen">Genera una frase segreta robusta (32 caratteri)</button>'+
-    '<div class="xs mut" style="margin-top:6px">Con lo script v3 la frase non viaggia nell\'indirizzo. Generane una nuova, mettila nelle proprietà dello script (SEGRETO) e ridistribuisci.</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="ssave">Salva e prova</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn sm ghost w100 mt8" data-a="sgen">Genera una frase segreta robusta (32 caratteri)</button>'+
+    '<div class="xs mut mt8">Con lo script v3 la frase non viaggia nell\'indirizzo. Generane una nuova, mettila nelle proprietà dello script (SEGRETO) e ridistribuisci.</div>'+
+    '<button class="btn pri mt16" data-a="ssave">Salva e prova</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 /* ---------- telefono nuovo: un codice solo con indirizzo e frase segreta ---------- */
 var CODICE_PRE="RACHIDE1:";
@@ -741,17 +755,17 @@ function leggiCodice(txt){
 }
 function sheetTelefonoNuovo(){
   var cod=codiceCollegamento(); if(!cod){ toast("Prima collega il foglio"); return; }
-  sheet('<div class="eyebrow glow">Telefono nuovo</div><h2 style="margin:4px 0 8px">Il codice di collegamento</h2>'+
+  sheet('<div class="eyebrow glow">Telefono nuovo</div><h2 class="my4-8">Il codice di collegamento</h2>'+
     '<div class="sm">Contiene l\'indirizzo del foglio e la frase segreta. Sul telefono nuovo lo incolli in <b>Collega il foglio</b> e torna tutto: storico, piano, settimane, cibo, impostazioni.</div>'+
-    '<textarea id="codT" readonly style="margin-top:10px;min-height:86px;font-size:12px">'+esc(cod)+'</textarea>'+
-    '<button class="btn pri" style="margin-top:10px" data-a="scodcopia">Copia il codice</button>'+
-    '<div class="flag disc" style="margin-top:10px">⚠<div>Chi ha il codice può leggere e scrivere il tuo foglio. Tienilo dove tieni le password (Portachiavi, gestore password o una nota bloccata), non mandarlo in chat a nessuno.</div></div>'+
+    '<textarea id="codT" readonly style="margin-top:10px;min-height:86px;font-size:13px">'+esc(cod)+'</textarea>'+
+    '<button class="btn pri mt12" data-a="scodcopia">Copia il codice</button>'+
+    '<div class="flag disc mt12">⚠<div>Chi ha il codice può leggere e scrivere il tuo foglio. Tienilo dove tieni le password (Portachiavi, gestore password o una nota bloccata), non mandarlo in chat a nessuno.</div></div>'+
     '<div class="eyebrow" style="margin:14px 0 4px">Sul telefono nuovo</div>'+
     '<ol class="poslist"><li><i>1</i><span>Apri l\'indirizzo dell\'app nel browser (Safari su iPhone) e aggiungila alla schermata Home.</span></li>'+
     '<li><i>2</i><span>Apri l\'app dalla Home, tocca <b>Collega il foglio</b> e incolla il codice nel primo campo.</span></li>'+
     '<li><i>3</i><span>Tocca <b>Salva e prova</b>: in pochi secondi tornano tutti i dati.</span></li></ol>'+
-    '<div class="xs mut" style="margin-top:8px">Su iPhone l\'app sulla Home ha una memoria separata da Safari: il codice va incollato dentro l\'app aperta dalla Home, non nella pagina di Safari.</div>'+
-    '<button class="btn ghost" style="margin-top:12px" data-a="x">Chiudi</button>');
+    '<div class="xs mut mt8">Su iPhone l\'app sulla Home ha una memoria separata da Safari: il codice va incollato dentro l\'app aperta dalla Home, non nella pagina di Safari.</div>'+
+    '<button class="btn ghost mt12" data-a="x">Chiudi</button>');
 }
 async function syncSave(){
   var u=document.getElementById("syU").value.trim(), k=document.getElementById("syK").value.trim();
@@ -792,9 +806,9 @@ async function _pullNow(loud){
     if(vuoto && S.log.length){
       SYNC.state="vuoto"; SYNC.busy=false;
       if(loud) sheet('<div class="eyebrow amb">Il foglio è vuoto</div>'+
-        '<div class="sm" style="margin-top:8px">Nel foglio non c\'è ancora niente, ma in memoria hai '+S.log.length+' righe. Le mando su prima di rendere il foglio la fonte dei dati?</div>'+
-        '<button class="btn pri" style="margin-top:14px" data-a="spush">Invia tutto al foglio</button>'+
-        '<button class="btn ghost" style="margin-top:8px" data-a="x">Non ora</button>');
+        '<div class="sm mt8">Nel foglio non c\'è ancora niente, ma in memoria hai '+S.log.length+' righe. Le mando su prima di rendere il foglio la fonte dei dati?</div>'+
+        '<button class="btn pri mt16" data-a="spush">Invia tutto al foglio</button>'+
+        '<button class="btn ghost mt8" data-a="x">Non ora</button>');
       return;
     }
     SYNC.adopt(d, t0); PLAN=buildPlan(); await save(); render();
@@ -944,9 +958,9 @@ function patchPreview(raw, pid){
       previewPatch(p).map((l,i)=> ctl[i]
         ? '<div class="flag stop">✕<div>'+esc(l)+' · '+esc(ctl[i])+'</div></div>'
         : '<div class="flag info">•<div>'+esc(l)+'</div></div>').join("")+
-      '<div class="xs mut" style="margin-top:10px">Puoi annullarla in qualsiasi momento dallo storico. I dati già registrati non vengono toccati.</div>'+
-      '<button class="btn pri" style="margin-top:14px" data-a="papply">Applica</button>'+
-      '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+      '<div class="xs mut mt12">Puoi annullarla in qualsiasi momento dallo storico. I dati già registrati non vengono toccati.</div>'+
+      '<button class="btn pri mt16" data-a="papply">Applica</button>'+
+      '<button class="btn ghost mt8" data-a="x">Annulla</button>');
   }catch(e){ toast("Codice non valido. Copialo per intero, dalla graffa aperta a quella chiusa."); }
 }
 function patchApply(){
@@ -973,8 +987,8 @@ function importer(){
     '<input type="file" accept=".json,application/json" id="impF" style="padding:10px"></label>'+
     '<div class="eyebrow" style="margin:14px 0 5px">oppure incolla il contenuto</div>'+
     '<textarea id="impT" style="min-height:110px" placeholder=\'{"log":[…]}\'></textarea>'+
-    '<button class="btn pri" style="margin-top:12px" onclick="doImport()">Ripristina</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn pri mt12" onclick="doImport()">Ripristina</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
   importer2();
 }
 function importer2(){

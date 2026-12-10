@@ -9,8 +9,12 @@ test('A · in Corpo il benessere di oggi si legge, non si compila: niente pulsan
   const h = ctx.viewCorpo();
   assert.ok(!/data-a="ben" data-m="mattina"/.test(h));
   assert.ok(!/data-a="ben" data-m="sera"/.test(h));
-  assert.match(h, /Si compila da Oggi/);
-  assert.match(h, /Aggiungi un giorno saltato/, 'la correzione dei giorni passati resta');
+  /* 5.7: il riquadro del benessere di oggi si apre dal pannello (riga in fondo) */
+  assert.match(h, /data-a="ccard" data-v="oggi"/);
+  const c = ctx.cardBenOggi();
+  assert.ok(!/data-a="ben" data-m="mattina"/.test(c) && !/data-a="ben" data-m="sera"/.test(c));
+  assert.match(c, /Si compila dal tasto \+ o da Oggi/);
+  assert.match(c, /Aggiungi un giorno saltato/, 'la correzione dei giorni passati resta');
 });
 
 test('B · la chiusura della domenica scrive passi e ipopnea; una seconda volta corregge la stessa riga', () => {

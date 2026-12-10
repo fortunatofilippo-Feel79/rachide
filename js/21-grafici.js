@@ -184,7 +184,7 @@ function kpiGrafico(id){
   else if(s.tipo==="peso"){ var sl=weightSlope(); h= sl.ok? pesoChart(sl) : gvuoto("Servono 6 pesate valide."); }
   else if(s.tipo==="dolore") h=dolStrip();
   else h=gvuoto(s.t);
-  return '<div class="gwrap">'+h+'</div>'+(s.nota?'<div class="xs mut" style="margin-top:4px">'+esc(s.nota)+'</div>':'');
+  return '<div class="gwrap">'+h+'</div>'+(s.nota?'<div class="xs mut mt4">'+esc(s.nota)+'</div>':'');
 }
 
 /* ---------- dolore: calendario delle ultime sei settimane ---------- */
@@ -202,7 +202,7 @@ function dolStrip(){
     });
     cols.push({cells:cells, l:String(ww), cur:i===0});
   }
-  return gHeat(cols,{alt:"Dolore degli ultimi 42 giorni"})+'<div class="mmleg" style="margin-top:6px"><span><i style="background:var(--ok)"></i>nessuno</span><span><i style="background:#9DB86A"></i>1-2</span><span><i style="background:var(--amb)"></i>3-5</span><span><i style="background:var(--alert)"></i>6+</span><span><i style="background:var(--surf2)"></i>non registrato</span></div>';
+  return gHeat(cols,{alt:"Dolore degli ultimi 42 giorni"})+'<div class="mmleg mt8"><span><i style="background:var(--ok)"></i>nessuno</span><span><i style="background:#9DB86A"></i>1-2</span><span><i style="background:var(--amb)"></i>3-5</span><span><i style="background:var(--alert)"></i>6+</span><span><i style="background:var(--surf2)"></i>non registrato</span></div>';
 }
 /* costanza: ogni cella e' un giorno, colorato se ti sei allenato */
 function costanzaStrip(){
@@ -216,5 +216,5 @@ function costanzaStrip(){
       return {c:c, t:d.slice(0,5)+": "+s.day+" "+(s.mod||"")};
     });
     cols.push({cells:cells, l:String(ww), cur:i===0}); }
-  return gHeat(cols,{alt:"Allenamenti delle ultime settimane"})+'<div class="mmleg" style="margin-top:6px"><span><i style="background:var(--glow)"></i>pesi</span><span><i style="background:#7FB8C8"></i>bande · corpo · ridotta</span><span><i style="background:var(--amb)"></i>riposo</span></div>';
+  return gHeat(cols,{alt:"Allenamenti delle ultime settimane"})+'<div class="mmleg mt8"><span><i style="background:var(--glow)"></i>pesi</span><span><i style="background:#7FB8C8"></i>bande · corpo · ridotta</span><span><i style="background:var(--amb)"></i>riposo</span></div>';
 }

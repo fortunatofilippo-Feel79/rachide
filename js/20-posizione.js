@@ -231,7 +231,7 @@ function posBlock(n){
       [["a","Partenza"],["b","Arrivo"],["anim","Animato"]].map(function(x){ return '<button role="tab" data-a="posf" data-v="'+x[0]+'" class="'+(x[0]==="a"?"on":"")+'">'+x[1]+'</button>'; }).join("")+'</div>';
   }
   h+='<div id="posfig" class="posfig"></div>';
-  if(pd && pd.err) h+='<div class="seg2" style="margin-top:8px"><button data-a="posf" data-v="ok" class="on" id="pos-ok">✓ Giusto</button><button data-a="posf" data-v="err" id="pos-err">✕ Errore tipico</button></div>';
+  if(pd && pd.err) h+='<div class="seg2 mt8"><button data-a="posf" data-v="ok" class="on" id="pos-ok">✓ Giusto</button><button data-a="posf" data-v="err" id="pos-err">✕ Errore tipico</button></div>';
   h+='<div id="posinfo"></div>';
   if(mus.length) h+='<div class="mulegenda"><i></i>Lavorano: '+esc(mus.join(" · "))+'</div>';
   return h+'</div>';
@@ -245,13 +245,13 @@ function posAggiorna(){
   if(!pd || fase==="anim"){
     f.innerHTML=figBox(n, {cls:"grande"}); Fig.mount();
     info='<div class="figctl"><button class="btn sm ghost" data-a="figvel" data-v="0.5">Lento</button><button class="btn sm ghost" data-a="figvel" data-v="1">Normale</button><button class="btn sm ghost" data-a="figpausa">Pausa</button></div>'+
-      '<div class="xs mut" style="margin-top:4px">↗ La freccia mostra il verso del movimento.</div>';
+      '<div class="xs mut mt4">↗ La freccia mostra il verso del movimento.</div>';
   } else {
     Fig.stop();
     f.innerHTML='<div class="figbox statica">'+posSVG(n, fase)+'</div>';
     if(fase==="err") info='<div class="errbox"><b>✕ Errore tipico</b><div>'+esc(pd.err.t)+'</div><div class="xs">In verde la posizione giusta, in rosso quella sbagliata.</div></div>';
     else info='<ol class="poslist">'+pd.co.map(function(c,i){ return '<li><i>'+(i+1)+'</i><span>'+esc(c[1])+'</span></li>'; }).join("")+'</ol>'+
-      (pd.ang&&pd.ang.length? '<div class="xs mut" style="margin-top:2px">Gli archi con i gradi mostrano gli angoli da tenere'+(pd.gl&&pd.gl.length?'; la linea tratteggiata è il riferimento.':'.')+'</div>' : (pd.gl&&pd.gl.length? '<div class="xs mut" style="margin-top:2px">La linea tratteggiata è il riferimento.</div>':''));
+      (pd.ang&&pd.ang.length? '<div class="xs mut mt4">Gli archi con i gradi mostrano gli angoli da tenere'+(pd.gl&&pd.gl.length?'; la linea tratteggiata è il riferimento.':'.')+'</div>' : (pd.gl&&pd.gl.length? '<div class="xs mut mt4">La linea tratteggiata è il riferimento.</div>':''));
   }
   var i=document.getElementById("posinfo"); if(i) i.innerHTML=info;
 }

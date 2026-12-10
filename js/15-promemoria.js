@@ -47,23 +47,23 @@ function cardPromemoria(){
     '<div class="sm">Quando registrare: il mattino al risveglio, la sera prima di dormire, la domenica la chiusura.</div>'+
     '<div class="grid2" style="margin-top:10px;row-gap:8px">'+
       [["mattina","Mattino"],["sera","Sera"],["domenica","Domenica"],["letto","A letto, circa"]].map(function(x){
-        return '<label class="fld" style="margin:0"><span class="eyebrow">'+x[1]+'</span><input type="time" data-o="'+x[0]+'" value="'+esc(o[x[0]])+'"></label>'; }).join("")+'</div>'+
-    '<div class="xs mut" style="margin-top:6px">«A letto» serve ai consigli: cena finita 3 ore prima, ultimo caffè 6 ore prima.</div>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="ics">Aggiungi i promemoria al calendario</button>'+
-    '<div class="xs mut" style="margin-top:6px">Scarica un file .ics: il telefono lo apre nel Calendario e ti avvisa a quegli orari anche ad app chiusa. '+
+        return '<label class="fld m0"><span class="eyebrow">'+x[1]+'</span><input type="time" data-o="'+x[0]+'" value="'+esc(o[x[0]])+'"></label>'; }).join("")+'</div>'+
+    '<div class="xs mut mt8">«A letto» serve ai consigli: cena finita 3 ore prima, ultimo caffè 6 ore prima.</div>'+
+    '<button class="btn pri mt12" data-a="ics">Aggiungi i promemoria al calendario</button>'+
+    '<div class="xs mut mt8">Scarica un file .ics: il telefono lo apre nel Calendario e ti avvisa a quegli orari anche ad app chiusa. '+
     'Cambi gli orari? Rimuovi il calendario «Rachide» e riaggiungilo. Dall\'icona sulla Home il file a volte non si apre: in quel caso apri l\'app in Safari e ripeti.</div>'+
     '<hr class="hair">'+
-    '<div class="between"><div><div class="sm" style="font-weight:600">Schermo acceso</div><div class="xs mut">'+
+    '<div class="between"><div><div class="sm b6">Schermo acceso</div><div class="xs mut">'+
       ((typeof WAKE!=="undefined" && WAKE.ok)? 'Mentre guardi come si fa un esercizio, durante la seduta e i timer' : 'Non disponibile qui: sull\'iPhone serve iOS 18.4 o successivo')+'</div></div>'+
       '<button class="btn sm '+(S.schermoAcceso!==false?"":"ghost")+'" data-a="schermo" aria-pressed="'+(S.schermoAcceso!==false)+'">'+(S.schermoAcceso!==false?"Attivo":"Spento")+'</button></div>'+
     '<hr class="hair">'+
-    '<div class="between"><div><div class="sm" style="font-weight:600">Suoni</div><div class="xs mut">Serie salvata, recupero, conto alla rovescia, timer, record</div></div>'+
+    '<div class="between"><div><div class="sm b6">Suoni</div><div class="xs mut">Serie salvata, recupero, conto alla rovescia, timer, record</div></div>'+
       '<button class="btn sm '+(son?"":"ghost")+'" data-a="suoni" aria-pressed="'+son+'">'+(son?"Attivi":"Spenti")+'</button></div>'+
-    (son? '<div class="between" style="margin-top:10px"><div><div class="sm" style="font-weight:600">Anche col silenzioso</div><div class="xs mut">iPhone con iOS 17 o successivo</div></div>'+
+    (son? '<div class="between mt12"><div><div class="sm b6">Anche col silenzioso</div><div class="xs mut">iPhone con iOS 17 o successivo</div></div>'+
       '<button class="btn sm '+(S.suoniSilenzioso!==false?"":"ghost")+'" data-a="silenz">'+(S.suoniSilenzioso!==false?"Sì":"No")+'</button></div>'+
-      '<div class="between" style="margin-top:10px"><div class="sm" style="font-weight:600">Volume</div>'+
+      '<div class="between mt12"><div class="sm b6">Volume</div>'+
       '<div class="row"><button class="btn sm '+(S.volume==="basso"?"":"ghost")+'" data-a="vol" data-v="basso">Basso</button><button class="btn sm '+(S.volume!=="basso"?"":"ghost")+'" data-a="vol" data-v="normale">Normale</button></div></div>'+
-      '<button class="btn sm ghost" style="width:100%;margin-top:10px" data-a="suonoprova">Prova i suoni</button>' : '')+
+      '<button class="btn sm ghost w100 mt12" data-a="suonoprova">Prova i suoni</button>' : '')+
     '</div>';
   return h;
 }

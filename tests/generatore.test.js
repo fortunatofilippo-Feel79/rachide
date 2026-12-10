@@ -65,9 +65,13 @@ test('un solo giorno libero: sceglie la seduta e gli esercizi che lasciano meno 
   /* la vecchia regola teneva la B: qui il bilancio deve essere migliore */
   const vecchia = c.bilancio(W, [{ data: '06/11/2026', d: 'B', l: 'casa' }]);
   assert.ok(deficit(c.bilancioDa(g)) < deficit(vecchia), deficit(c.bilancioDa(g)) + ' contro ' + deficit(vecchia));
-  /* con 90 minuti chiude tutto */
+  /* con 90 minuti resta al massimo una serie di buco: dal 5.3 lo scambio toglie solo
+     a un gruppo che resta almeno 4 serie sopra il minimo, e qui nessuno ce l'ha */
   const g90 = c.generaSettimana(W, { dispo, tempo: { '06/11/2026': 90 } });
-  assert.deepEqual([...c.bilancioDa(g90).buchi], []);
+  const b90 = c.bilancioDa(g90);
+  assert.ok(deficit(b90) <= 1, 'buco ' + deficit(b90));
+  assert.ok(deficit(b90) < deficit(c.bilancioDa(g)));
+  Object.values(b90.gruppi).forEach(r => assert.ok(r.tot >= Math.ceil(r.min / 3)));
   assert.ok(g90.sedute[0].agg.length > 0, 'aggiunge esercizi per i gruppi delle sedute che non entrano');
 });
 

@@ -261,11 +261,11 @@ function sveltaSettimana(fino){
 function giorniDa(s){ return Math.round((new Date().setHours(0,0,0,0)-s2d(s).getTime())/86400000); }
 
 /* ---------- il cruscotto ---------- */
-var STATO_COL={ok:"var(--ok)", att:"var(--amb)", ko:"var(--alert)", na:"var(--faint)"};
+var STATO_COL={ok:"var(--ok)", att:"var(--amb)", ko:"var(--alert)", na:"var(--dim)"};
 function cardCruscotto(){
   var val=kpiValori(), aree=[], h='<div class="card"><div class="between"><div class="eyebrow glow">Cruscotto</div>';
   var cont={ok:0,att:0,ko:0}; KPI.forEach(function(d){ var s=val[d.id].stato; if(cont[s]!=null) cont[s]++; });
-  h+='<div class="xs" style="font-weight:700"><span style="color:var(--ok)">'+cont.ok+' ok</span> · <span style="color:var(--amb)">'+cont.att+'</span> · <span style="color:var(--alert)">'+cont.ko+'</span></div></div>';
+  h+='<div class="xs b7"><span class="c-ok">'+cont.ok+' ok</span> · <span class="c-att">'+cont.att+'</span> · <span class="c-stop">'+cont.ko+'</span></div></div>';
   KPI.forEach(function(d){ if(aree.indexOf(d.area)<0) aree.push(d.area); });
   aree.forEach(function(a){
     h+='<div class="kar">'+esc(a)+'</div>';
@@ -275,7 +275,7 @@ function cardCruscotto(){
          '<span class="kn">'+esc(d.nome)+'</span>'+kpiSpark(d.id)+'<span class="kv">'+esc(kpiBreve(d,v))+'</span></button>';
     });
   });
-  h+='<div class="xs mut" style="margin-top:8px">Tocca una riga per la definizione, il bersaglio e la fonte. Grigio = dato non ancora sufficiente.</div></div>';
+  h+='<div class="xs mut mt8">Tocca una riga per la definizione, il bersaglio e la fonte. Grigio = dato non ancora sufficiente.</div></div>';
   return h;
 }
 /* il valore in poche cifre, per la riga del cruscotto */
@@ -295,15 +295,15 @@ function kpiBreve(d,v){
 function kpiSheet(id){
   var d=KPI.filter(function(x){ return x.id===id; })[0]; if(!d) return;
   var v=kpiValori()[id], fonti=(d.fonti||[d.fonte]).map(function(f){ return FONTI[f]; }).filter(Boolean);
-  sheet('<div class="eyebrow">'+esc(d.area)+' · '+esc(d.freq)+'</div><h2 style="margin:4px 0 10px">'+esc(d.nome)+'</h2>'+
+  sheet('<div class="eyebrow">'+esc(d.area)+' · '+esc(d.freq)+'</div><h2 class="my4-12">'+esc(d.nome)+'</h2>'+
     '<div class="stat"><div class="v" style="color:'+STATO_COL[v.stato]+'">'+esc(v.txt)+'</div></div>'+
     '<div class="gsez"><div class="eyebrow glow">Andamento</div>'+kpiGrafico(id)+'</div>'+
     '<div class="gsez"><div class="eyebrow glow">Come si calcola</div><div class="sm">'+esc(d.come)+'</div></div>'+
-    '<div class="gsez"><div class="eyebrow" style="color:var(--ok)">Bersaglio</div><div class="sm">'+esc(d.bersaglio)+'</div></div>'+
+    '<div class="gsez"><div class="eyebrow c-ok">Bersaglio</div><div class="sm">'+esc(d.bersaglio)+'</div></div>'+
     '<div class="gsez"><div class="eyebrow amb">Fonte</div>'+fonti.map(function(f){
-      return '<div class="sm">'+(f.u? '<a href="'+esc(f.u)+'" target="_blank" rel="noopener" style="color:var(--glow)">'+esc(f.t)+'</a>' : esc(f.t))+'</div>'; }).join("")+'</div>'+
-    '<div class="xs mut" style="margin-top:12px">Chiave per il foglio e per il coach: <b>'+esc(d.id)+'</b> (scheda App_KPI).</div>'+
-    '<button class="btn" style="margin-top:16px" data-a="x">Chiudi</button>');
+      return '<div class="sm">'+(f.u? '<a href="'+esc(f.u)+'" target="_blank" rel="noopener" class="c-act">'+esc(f.t)+'</a>' : esc(f.t))+'</div>'; }).join("")+'</div>'+
+    '<div class="xs mut mt12">Chiave per il foglio e per il coach: <b>'+esc(d.id)+'</b> (scheda App_KPI).</div>'+
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 /* righe per il foglio: definizione e valore attuale, una per KPI */
 function kpiRows(){
@@ -387,11 +387,11 @@ function aggiornaBadge(){
 /* ---------- profilo: i pochi dati fissi ---------- */
 function formProfilo(){
   var p=S.profilo||{}, pe=ultimoPeso();
-  sheet('<div class="eyebrow">Profilo</div><h2 style="margin:4px 0 10px">Dati fissi</h2>'+
+  sheet('<div class="eyebrow">Profilo</div><h2 class="my4-12">Dati fissi</h2>'+
     '<label class="fld"><span class="eyebrow">Altezza (cm)</span><input type="number" inputmode="numeric" id="pAlt" value="'+(p.altezza||"")+'" placeholder="es. 170"></label>'+
-    '<div class="xs mut" style="margin-top:6px">Serve al rapporto vita/altezza (NICE: sotto 0,5). Il peso arriva dalle pesate del mattino'+(pe?': ultimo '+dec(pe)+' kg':'')+'.</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="saveprof">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<div class="xs mut mt8">Serve al rapporto vita/altezza (NICE: sotto 0,5). Il peso arriva dalle pesate del mattino'+(pe?': ultimo '+dec(pe)+' kg':'')+'.</div>'+
+    '<button class="btn pri mt16" data-a="saveprof">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 async function saveProfilo(){
   var a=num(document.getElementById("pAlt").value);

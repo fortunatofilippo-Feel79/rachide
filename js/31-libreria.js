@@ -554,22 +554,22 @@ function sedRiga(x){
 }
 function sedLista(){
   var h='<div class="eyebrow amb">Modifica le sedute</div><h2 style="margin:3px 0 4px">Il tuo piano</h2>'+
-    '<div class="xs mut" style="margin-bottom:8px">Ogni modifica entra nello storico delle modifiche al piano: si annulla da Coach, come quelle del coach.</div><div class="card">';
+    '<div class="xs mut mb8">Ogni modifica entra nello storico delle modifiche al piano: si annulla da Coach, come quelle del coach.</div><div class="card">';
   var tutte=Object.keys(PLAN).sort(function(a,b){ var r=function(d){ return /^[TE]\d/.test(d)? 2 : d.length; }; return r(a)-r(b) || (a<b?-1:1); });
   tutte.forEach(function(d){ var p=PLAN[d];
     h+='<button class="item" data-a="sedapri" data-d="'+d+'"'+(p.via? ' style="opacity:.55"' : '')+'><div class="badge">'+d+'</div><div class="t"><b>'+esc(p.name)+'</b><span class="xs mut">'+
       (p.via? "tolta · " : p.extra? "facoltativa · " : "")+p.ex.length+" esercizi · "+p.min+" min</span></div><div class=\"ch\">›</div></button>";
   });
-  h+='</div><button class="btn" style="margin-top:12px" data-a="sednuova">＋ Nuova seduta</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Chiudi</button>';
+  h+='</div><button class="btn mt12" data-a="sednuova">＋ Nuova seduta</button>'+
+    '<button class="btn ghost mt8" data-a="x">Chiudi</button>';
   sheet(h);
 }
 function sedEditor(d){
   var p=PLAN[d]; if(!p) return;
   SED.d=d;
-  var base=["A","B","C","D"].indexOf(d)>=0, h='<div class="between"><div class="eyebrow amb">Modifica seduta '+d+'</div><button class="xs" data-a="sedlista" style="color:var(--glow);font-weight:700">‹ Tutte</button></div>'+
-    '<h2 style="margin:3px 0 2px">'+esc(p.name)+'</h2><div class="xs mut" style="margin-bottom:8px">'+p.min+' min · '+esc(p.sede)+(p.extra? ' · facoltativa' : '')+(p.via? ' · tolta dal piano' : '')+'</div>';
-  if(p.via) h+='<div class="flag disc"><b>!</b><div>Questa seduta è tolta: non entra nella settimana. Puoi rimetterla.</div></div><button class="btn" style="margin-top:8px" data-a="sedrimetti">Rimetti la seduta</button>';
+  var base=["A","B","C","D"].indexOf(d)>=0, h='<div class="between"><div class="eyebrow amb">Modifica seduta '+d+'</div><button class="xs b7 c-act" data-a="sedlista">‹ Tutte</button></div>'+
+    '<h2 style="margin:3px 0 2px">'+esc(p.name)+'</h2><div class="xs mut mb8">'+p.min+' min · '+esc(p.sede)+(p.extra? ' · facoltativa' : '')+(p.via? ' · tolta dal piano' : '')+'</div>';
+  if(p.via) h+='<div class="flag disc"><b>!</b><div>Questa seduta è tolta: non entra nella settimana. Puoi rimetterla.</div></div><button class="btn mt8" data-a="sedrimetti">Rimetti la seduta</button>';
   h+='<div class="card">'+(p.ex.length? p.ex.map(function(x,i){
     return '<div class="sedr"><div class="t"><b>'+esc(x.n)+'</b><span>'+esc(sedRiga(x))+'</span></div><div class="sedb">'+
       '<button data-a="sedsu" data-i="'+i+'" aria-label="Sposta su"'+(i===0?" disabled":"")+'>↑</button>'+
@@ -578,14 +578,14 @@ function sedEditor(d){
       '<button data-a="sedsost" data-i="'+i+'" aria-label="Sostituisci">⇄</button>'+
       '<button class="via" data-a="sedvia" data-i="'+i+'" aria-label="Togli">✕</button></div></div>';
   }).join("") : '<div class="sm mut">Nessun esercizio: aggiungine uno dalla libreria.</div>')+'</div>';
-  h+='<button class="btn pri" style="margin-top:12px" data-a="sedagg">＋ Aggiungi esercizio</button>';
-  h+='<details class="altro" style="margin-top:12px"><summary>Nome, durata, togli la seduta</summary>'+
-    '<label class="fld" style="margin-top:8px"><span class="eyebrow">Nome</span><input id="sedNome" value="'+esc(p.name)+'"></label>'+
+  h+='<button class="btn pri mt12" data-a="sedagg">＋ Aggiungi esercizio</button>';
+  h+='<details class="altro mt12"><summary>Nome, durata, togli la seduta</summary>'+
+    '<label class="fld mt8"><span class="eyebrow">Nome</span><input id="sedNome" value="'+esc(p.name)+'"></label>'+
     '<label class="fld"><span class="eyebrow">Durata (min)</span><input type="number" inputmode="numeric" id="sedMin" value="'+p.min+'"></label>'+
-    '<button class="btn" style="margin-top:8px" data-a="sednome">Salva nome e durata</button>'+
+    '<button class="btn mt8" data-a="sednome">Salva nome e durata</button>'+
     (!p.via && !/^[TE]\d/.test(d)? '<button class="btn ghost" style="margin-top:8px;color:var(--alert)" data-a="sedtogli">Togli questa seduta dal piano</button>'+
-      '<div class="xs mut" style="margin-top:4px">'+(base? 'È una delle quattro sedute di base: togliendola la settimana ne chiede una in meno. ' : '')+'Lo storico resta.</div>' : '')+'</details>';
-  h+='<button class="btn ghost" style="margin-top:12px" data-a="x">Chiudi</button>';
+      '<div class="xs mut mt4">'+(base? 'È una delle quattro sedute di base: togliendola la settimana ne chiede una in meno. ' : '')+'Lo storico resta.</div>' : '')+'</details>';
+  h+='<button class="btn ghost mt12" data-a="x">Chiudi</button>';
   sheet(h);
 }
 function sedSerie(i){
@@ -593,9 +593,9 @@ function sedSerie(i){
   var m=meta(x.n), num=function(id, et, v){ return '<label class="fld"><span class="eyebrow">'+et+'</span><input type="number" inputmode="numeric" id="'+id+'" value="'+(v==null?"":v)+'"></label>'; };
   sheet('<div class="eyebrow amb">Seduta '+SED.d+'</div><h2 style="margin:3px 0 10px">'+esc(x.n)+'</h2>'+
     '<div class="grid3">'+num("sedS","Serie",x.s)+num("sedLo",m.sec?"Da (s)":"Da (rip.)",x.lo)+num("sedHi",m.sec?"A (s)":"A (rip.)",x.hi)+'</div>'+
-    '<div class="xs mut" style="margin-top:6px">Il carico lo propone l\'app come sempre, dalle serie che registri.</div>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="sedserok">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="sedapri" data-d="'+SED.d+'">Annulla</button>');
+    '<div class="xs mut mt8">Il carico lo propone l\'app come sempre, dalle serie che registri.</div>'+
+    '<button class="btn pri mt12" data-a="sedserok">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="sedapri" data-d="'+SED.d+'">Annulla</button>');
 }
 /* ---------- scegliere un esercizio: per aggiungere o per sostituire ---------- */
 function sedScegli(scopo, n){
@@ -607,13 +607,13 @@ function sedPicker(){
   var lista=libIndice().filter(function(x){ return dentro.indexOf(x.n)<0 && EX[x.n] && !x.tag.risc && x.pat!=="mob" && (SED.eq==="tutti" || x.eq===SED.eq) && (!SED.stesso || !pat || x.pat===pat); });
   var h='<div class="between"><div class="eyebrow amb">'+(SED.scopo==="sost"? "Sostituisci «"+esc(SED.n)+"»" : "Aggiungi alla seduta "+SED.d)+'</div>'+
     '<button class="xs" data-a="sedapri" data-d="'+SED.d+'" style="color:var(--glow);font-weight:700">‹ Indietro</button></div>';
-  h+='<input type="search" id="sedq" placeholder="Cerca" value="'+esc(SED.q)+'" style="margin-top:8px" aria-label="Cerca un esercizio">';
+  h+='<input type="search" id="sedq" placeholder="Cerca" value="'+esc(SED.q)+'" class="mt8" aria-label="Cerca un esercizio">';
   h+='<div class="pills" style="flex-wrap:wrap;margin-top:8px">'+[["tutti","Tutti"]].concat(LIB_EQ).map(function(f){ return '<button class="pill'+(SED.eq===f[0]?" on":"")+'" data-a="sedeq" data-v="'+f[0]+'">'+f[1]+'</button>'; }).join("")+
     (pat? '<button class="pill'+(SED.stesso?" on":"")+'" data-a="sedstesso">Stesso schema: '+esc((LIB_PAT[pat]||"").toLowerCase())+'</button>' : '')+'</div>';
-  h+='<div id="sedris" style="margin-top:6px">'+lista.map(function(x){ var m=meta(x.n), r=libRx(x.n)||extraDef(x.n);
+  h+='<div id="sedris" class="mt8">'+lista.map(function(x){ var m=meta(x.n), r=libRx(x.n)||extraDef(x.n);
     return '<button class="lpr" data-a="sedsel" data-n="'+esc(x.n)+'" data-s="'+esc(libCerca(x))+'"><div><b>'+esc(x.n)+'</b><br><span>'+esc([libEqNome(x.eq), m.g, LIB_PAT[x.pat]].filter(Boolean).join(" · "))+'</span></div>'+
       '<span>'+(SED.scopo==="sost"? "" : r.s+"×"+r.lo+"-"+r.hi)+'</span></button>'; }).join("")+'</div>';
-  if(!lista.length) h+='<div class="sm mut" style="margin-top:10px">Nessun esercizio con questo filtro.</div>';
+  if(!lista.length) h+='<div class="sm mut mt12">Nessun esercizio con questo filtro.</div>';
   sheet(h);
   if(SED.q) sedFiltra(SED.q);
 }
@@ -633,8 +633,8 @@ function sedAggiungiA(n){
   giorniTutti().forEach(function(d){ var p=PLAN[d], c=p.ex.some(function(x){ return x.n===n; });
     h+='<button class="item" data-a="'+(c? "sedapri" : "sedaggok")+'" data-d="'+d+'" data-n="'+esc(n)+'"><div class="badge">'+d+'</div><div class="t"><b>'+esc(p.name)+'</b><span class="xs mut">'+
       (c? "c'è già · tocca per modificarla" : p.ex.length+" esercizi · "+p.min+" min")+'</span></div><div class="ch">'+(c? "✓" : "＋")+'</div></button>'; });
-  h+='</div><button class="btn" style="margin-top:10px" data-a="sednuova" data-n="'+esc(n)+'">＋ In una seduta nuova</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>';
+  h+='</div><button class="btn mt12" data-a="sednuova" data-n="'+esc(n)+'">＋ In una seduta nuova</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>';
   sheet(h);
 }
 function sedNuova(n){

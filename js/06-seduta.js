@@ -6,12 +6,12 @@ function warmCard(d){
   if(coach) h+='<div class="xs" style="color:var(--glow);margin-top:4px">Riscaldamento scritto dal coach per questa seduta.</div>';
   if(wdone<wl.length){
     h+='<div class="xs mut" style="margin:6px 0 2px">Blocco scoliosi, attivazione per gli esercizi di oggi e 2 serie di avvicinamento col tuo carico. Se la sessione è corta, taglia un isolamento, non questo.</div>';
-    h+='<button class="btn amb" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · '+wm+' minuti a tempo</button>';
+    h+='<button class="btn pri" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · '+wm+' minuti a tempo</button>';
   }
   wl.forEach(function(x,i){
     var dd = x.d, fn=x.fig;
     h+='<div class="check '+(d.warm[i]?"on":"")+'"><div class="box" data-a="warm" data-i="'+i+'" style="cursor:pointer" role="checkbox" aria-checked="'+(!!d.warm[i])+'" aria-label="'+esc(x.n)+' fatto">✓</div>'+
-       '<div class="t" data-a="warm" data-i="'+i+'" style="flex:1"><div style="font-weight:600;font-size:14.5px">'+esc(x.n)+'</div>'+
+       '<div class="t" data-a="warm" data-i="'+i+'" style="flex:1"><div style="font-weight:600;font-size:15px">'+esc(x.n)+'</div>'+
        '<div class="xs mut">'+esc(dd)+'</div></div>'+
        (figHas(fn)||G[fn]? '<button class="wmini" data-a="gwarm" data-i="'+i+'" aria-label="Come si fa: '+esc(x.n)+'">'+figMini(fn)+'</button>' : "")+'</div>';
   });
@@ -19,7 +19,7 @@ function warmCard(d){
 }
 function exFull(d, i){ var p=PLAN[d.day], e=d.ex[i], def=e.def||p.ex[i]; return e.sets.length>=def.s; }
 function pannelloChiusura(d, p){
-  var h='<div class="card"><div class="eyebrow">Fine seduta</div><h2 style="margin:4px 0 6px">Riepilogo</h2>';
+  var h='<div class="card"><div class="eyebrow">Fine seduta</div><h2 class="my4-8">Riepilogo</h2>';
   d.ex.forEach(function(e,i){
     var def=e.def||p.ex[i], ok=e.sets.length>=def.s, m=meta(e.n), manca=[];
     if(e.sets.length && e.rir==null) manca.push("RIR");
@@ -27,12 +27,12 @@ function pannelloChiusura(d, p){
     h+='<button class="item" data-a="fgo" data-k="'+(i+1)+'"><div class="badge" style="'+(ok?"color:var(--ok);border-color:rgba(127,176,105,.5)":"")+'">'+(ok?"✓":(i+1))+'</div>'+
        '<div class="t"><b>'+esc(e.n)+'</b><span class="xs mut">'+e.sets.length+'/'+def.s+' serie'+(e.rir!=null?' · RIR '+e.rir:'')+
        (e.duro?' · lato duro '+({S:"sx",D:"dx",U:"uguali"}[e.duro]):'')+
-       (manca.length?' · <span style="color:var(--amb)">manca '+manca.join(" e ")+'</span>':'')+'</span></div><div class="ch">›</div></button>';
+       (manca.length?' · <span class="c-att">manca '+manca.join(" e ")+'</span>':'')+'</span></div><div class="ch">›</div></button>';
   });
   h+='</div>';
-  h+='<button class="btn ghost" style="margin-top:4px" data-a="exadd0">Aggiungi un esercizio solo per oggi</button>';
+  h+='<button class="btn ghost mt4" data-a="exadd0">Aggiungi un esercizio solo per oggi</button>';
   h+='<div style="margin:14px 0 0"><button class="btn pri" data-a="close">Chiudi la sessione</button>'+
-     '<button class="btn ghost" style="margin-top:8px" data-a="abort">Annulla</button></div>';
+     '<button class="btn ghost mt8" data-a="abort">Annulla</button></div>';
   return h;
 }
 

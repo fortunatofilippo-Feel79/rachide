@@ -441,15 +441,15 @@ function cardCibo(){
   var h='<div class="card"><div class="between">'+
     '<div class="eyebrow">Cibo \u00b7 '+cibDayLabel(CIB_DAY)+'</div>'+
     '<button class="lnk xs" data-a="cibunita">'+(kc? "mostra in blocchi" : "mostra in calorie")+'</button></div>';
-  h+='<div class="between" style="margin-top:6px;align-items:baseline"><div><span class="num" style="font-size:24px">'+kfmt(mang)+'</span> <span class="sm mut">di '+kfmt(tg.kcal)+' kcal'+
-    (tg.off?' <span style="color:var(--amb)">('+(tg.off>0?"+":"")+tg.off+')</span>':'')+'</span></div>'+
+  h+='<div class="between" style="margin-top:6px;align-items:baseline"><div><span class="num" style="font-size:28px">'+kfmt(mang)+'</span> <span class="sm mut">di '+kfmt(tg.kcal)+' kcal'+
+    (tg.off?' <span class="c-att">('+(tg.off>0?"+":"")+tg.off+')</span>':'')+'</span></div>'+
     '<div class="xs mut">'+(mang<tg.kcal? 'mancano '+kfmt(tg.kcal-mang) : 'oltre di '+kfmt(mang-tg.kcal))+'</div></div>';
 
   if(SYNC.on() && benDaInviare(cibDate()))
-    h+='<div class="xs" style="margin-top:4px;color:var(--amb)">Salvato sul telefono, non ancora sul foglio: lo invio appena c\'\u00e8 rete.</div>';
+    h+='<div class="xs mt4 c-att">Salvato sul telefono, non ancora sul foglio: lo invio appena c\'\u00e8 rete.</div>';
   h+= kc ? '<div class="macro">'+cibBarra("P g",Math.round(tot.p),tg.p,true)+cibBarra("C g",Math.round(tot.c),tg.c,true)+cibBarra("G g",Math.round(tot.g),tg.g,true)+'</div>'
          : '<div class="macro">'+cibBarra("P",b.p,tb.p)+cibBarra("C",b.c,tb.c)+cibBarra("G",b.g,tb.g)+'</div>';
-  if(tot.a>0) h+='<div class="xs mut" style="margin-top:4px">Alcol: '+Math.round(tot.a)+' g, '+Math.round(tot.a*7)+' kcal già contate nel totale.</div>';
+  if(tot.a>0) h+='<div class="xs mut mt4">Alcol: '+Math.round(tot.a)+' g, '+Math.round(tot.a*7)+' kcal già contate nel totale.</div>';
 
   /* la striscia dei pasti: la giornata letta come sequenza */
   h+='<div class="rail">';
@@ -467,22 +467,22 @@ function cardCibo(){
   });
   h+='</div>';
   var mkOra=cibPastoOra(g);
-  h+='<div class="grid2" style="margin-top:10px"><button class="btn pri sm" data-a="aggapri" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>'+
+  h+='<div class="grid2 mt12"><button class="btn pri sm" data-a="aggapri" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>'+
     '<button class="btn sm" data-a="alimscrivi" data-m="'+mkOra+'">Scrivi</button></div>';
 
   var hint=cibHint(r,g);
   h+='<div class="sm" style="margin-top:12px;font-weight:700;color:'+
      ((r.p<=0.4&&r.c<=0.4&&r.g<=0.4)?"var(--ok)":"var(--bone)")+'">'+esc(hint.main)+'</div>';
-  if(hint.sub) h+='<div class="xs mut" style="margin-top:3px">'+esc(hint.sub)+'</div>';
+  if(hint.sub) h+='<div class="xs mut mt4">'+esc(hint.sub)+'</div>';
 
   var w=cibWeek();
-  if(w && w.n) h+='<div class="xs mut" style="margin-top:6px">Media 7 giorni: '+(kc? kfmt(w.kcal)+' kcal \u00b7 '+Math.round(w.p*BLK.p)+' g di proteine' : b1(w.p)+'P \u00b7 '+b1(w.c)+'C \u00b7 '+b1(w.g)+'G')+' su '+
+  if(w && w.n) h+='<div class="xs mut mt8">Media 7 giorni: '+(kc? kfmt(w.kcal)+' kcal \u00b7 '+Math.round(w.p*BLK.p)+' g di proteine' : b1(w.p)+'P \u00b7 '+b1(w.c)+'C \u00b7 '+b1(w.g)+'G')+' su '+
     w.n+' giornat'+(w.n>1?"e":"a")+(w.n<4?'. Troppo poche per fidarsi.':'. Il target \u00e8 settimanale.')+'</div>';
-  if(w && w.stime) h+='<div class="xs" style="margin-top:4px;color:var(--amb)">'+w.stime+' giornat'+(w.stime>1?"e":"a")+' con voci ancora stimate: fuori dalla media finch\u00e9 non sono convertite.</div>';
+  if(w && w.stime) h+='<div class="xs mt4 c-att">'+w.stime+' giornat'+(w.stime>1?"e":"a")+' con voci ancora stimate: fuori dalla media finch\u00e9 non sono convertite.</div>';
   if(typeof fabRiga==="function") h+=fabRiga();
 
   var pr=cibProposta();
-  if(pr) h+='<div class="prop"><div class="sm" style="font-weight:600">'+esc(pr.txt)+'</div>'+
+  if(pr) h+='<div class="prop"><div class="sm b6">'+esc(pr.txt)+'</div>'+
     '<div class="xs mut" style="margin:4px 0 9px">Proposta: '+(pr.dir>0?"+":"")+'150 kcal, assorbite dai carboidrati.</div>'+
     '<div class="grid2"><button class="btn sm" data-a="cibcal" data-v="'+pr.kcal+'">Adegua</button>'+
     '<button class="btn sm ghost" data-a="cibcal" data-v="'+(S.cibOff||0)+'">Lascia com\'\u00e8</button></div></div>';
@@ -498,8 +498,8 @@ function formPasto(mk, cat){
   var m=meal(mk), g=cibDay(), it=g[mk]||[], t=cibSomma(it);
 
   var h='<div class="between"><div><div class="eyebrow">'+esc(cibDate())+'</div>'+
-    '<h2 style="margin:3px 0 0;font-size:18px">'+esc(m.n)+'</h2></div>'+
-    '<div style="text-align:right"><div class="num" style="font-size:15px">'+macTxt(t)+'</div>'+
+    '<h2 style="margin:3px 0 0;font-size:17px">'+esc(m.n)+'</h2></div>'+
+    '<div class="ta-r"><div class="num" style="font-size:15px">'+macTxt(t)+'</div>'+
     (m.p? '<div class="xs mut">atteso '+macTxt(m)+'</div>':'')+
     '</div></div>';
 
@@ -512,7 +512,7 @@ function formPasto(mk, cat){
       var q=v.q||1;
       h+='<div class="vrow'+(v.w?" attesa":"")+'">'+
          '<div class="vtxt"><b>'+esc(v.n)+q1(q)+'</b>'+
-         (v.w? '<span class="xs" style="color:var(--amb)">stima provvisoria, in attesa</span>'
+         (v.w? '<span class="xs c-att">stima provvisoria, in attesa</span>'
              : '<span class="xs mut">'+esc(v.d||"")+(v.d?' · ':'')+macTxt(v, q)+(v.t?' · '+esc(v.t):'')+'</span>')+
          '</div>'+
          '<div class="vq"><button data-a="cibq" data-m="'+mk+'" data-i="'+i+'" data-d="-0.5" aria-label="meno">−</button>'+
@@ -532,17 +532,17 @@ function formPasto(mk, cat){
   } else {
     var sal=pastoSaltato(g, mk);
     h+='<div class="card flat" style="margin:10px 0;text-align:center;padding:14px"><div class="sm mut">'+(sal? 'Segnato come saltato.' : 'Niente registrato per questo pasto.')+'</div>'+
-      (mk!=="ex"? '<button class="btn sm ghost" style="margin-top:8px" data-a="cibsalta" data-m="'+mk+'">'+(sal? 'Togli «saltato»' : (m.fac? 'Oggi non lo faccio' : 'L\'ho saltato'))+'</button>' : '')+'</div>';
+      (mk!=="ex"? '<button class="btn sm ghost mt8" data-a="cibsalta" data-m="'+mk+'">'+(sal? 'Togli «saltato»' : (m.fac? 'Oggi non lo faccio' : 'L\'ho saltato'))+'</button>' : '')+'</div>';
   }
 
   /* 2 · aggiungere: un foglio solo, organizzato (30-aggiungi.js), e le due scorciatoie */
   var ul=cibUltimo(mk);
-  h+='<button class="btn pri" style="margin-bottom:8px" data-a="aggapri" data-m="'+mk+'">＋ Aggiungi: frequenti, componi, catalogo</button>';
+  h+='<button class="btn pri mb8" data-a="aggapri" data-m="'+mk+'">＋ Aggiungi: frequenti, componi, catalogo</button>';
   if(ul) h+='<button class="btn" style="margin-bottom:8px;text-align:left" data-a="cibrip" data-m="'+mk+'"><b>Come '+(ul.n===1?'ieri':cibDayLabel(CIB_DAY+ul.n))+'</b> <span class="xs mut">'+
       esc(ul.voci.map(function(v){ return v.n; }).join(", ").slice(0,60))+' · '+macTxt(cibSomma(ul.voci))+'</span></button>';
   h+='<div class="grid2"><button class="btn" data-a="alimscrivi" data-m="'+mk+'">Scrivi</button><button class="btn" data-a="scan" data-m="'+mk+'">'+
      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Codice a barre</button></div>';
-  h+='<button class="btn ghost" style="margin-top:14px" data-a="x">Chiudi</button>';
+  h+='<button class="btn ghost mt16" data-a="x">Chiudi</button>';
   sheet(h);
 }
 /* proteine del pasto: ~0,4 g/kg a pasto principale (Schoenfeld e Aragon 2018). Solo un avviso, solo sotto 0,25 g/kg */
@@ -574,11 +574,11 @@ function cibSpuntinoProteico(mk){
 /* nome per la ricetta tua */
 function formRicetta(mk){
   var it=(cibDay()[mk]||[]).filter(function(v){ return !v.w; });
-  sheet('<div class="eyebrow">'+esc(meal(mk).n)+'</div><h2 style="margin:3px 0 10px;font-size:18px">Salva come ricetta</h2>'+
+  sheet('<div class="eyebrow">'+esc(meal(mk).n)+'</div><h2 style="margin:3px 0 10px;font-size:17px">Salva come ricetta</h2>'+
     '<div class="sm mut">'+esc(it.map(function(v){ return v.n+q1(v.q||1); }).join(", "))+' · '+macTxt(cibSomma(it))+'</div>'+
     '<label class="fld"><span class="eyebrow">Nome</span><input type="text" id="ricNome" maxlength="40" placeholder="Es. Pranzo in ufficio"></label>'+
     '<div class="xs mut">La ritrovi in cima al pasto, si aggiunge con un tocco con gli stessi valori. Va sul foglio con le impostazioni.</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="ricok" data-m="'+mk+'">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="pasto" data-m="'+mk+'">Indietro</button>');
+    '<button class="btn pri mt16" data-a="ricok" data-m="'+mk+'">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="pasto" data-m="'+mk+'">Indietro</button>');
   setTimeout(function(){ var t=document.getElementById("ricNome"); if(t) t.focus(); }, 60);
 }

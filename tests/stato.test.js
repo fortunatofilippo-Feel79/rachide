@@ -33,7 +33,16 @@ test('tre notti corte e stress alto: giornata gialla, l\'app propone di accorcia
   ctx.stoDecidi(acc.id, 'ok');
   const corta = ctx.stoApplicaLista(lista);
   assert.equal(corta[0].s, lista[0].s, 'il primo esercizio resta intero');
-  assert.ok(corta.slice(1).every((x, i) => x.s === Math.max(Math.min(2, lista[i + 1].s), lista[i + 1].s - 1)));
+  /* 5.3: meno minuti, mai piu' serie della vecchia regola (una in meno a esercizio),
+     i multiarticolari restano con al massimo una serie in meno */
+  const serie = l => l.reduce((a, x) => a + (x.s || 0), 0);
+  const vecchia = lista.reduce((a, x, i) => a + (i ? Math.max(Math.min(2, x.s), x.s - 1) : x.s), 0);
+  assert.ok(serie(corta) <= vecchia, serie(corta) + ' contro ' + vecchia);
+  assert.ok(ctx.minutiSeduta(corta) < ctx.minutiSeduta(lista));
+  lista.filter(x => ctx.meta(x.n).t === 'comp').forEach(x => {
+    const y = Array.from(corta).find(z => z.n === x.n);
+    assert.ok(y && y.s >= Math.max(2, x.s - 1), x.n);
+  });
   /* rifiutata: resta il piano */
   ctx.stoDecidi(acc.id, 'no');
   assert.deepEqual(Array.from(ctx.stoApplicaLista(lista), x => x.s), lista.map(x => x.s));

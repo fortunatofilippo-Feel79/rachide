@@ -81,7 +81,7 @@ function cardGruppi(){
   });
   var h='<div class="card"><div class="between"><div class="eyebrow">Serie dure per gruppo</div>'+
     '<div class="pills mini" style="padding:0"><button class="pill'+(PROG_OFF===0?" on":"")+'" data-a="progoff" data-v="0">Questa</button><button class="pill'+(PROG_OFF===1?" on":"")+'" data-a="progoff" data-v="1">Scorsa</button></div></div>'+
-    '<div class="xs mut" style="margin-top:4px">Settimana '+w+(inCorso? ' · in corso: il colore dice dove stai andando' : (PROG_OFF===0? ' · '+STATO_SETT[weekDone(w).stato].t : ' · conclusa'))+'</div>'+
+    '<div class="xs mut mt4">Settimana '+w+(inCorso? ' · in corso: il colore dice dove stai andando' : (PROG_OFF===0? ' · '+STATO_SETT[weekDone(w).stato].t : ' · conclusa'))+'</div>'+
     mappaCorpo(st);
   h+='<div class="gruppi">';
   Object.keys(TGT).forEach(function(g){
@@ -95,10 +95,10 @@ function cardGruppi(){
       '</div><div class="gv2"><b style="color:'+S_.c+'">'+gfmt(x.v,1)+'</b><span>/'+r[0]+'–'+r[1]+'</span></div></div>';
   });
   h+='</div>';
-  h+='<div class="mmleg" style="margin-top:8px"><span><i style="background:var(--ok)"></i>nel range</span>'+(inCorso?'<span><i style="background:var(--glow)"></i>in rotta</span><span><i style="background:var(--amb)"></i>serve altro</span>':'<span><i style="background:var(--alert)"></i>sotto</span><span><i style="background:var(--amb)"></i>sopra</span>')+'</div>';
-  h+='<div class="xs mut" style="margin-top:8px">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div>';
+  h+='<div class="mmleg mt8"><span><i style="background:var(--ok)"></i>nel range</span>'+(inCorso?'<span><i style="background:var(--glow)"></i>in rotta</span><span><i style="background:var(--amb)"></i>serve altro</span>':'<span><i style="background:var(--alert)"></i>sotto</span><span><i style="background:var(--amb)"></i>sopra</span>')+'</div>';
+  h+='<div class="xs mut mt8">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div>';
   if(inCorso){
-    h+= buchi.length? '<div class="flag info" style="margin-top:8px"><b>'+buchi.length+'</b><div>'+buchi.map(function(g){ return g; }).join(", ")+' rischiano di restare sotto. <button data-a="piano" style="color:inherit;text-decoration:underline;font-weight:700;padding:0">Adatta la settimana</button> per vedere come recuperarle.</div></div>'
+    h+= buchi.length? '<div class="flag info mt8"><b>'+buchi.length+'</b><div>'+buchi.map(function(g){ return g; }).join(", ")+' rischiano di restare sotto. <button data-a="piano" style="color:inherit;text-decoration:underline;font-weight:700;padding:0">Adatta la settimana</button> per vedere come recuperarle.</div></div>'
        : '<div class="xs" style="margin-top:8px;color:var(--ok);font-weight:700">Con il piano attuale tutti i gruppi chiudono nel range.</div>';
   }
   return h+'</div>';
@@ -114,15 +114,15 @@ function cardForza(){
     h+='<button class="forza" data-a="lift" data-n="'+esc(x.n)+'"><span class="fn">'+esc(x.n.replace(" manubri","").replace(" manubrio",""))+'</span>'+gSpark(vals.slice(-14),{})+
       '<span class="fv"><b>'+gfmt(b,1)+'</b><small style="color:'+(d>0.05?"var(--ok)":d<-0.05?"var(--amb)":"var(--dim)")+'">'+(d>0.05?"▲ +":d<-0.05?"▼ ":"= ")+gfmt(d,1)+'</small></span></button>';
   });
-  return h+'<div class="xs mut" style="margin-top:8px">Stima con la formula di Epley, carico × (1 + ripetizioni/30), sulla serie migliore di ogni seduta. Attendibile fino a circa 10-12 ripetizioni. Tocca una riga per l\'andamento.</div></div>';
+  return h+'<div class="xs mut mt8">Stima con la formula di Epley, carico × (1 + ripetizioni/30), sulla serie migliore di ogni seduta. Attendibile fino a circa 10-12 ripetizioni. Tocca una riga per l\'andamento.</div></div>';
 }
 function liftSheet(n){
   var s=e1rmStoria(n); if(s.length<2) return;
   var pts=s.map(function(p,i){ return {x:i, y:p.y, l:p.d.slice(0,5)}; });
-  sheet('<div class="eyebrow glow">Forza stimata</div><h2 style="margin:4px 0 8px;font-size:19px">'+esc(n)+'</h2>'+
+  sheet('<div class="eyebrow glow">Forza stimata</div><h2 style="margin:4px 0 8px;font-size:20px">'+esc(n)+'</h2>'+
     '<div class="gwrap">'+gLine(pts,{unit:" kg", dec:1, alt:"Forza stimata di "+n, area:true})+'</div>'+
-    '<div class="xs mut" style="margin-top:6px">Ogni punto è una seduta. Il carico cambia per scelta del piano, quindi guarda la tendenza, non il singolo punto.</div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<div class="xs mut mt8">Ogni punto è una seduta. Il carico cambia per scelta del piano, quindi guarda la tendenza, non il singolo punto.</div>'+
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 
 /* ---------- recupero, costanza, dolore ---------- */
@@ -130,12 +130,12 @@ function cardRecuperoGrafico(){
   var g=giorniN(60), m=mm7("hrv",g,3), h=hrvStato(today());
   var out='<div class="card"><div class="between"><div class="eyebrow">Recupero · HRV</div><div class="xs mut">media a 7 giorni</div></div><div class="gwrap">'+
     gLine(ptsDaily(g,m),{band:h? [h.basso,h.alto] : null, dec:0, alt:"HRV, media a 7 giorni", vuoto:"Servono almeno 3 notti con HRV in una settimana."})+'</div>';
-  out+='<div class="xs mut" style="margin-top:4px">'+(h? 'Fascia verde = la tua norma ('+h.basso+'-'+h.alto+'): '+(h.trend==="sotto"?'ora sei sotto, tieni i carichi fermi.':h.trend==="sopra"?'ora sei sopra la norma.':'ora sei dentro.') : 'La norma si calcola dopo 14 notti.')+'</div>';
+  out+='<div class="xs mut mt4">'+(h? 'Fascia verde = la tua norma ('+h.basso+'-'+h.alto+'): '+(h.trend==="sotto"?'ora sei sotto, tieni i carichi fermi.':h.trend==="sopra"?'ora sei sopra la norma.':'ora sei dentro.') : 'La norma si calcola dopo 14 notti.')+'</div>';
   var hg=mm7("hc",g,4), hs=(typeof hcStato==="function")? hcStato(today()) : null;
   if(hg.some(function(v){ return v!=null; })){
-    out+='<div class="between" style="margin-top:12px"><div class="eyebrow">HybridCharge · Zepp</div><div class="xs mut">media a 7 giorni</div></div><div class="gwrap">'+
+    out+='<div class="between mt12"><div class="eyebrow">HybridCharge · Zepp</div><div class="xs mut">media a 7 giorni</div></div><div class="gwrap">'+
       gLine(ptsDaily(g,hg),{ref: hs? [{y:hs.norma, t:"norma "+hs.norma}] : [], dec:0, min:0, max:100, alt:"HybridCharge, media a 7 giorni", vuoto:"Servono almeno 4 mattine con HybridCharge in una settimana."})+'</div>'+
-      '<div class="xs mut" style="margin-top:4px">'+(hs? esc(hcTesto(hs))+'. ' : 'La tua norma si calcola dopo 14 mattine. ')+'Solo lettura: è calcolato da sonno, HRV e FC, che lo stato di oggi legge già.</div>';
+      '<div class="xs mut mt4">'+(hs? esc(hcTesto(hs))+'. ' : 'La tua norma si calcola dopo 14 mattine. ')+'Solo lettura: è calcolato da sonno, HRV e FC, che lo stato di oggi legge già.</div>';
   }
   ["sonno7","fc7","stress7"].forEach(function(id){
     var d=KPI.filter(function(x){ return x.id===id; })[0], v=kpiValori()[id];
@@ -144,10 +144,10 @@ function cardRecuperoGrafico(){
   return out+'</div>';
 }
 function cardCostanza(){
-  return '<div class="card"><div class="eyebrow">Costanza · ultime settimane</div><div class="gwrap" style="margin-top:8px">'+costanzaStrip()+'</div></div>';
+  return '<div class="card"><div class="eyebrow">Costanza · ultime settimane</div><div class="gwrap mt8">'+costanzaStrip()+'</div></div>';
 }
 function cardDolore(){
-  return '<div class="card"><div class="between"><div class="eyebrow">Dolore · ultime 6 settimane</div><button class="btn sm ghost" data-a="kpi" data-v="dolore">Dettagli</button></div><div class="gwrap" style="margin-top:8px">'+dolStrip()+'</div></div>';
+  return '<div class="card"><div class="between"><div class="eyebrow">Dolore · ultime 6 settimane</div><button class="btn sm ghost" data-a="kpi" data-v="dolore">Dettagli</button></div><div class="gwrap mt8">'+dolStrip()+'</div></div>';
 }
 
 /* ---------- Progressi in cinque schede: prima quello che serve ogni settimana ---------- */

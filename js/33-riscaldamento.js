@@ -106,7 +106,7 @@ function riscRiga(day){
   var parti=["blocco scoliosi"];
   if(at) parti.push(at.d.split(" · ")[0]);
   if(av && av.kg) parti.push("avvicinamento "+av.es.replace(" manubri","").replace(" manubrio","")+" "+av.kg.map(function(v){ return meta(av.es).tot? dec(v/2) : dec(v); }).join(" e ")+" kg"+(meta(av.es).tot? " per manubrio" : ""));
-  return '<div class="xs mut" style="margin-top:8px"><b style="color:var(--glow)">Riscaldamento '+warmMin(day)+'′</b> · '+esc(parti.join(" · "))+'</div>';
+  return '<div class="xs mut mt8"><b class="c-act">Riscaldamento '+warmMin(day)+'′</b> · '+esc(parti.join(" · "))+'</div>';
 }
 function riscTestoCoach(){
   var out=[];
