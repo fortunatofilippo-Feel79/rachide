@@ -165,13 +165,18 @@ function recoveryOggi(){
 
 /* ============================================================
    MODULO A — PESO E SPINTA
-   Poche mattine a settimana per via delle trasferte: niente media
-   mobile, che si rompe sui buchi. Regressione sui punti reali con
-   finestra che si allarga finché non ha abbastanza dati.
+   Regressione sui punti reali degli ultimi 28 giorni. Prima la finestra
+   partiva da 14 giorni e si allargava solo se mancavano pesate: con
+   pesate quasi quotidiane restava sempre 14, e un solo fine settimana
+   (alcol, cena salata) diventava crescita. Il peso sale nel weekend e
+   scende in settimana (Orsama 2014, Turicchi 2020); 28 giorni ne
+   contengono quattro e sono gli stessi giorni del fabbisogno, cosi'
+   calorie e peso parlano dello stesso periodo. I 14 giorni restano come
+   segnale precoce (weightSlopeBreve), mai per decidere.
    La prima pesata dopo 2+ notti fuori non entra: è sodio, non massa.
    ============================================================ */
 var PESO_TGT=[150,250];   /* g a settimana */
-var PESO_MINPT=6, PESO_WMAX=28;
+var PESO_MINPT=6, PESO_WIN=28, PESO_WBREVE=14;
 /* Un rientro non e' semplicemente "dopo un buco": e' un buco PIU' un salto
    di peso che il trend non giustifica. Escludere ogni pesata preceduta da
    tre giorni di silenzio buttava via anche i punti buoni, e con tre pesate
@@ -200,35 +205,67 @@ function fitLine(sel){
   var m=(n*sxy-sx*sy)/den, q=(sy-m*sx)/n;
   return {m:m, q:q, t0:t0};
 }
-function weightSlope(endTs){
+function weightSlope(endTs, win){
+  win=win||PESO_WIN;
   var all=weightPoints(), now=endTs||new Date().setHours(23,59,59,999);
   if(endTs) all=all.filter(function(p){ return p.t<=endTs; });
   if(!all.length) return {ok:false, n:0, days:0, all:all, why:"nessuna pesata registrata"};
-  for(var win=14; win<=PESO_WMAX; win+=7){
-    var sel=all.filter(function(p){ return !p.skip && (now-p.t)/86400000 <= win; });
-    var last = win>=PESO_WMAX;
-    /* ultima spiaggia: se i soli punti puliti non bastano ma con i rientri si
-       arriva al minimo, calcola comunque e dichiaralo. Un numero dichiarato
-       sporco e' piu' utile di un "dato insufficiente" che non arriva mai. */
-    var noisy=false;
-    if(last && sel.length<PESO_MINPT){
-      var tutti=all.filter(function(p){ return (now-p.t)/86400000 <= win; });
-      if(tutti.length>=PESO_MINPT){ sel=tutti; noisy=true; }
-    }
-    if(sel.length>=PESO_MINPT || last){
-      if(sel.length<PESO_MINPT)
-        return {ok:false, n:sel.length, days:win, all:all,
-                why:sel.length+" pesat"+(sel.length===1?"a":"e")+" valid"+(sel.length===1?"a":"e")+" in "+win+" giorni: ne servono "+PESO_MINPT};
-      var f=fitLine(sel);
-      if(!f) return {ok:false, n:sel.length, days:win, all:all, why:"pesate tutte lo stesso giorno"};
-      var days=Math.round((sel[sel.length-1].t-sel[0].t)/86400000)+1;
-      var g=Math.round(f.m*7*1000);
-      var st = g<PESO_TGT[0] ? "sotto" : g>PESO_TGT[1] ? "sopra" : "dentro";
-      return {ok:true, g:g, n:sel.length, days:days, win:win, sel:sel, all:all, fit:f, stato:st, noisy:noisy,
-              skipped: all.filter(function(p){ return p.skip && (now-p.t)/86400000<=win; }).length};
-    }
+  var dentro=function(p){ return (now-p.t)/86400000 <= win; };
+  var sel=all.filter(function(p){ return !p.skip && dentro(p); });
+  /* ultima spiaggia: se i soli punti puliti non bastano ma con i rientri si
+     arriva al minimo, calcola comunque e dichiaralo. Un numero dichiarato
+     sporco e' piu' utile di un "dato insufficiente" che non arriva mai. */
+  var noisy=false;
+  if(sel.length<PESO_MINPT){
+    var tutti=all.filter(dentro);
+    if(tutti.length>=PESO_MINPT){ sel=tutti; noisy=true; }
   }
-  return {ok:false, n:0, days:0, all:all, why:"dati insufficienti"};
+  if(sel.length<PESO_MINPT)
+    return {ok:false, n:sel.length, days:win, all:all,
+            why:sel.length+" pesat"+(sel.length===1?"a":"e")+" valid"+(sel.length===1?"a":"e")+" in "+win+" giorni: ne servono "+PESO_MINPT};
+  var f=fitLine(sel);
+  if(!f) return {ok:false, n:sel.length, days:win, all:all, why:"pesate tutte lo stesso giorno"};
+  var days=Math.round((sel[sel.length-1].t-sel[0].t)/86400000)+1;
+  var g=Math.round(f.m*7*1000);
+  var st = g<PESO_TGT[0] ? "sotto" : g>PESO_TGT[1] ? "sopra" : "dentro";
+  return {ok:true, g:g, n:sel.length, days:days, win:win, sel:sel, all:all, fit:f, stato:st, noisy:noisy,
+          skipped: all.filter(function(p){ return p.skip && dentro(p); }).length};
+}
+/* segnale precoce: gli ultimi 14 giorni. Reagisce prima ma un weekend lo sposta di
+   centinaia di grammi: si mostra accanto, non decide niente */
+function weightSlopeBreve(endTs){ return weightSlope(endTs, PESO_WBREVE); }
+/* peso di tendenza: regressione locale (LOWESS, Cleveland 1979) con pesi
+   tricubici su ±10 giorni e un passaggio robusto (bisquare) che toglie peso alle pesate
+   anomale, come la mattina dopo l'alcol. La media mobile esponenziale al 10% di The
+   Hacker's Diet insegue il peso con una decina di giorni di ritardo (Walker: come una media
+   di 20 giorni): con il peso in salita restava sotto quasi tutte le pesate e il «peso di
+   oggi» usciva mezzo chilo sotto quello vero. La regressione locale non ha ritardo su una
+   tendenza lineare, anche all'ultimo giorno. I rientri non entrano. */
+var PESO_LISCIO_GG=10;
+function pesoTendenza(endTs, giorni){
+  var D=86400000, h=PESO_LISCIO_GG;
+  var tutti=weightPoints().filter(function(p){ return !p.skip && (!endTs || p.t<=endTs); });
+  if(!tutti.length) return [];
+  var da=tutti[tutti.length-1].t-(giorni||42)*D;
+  var pts=tutti.filter(function(p){ return p.t>=da-h*D; }), rob=pts.map(function(){ return 1; }), liscio=[];
+  for(var giro=0; giro<2; giro++){
+    liscio=pts.map(function(p){
+      var sw=0, sx=0, sy=0, sxx=0, sxy=0;
+      pts.forEach(function(q, j){
+        var x=(q.t-p.t)/D, d=Math.abs(x); if(d>h) return;
+        var w=Math.pow(1-Math.pow(d/(h+1), 3), 3)*rob[j];
+        sw+=w; sx+=w*x; sy+=w*q.kg; sxx+=w*x*x; sxy+=w*x*q.kg;
+      });
+      if(!sw) return p.kg;
+      var den=sw*sxx-sx*sx, m=den? (sw*sxy-sx*sy)/den : 0;
+      return (sy-m*sx)/sw;                    /* la retta locale letta nel giorno stesso */
+    });
+    var res=pts.map(function(p, i){ return Math.abs(p.kg-liscio[i]); }), ord=res.slice().sort(function(x, y){ return x-y; });
+    var sc=6*ord[Math.floor(ord.length/2)];
+    rob=res.map(function(r){ if(!sc) return 1; var u=r/sc; return u<1? (1-u*u)*(1-u*u) : 0; });
+  }
+  return pts.map(function(p, i){ return {date:p.date, t:p.t, kg:Math.round(liscio[i]*100)/100}; })
+    .filter(function(p){ return p.t>=da; });
 }
 
 /* ============================================================
@@ -652,7 +689,7 @@ function statoRows(){
       prog: (cur && pg.scelta)? pg.scelta.n+": "+pg.scelta.why : (cur && pg.recupero)? "carichi fermi oggi: recupero basso, proposta autorizzata" : "",
       stato_oggi: (cur && typeof stoTestoCoach==="function")? stoTestoCoach().join(" | ").slice(0,900) : "",
       benessere: vuotoSe(cur? beneIndice().indice : (S.beneSett||{})[w]),
-      fabbisogno: cur? (function(){ var q=fabQuadro(); return q.dispendio==null? "" : q.dispendio+" kcal ("+(q.fonte==="dati"? "dai dati, ± "+q.reale.margine : "da formula")+") · target "+q.target.kcal; })() : "",
+      fabbisogno: cur? (function(){ var q=fabQuadro(); return q.dispendio==null? "" : (q.fonte==="dati"? q.reale.tdeeLo+"-"+q.reale.tdeeHi+" kcal (dai dati, ± "+q.reale.margine+")" : q.dispendio+" kcal (da formula"+(q.incoerente? "; dati non coerenti" : "")+")")+" · target "+q.target.kcal; })() : "",
       diagnosi: cur? dg.map(function(x){ return x.t; }).join(" | ").slice(0,900) : "",
       prot_gkg: (function(){ if(!cib.length) return ""; var pe=pes.length? media(pes) : ultimoPeso(); return pe? r1(media(cib.map(function(b){ return b.cibP||0; }))/pe) : ""; })(),
       vita_altezza: (function(){ var mm=S.mis.filter(function(x){ return x.w===w && x.vita; })[0], al=S.profilo&&S.profilo.altezza; return (mm&&al)? Math.round(mm.vita/al*1000)/1000 : ""; })(),

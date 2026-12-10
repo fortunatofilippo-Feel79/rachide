@@ -221,6 +221,16 @@ var CONS_KPI={
     m:"10′ a piedi dopo cena, a passo tranquillo.", tec:"«Se mi alzo da tavola, allora 10′ fuori»."}; }},
   svelta:     {fonti:["piano","sandercock","gollwitzer"], f:function(){ var o=consOraSvelta(); return {t:"Camminata svelta di oggi",
     m:"30′ svelta"+(o? " alle "+o : " in un'ora libera")+", almeno 1 h dopo un pasto pieno, al ritmo in cui parli ma non canti (regola 76).", tec:"Se-allora con l'ora già scritta: «alle "+(o||"…")+" esco a camminare»."}; }},
+  /* 5.9: le camminate nel piano */
+  aerob_min:  {fonti:["who2020","garber11"], f:function(){ var p=(typeof aerobPiano==="function")? aerobPiano(weekOf(today())) : null, c=p && p.cam[0];
+    return {t:"Camminata svelta: recupera i minuti",
+    m:(p? "Questa settimana "+p.fatti+" di "+p.t+"′. " : "")+(c? "La prossima: "+GG_NOME[ggDi(c.data)].toLowerCase()+" "+c.min+"′, " : "Una camminata da 30′, ")+"all'aperto, almeno 1 h dopo un pasto pieno.", tec:"Mettila in agenda come una seduta, con l'ora."}; }},
+  vo2:        {fonti:["oja91","laukkanen00","nemoto07"], f:function(){ return {t:"VO₂max sceso: guarda le ultime 4 settimane",
+    m:"Un test più basso di 3 o più è oltre l'errore del metodo. Controlla che il percorso e l'ora siano gli stessi; se i minuti di camminata sono calati, rimettili, poi rifai il test fra 4 settimane.", tec:"Stesso percorso, stessa ora, scarpe uguali."}; }},
+  fc_cam:     {fonti:["murtagh15","plews"], f:function(){ return {t:"FC della camminata più alta",
+    m:"Sul percorso solito il cuore lavora di più delle 4 settimane prima: può essere caldo, stanchezza o un periodo con poco sonno. Guarda HRV e FC a riposo prima di aumentare.", tec:"Una settimana al bersaglio di adesso, senza salire."}; }},
+  bruciore_cam:{fonti:["clark89","acg"], f:function(){ return {t:"Bruciore nei giorni di camminata",
+    m:"Cammina almeno 2 h dopo un pasto pieno, a un ritmo in cui parli, e niente intervalli finché il bruciore non torna giù: la progressione resta ferma. Se continua, parlane col medico.", tec:"Prima il ritmo, poi i minuti."}; }},
   mente:      {fonti:["balban"], f:function(){ return {t:"Testa giù: una pausa vera",
     m:"Sospiro ciclico 5′ e una pausa vera a metà giornata, lontano dallo schermo.", tec:"Mettila in agenda come un appuntamento."}; }},
   resp:       {fonti:["gollwitzer"], f:function(){ return {t:"Respirazione 4-7 stasera",
@@ -249,7 +259,7 @@ var CONS_KPI={
 };
 var CONS_ORDINE=["proteine","pendenza","kcal","giorni_cibo","vita_altezza",
   "hrv7","fc7","sonno7","stress7","reflusso7","dolore","passi","ipopnea","mobilita",
-  "completezza","camminate","svelta","mente","resp",
+  "completezza","camminate","svelta","aerob_min","bruciore_cam","vo2","fc_cam","mente","resp",
   "forza","aderenza","serie_gruppo","serie_dure","top_range","record","cedimenti","durata","asimmetria"];
 /* tutto in verde: un gesto per tenere l'area piu' debole dell'indice */
 var CONS_TIENI={

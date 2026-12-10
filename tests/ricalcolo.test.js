@@ -108,7 +108,11 @@ test('scambio fra gruppi: solo nell\'ultima seduta, mai dai multiarticolari, don
   const casi = [
     ['casa', 'casa', 'no', 'no', 'casa', 'no', 'no'],
     ['casa', 'fuori', 'no', 'casa', 'no', 'fuori0', 'no'],
-    ['casa', 'no', 'no', 'no', 'casa', 'no', 'no']
+    ['casa', 'no', 'no', 'no', 'casa', 'no', 'no'],
+    /* 5.9: con il mantenimento protetto il generatore sceglie sedute che non chiedono scambi
+       nei tre casi sopra; questi due li chiedono ancora (B mercoledi', l'ultima venerdi') */
+    ['casa', 'no', 'casa', 'no', 'casa', 'no', 'no'],
+    ['casa', 'fuori', 'no', 'no', 'no', 'no', 'no']
   ];
   let scambi = 0;
   for (const posti of casi) {

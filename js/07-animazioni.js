@@ -157,10 +157,11 @@ var ANIM = {
 
 var animRAF=null, animT0=0, animKey=null, animLast=0;
 /* ---------- grafico della pendenza del peso ----------
-   Punti pieni = pesate che entrano nel calcolo. Cerchi vuoti = rientri
-   da trasferta, esclusi. La fascia verde e' il corridoio 150-250 g/sett
-   ancorato alla prima pesata utile: se la retta ci sta dentro, la spinta
-   e' quella giusta. */
+   Punti piccoli = pesate che entrano nel calcolo. Cerchi vuoti = rientri
+   da trasferta, esclusi. Linea morbida = peso di tendenza (pesoTendenza):
+   toglie le oscillazioni di un giorno, la si legge al posto dei punti.
+   La fascia verde e' il corridoio 150-250 g/sett ancorato alla prima
+   pesata utile: se la retta ci sta dentro, la spinta e' quella giusta. */
 function pesoChart(sl){
   var W=320,H=112,L=34,R=6,T=10,B=20;
   var win=sl.win||28, now=new Date().setHours(23,59,59,999);
@@ -169,6 +170,8 @@ function pesoChart(sl){
   var t0=pts[0].t, t1=pts[pts.length-1].t;
   if(t1<=t0) return "";
   var vals=pts.map(function(p){ return p.kg; });
+  var tr=(typeof pesoTendenza==="function"? pesoTendenza() : []).filter(function(p){ return p.t>=t0 && p.t<=t1; });
+  tr.forEach(function(p){ vals.push(p.kg); });
   var fit=sl.fit;
   if(fit){ [t0,t1].forEach(function(t){ vals.push(fit.q+fit.m*(t-fit.t0)/86400000); }); }
   var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals), sp=hi-lo;
@@ -196,8 +199,9 @@ function pesoChart(sl){
           'class="fit" stroke="'+col+'"');
   }
   pts.forEach(function(pt){
-    g+=ci(X(pt.t),Y(pt.kg),3.2,'class="pt'+(pt.skip?" out":"")+'"');
+    g+=ci(X(pt.t),Y(pt.kg),pt.skip? 3.2 : 2.4,'class="pt'+(pt.skip?" out":" raw")+'"');
   });
+  if(tr.length>1) g+='<polyline class="trend" points="'+tr.map(function(p){ return r1(X(p.t))+","+r1(Y(p.kg)); }).join(" ")+'"/>';
   g+='<text class="lab" x="'+L+'" y="'+(H-5)+'">'+pts[0].date.slice(0,5)+'</text>';
   g+='<text class="lab" x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end">'+pts[pts.length-1].date.slice(0,5)+'</text>';
   return g+'</svg>';

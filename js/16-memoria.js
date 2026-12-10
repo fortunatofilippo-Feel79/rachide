@@ -22,7 +22,7 @@ var CFG_GRUPPI={
   chiusure:  function(){ return S.chiusure||{}; },
   coach:     function(){ return S.cdone||{}; },
   prodotti:  function(){ return S.prodotti||{}; },
-  settimane: function(){ return {piano:S.pianoSett||{}, dispo:S.dispo||{}, tempo:S.tempo||{}}; },
+  settimane: function(){ return {piano:S.pianoSett||{}, dispo:S.dispo||{}, tempo:S.tempo||{}, struttura:S.struttura||{}, aerob:S.aerob||{}}; },
   proposte:  function(){ return S.proposte||{}; },
   ricette:   function(){ return S.ricette||[]; },
   alimenti:  function(){ return {miei:S.alimMiei||[], pref:S.cibPref||[]}; },
@@ -40,7 +40,7 @@ function cfgApplica(g, v){
   }
   else if(g==="chiusure" && v && typeof v==="object") S.chiusure=v;
   else if(g==="coach" && v && typeof v==="object") S.cdone=v;
-  else if(g==="settimane" && v && typeof v==="object"){ S.pianoSett=v.piano||{}; S.dispo=v.dispo||{}; S.tempo=v.tempo||{}; }
+  else if(g==="settimane" && v && typeof v==="object"){ S.pianoSett=v.piano||{}; S.dispo=v.dispo||{}; S.tempo=v.tempo||{}; S.struttura=v.struttura||{}; S.aerob=v.aerob||{}; }
   else if(g==="proposte" && v && typeof v==="object") S.proposte=v;
   else if(g==="ricette" && Array.isArray(v)) S.ricette=v;
   else if(g==="alimenti" && v && typeof v==="object"){ S.alimMiei=Array.isArray(v.miei)? v.miei : []; S.cibPref=Array.isArray(v.pref)? v.pref : []; }

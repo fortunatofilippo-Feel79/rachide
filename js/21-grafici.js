@@ -166,7 +166,13 @@ function kpiStoria(id){
       return {tipo:"line", pts:p, ref:[{y:2,t:"2"}], dec:1, min:0, nota:"Massima differenza sinistra-destra ad ogni rilevazione."}; },
     completezza:function(){ return {tipo:"bar", items:ws.map(function(w){ var n=S.ben.filter(function(b){ return b.w===w && mattinaFatta(b); }).length; return {l:String(w), v:n}; }), line:5, lineT:"5", nota:"Mattine registrate per settimana."}; },
     svelta:function(){ return {tipo:"bar", items:ws.map(function(w){ var n=S.ben.filter(function(b){ return b.w===w && b.svelta===true; }).length; return {l:String(w), v:n}; }), line:3, lineT:"3", nota:"Camminate svelte da 30′ per settimana (regola 76)."}; },
-    camminate:function(){ var g=giorniN(56), m=mm7("camm",g,3); return {tipo:"line", pts:ptsDaily(g,m), ref:[{y:1.5,t:"1,5"}], dec:1, min:0, nota:"Media a 7 giorni delle camminate dopo i pasti."}; }
+    camminate:function(){ var g=giorniN(56), m=mm7("camm",g,3); return {tipo:"line", pts:ptsDaily(g,m), ref:[{y:1.5,t:"1,5"}], dec:1, min:0, nota:"Media a 7 giorni delle camminate dopo i pasti."}; },
+    /* 5.9 */
+    aerob_min:function(){ return {tipo:"bar", items:ws.map(function(w){ return {l:String(w), v:aerobSett(w)}; }), line:150, lineT:"150′", unit:"′", nota:"Minuti di camminata svelta per settimana; il piano sale da 90′ a 150′."}; },
+    vo2:function(){ var p=ukkTest().map(function(t, i){ return {x:i, y:t.vo2, l:lblData(t.data)}; }); return {tipo:"line", pts:p, dec:1, nota:"VO₂max stimato a ogni test dei 2 km (ml/kg/min). Errore 3-5: guarda la tendenza."}; },
+    fc_cam:function(){ var p=fcCamminate().pts.slice(-14).map(function(x, i){ return {x:i, y:x.c.fc, l:lblData(x.d)}; }); return {tipo:"line", pts:p, dec:0, nota:"FC media delle camminate continue sul percorso solito."}; },
+    bruciore_cam:function(){ var g=giorniN(56), v=g.map(function(d){ var b=benOn(d); return (b && b.refl!=null && aerobMin(d)>=AEROB.minCam)? +b.refl : null; });
+      return {tipo:"line", pts:ptsDaily(g,v), ref:[{y:1,t:"1"}], dec:1, min:0, nota:"Bruciore della sera nei giorni di camminata."}; }
   };
   var f=T[id]; return f? f() : {tipo:"vuoto", t:"Nessuna storia per questo indicatore."};
 }

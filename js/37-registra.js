@@ -15,7 +15,8 @@ function piuVoci(){
     {a:"bens", t:"Sera", d:seraFatta(b)? "fatta ✓" : "bruciore, stress, testa", ok:seraFatta(b)},
     {a:"piudol", t:"Dolore", d:Object.keys(dm).length? dolTesto(dm) : "dove e quanto", ok:false},
     {a:"mis", t:"Peso e misure", d:lm? (gm===0? "oggi ✓" : "ultime "+gm+" giorni fa") : "vita, torace, braccio", ok:gm===0},
-    {a:"piucam", t:"Camminata", d:(b && b.camm)? b.camm+" dopo i pasti"+(b.svelta? " · svelta ✓" : "") : (b && b.svelta)? "svelta ✓" : "dopo i pasti o svelta", ok:!!(b && b.svelta)}
+    {a:"piucam", t:"Camminata", d:(function(){ var m=(typeof aerobMin==="function")? aerobMin(today()) : 0, sv=m? "svelta "+m+"′ ✓" : (b && b.svelta)? "svelta ✓" : "";
+      return (b && b.camm)? b.camm+" dopo i pasti"+(sv? " · "+sv : "") : sv || "dopo i pasti o svelta"; })(), ok:!!(b && b.svelta)}
   ];
 }
 function piuApri(){
@@ -42,13 +43,12 @@ function piuDolore(){
 }
 /* le camminate di oggi: gli stessi due campi del benessere della sera */
 function piuCamminata(){
-  var b=benOn(today())||{}, sv=sveltaSettimana();
+  var b=benOn(today())||{};
   sheet('<div class="eyebrow">Registra · '+piuOra()+'</div><h2 class="my4-12">Camminata</h2>'+
     '<input type="hidden" id="bDate" value="'+isoDay(today())+'">'+
     '<label class="fld"><span class="eyebrow">Camminate dopo i pasti, oggi · bersaglio 2</span><div class="pills" id="bCam">'+
       [0,1,2].map(function(v){ return '<button class="pill '+(b.camm===v? "on" : "")+'" data-c="'+v+'">'+v+'</button>'; }).join("")+'</div></label>'+
-    '<label class="fld"><span class="eyebrow">Camminata svelta 30′ · regola 76'+(sv.fatte? ' · '+sv.fatte+' su 3 in 7 giorni' : '')+'</span><div class="pills" id="bSv">'+
-      '<button class="pill '+(b.svelta? "" : "on")+'" data-sv="0">No</button><button class="pill '+(b.svelta? "on" : "")+'" data-sv="1">Sì</button></div></label>'+
-    '<div class="xs mut mt4">Al ritmo in cui parli ma non canti, almeno 1 h dopo un pasto pieno. Sono gli stessi campi del benessere della sera.</div>'+
+    campoSvelta(b, today())+
+    '<div class="xs mut mt4">Sono gli stessi campi del benessere della sera.</div>'+
     '<button class="btn pri mt16" data-a="saveben">Salva</button><button class="btn ghost mt8" data-a="x">Annulla</button>');
 }

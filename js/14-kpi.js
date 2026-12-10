@@ -211,7 +211,8 @@ function kpiValori(){
   put("asimmetria", ws.length? k.asim : null, sw+k.asim+"%");
   var sl=weightSlope(), cor=pesoCorridoio(), pe=ultimoPeso();
   var lett = pe ? Math.round(pe*2.5)+"-"+Math.round(pe*5)+" g per il tuo peso" : "";
-  put("pendenza", sl.ok? sl.g : null, sl.ok? (sl.g>0?"+":"")+sl.g+" g/sett · corridoio "+cor[0]+"-"+cor[1]+(lett?" · letteratura "+lett:"") : (sl.why||"dati insufficienti"),
+  var slb=weightSlopeBreve();
+  put("pendenza", sl.ok? sl.g : null, sl.ok? (sl.g>0?"+":"")+sl.g+" g/sett in 28 giorni · corridoio "+cor[0]+"-"+cor[1]+(lett?" · letteratura "+lett:"")+(slb.ok? " · ultimi 14 giorni "+(slb.g>0?"+":"")+slb.g : "") : (sl.why||"dati insufficienti"),
       !sl.ok? "na" : (sl.g>=cor[0] && sl.g<=cor[1]) ? "ok" : "att");
   var cw=cibWeek(), tg=cibTarget();
   if(cw && !cw.n) cw=null;   /* solo giornate con voci ancora stimate: non bastano */
@@ -219,7 +220,7 @@ function kpiValori(){
   put("proteine", prot, prot==null? "–" : dec(prot)+" g/kg ("+Math.round(cw.p*BLK.p)+" g)");
   var kc = cw ? cw.kcal : null;
   var sc = (kc && cw.n>=4) ? Math.round((kc/tg.kcal-1)*100) : null;
-  put("kcal", sc, kc? kc+" kcal su "+tg.kcal+(cw.n<4? " · solo "+cw.n+" giornate" : " ("+(sc>0?"+":"")+sc+"%)") : "–");
+  put("kcal", sc, kc? kc+" kcal su "+tg.kcal+(cw.n<4? " · solo "+cw.n+" giornate complete" : " ("+(sc>0?"+":"")+sc+"%) · "+cw.n+" giornate complete") : "–");
   var gc=S.ben.filter(function(b){ return (b.cibP||b.cibC||b.cibG) && dataOk(b.date) && giorniDa(b.date)>=0 && giorniDa(b.date)<7; }).length;
   put("giorni_cibo", gc, gc+" su 7");
   var m=ultimoValido(S.mis), alt=S.profilo && +S.profilo.altezza;
@@ -249,6 +250,7 @@ function kpiValori(){
   put("completezza", mat, mat+" su 7");
   var cm=mediaUltimi("camm",7); put("camminate", cm==null?null:r1(cm), cm==null? "–" : dec(r1(cm)));
   var sv=sveltaSettimana(); put("svelta", sv.segnate? sv.fatte : null, sv.segnate? sv.fatte+" su 7" : "–");
+  if(typeof aerobKpi==="function") aerobKpi(put);
   return out;
 }
 /* camminata svelta (regola 76): quante negli ultimi 7 giorni, e quante sere l'hanno segnata (Si' o No) */
