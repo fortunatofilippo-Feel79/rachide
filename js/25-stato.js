@@ -284,34 +284,66 @@ function stoProposta(p){
   if(!d) h+='<div class="grid2 mt8"><button class="btn sm pri" data-a="stook" data-id="'+esc(p.id)+'">Autorizzo</button>'+
     '<button class="btn sm ghost" data-a="stono" data-id="'+esc(p.id)+'">No, resto sul piano</button></div>';
   else h+='<div class="between mt8"><div class="xs" style="font-weight:700;color:'+(d==="ok"?"var(--ok)":"var(--mut)")+'">'+(d==="ok"? "Autorizzata ✓" : "Rifiutata: resta il piano")+'</div>'+
-    '<button class="lnk" data-a="stox" data-id="'+esc(p.id)+'">Cambia idea</button></div>';
+    '<button class="lnk sm" data-a="stox" data-id="'+esc(p.id)+'">Cambia idea</button></div>';
   return h+'</div>';
 }
-function cardStato(lista, conSeduta){
-  var st=statoOggi(), pr=conSeduta? proposteOggi(lista) : [];
-  var h='<div class="card" style="border-color:'+STO_COL[st.lvl]+'"><div class="between"><div class="eyebrow" style="color:'+STO_COL[st.lvl]+'">Stato di oggi</div>'+
-    '<button class="lnk sm" data-a="stoinfo">Come lo calcolo?</button></div>'+
-    '<h2 style="margin:5px 0 8px;font-size:17px">'+(conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl]+'</h2>';
-  st.segnali.forEach(function(x){
-    var c = x.lvl==null ? "var(--dim)" : STO_COL[x.lvl];
-    h+='<div class="strow"><i style="background:'+c+'"></i><span class="sn">'+esc(x.n)+'</span><span class="sv">'+esc(x.t)+'</span></div>';
-  });
+/* ---------- 5.5 · il verdetto in Oggi (proposta 45) ----------
+   Il titolo, una frase e tre indicatori; tutti i segnali si aprono con «Tutti i segnali».
+   Le proposte sulla seduta stanno nella coda delle decisioni (proposta 46). */
+var STO_SIMB={0:"✓", 1:"▲", 2:"✕"};
+var STO_CORTO={recupero:"Recupero", sonno:"Sonno", testa:"Testa", notte:"Notte", dolore:"Dolore", carico:"Carico 7 gg", fila:"Di fila", cibo:"Cibo ieri", reflusso:"Bruciore"};
+function stoBreve(x){
+  if(x.lvl==null) return "da compilare";
+  if(x.k==="recupero" && !x.lvl){ var b=benOn(today()); return b && b.hrv? "HRV "+b.hrv+" · nella norma" : "nella norma"; }
+  if(x.k==="carico"){ var m=/\(\+(\d+)%\)/.exec(x.t); return m? "+"+m[1]+"% sul solito" : "nel solito"; }
+  if(x.k==="fila"){ var n=/(\d+) giorni/.exec(x.t); return n? n[1]+" giorni di fila" : x.t; }
+  if(x.k==="cibo"){ return x.t.split(" · ")[0]; }
+  return x.t.split(" · ").slice(0,2).join(" · ");
+}
+function stoFrase(st){
+  var rc=st.segnali.filter(function(x){ return x.k==="recupero"; })[0], fuori=st.segnali.filter(function(x){ return x.lvl>=1; });
+  if(!st.letti) return "Mancano i dati di oggi: compila il mattino.";
+  var a=[];
+  if(rc && rc.lvl===0) a.push("Recupero nella norma");
+  var r2=fuori.filter(function(x){ return x.lvl>=2; }), r1=fuori.filter(function(x){ return x.lvl===1; });
+  if(r2.length) a.push("pesa: "+r2.map(function(x){ return x.n.toLowerCase(); }).join(", "));
+  if(r1.length) a.push("da guardare: "+r1.map(function(x){ return x.n.toLowerCase(); }).join(", "));
+  if(!fuori.length) a.push(a.length? "il resto anche" : "tutti i segnali nella norma");
+  var f=a.join(" · "); return f.charAt(0).toUpperCase()+f.slice(1)+".";
+}
+function cardVerdetto(conSeduta){
+  var st=statoOggi(), col=STO_COL[st.lvl];
+  var ord=st.segnali.slice().sort(function(a,b){ var la=a.lvl==null? -1 : a.lvl, lb=b.lvl==null? -1 : b.lvl;
+    if(lb!==la) return lb-la; var pr={recupero:0, sonno:1, carico:2}; return (pr[a.k]!=null? pr[a.k] : 9)-(pr[b.k]!=null? pr[b.k] : 9); });
+  var tre=ord.slice(0,3);
+  var h='<div class="card verd" style="border-color:'+col+'"><div class="between"><div class="eyebrow" style="color:'+col+'">Stato di oggi</div>'+
+    '<button class="lnk sm" data-a="stotutti">Tutti i segnali</button></div>'+
+    '<h2 class="verd-t">'+(conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl]+'</h2>'+
+    '<div class="sm mut">'+esc(stoFrase(st))+'</div>';
+  if(tre.length) h+='<div class="ind3">'+tre.map(function(x){ var c=x.lvl==null? "mut" : ["c-ok","c-att","c-stop"][x.lvl];
+    return '<div><span class="ik">'+esc(STO_CORTO[x.k]||x.n)+'</span><b class="'+c+'">'+(x.lvl==null? "○" : STO_SIMB[x.lvl])+' '+esc(stoBreve(x))+'</b></div>'; }).join("")+'</div>';
   var cl=(typeof hrvCaloLento==="function")? hrvCaloLento() : null;
-  if(cl && cl.calo) h+='<div class="xs" style="margin-top:8px;color:var(--amb)">'+esc(hrvCaloTesto(cl))+'</div>';
-  var rcn=st.segnali.filter(function(x){ return x.k==="recupero" && x.nota; })[0];
-  if(rcn && !pr.some(function(p){ return p.tipo==="fermi"; })) h+='<div class="xs mut mt8">'+esc(rcn.nota)+'</div>';
+  if(cl && cl.calo) h+='<div class="xs mt8 c-att">▲ '+esc(hrvCaloTesto(cl))+'</div>';
   if(!st.segnali.some(function(x){ return x.k==="recupero" && x.lvl!=null; })) h+='<button class="btn sm w100 mt12" data-a="ben" data-m="mattina">Compila il mattino</button>';
-  if(conSeduta){
-    if(pr.length){
-      h+='<div class="eyebrow mt12">'+(pr.length>1? pr.length+" proposte" : "Una proposta")+' per la seduta · decidi tu</div>';
-      pr.forEach(function(p){ h+=stoProposta(p); });
-    } else if(st.letti) h+='<div class="xs mt8 c-ok">Nessuna modifica da proporre: la seduta resta quella del piano.</div>';
-  } else {
+  if(!conSeduta){
     var sug=(typeof beneSuggerimentiOggi==="function")? beneSuggerimentiOggi(st) : [];
     sug.forEach(function(s){ h+='<div class="xs mt8"><b>'+esc(s.t)+'</b> <span class="mut">'+esc(s.m)+'</span></div>'; });
   }
   return h+'</div>';
 }
+/* tutti i segnali, in un foglio */
+function stoTutti(){
+  var st=statoOggi(), h='<div class="eyebrow" style="color:'+STO_COL[st.lvl]+'">Stato di oggi</div><h2 class="my4-8">'+STO_TIT[st.lvl]+'</h2>';
+  st.segnali.forEach(function(x){
+    var c = x.lvl==null ? "var(--dim)" : STO_COL[x.lvl];
+    h+='<div class="strow"><i style="background:'+c+'"></i><span class="sn">'+(x.lvl==null? "○" : STO_SIMB[x.lvl])+' '+esc(x.n)+'</span><span class="sv">'+esc(x.t)+'</span></div>';
+  });
+  var rcn=st.segnali.filter(function(x){ return x.k==="recupero" && x.nota; })[0];
+  if(rcn) h+='<div class="xs mut mt8">'+esc(rcn.nota)+'</div>';
+  h+='<button class="lnk sm mt12" data-a="stoinfo">Come lo calcolo?</button><button class="btn ghost mt12" data-a="x">Chiudi</button>';
+  sheet(h);
+}
+/* cardStato (fino alla 5.4) e' diventata cardVerdetto + la coda delle decisioni (js/35-decisioni.js) */
 function stoInfo(){
   sheet('<div class="eyebrow glow">Stato di oggi</div><h2 class="my4-8">Come lo calcolo</h2>'+
     '<div class="sm">Metto insieme i dati che registri e li leggo uno accanto all\'altro. Ogni riga ha un colore: verde è nella norma, giallo è da tenere d\'occhio, rosso pesa da solo.</div>'+
@@ -356,6 +388,7 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(a==="stoinfo"){ stoInfo(); return; }
+  if(a==="stotutti"){ stoTutti(); return; }
   if(a==="tec"){
     var d=S.draft, e=d && d.ex[+el.dataset.i]; if(!e) return;
     window._sy=window.scrollY;

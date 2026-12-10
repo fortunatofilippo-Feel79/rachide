@@ -546,10 +546,14 @@ function attTesto(){
 /* ---------- 7 · la card «Seduta preparata» su Oggi ---------- */
 function cardRevisione(day, luogo){
   if(!day || S.draft) return "";
+  return '<div class="card" style="border-color:var(--glow)"><div class="between"><div class="eyebrow glow">Seduta '+day+' preparata</div><button class="xs b7 c-act" data-a="revperche">Come decide</button></div>'+
+    revisioneCorpo(day, luogo)+'</div>';
+}
+/* 5.5: il contenuto della seduta preparata, per la card e per la coda delle decisioni */
+function revisioneCorpo(day, luogo){
   var ps=revProposte(day), h="";
-  h+='<div class="card" style="border-color:var(--glow)"><div class="between"><div class="eyebrow glow">Seduta '+day+' preparata</div><button class="xs b7 c-act" data-a="revperche">Come decide</button></div>';
   if(ps.length){
-    h+='<div class="xs mut my4-8">Dai tuoi progressi e dall\'equilibrio fra i gruppi. Quello che accetti entra nel piano: si annulla da Coach.</div>';
+    h+='<div class="xs mut my4-8">Dai tuoi progressi e dall\'equilibrio fra i gruppi. Quello che accetti entra nel piano: puoi cambiare idea fino a Inizia, poi si annulla da Coach.</div>';
     ps.forEach(function(x){
       h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="sm"><b>'+esc(x.t)+'</b></div><div class="xs mut mt4">'+esc(x.why)+'</div>'+revEffetto(x, day, luogo)+
         '<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-a="revsi" data-d="'+day+'" data-v="'+esc(x.id)+'">Sì</button><button class="btn sm ghost" data-a="revno" data-d="'+day+'" data-v="'+esc(x.id)+'">No</button></div></div>';
@@ -559,7 +563,7 @@ function cardRevisione(day, luogo){
   revDecOggi(day).forEach(function(k){ var x=S.revDec[k];
     h+='<div class="between" style="padding:8px 0;border-top:1px solid var(--line)"><div class="xs"><b>'+esc(revDecTesto(k, x))+'</b> · <span style="color:'+(x.r==="si"?"var(--ok)":"var(--mut)")+'">'+(x.r==="si"? "nel piano ✓" : "rifiutata")+'</span></div>'+
       '<button class="lnk sm" data-a="revx" data-v="'+esc(k)+'">Cambia idea</button></div>'; });
-  return h+'</div>';
+  return h;
 }
 function revMeno(day, luogo){
   var h='<div class="eyebrow amb">Meno tempo</div><h2 style="margin:3px 0 8px">Quanto hai?</h2>'+

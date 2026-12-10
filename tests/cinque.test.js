@@ -72,7 +72,7 @@ test('Progressi: quattro schede, Salute torna in Corpo', () => {
 test('stato senza seduta: il titolo parla di recupero, non di "avanti"', () => {
   const c = nuovo();
   assert.equal(c.STO_TIT_RIPOSO.length, c.STO_TIT.length);
-  const h = c.cardStato([], false);
+  const h = c.cardVerdetto(false);
   assert.ok(c.STO_TIT_RIPOSO.some(t => h.includes(t)));
   assert.ok(!c.STO_TIT.some(t => h.includes('>' + t + '<')));
 });

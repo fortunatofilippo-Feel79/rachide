@@ -11,7 +11,7 @@ const SCALA = [13, 15, 17, 20, 28, 40];
 /* testi dentro i disegni SVG: la misura e' in unita' del disegno, che si ridimensiona */
 const SVG = ['.chart .lab', '.mm .lb', '.dolmap .lb', '.mappa .lb', '.gch .gt', '.gch .gv', '.gch.heat .gt'];
 /* stili inline nel JavaScript dopo la 5.4: il numero puo' solo scendere */
-const STILI_MAX = 357;
+const STILI_MAX = 354;
 
 const css = fs.readFileSync(path.join(RADICE, 'css/app.css'), 'utf8');
 const js = fileApp().map(f => [f, fs.readFileSync(path.join(RADICE, 'js', f), 'utf8')]);
