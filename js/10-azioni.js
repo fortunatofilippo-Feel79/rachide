@@ -8,7 +8,15 @@ document.addEventListener("click", function(ev){
   window._sy = window.scrollY;
 
   if(a==="nav"){ V=v; window._sy=0; render(); return; }
-  if(a==="open"){ startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
+  /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
+  if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
+  if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }
+  if(a==="riprendi"){ SES.ridotta=false; V="oggi"; window._sy=0; render(); return; }
+  if(a==="sesclassica"){ S.sedutaClassica=!S.sedutaClassica; SES.ed=null; window._sy=0; save(); render();
+    toast(S.sedutaClassica? "Vista di prima: per tornare alla tabella c'è «Vista nuova» in fondo" : "Vista nuova: tocca il RIR per chiudere la serie"); return; }
+  if(a==="sesed"){ var kk=el.dataset.k; SES.ed=(SES.ed && SES.ed.i===i && SES.ed.k===kk)? null : {i:i, k:kk}; render(); return; }
+  if(a==="sesriga"){ SES.ed=(SES.ed && SES.ed.i===i && SES.ed.k==="riga" && SES.ed.j===j)? null : {i:i, k:"riga", j:j}; render(); return; }
+  if(a==="sesrir"){ serieChiudi(e, def, i, +v); return; }
   if(a==="warm"){ d.warm[i]=!d.warm[i]; render(); return; }
   if(a==="wall"){ var all=d.warm.every(Boolean); d.warm=d.warm.map(()=>!all); render(); return; }
   if(a==="tip"){ guideSheet(def.n, def.tip); return; }
@@ -98,18 +106,9 @@ document.addEventListener("click", function(ev){
   if(a==="v+"||a==="v-"){ e.cur.v=Math.max(0,e.cur.v+(a==="v+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
   if(a==="l+"||a==="l-"){ e.cur.S=Math.max(0,e.cur.S+(a==="l+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
   if(a==="r+"||a==="r-"){ e.cur.D=Math.max(0,e.cur.D+(a==="r+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
-  if(a==="set"){
-    suonoPronto(); suono("serie"); if(hold && hold.i===i) hold=null;
-    var rec0=recordLive(e, def);
-    var sl=(!def.b && !meta(e.n).sec)? e.load : null;
-    e.sets.push(def.u ? {S:e.cur.S, D:e.cur.D, t:Date.now(), load:sl} : {v:e.cur.v, t:Date.now(), load:sl});
-    if(e.piano && e.sets.length===e.piano.k && e.load===e.piano.alto){ e.load=e.piano.base; toast("Dalla prossima serie "+dec(e.piano.base)+" kg (regola 78)"); }
-    startRest(meta(e.n).t, e.n); save(); render();
-    if(rec0) festeggia(rec0);
-    return;
-  }
-  if(a==="undo"){ e.sets.splice(j,1); if(e.piano && e.sets.length<e.piano.k) e.load=e.piano.alto; save(); render(); return; }
-  if(a==="rir"){ var jj=el.dataset.j!==undefined ? +el.dataset.j : e.sets.length-1; if(e.sets[jj]) e.sets[jj].rir=+v;
+  if(a==="set"){ serieChiudi(e, def, i, null); return; }
+  if(a==="undo"){ e.sets.splice(j,1); SES.ed=null; if(e.piano && e.sets.length<e.piano.k) e.load=e.piano.alto; save(); render(); return; }
+  if(a==="rir"){ var jj=el.dataset.j!==undefined ? +el.dataset.j : e.sets.length-1; if(e.sets[jj]) e.sets[jj].rir=+v; SES.ed=null;
     /* il RIR dell'esercizio e' quello dell'ultima serie che lo ha */
     for(var q=e.sets.length-1;q>=0;q--){ if(e.sets[q].rir!=null){ e.rir=e.sets[q].rir; break; } }
     save(); render(); suono("conto");

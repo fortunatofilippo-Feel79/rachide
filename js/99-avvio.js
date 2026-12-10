@@ -46,7 +46,7 @@ window.addEventListener("online", function(){ if(SYNC.on() && Object.keys(S.dirt
     x0=null;
     if(!S.draft || S.vistaTutte || V!=="oggi") return;
     var sh=document.getElementById("sheet"); if(sh && sh.classList.contains("on")) return;
-    if(ev.target.closest(".step,.pills,input,textarea,.fstrip,button")) return;
+    if(ev.target.closest(".step,.pills,input,textarea,.fstrip,.sesprog,button")) return;
     var t=ev.touches[0]; x0=t.clientX; y0=t.clientY;
   }, {passive:true});
   document.addEventListener("touchend", function(ev){

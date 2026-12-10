@@ -182,6 +182,9 @@ function holdStop(salva){
   var e=d.ex[hold.i], sec=Math.max(0, Math.round((Date.now()-hold.t0)/1000));
   if(salva && hold.fase==="run" && e){
     if(hold.lato==="S"||hold.lato==="D") e.cur[hold.lato]=sec; else e.cur.v=sec;
+    /* 5.6: nella vista nuova lo Stop di una tenuta senza lati chiude la serie (un tocco) */
+    if(!S.sedutaClassica && hold.lato!=="S" && hold.lato!=="D" && typeof serieChiudi==="function"){
+      var ii=hold.i; hold=null; serieChiudi(e, e.def||PLAN[d.day].ex[ii], ii, null); toast(sec+" secondi: serie salvata"); return; }
     toast(sec+" secondi: controlla e tocca «Serie fatta»");
   }
   hold=null; render();

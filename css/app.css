@@ -758,3 +758,62 @@ html{color-scheme:dark}
 /* nella card della seduta il luogo sta in una riga: i sottotitoli sono nella guida «Quanto tempo hai?» */
 .hero-next .seg button span{display:none}
 .hero-next .seg button{min-height:40px;padding:8px 4px}
+
+/* ---------- 5.6: la seduta a schermo intero (proposta 47) ---------- */
+body.inseduta{padding-bottom:env(safe-area-inset-bottom)}
+body.inseduta nav.tabs{display:none}
+body.consbar{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.sesw{padding-top:calc(8px + env(safe-area-inset-top))}
+.sestop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.sestop .lnk{min-height:44px;font-size:15px}
+.sesprog{display:flex;gap:4px;margin:2px 0 10px}
+.sesprog button{flex:1;min-width:0;height:24px;padding:0;display:flex;align-items:center}
+.sesprog i{display:block;width:100%;height:5px;border-radius:3px;background:var(--surf2)}
+.sesprog button.d i{background:var(--glow)}
+.sesprog button.c i{background:var(--bone)}
+.sescard{margin:4px 0 0}
+.sescard.extra{border-left:3px solid var(--amb);padding-left:10px}
+.sestit{display:flex;gap:10px;align-items:flex-start}
+.sesbt{display:flex;gap:6px;flex:none}
+.dolbtn.sq{min-width:44px;padding:0 12px}
+.sestec{margin:10px 0}
+.sestec>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;min-height:44px}
+.sestec>summary::-webkit-details-marker{display:none}
+.sestec>summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sestec>summary i{font-style:normal;color:var(--dim);flex:none}
+.sestec[open]>summary i{transform:rotate(180deg)}
+.sestec .tecbr{margin-top:6px}
+.stab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}
+.stab th{font-size:13px;color:var(--mut);font-weight:500;padding:0 4px;text-align:center}
+.stab td{padding:0 4px;text-align:center;height:46px;background:var(--surf)}
+.stab td:first-child{border-radius:11px 0 0 11px;color:var(--mut)}
+.stab td:last-child{border-radius:0 11px 11px 0}
+.stab tr.dn{cursor:pointer}
+.stab tr.dn td{background:rgba(127,176,105,.10)}
+.stab tr.cu td{background:var(--surf2);box-shadow:inset 0 1px 0 var(--glow),inset 0 -1px 0 var(--glow)}
+.stab tr.cu td:first-child{box-shadow:inset 1px 1px 0 var(--glow),inset 0 -1px 0 var(--glow)}
+.stab tr.cu td:last-child{box-shadow:inset -1px 1px 0 var(--glow),inset 0 -1px 0 var(--glow)}
+.stab tr.pe td{color:var(--dim)}
+.stab tr.rr td,.stab tr.ed td{background:none;height:auto;padding:0 0 4px;border-radius:0}
+.stab .bx{min-width:52px;min-height:38px;padding:4px 8px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-weight:700;font-size:17px;color:var(--bone)}
+.stab .bx.on{border-color:var(--glow);color:var(--glow)}
+.rirl{font-size:13px;color:var(--mut);text-align:left;margin:0 2px 5px}
+.rirb{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rirb button{height:46px;border-radius:11px;border:1px solid var(--glow);color:var(--glow);font-size:17px;font-weight:700}
+.rirb button:active,.rirb button.on{background:var(--glow);color:#08151A}
+.sesalt{display:flex;justify-content:center;gap:24px;margin-top:14px}
+.sesalt .lnk{min-height:44px}
+.sesfondo{height:30px}
+.sesfondo.r{height:120px}
+.sesrest{position:fixed;left:0;right:0;bottom:0;z-index:45;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.sesrin{display:flex;align-items:center;gap:10px;background:var(--surf2);border:1px solid var(--glow);border-radius:18px;padding:10px 12px}
+.sesrin .rclk{font-size:28px;color:var(--glow)}
+.sesrin #rlab{color:var(--glow)}
+.sesrest.over .sesrin{border-color:var(--amb)}
+.sesrest.over .rclk,.sesrest.over #rlab{color:var(--amb)}
+.sesrest.late .sesrin{border-color:var(--alert)}
+.sesrest.late .rclk,.sesrest.late #rlab{color:var(--alert)}
+.sesbar{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:40;max-width:544px;margin:0 auto;display:flex;align-items:center;gap:10px;
+  text-align:left;background:var(--surf2);border:1px solid var(--glow);border-radius:14px;padding:10px 14px;min-height:56px}
+.sesbar .f1>b,.sesbar .f1>span{display:block}
+.sestit h2{font-size:20px;line-height:1.25}

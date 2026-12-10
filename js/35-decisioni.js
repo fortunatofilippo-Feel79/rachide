@@ -75,7 +75,7 @@ function decisioniHtml(o){
     var f=fineSettimana(o.lista);
     h+='<div class="xs mt12" style="color:'+(f.sotto.length? 'var(--amb)' : 'var(--ok)')+'"><b>'+(f.sotto.length? '▲ ' : '✓ ')+fineEtichetta(f)+':</b> '+esc(fineTesto(f))+'</div>';
   }
-  h+='<button class="btn pri mt12" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(o.futura? 'Anticipala a oggi' : 'Inizia · '+o.d+' in '+min+'′')+'</button>'+
+  h+='<button class="btn pri mt12" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : o.futura? 'Anticipala a oggi' : 'Inizia · '+o.d+' in '+min+'′')+'</button>'+
     '<button class="btn ghost mt8" data-a="x">Chiudi</button>';
   return h;
 }

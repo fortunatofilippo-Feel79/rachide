@@ -34,7 +34,7 @@ function segLuogo(sel, day){
       '<b>'+l[1]+'</b><span>'+l[2]+'</span></button>'; }).join("")+'</div>';
 }
 function viewOggi(){
-  if(S.draft) return viewSession();
+  if(S.draft && !SES.ridotta) return viewSession();
   /* 5.3: al primo accesso del giorno il resto della settimana si allinea (proposta 51) */
   if(typeof ricalcoloDelGiorno==="function") ricalcoloDelGiorno();
   var w=weekOf(today()), tutte=S.sess.filter(function(s){ return s.w===w; });
@@ -120,7 +120,7 @@ function viewOggi(){
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
        (!futura && typeof fineSettimana==="function"? (function(){ var f=fineSettimana(lista); return '<div class="xs" style="margin-top:8px;color:'+(f.sotto.length?'var(--amb)':'var(--ok)')+'"><b>'+(f.sotto.length?'▲ ':'✓ ')+fineEtichetta(f)+':</b> '+esc(fineTesto(f))+(f.ultima?' · è l\'ultima seduta della settimana':'')+'</div>'; })() : "")+
        ((typeof rigaDecisioni==="function")? rigaDecisioni({w:w, d:next, vp:vp, futura:futura, l:lu, piano:listaPiano, lista:lista}) : '')+
-       '<button class="btn pri mt12" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
+       '<button class="btn pri mt12" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
        '<button class="btn sm ghost w100 mt8" data-a="jolly">Quanto tempo hai? · 15-90′</button>'+
        '</div>';
     if(typeof rigaRicalcolo==="function") h+=rigaRicalcolo();
@@ -233,14 +233,15 @@ function viewOggi(){
 }
 
 /* ---------- sessione in corso ---------- */
-function viewSession(){
+/* la vista della seduta fino alla 5.5: resta a un tocco («Vista di prima») per la prima settimana della 5.6 */
+function viewSessionClassica(){
   var d=S.draft, p=PLAN[d.day];
   var h=topbar(p.name, "Giorno "+d.day+" · settimana "+weekOf(d.date)+(d.rid?" · ridotta 45′":(d.mini?" · minima":"")));
   h+='<div class="wrap">';
   h+=coachCard(d.day);
 
   if(S.vistaTutte){
-    h+='<button class="btn sm ghost w100 mt12" data-a="vista">Un esercizio alla volta</button>';
+    h+='<button class="btn sm ghost w100 mt12" data-a="vista">Un esercizio alla volta</button><button class="btn sm ghost w100 mt8" data-a="sesclassica">Vista nuova · tabella delle serie</button>';
     h+=warmCard(d);
     if(p.dischi!=="solo bande") h+='<div class="flag disc"><b>Dischi</b><div>'+esc(p.dischi)+' — cambiali <b>dentro</b> il recupero, non dopo.</div></div>';
     d.ex.forEach(function(e,i){ h+=exCard(e,i,e.def||p.ex[i]); });
@@ -273,7 +274,7 @@ function viewSession(){
   }
   if(cur<=n) h+='<div class="fnav"><button class="btn ghost" data-a="fgo" data-k="'+(cur-1)+'"'+(cur===0?' disabled':'')+'>‹ Indietro</button>'+
        '<button class="btn '+(pieno?"pri":"")+'" data-a="fgo" data-k="'+(cur+1)+'"><span>'+esc(avanti)+' ›</span></button></div>';
-  h+='<button class="btn sm ghost w100 mt12" data-a="vista">Vedi tutta la seduta</button>';
+  h+='<button class="btn sm ghost w100 mt12" data-a="vista">Vedi tutta la seduta</button><button class="btn sm ghost w100 mt8" data-a="sesclassica">Vista nuova · tabella delle serie</button>';
   h+='<div class="xs mut" style="text-align:center;margin-top:6px">Scorri a destra o a sinistra per cambiare esercizio.</div>';
   h+='<div style="height:'+(rest?120:30)+'px"></div></div>';
   h+=restBar();
@@ -862,11 +863,15 @@ function nav(){
 function render(){
   _PGC=null; if(typeof kpiCacheReset==="function") kpiCacheReset();
   if(!PLAN) PLAN=buildPlan();
-  app.innerHTML = V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="corpo"?viewCorpo() : viewCoach();
+  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="corpo"?viewCorpo() : viewCoach())+sesBarra();
+  /* 5.6: la seduta a schermo intero nasconde le schede; ridotta, resta in una barra sopra */
+  document.body.classList.toggle("inseduta", sesAttiva());
+  document.body.classList.toggle("consbar", !!(S.draft && !S.sedutaClassica && !sesAttiva()));
   nav();
   Fig.mount();
   aggiornaBadge();
   window.scrollTo(0, window._sy||0);
+  sesVisibile();
   if(typeof decisioniAggiorna==="function") decisioniAggiorna();
 }
 
