@@ -827,3 +827,22 @@ nav.tabs button.plus::before{display:none}
 .piug{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .piuv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px}
 .piuv.ok{border-color:rgba(127,176,105,.5)}
+
+/* ---------- 5.7: Corpo come pannello (proposta 49) ---------- */
+.cbene{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.cbene .f1>b,.cbene .f1>span{display:block}
+.cbene .f1>span{margin-top:2px}
+.cbn{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;min-width:56px;text-align:center}
+.pargrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.par{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:44px;min-width:0}
+.parn{font-size:13px;color:var(--mut)}
+.parv{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.parv small{font-size:13px;font-weight:500;color:var(--mut)}
+.pars{font-size:13px;font-weight:600}
+.parno{font-size:13px;color:var(--mut);line-height:1.3}
+.parsp{margin-top:4px}
+.parsp .gsp{width:100%;height:22px}
+.crows{padding:2px 12px}
+.crow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow .f1>b,.crow .f1>span{display:block}

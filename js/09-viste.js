@@ -517,12 +517,15 @@ function viewProg(){
   return h;
 }
 /* ---------- CORPO ---------- */
+/* 5.7 (proposta 49): Corpo e' un pannello di parametri (js/38-corpo.js); i riquadri
+   di prima si aprono dal pannello, uno per volta */
 function viewCorpo(){
-  var h=topbar("Corpo","Benessere · recupero · misure");
-  h+='<div class="wrap">';
-  h+=cardBenessere();
-  h+=cardRecuperoGrafico();
-  h+=cardDolore();
+  var h=topbar("Corpo","Media di 7 giorni contro la tua norma");
+  return h+'<div class="wrap">'+corpoPannello()+'<div class="sesfondo"></div></div>';
+}
+/* misure ogni 14 giorni */
+function cardMisure(){
+  var h="";
   var lastM=ultimoValido(S.mis), gap=lastM?Math.round((new Date().setHours(0,0,0,0)-s2d(lastM.date))/86400000):99;
   h+='<div class="card"><div class="between"><div class="eyebrow">Misure · ogni 14 giorni</div>'+
      '<button class="btn sm '+(gap>=14?"amb":"ghost")+'" data-a="mis">'+(gap>=14?"Da fare":"Aggiungi")+'</button></div>';
@@ -536,6 +539,11 @@ function viewCorpo(){
   }
   h+='</div>';
 
+  return h;
+}
+/* la spinta: pendenza del peso */
+function cardSpinta(){
+  var h="";
   /* --- modulo A: la spinta --- */
   var sl=weightSlope();
   h+='<div class="card"><div class="between"><div class="eyebrow">Spinta \u00b7 peso</div>'+
@@ -559,14 +567,17 @@ function viewCorpo(){
   }
   h+='</div>';
 
-  h+=cardFabbisogno();
-
+  return h;
+}
+/* il benessere di oggi e i giorni registrati, da correggere */
+function cardBenOggi(){
+  var h="";
   var td=today(), b=S.ben.filter(x=>x.date===td)[0];
   /* si compila da un posto solo, l'agenda di Oggi: qui si legge e si correggono i giorni passati */
   var daFareB=[!mattinaFatta(b)? "mattino" : "", !seraFatta(b)? "sera" : ""].filter(Boolean);
   h+='<div class="card"><div class="between"><div class="eyebrow">Benessere di oggi</div>'+
      '<div class="xs" style="font-weight:700;color:'+(daFareB.length?"var(--amb)":"var(--ok)")+'">'+(daFareB.length? "da fare: "+daFareB.join(" e ") : "mattino e sera ✓")+'</div></div>'+
-     (daFareB.length? '<button class="lnk xs mt8" data-a="nav" data-v="oggi">Si compila da Oggi → Da registrare oggi</button>' : '');
+     (daFareB.length? '<button class="lnk sm mt8" data-a="piu">Si compila dal tasto + o da Oggi</button>' : '');
   if(b) h+='<div class="sm mt8">Bruciore notte '+(b.refln==null?"–":b.refln)+' · giorno '+(b.refl==null?"–":b.refl)+' · camminate '+(b.camm==null?"–":b.camm)+
     ' · HRV '+(b.hrv||"–")+' · HybridCharge '+hcTxt(b)+' · sonno '+sonnoTxt(b.sonno)+' · alcol '+(b.alc?"sì":"no")+'</div>';
   else h+='<div class="xs mut mt8">Al risveglio i numeri di Zepp (HRV, FC a riposo, HybridCharge, sonno), la sera bruciore del giorno e stress. Due momenti brevi invece di uno lungo.</div>';
@@ -593,6 +604,11 @@ function viewCorpo(){
     h+='</div>';
   }
 
+  return h;
+}
+/* passi e ipopnea della settimana */
+function cardPassi(){
+  var h="";
   /* --- riepilogo settimanale --- */
   var wb=S.ben.filter(function(x){ return x.w===weekOf(today()) && (x.passi||x.ipo); })[0];
   h+='<div class="card"><div class="between"><div class="eyebrow">Passi e ipopnea · settimana</div>'+
@@ -603,6 +619,11 @@ function viewCorpo(){
   else h+='<div class="xs mut mt8">Due numeri da Zepp: si scrivono nella chiusura della domenica, insieme alle tre domande.</div>';
   h+='</div>';
 
+  return h;
+}
+/* mobilita' ogni 28 giorni */
+function cardMobilita(){
+  var h="";
   /* --- modulo B: mobilita' --- */
   var ml=mobLast(), mdue=mobDue();
   h+='<div class="card"><div class="between"><div class="eyebrow '+(mdue?"amb":"")+'">Mobilit\u00e0 \u00b7 ogni 28 giorni</div>'+
@@ -629,6 +650,11 @@ function viewCorpo(){
   }
   h+='</div>';
 
+  return h;
+}
+/* check simmetria ogni 4 settimane */
+function cardSimmetria(){
+  var h="";
   var w=weekOf(today()), due=simDue(), prossima=w<31? 31 : w+((4-((w-31)%4))%4 || (due?0:4));
   h+='<div class="card"><div class="between"><div class="eyebrow '+(due?"amb":"")+'">Check simmetria · ogni 4 settimane'+(due?"":" · prossima: settimana "+prossima)+'</div>'+
      (due?'<button class="btn sm pri" data-a="sim">Compila</button>':"")+'</div>';
@@ -637,7 +663,6 @@ function viewCorpo(){
   if(uSim) h+='<div class="sm mt8">Ultimo: '+esc(uSim.date)+'</div>';
   h+='</div>';
 
-  h+='<div style="height:24px"></div></div>';
   return h;
 }
 function fallbackSheet(){

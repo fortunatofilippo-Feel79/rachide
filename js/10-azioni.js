@@ -137,6 +137,10 @@ document.addEventListener("click", function(ev){
   if(a==="piudol"){ piuDolore(); return; }
   if(a==="piucam"){ piuCamminata(); return; }
   if(a==="benm"||a==="bens"){ agendaApri(a); return; }
+  /* 5.7: Corpo come pannello (proposta 49) */
+  if(a==="cpar"){ cparApri(v); return; }
+  if(a==="ccard"){ ccardApri(v); return; }
+  if(a==="cbene"){ sheet(cardBenessere()+'<button class="btn ghost mt12" data-a="x">Chiudi</button>'); return; }
   if(a==="savemis"){ saveMis(); return; }
   if(a==="ben"){ formBen(el.dataset.d||null, false, el.dataset.m||undefined); return; }
   if(a==="chiusw"){ formChiusura(); return; }
