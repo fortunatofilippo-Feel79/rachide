@@ -856,3 +856,22 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
   border-radius:var(--r);background:var(--surf);font-size:15px;font-weight:600;color:var(--mut);text-align:left}
 .more1 span{font-size:17px;color:var(--dim)}
 .item .c-act,.item .c-ok{white-space:nowrap}
+/* 5.8 la jolly a bisogni: cosa manca, esercizi con serie da cambiare, aggiungi */
+.jh2{margin:4px 0;font-size:20px}
+.seg.c5{grid-template-columns:repeat(5,1fr)}.seg.c2{grid-template-columns:repeat(2,1fr)}
+.jpasto{display:flex;gap:8px;align-items:center;margin-top:10px}
+.fw8{font-weight:800}.ta-c{text-align:center}
+.jman{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.jman span{font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;color:var(--amb);background:rgba(224,164,88,.14)}
+.jman span.mant{color:var(--alert);background:rgba(229,115,115,.14)}
+.jlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.jrow{display:flex;align-items:center;gap:6px}
+.jrow .f1{min-width:0;display:flex;flex-direction:column}
+.jrow .f1 b{font-size:15px;font-weight:700;color:var(--bone)}
+.jser{display:flex;align-items:center;gap:2px}
+.jser b{min-width:30px;text-align:center;font-weight:800;color:var(--bone)}
+.jser button,.jx{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);font-size:17px;font-weight:800;color:var(--bone)}
+.jx{color:var(--mut)}
+.jadd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jadd button{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;text-align:left;color:var(--bone)}
+.card.jcard{border-color:var(--amb)}

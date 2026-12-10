@@ -44,10 +44,13 @@ document.addEventListener("click", function(ev){
   if(a==="pundok"){ if(S.pianoUndo){ delete S.pianoUndo; save(); render(); } return; }
   if(a==="dispoP"||a==="dispoT"){ dispoTocca(el); return; }
   if(a==="corpo30"){ avvia30(); return; }
-  if(a==="jolly"){ jollyApri(); return; }
-  if(a==="jt"){ JS.t=+v; jollySheet(); return; }
-  if(a==="jl"){ JS.i=+v||0; jollySheet(); return; }
-  if(a==="jp"){ JS.pasto=!JS.pasto; jollySheet(); return; }
+  if(a==="jolly"){ jollyApri(v); return; }
+  if(a==="jt"){ JS.t=+v; JS.lista=null; jollySheet(); return; }
+  if(a==="jl"){ JS.i=+v||0; JS.lista=null; jollySheet(); return; }
+  if(a==="jp"){ JS.pasto=!JS.pasto; JS.lista=null; jollySheet(); return; }
+  if(a==="jm"){ JS.modo=v; jollySheet(); return; }
+  if(a==="jsm"||a==="jsp"||a==="jsx"||a==="jsa"||a==="jr"){ jollyModifica(a, v); return; }
+  if(a==="jaltro"){ closeSheet(); pianoApri(); return; }
   if(a==="jgo"){ jollyAvvia(); return; }
   if(a==="catinfo"){ sheet('<div class="eyebrow glow">La catena</div><h2 class="my4-8">Come si conta una settimana</h2>'+
     '<div class="flag info" style="border-color:var(--ok)"><b class="c-ok">Piena</b><div>Tutti e 7 i gruppi al minimo di serie dure (10, core 6), con qualsiasi numero di sedute.</div></div>'+
@@ -294,7 +297,7 @@ function fromIso(s){ /* "aaaa-mm-gg" → "gg/mm/aaaa" */
 function editSess(id){
   var s=S.sess.filter(function(x){ return x.id===id; })[0]; if(!s){ toast("Sessione non trovata"); return; }
   var rest=isRest(s);
-  sheet('<div class="eyebrow amb">Modifica sessione</div><h2 class="my4-12">Giorno '+s.day+' · '+s.date+'</h2>'+
+  sheet('<div class="eyebrow amb">Modifica sessione</div><h2 class="my4-12">'+nomeSeduta(s.day)+' · '+s.date+'</h2>'+
     '<label class="fld"><span class="eyebrow">Data</span><input type="date" id="eDate" value="'+isoDay(s.date)+'"></label>'+
     (rest? '<div class="sm mut mt12">Questo è un riposo programmato. Puoi cambiarne la data, la nota, o cancellarlo.</div>'
          : '<div class="grid2 mt12">'+
@@ -373,7 +376,8 @@ function startSession(day, mini, rid, luogo, lista0){
   luogo = (p.sede!=="Casa") ? "bande" : (luogo || luogoOggi());
   var lista = lista0 || ((!mini && !rid && typeof listaPerOggi==="function") ? listaPerOggi(day, luogo) : eserciziPer(day, luogo, rid));
   /* le proposte dello stato di oggi che hai autorizzato: esercizi cambiati, serie in meno, carico sceso */
-  if(!mini && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
+  /* 5.8: la jolly a bisogni (J) e' gia' fatta su misura: le proposte di oggi riguardano l'altra seduta */
+  if(!mini && day!=="J" && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
   S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:warmDi(day).map(()=>false),
     ex:lista.map(function(x){
       var m=meta(x.n), load=x.b?0:suggestLoad(x);
@@ -409,7 +413,7 @@ function closeSession(){
   var d=S.draft, min=Math.max(1,Math.round((Date.now()-d.t0)/60000));
   var logged=d.ex.filter(e=>e.sets.length).length;
   var pastoDaDiario=(typeof cibOraPasto==="function")? cibOraPasto(d.date, oraDa(d.t0)) : null;
-  sheet('<div class="eyebrow">Chiudi la sessione</div><h2 style="margin:4px 0 12px">Giorno '+d.day+' · '+logged+'/'+d.ex.length+' esercizi</h2>'+
+  sheet('<div class="eyebrow">Chiudi la sessione</div><h2 style="margin:4px 0 12px">'+nomeSeduta(d.day)+' · '+logged+'/'+d.ex.length+' esercizi</h2>'+
     '<label class="fld"><span class="eyebrow">Data</span><input type="date" id="fDate" value="'+isoDay(d.date)+'"></label>'+
     '<label class="fld"><span class="eyebrow">Durata (min)</span><input type="number" id="fMin" value="'+min+'"></label>'+
     '<label class="fld"><span class="eyebrow">Energia</span><div class="pills" id="fEn">'+
@@ -899,7 +903,7 @@ function patchControllo(pt){
   return (pt.ops||[]).map(function(o){
     var strut=["set","del","add","dischi"].indexOf(o.op)>=0, day=o.d ? P[o.d] : null, msg=null;
     if(strut || (o.op==="nota" && o.d)){
-      if(!day) msg="il giorno «"+o.d+"» non esiste";
+      if(!day || day.jolly) msg=day? "J è la seduta jolly: i suoi esercizi li sceglie l'app ogni volta" : "il giorno «"+o.d+"» non esiste";
       else if((o.op==="set"||o.op==="del") && !day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
       else if(o.op==="add" && (!o.ex || day.ex.some(function(e){ return e.n===o.ex.n; }))) msg=o.ex ? "«"+o.ex.n+"» c'è già nel giorno "+o.d : "esercizio mancante";
     }
@@ -909,8 +913,8 @@ function patchControllo(pt){
       else if(o.ex && !o.ex.every(function(x){ return x && x.n; })) msg="un esercizio della seduta non ha il nome (n)";
     }
     if(o.op==="togliseduta"||o.op==="rimettiseduta"||o.op==="sostituisci"||o.op==="ordine"){
-      if(!day) msg="il giorno «"+o.d+"» non esiste";
-      else if(o.op==="togliseduta" && !/^[TE]\d/.test(o.d) && Object.keys(P).filter(function(d){ return !/^[TE]\d/.test(d) && !P[d].via && !P[d].extra; }).length<=1) msg="è l'ultima seduta di casa: non si toglie";
+      if(!day || day.jolly) msg=day? "J è la seduta jolly: i suoi esercizi li sceglie l'app ogni volta" : "il giorno «"+o.d+"» non esiste";
+      else if(o.op==="togliseduta" && !/^[TE]\d/.test(o.d) && Object.keys(P).filter(function(d){ return !/^[TE]\d/.test(d) && !P[d].via && !P[d].extra && !P[d].jolly; }).length<=1) msg="è l'ultima seduta di casa: non si toglie";
       else if(o.op==="sostituisci"){ var cn=typeof o.con==="string"? o.con : (o.con&&o.con.n);
         if(!day.ex.some(function(e){ return e.n===o.n; })) msg="«"+o.n+"» non c'è nel giorno "+o.d;
         else if(!cn) msg="manca l'esercizio che entra (con)";

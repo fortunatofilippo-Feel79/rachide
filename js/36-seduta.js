@@ -203,7 +203,7 @@ function sesBarra(){
   if(!S.draft || S.sedutaClassica || sesAttiva()) return "";
   var d=S.draft, n=d.ex.length, k=d.cur||0;
   var dove=k===0? "riscaldamento" : k<=n? "esercizio "+k+" di "+n : "riepilogo";
-  return '<button class="sesbar" data-a="riprendi"><span class="f1"><b>Seduta '+esc(d.day)+' in corso</b><span class="xs mut">'+dove+' · '+
+  return '<button class="sesbar" data-a="riprendi"><span class="f1"><b>'+(d.day==="J"? 'Jolly' : 'Seduta '+esc(d.day))+' in corso</b><span class="xs mut">'+dove+' · '+
     (rest? 'recupero <span id="rclock">'+restTxt()+'</span>' : Math.floor((Date.now()-d.t0)/60000)+'′')+'</span></span><b class="c-act">Riprendi ›</b></button>';
 }
 
@@ -223,7 +223,7 @@ function viewSession(){
   var wok=d.warm.every(Boolean), dischi=(p.dischi!=="solo bande")? '<div class="flag disc"><b>Dischi</b><div>'+esc(p.dischi)+' — cambiali <b>dentro</b> il recupero, non dopo.</div></div>' : '';
   var dove=S.vistaTutte? "tutta la seduta" : cur===0? "riscaldamento" : cur<=n? "esercizio "+cur+" di "+n : "riepilogo";
   var h='<div class="wrap sesw"><div class="sestop"><button class="lnk" data-a="riduci" aria-label="Riduci la seduta in una barra">‹ Riduci</button>'+
-    '<span class="sm mut">'+esc(d.day)+' · '+dove+'</span><span class="clock'+(sessEta().late? " warn" : "")+'" id="sclock">'+clockTxt()+'</span></div>';
+    '<span class="sm mut">'+esc(d.day==="J"? "Jolly" : d.day)+' · '+dove+'</span><span class="clock'+(sessEta().late? " warn" : "")+'" id="sclock">'+clockTxt()+'</span></div>';
   if(!S.vistaTutte) h+='<div class="sesprog">'+
     '<button class="'+(cur===0? "c" : wok? "d" : "")+'" data-a="fgo" data-k="0" aria-label="Riscaldamento"><i></i></button>'+
     d.ex.map(function(e, q){ return '<button class="'+(cur===q+1? "c" : exFull(d, q)? "d" : "")+'" data-a="fgo" data-k="'+(q+1)+'" aria-label="Esercizio '+(q+1)+': '+esc(e.n)+'"><i></i></button>'; }).join("")+

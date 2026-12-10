@@ -31,7 +31,7 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 - Spalla sinistra: niente posizioni estreme di spalla in fondo al movimento; nei dip e nelle croci scendo solo fin dove non sento nulla.
 - Scoliosi: carichi lombari moderati, schiena neutra.
 - Reflusso: niente addome compresso o busto in basso vicino ai pasti.
-- Tempo: le sedute durano quanto scritto nel piano. Se ho meno tempo, o salta una seduta, in Oggi uso «Quanto tempo hai?» (15, 30, 45, 60, 90 minuti): la seduta jolly della regola 81, costruita dai gruppi più indietro.
+- Tempo: le sedute durano quanto scritto nel piano. Se ho meno tempo, o salta una seduta, in Oggi uso «Quanto tempo hai?» (15, 30, 45, 60, 90 minuti): la seduta jolly della regola 81, costruita dai gruppi più indietro. Dalla 5.8 parte da quello che manca alla settimana (anche dopo un'altra seduta lo stesso giorno: solo complementari, isolamento e core) e si salva come seduta «J», che non copre nessuna seduta del piano; la seduta del piano adattata al tempo resta una scelta della stessa scheda.
 - Settimana (regola 7, dall'08/12): si contano i muscoli, non le sedute. Piena = tutti i gruppi al minimo di serie dure; mantenimento = ogni gruppo almeno un terzo del minimo (4 serie, core 2); sotto = il resto. Nella settimana di picco E1 ed E2 fatte valgono come scarico. Il piano della domenica resta A-D (o E1-E2 in picco): è il punto di partenza.
 
 **Le operazioni** (esempi completi in `DATI_E_KPI.md`):

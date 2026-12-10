@@ -121,7 +121,7 @@ function viewOggi(){
        (!futura && typeof fineSettimana==="function"? (function(){ var f=fineSettimana(lista); return '<div class="xs" style="margin-top:8px;color:'+(f.sotto.length?'var(--amb)':'var(--ok)')+'"><b>'+(f.sotto.length?'▲ ':'✓ ')+fineEtichetta(f)+':</b> '+esc(fineTesto(f))+(f.ultima?' · è l\'ultima seduta della settimana':'')+'</div>'; })() : "")+
        ((typeof rigaDecisioni==="function")? rigaDecisioni({w:w, d:next, vp:vp, futura:futura, l:lu, piano:listaPiano, lista:lista}) : '')+
        '<button class="btn pri mt12" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
-       '<button class="btn sm ghost w100 mt8" data-a="jolly">Quanto tempo hai? · 15-90′</button>'+
+       '<button class="btn sm ghost w100 mt8" data-a="jolly" data-v="piano">Quanto tempo hai? · 15-90′</button>'+
        '</div>';
     if(typeof rigaRicalcolo==="function") h+=rigaRicalcolo();
     h+=coachBadge(next);
@@ -142,7 +142,7 @@ function viewOggi(){
   var reali=S.sess.filter(function(s){ return !isRest(s); });
   var ls=reali[reali.length-1];
   if(ls) h+='<div class="card flat"><div class="between"><div><div class="eyebrow">Ultima sessione</div>'+
-    '<div class="sm mt4">Giorno '+ls.day+' · '+ago(ls.date)+(ls.mod&&ls.mod!=="Pesi"?' · '+esc(ls.mod.toLowerCase()):'')+'</div></div>'+
+    '<div class="sm mt4">'+nomeSeduta(ls.day)+' · '+ago(ls.date)+(ls.mod&&ls.mod!=="Pesi"?' · '+esc(ls.mod.toLowerCase()):'')+'</div></div>'+
     '<div class="xs mut ta-r">'+ls.min+' min<br>energia '+ls.en+'</div></div></div>';
   var pUltima=h; h=_h4;
 
@@ -153,19 +153,29 @@ function viewOggi(){
   var settSum='La settimana · '+STATO_SETT[stw.stato].t+(stw.ok?' ✓':'')+(stw.sotto.length? ' · sotto il minimo: '+stw.sotto.length+' gruppi' : '')+
     (fase!=="prima" && next && !completa? ' · prossima '+next+(vpN&&vpN.data&&vpN.data!==today()? ' '+GG_NOME[ggDi(vpN.data)].slice(0,3).toLowerCase()+' '+(+vpN.data.slice(0,2)) : '') : '');
   var rigaSett=function(dentro){ return '<details class="more settrow"'+(pk?' open':'')+'><summary>'+esc(settSum)+'</summary>'+dentro+'</details>'; };
+  /* 5.8: la settimana finisce con un gruppo sotto il minimo, anche con le sedute in piano:
+     la jolly a bisogni in vista, anche dopo la seduta di oggi */
+  var pCompleta="", mcJ=(!completa && fase!=="prima" && typeof jollyDaProporre==="function")? jollyDaProporre(w) : [];
+  if(mcJ.length) pCompleta='<div class="card jcard"><div class="eyebrow amb">Completa la settimana</div>'+
+    '<h2 class="my4-8">Mancano '+esc(mcJ.map(function(m){ var n=Math.ceil(m.min-m.t-0.01); return m.g.toLowerCase()+' '+n+' serie'; }).join(", "))+'</h2>'+
+    '<div class="sm mut">'+(fase==="fatta"? 'Se oggi trovi ancora tempo, la jolly aggiunge solo quello che serve: complementari, isolamento e core, diversi da quelli di oggi.' :
+      'La jolly guarda quello che hai fatto e propone solo gli esercizi che servono, nel tempo che hai.')+' Oppure mettila in un altro giorno.</div>'+
+    '<div class="grid2 mt12"><button class="btn" data-a="jolly">Quanto tempo hai?</button><button class="btn ghost" data-a="piano">Un altro giorno</button></div></div>';
   if(fase==="prima"){
     h+=pStato+pSed+pProg+pAtt+pAgenda+pCons;
     h+=rigaSett(pSett+pChius)+pBen;
     h+='<details class="more"><summary>Cibo di oggi</summary>'+pCibo+'</details>';
     h+=pAltre;
   } else if(fase==="fatta"){
-    h+=pAgenda+pCons+pCibo+pAtt+pUltima.replace(">Ultima sessione<", ">Seduta di oggi fatta ✓<");
+    h+=pCompleta+pAgenda+pCons+pCibo+pAtt+pUltima.replace(">Ultima sessione<", ">Seduta di oggi fatta ✓<");
     h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
   } else {
     /* giorno senza seduta: se una seduta del piano e' saltata o un gruppo rischia di restare
        sotto il mantenimento, la seduta jolly in testa (regola 81) */
     var saltR=saltate(w), rskR=(!completa && dispoGiorno(w, today())!=="no")? rischioSettimana(w) : {serve:0};
-    if(!completa && dispoGiorno(w, today())!=="no" && (saltR.length || rskR.serve))
+    var jollyCard=!completa && dispoGiorno(w, today())!=="no" && (saltR.length || rskR.serve);
+    if(!jollyCard && dispoGiorno(w, today())!=="no") h+=pCompleta;
+    if(jollyCard)
       h+='<div class="card" style="border-color:var(--amb)"><div class="eyebrow amb">Seduta jolly</div>'+
         '<h2 style="margin:5px 0 6px">'+(saltR.length? 'Saltata: '+esc(saltR.map(function(e){ return e.d+" ("+GG_NOME[ggDi(e.data)].toLowerCase()+")"; }).join(", ")) : 'Un gruppo resta indietro')+'</h2>'+
         '<div class="sm mut">'+(rskR.serve? 'A fine settimana '+esc(rskR.gruppi.join(", "))+' '+(rskR.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento. ' : '')+'Se oggi hai un po\' di tempo, l\'app costruisce la seduta dai gruppi più indietro. Facoltativa.</div>'+
@@ -242,7 +252,7 @@ function listaSedute(next, w){
 /* la vista della seduta fino alla 5.5: resta a un tocco («Vista di prima») per la prima settimana della 5.6 */
 function viewSessionClassica(){
   var d=S.draft, p=PLAN[d.day];
-  var h=topbar(p.name, "Giorno "+d.day+" · settimana "+weekOf(d.date)+(d.rid?" · ridotta 45′":(d.mini?" · minima":"")));
+  var h=topbar(p.name, nomeSeduta(d.day)+" · settimana "+weekOf(d.date)+(d.rid?" · ridotta 45′":(d.mini?" · minima":"")));
   h+='<div class="wrap">';
   h+=coachCard(d.day);
 

@@ -555,7 +555,7 @@ function sedRiga(x){
 function sedLista(){
   var h='<div class="eyebrow amb">Modifica le sedute</div><h2 style="margin:3px 0 4px">Il tuo piano</h2>'+
     '<div class="xs mut mb8">Ogni modifica entra nello storico delle modifiche al piano: si annulla da Coach, come quelle del coach.</div><div class="card">';
-  var tutte=Object.keys(PLAN).sort(function(a,b){ var r=function(d){ return /^[TE]\d/.test(d)? 2 : d.length; }; return r(a)-r(b) || (a<b?-1:1); });
+  var tutte=Object.keys(PLAN).filter(function(d){ return !PLAN[d].jolly; }).sort(function(a,b){ var r=function(d){ return /^[TE]\d/.test(d)? 2 : d.length; }; return r(a)-r(b) || (a<b?-1:1); });
   tutte.forEach(function(d){ var p=PLAN[d];
     h+='<button class="item" data-a="sedapri" data-d="'+d+'"'+(p.via? ' style="opacity:.55"' : '')+'><div class="badge">'+d+'</div><div class="t"><b>'+esc(p.name)+'</b><span class="xs mut">'+
       (p.via? "tolta · " : p.extra? "facoltativa · " : "")+p.ex.length+" esercizi · "+p.min+" min</span></div><div class=\"ch\">›</div></button>";
