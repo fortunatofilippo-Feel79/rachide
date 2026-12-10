@@ -99,8 +99,31 @@ function sedutaBase(d, l){
   return _BASE[k].v.map(function(x){ return Object.assign({}, x); });
 }
 /* la seduta salvata nel piano: la base piu' le modifiche (aggiunte, serie cambiate, tolti) */
+/* 5.7 (verifica sulla settimana 45): il piano della settimana toglie o cambia le serie di un
+   esercizio per nome. Se poi una sostituzione accettata (revisione, libreria, coach) cambia
+   quell'esercizio, il taglio vale per chi ha preso il suo posto. Si risolve leggendo, cosi'
+   «Cambia idea» o «Annulla» rimettono tutto com'era senza toccare il piano salvato. */
+function nomeAttuale(d, n, base){
+  if(base.indexOf(n)>=0) return n;
+  var cur=n;
+  for(var k=0;k<5;k++){
+    var nx=null;
+    (S.patches||[]).forEach(function(p){ (p.ops||[]).forEach(function(o){
+      if(o.op==="sostituisci" && o.d===d && o.n===cur) nx=typeof o.con==="string"? o.con : (o.con && o.con.n); }); });
+    if(!nx || nx===cur) break;
+    cur=nx; if(base.indexOf(cur)>=0) return cur;
+  }
+  return n;
+}
+function vocePulita(e){
+  if(!e || !PLAN[e.d] || (!(e.via||[]).length && !Object.keys(e.ser||{}).length)) return e;
+  var base=sedutaBase(e.d, e.l).map(function(x){ return x.n; }), ser={};
+  Object.keys(e.ser||{}).forEach(function(n){ ser[nomeAttuale(e.d, n, base)]=e.ser[n]; });
+  return Object.assign({}, e, {via:(e.via||[]).map(function(n){ return nomeAttuale(e.d, n, base); }), ser:ser});
+}
 function listaSeduta(e){
   if(!e || !PLAN[e.d]) return [];
+  e=vocePulita(e);
   var via=e.via||[], ser=e.ser||{};
   var out=sedutaBase(e.d, e.l).filter(function(x){ return via.indexOf(x.n)<0; });
   out.forEach(function(x){ if(ser[x.n]!=null) x.s=+ser[x.n]; });
@@ -501,7 +524,7 @@ function bilancioDa(g){
 }
 /* una riga leggibile delle modifiche di una seduta */
 function cambiTesto(e){
-  var p=[];
+  var p=[]; e=vocePulita(e);
   (e.agg||[]).forEach(function(a){ p.push("+ "+a.s+"× "+a.n+(a.g?" ("+a.g+")":"")); });
   var base=sedutaBase(e.d, e.l);
   Object.keys(e.ser||{}).forEach(function(n){ var b=base.filter(function(x){ return x.n===n; })[0]; if(!b) return;

@@ -21,7 +21,7 @@ function sedutaDiOggi(){
   return {w:w, d:next, vp:vp, futura:futura, l:lu, piano:piano, lista: futura? piano : stoApplicaLista(piano)};
 }
 
-var DEC_BREVE={sost:"un cambio di esercizio", range:"un cambio di ripetizioni", piu:"una serie in più", nuovo:"un esercizio in più", meno:"una serie in meno"};
+var DEC_BREVE={chiudi:"la seduta che chiude la settimana", sost:"un cambio di esercizio", range:"un cambio di ripetizioni", piu:"una serie in più", nuovo:"un esercizio in più", meno:"una serie in meno"};
 /* le decisioni aperte (in parole brevi) e quante ne hai prese oggi */
 function decisioniDi(o){
   var aperte=[], prese=0;

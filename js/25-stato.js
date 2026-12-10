@@ -170,6 +170,14 @@ function proposteOggi(lista){
       effetto:"Carichi uguali, circa "+Math.max(0, m0-cr.min)+" minuti in meno: "+accorciaTesto(cr.cambi)+". Primo esercizio e multiarticolari restano interi; il resto si taglia dove la settimana ne ha meno bisogno.",
       con:cr.lista, senza:lista});
   }
+  /* 2b · 5.7: l'ultima seduta della settimana lascia un gruppo sotto il minimo. Il ricalcolo non
+     tocca mai la seduta di oggi (decidi tu): qui la propone rifatta con i dati di oggi, nel tempo
+     che hai. Verificata sulla settimana 45 vera: A in 60', bicipiti da 9 a 12, 7 su 7. */
+  var ch=stoChiudi(lista);
+  if(ch) out.push({id:"chiudi|"+oggi, tipo:"chiudi", t:"Chiudi la settimana oggi: "+fineTesto(ch.f1),
+    perche:"Oggi è l'ultima seduta della settimana e senza cambi resta "+fineTesto(ch.f0).replace(/^\d+ su \d+ · /, "")+". La seduta era stata preparata prima delle ultime sedute fatte.",
+    effetto:"Stesso tempo (circa "+ch.min+"′ su "+ch.T+"′), carichi uguali: "+accorciaTesto(ch.cambi)+".",
+    con:ch.lista, senza:lista});
   /* 3 · una zona che fa male: cambia gli esercizi che la caricano, dove c'e' un'alternativa */
   var zone=stoZone();
   Object.keys(zone).forEach(function(z){
@@ -214,14 +222,54 @@ function stoCorta(lista){
   if(_CORTA.k===k) return _CORTA.v;
   var B=tempoGiorno(w, today()), est=minutiSeduta(lista), vecchia=stoAccorcia(lista), fatte=fattePerOggi(w);
   var Tmin=Math.max(15, Math.round(Math.min(B, est)-15)), Tmax=Math.max(Tmin, Math.round(minutiSeduta(vecchia)));
-  var tv=Object.assign({}, fatte); vecchia.forEach(function(x){ aggiungiTot(tv, x, x.s||0); });
-  var qv=cortaQualita(tv), o={cap:serieTot(vecchia), fatte:fatte, ultima:ultimaDellaSettimana(w), luogo:(typeof luogoOggi==="function"? luogoOggi() : "casa")};
-  var v=null;
-  for(var T=Tmin; T<=Tmax; T+=5){
-    v=accorciaBil(lista, Object.assign({T:T}, o)); v.T=T;
-    if(cortaMeglio(cortaQualita(v.tot), qv)>=0) break;
-  }
+  var o={cap:serieTot(vecchia), fatte:fatte, ultima:ultimaDellaSettimana(w), luogo:(typeof luogoOggi==="function"? luogoOggi() : "casa")};
+  /* 5.7 (verifica della settimana tipo 45): fino al tempo della regola vecchia si prova ogni
+     gradino di 5 minuti; vince la versione migliore per la settimana (meno gruppi sotto il
+     mantenimento, poi sotto il minimo, poi il buco piu' piccolo) e, a parita', la piu' corta.
+     Prima vinceva la prima buona quanto la regola vecchia: 48' con i bicipiti a 9 quando
+     51' chiudevano 7 su 7. */
+  var vs=[];
+  for(var T=Tmin; T<=Tmax; T+=5){ var x=accorciaBil(lista, Object.assign({T:T}, o)); x.T=T; vs.push(x); }
+  var v=vs[0];
+  vs.forEach(function(x){ if(cortaMeglio(cortaQualita(x.tot), cortaQualita(v.tot))>0) v=x; });
   _CORTA={k:k, v:v};
+  return v;
+}
+/* 5.7: la seduta di oggi rifatta dal generatore con le sedute gia' fatte, se e' l'ultima della
+   settimana e lascia un gruppo sotto il minimo. Solo se la settimana migliora e sta nel tempo. */
+var _CHIUDI={k:null, v:null};
+function stoChiudi(lista){
+  if(!lista || lista.length<2) return null;
+  var w=weekOf(today()), e=seduteDelPiano(w).filter(function(x){ return x.stato==="oggi"; })[0];
+  if(!e || !ultimaDellaSettimana(w)) return null;
+  var k=JSON.stringify(lista.map(function(x){ return [x.n, x.s]; }))+"|"+S.log.length+"|"+today()+"|"+JSON.stringify((pianoSett(w)||{}).sedute||[])+"|"+JSON.stringify((S.dispo||{})[w]||{})+"|"+JSON.stringify((S.tempo||{})[w]||{})+"|"+(S.patches||[]).length;
+  if(_CHIUDI.k===k) return _CHIUDI.v;
+  var v=null, f0=fineSettimana(lista, w);
+  if(f0.sotto.length){
+    /* due candidate: la seduta rifatta dal generatore con le sedute gia' fatte, e la stessa
+       seduta riequilibrata sulla settimana con le serie del piano e tutto il tempo di oggi.
+       Vince la migliore per la settimana fra quelle che stanno nel tempo; a parita' la piu' corta. */
+    var T=tempoGiorno(w, today()), cand=[];
+    var g=generaSettimana(w, {fisse:[{data:today(), d:e.d, l:e.l}]});
+    var x=(g && g.sedute||[]).filter(function(s){ return s.data===today() && s.d===e.d; })[0];
+    if(x) cand.push(listaSeduta(Object.assign({}, e, {agg:x.agg, ser:x.ser, via:x.via})));
+    cand.push(accorciaBil(lista, {T:T, cap:serieTot(lista), fatte:fattePerOggi(w), ultima:true, luogo:e.l||"casa"}).lista);
+    var best=null;
+    cand.forEach(function(nl){
+      var f1=fineSettimana(nl, w), m=minutiSeduta(nl);
+      if(m>T*TOLL+0.5 || cortaMeglio(cortaQualita(f1.tot), cortaQualita(f0.tot))<=0) return;
+      var c=cortaMeglio(cortaQualita(f1.tot), best? cortaQualita(best.f1.tot) : [99,99,99]);
+      if(!best || c>0 || (c===0 && m<best.m)) best={nl:nl, f1:f1, m:m};
+    });
+    if(best){
+      var nl=best.nl, cambi=[];
+      lista.forEach(function(a){ var b=nl.filter(function(y){ return y.n===a.n; })[0];
+        if(!b || !(b.s>0)) cambi.push({n:a.n, tipo:"via"}); else if((b.s||0)!==(a.s||0)) cambi.push({n:a.n, tipo:"serie", da:a.s, a:b.s}); });
+      nl.forEach(function(b){ if(b.s>0 && !lista.some(function(a){ return a.n===b.n; })) cambi.push({n:b.n, tipo:"nuovo", a:b.s}); });
+      v={lista:nl.filter(function(y){ return y.s>0; }), f0:f0, f1:best.f1, cambi:cambi, min:Math.round(best.m), T:T};
+    }
+  }
+  _CHIUDI={k:k, v:v};
   return v;
 }
 /* una serie in meno su tutto tranne il primo esercizio, mai sotto 2 (fino alla 5.2; resta come tetto delle serie) */
@@ -232,6 +280,8 @@ function stoAccorcia(lista){
 function stoApplicaLista(lista){
   if(!lista || !lista.length) return lista||[];
   var out=lista.map(function(x){ return Object.assign({}, x); }), oggi=today();
+  if(stoDecisa("chiudi|"+oggi)==="ok"){ var ch=stoChiudi(lista);
+    if(ch) out=ch.lista.map(function(x){ var c=Object.assign({}, x); if(!lista.some(function(y){ return y.n===x.n; })) c.perChiudi=true; return c; }); }
   var zone=stoZone();
   Object.keys(zone).forEach(function(z){
     if(stoDecisa("zona|"+z+"|"+oggi)!=="ok") return;
@@ -263,6 +313,7 @@ function propNotaEsercizio(e, def){
   else if(def.zona) h+='<div class="flag disc mt8"><b>⚠</b><div>Carica la zona '+esc(zonaNome(def.zona).toLowerCase())+', segnalata oggi. Fino a 5/10 continua; se sale, ferma la serie e tocca ⚠ Dolore.</div></div>';
   if(def.scesoDa) h+='<div class="flag info mt8"><b>↓</b><div><b>'+e.load+' kg invece di '+def.scesoDa+'.</b> Due sedute pulite fino al top del range, poi risali.</div></div>';
   if(def.corta) h+='<div class="xs mut mt8">Seduta accorciata: meno serie, carico invariato.</div>';
+  if(def.perChiudi) h+='<div class="xs mut mt8">Entrato oggi per chiudere la settimana: il gruppo era sotto il minimo.</div>';
   if(def.perAccorcia) h+='<div class="xs mut mt8">Entrato nella seduta accorciata: il gruppo era l\'unico sotto il minimo della settimana.</div>';
   return h;
 }
@@ -271,7 +322,7 @@ function propNotaEsercizio(e, def){
 function stoEffetto(p){
   if(!p.con || !p.senza || typeof fineSettimana!=="function") return "";
   var a=fineSettimana(p.con), b=fineSettimana(p.senza);
-  if(a.ok===b.ok && a.sotto.join()===b.sotto.join()) return '<div class="xs" style="margin-top:4px;color:var(--mut)"><b>'+fineEtichetta(a)+'.</b> Uguale con e senza: '+esc(fineTesto(a))+'.</div>';
+  if(fineTesto(a)===fineTesto(b)) return '<div class="xs" style="margin-top:4px;color:var(--mut)"><b>'+fineEtichetta(a)+'.</b> Uguale con e senza: '+esc(fineTesto(a))+'.</div>';
   return '<div class="xs mt4"><b>'+fineEtichetta(a)+'.</b> <span style="color:'+(a.ok>=b.ok?'var(--ok)':'var(--amb)')+'">'+(a.ok>=b.ok?'✓':'▲')+' Con il sì: '+esc(fineTesto(a))+'</span> · <span style="color:'+(b.ok>a.ok?'var(--ok)':'var(--amb)')+'">'+(b.ok>a.ok?'✓':'▲')+' senza: '+esc(fineTesto(b))+'</span></div>';
 }
 /* ---------- la scheda in Oggi ---------- */
