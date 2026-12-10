@@ -314,7 +314,7 @@ function consTestoCoach(){
 /* ---------- la scheda in Oggi ---------- */
 function consFonti(k){
   return (k||[]).map(function(f){ var x=FONTI[f]; if(!x) return ""; var t=x.t.split(" · ")[0];
-    return x.u? '<a href="'+esc(x.u)+'" target="_blank" rel="noopener" style="color:var(--glow)">'+esc(t)+'</a>' : esc(t); }).filter(Boolean).join(" · ");
+    return x.u? '<a href="'+esc(x.u)+'" target="_blank" rel="noopener" class="c-act">'+esc(t)+'</a>' : esc(t); }).filter(Boolean).join(" · ");
 }
 function cardConsiglio(){
   var c=consiglioOggi(); if(!c) return "";
@@ -323,11 +323,11 @@ function cardConsiglio(){
     (detto? '<div class="xs" style="font-weight:700;color:'+(r.fatto?"var(--ok)":"var(--mut)")+'">'+(r.fatto? "fatto ✓" : "non oggi")+'</div>' : '')+'</div>'+
     '<h2 style="margin:5px 0 6px;font-size:17px">'+esc(c.t)+'</h2>'+
     '<div class="sm">'+esc(c.m)+'</div>'+
-    '<div class="sm" style="margin-top:8px"><b>Come:</b> '+esc(c.tec)+'</div>'+
-    (c.ok? '<div class="xs" style="margin-top:8px;color:var(--ok)">'+esc(c.ok)+'</div>' : '')+
-    '<div class="xs mut" style="margin-top:8px">Perché: '+esc(c.dato)+(c.altri? ' · altri '+c.altri+' da migliorare, a turno nei prossimi giorni' : '')+'</div>'+
-    '<div class="xs mut" style="margin-top:3px">Fonte: '+consFonti(c.fonti)+'</div>';
-  if(!detto) h+='<div class="grid2" style="margin-top:10px"><button class="btn sm" data-a="consok" data-id="'+esc(c.id)+'">Fatto</button>'+
+    '<div class="sm mt8"><b>Come:</b> '+esc(c.tec)+'</div>'+
+    (c.ok? '<div class="xs mt8 c-ok">'+esc(c.ok)+'</div>' : '')+
+    '<div class="xs mut mt8">Perché: '+esc(c.dato)+(c.altri? ' · altri '+c.altri+' da migliorare, a turno nei prossimi giorni' : '')+'</div>'+
+    '<div class="xs mut mt4">Fonte: '+consFonti(c.fonti)+'</div>';
+  if(!detto) h+='<div class="grid2 mt12"><button class="btn sm" data-a="consok" data-id="'+esc(c.id)+'">Fatto</button>'+
     '<button class="btn sm ghost" data-a="consno" data-id="'+esc(c.id)+'">Non oggi</button></div>';
   return h+'</div>';
 }

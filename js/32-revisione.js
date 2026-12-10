@@ -417,6 +417,12 @@ function revApplica(day, ids){
   if(typeof SYNC!=="undefined" && SYNC.on()) doPush(false);
   return ps.length;
 }
+/* il testo di una decisione: quello salvato, altrimenti ricostruito dall'id (decisioni prima della 5.3) */
+function revDecTesto(k, x){
+  if(x && x.t) return x.t;
+  var p=k.split("|"), t=p[1], n=p[2]||"";
+  return t==="sost"? n+" → "+(p[3]||"") : t==="piu"? "+1 serie "+n : t==="nuovo"? "+ "+n : t==="meno"? "−1 serie "+n : t==="range"? n+": range "+(p[3]||"") : p.slice(1).join(" ");
+}
 /* le decisioni di oggi su una seduta, per «Cambia idea» */
 function revDecOggi(day){
   return Object.keys(S.revDec||{}).filter(function(k){ return k.split("|")[0]===day && S.revDec[k].ts===today(); });
@@ -541,18 +547,18 @@ function attTesto(){
 function cardRevisione(day, luogo){
   if(!day || S.draft) return "";
   var ps=revProposte(day), h="";
-  h+='<div class="card" style="border-color:var(--glow)"><div class="between"><div class="eyebrow glow">Seduta '+day+' preparata</div><button class="xs" data-a="revperche" style="color:var(--glow);font-weight:700">Come decide</button></div>';
+  h+='<div class="card" style="border-color:var(--glow)"><div class="between"><div class="eyebrow glow">Seduta '+day+' preparata</div><button class="xs b7 c-act" data-a="revperche">Come decide</button></div>';
   if(ps.length){
-    h+='<div class="xs mut" style="margin:4px 0 6px">Dai tuoi progressi e dall\'equilibrio fra i gruppi. Quello che accetti entra nel piano: si annulla da Coach.</div>';
+    h+='<div class="xs mut my4-8">Dai tuoi progressi e dall\'equilibrio fra i gruppi. Quello che accetti entra nel piano: si annulla da Coach.</div>';
     ps.forEach(function(x){
-      h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="sm"><b>'+esc(x.t)+'</b></div><div class="xs mut" style="margin-top:2px">'+esc(x.why)+'</div>'+revEffetto(x, day, luogo)+
+      h+='<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="sm"><b>'+esc(x.t)+'</b></div><div class="xs mut mt4">'+esc(x.why)+'</div>'+revEffetto(x, day, luogo)+
         '<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-a="revsi" data-d="'+day+'" data-v="'+esc(x.id)+'">Sì</button><button class="btn sm ghost" data-a="revno" data-d="'+day+'" data-v="'+esc(x.id)+'">No</button></div></div>';
     });
-    if(ps.length>1) h+='<button class="btn pri" style="margin-top:8px" data-a="revtutte" data-d="'+day+'">Accetta tutte ('+ps.length+')</button>';
-  } else if(!revDecOggi(day).length) h+='<div class="sm" style="margin-top:6px;color:var(--ok)">Nessun cambio: progressioni e gruppi sono in equilibrio per questa seduta.</div>';
+    if(ps.length>1) h+='<button class="btn pri mt8" data-a="revtutte" data-d="'+day+'">Accetta tutte ('+ps.length+')</button>';
+  } else if(!revDecOggi(day).length) h+='<div class="sm mt8 c-ok">Nessun cambio: progressioni e gruppi sono in equilibrio per questa seduta.</div>';
   revDecOggi(day).forEach(function(k){ var x=S.revDec[k];
-    h+='<div class="between" style="padding:8px 0;border-top:1px solid var(--line)"><div class="xs"><b>'+esc(x.t||k.split("|").slice(1).join(" "))+'</b> · <span style="color:'+(x.r==="si"?"var(--ok)":"var(--mut)")+'">'+(x.r==="si"? "nel piano ✓" : "rifiutata")+'</span></div>'+
-      '<button class="lnk" data-a="revx" data-v="'+esc(k)+'">Cambia idea</button></div>'; });
+    h+='<div class="between" style="padding:8px 0;border-top:1px solid var(--line)"><div class="xs"><b>'+esc(revDecTesto(k, x))+'</b> · <span style="color:'+(x.r==="si"?"var(--ok)":"var(--mut)")+'">'+(x.r==="si"? "nel piano ✓" : "rifiutata")+'</span></div>'+
+      '<button class="lnk sm" data-a="revx" data-v="'+esc(k)+'">Cambia idea</button></div>'; });
   return h+'</div>';
 }
 function revMeno(day, luogo){
@@ -560,18 +566,18 @@ function revMeno(day, luogo){
     '<div class="xs mut">La stessa seduta, accorciata: restano gli esercizi che valgono di più per la settimana.</div>'+
     REV_TEMPI.map(function(t){ var r=revListaTempo(day, luogo, t);
       return '<button class="btn ghost" style="margin-top:8px;text-align:left" data-a="revtempo" data-d="'+day+'" data-l="'+luogo+'" data-v="'+t+'"><b>'+t+' minuti</b> · '+r.lista.length+' esercizi, '+r.lista.reduce(function(a,x){ return a+x.s; },0)+' serie</button>'; }).join("")+
-    '<button class="btn ghost" style="margin-top:12px" data-a="x">Annulla</button>';
+    '<button class="btn ghost mt12" data-a="x">Annulla</button>';
   sheet(h);
 }
 function revTempoAnteprima(day, luogo, T){
   var r=revListaTempo(day, luogo, T);
   var h='<div class="eyebrow amb">Seduta '+day+' in '+T+' minuti</div><h2 style="margin:3px 0 8px">'+esc(PLAN[day].name)+'</h2>'+
-    '<div class="xs mut">Riscaldamento '+((typeof riscMinuti==="function")? riscMinuti(day, T) : warmMin(day))+'′ compreso. Restano gli esercizi che valgono di più per la settimana; il primo resta sempre.</div><div class="card" style="margin-top:8px">'+
+    '<div class="xs mut">Riscaldamento '+((typeof riscMinuti==="function")? riscMinuti(day, T) : warmMin(day))+'′ compreso. Restano gli esercizi che valgono di più per la settimana; il primo resta sempre.</div><div class="card mt8">'+
     r.lista.map(function(x){ return '<div class="between sm" style="padding:5px 0"><span>'+esc(x.n)+'</span><b>'+x.s+'×'+x.lo+(x.hi!==x.lo? '-'+x.hi : '')+'</b></div>'; }).join("")+'</div>'+
     (r.cambi.length? '<div class="xs" style="color:var(--amb);margin-top:6px">'+esc(r.cambi.map(function(c){ return c.tipo==="via"? "senza "+c.n : c.n+" "+c.da+"→"+c.a+" serie"; }).join(" · "))+'</div>' : '')+
-    '<div class="xs mut" style="margin-top:6px">Circa '+r.min+' minuti.</div>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="revtempook" data-d="'+day+'" data-l="'+luogo+'" data-v="'+T+'">Inizia questa</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>';
+    '<div class="xs mut mt8">Circa '+r.min+' minuti.</div>'+
+    '<button class="btn pri mt12" data-a="revtempook" data-d="'+day+'" data-l="'+luogo+'" data-v="'+T+'">Inizia questa</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>';
   sheet(h);
 }
 function revPerche(){
@@ -581,7 +587,7 @@ function revPerche(){
     '<div class="gsez"><div class="sm"><b>Gruppi.</b> 10-20 serie dure a settimana per gruppo, core 6-12; le serie indirette valgono mezza (Pelland 2024). Si guarda la media delle ultime 2 settimane: sotto si aggiunge una serie, sopra se ne toglie una, prima sugli isolamenti.</div></div>'+
     '<div class="gsez"><div class="sm"><b>Equilibrio.</b> Spinta e tirata, orizzontale e verticale; davanti e dietro della coscia; spalla davanti e dietro. Se un lato supera l\'altro di '+String(REG.coppie).replace(".",",")+' volte, una serie in più al lato indietro. È una scelta del progetto, non una soglia degli studi.</div></div>'+
     '<div class="gsez"><div class="sm"><b>Tu decidi.</b> Ogni proposta è una modifica al piano che puoi rifiutare (non ritorna per 14 giorni) o annullare dallo storico. Il coach in chat le rivede ogni settimana e può cambiare queste regole.</div></div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 
 /* ---------- 8 · nel briefing: l'analisi per la revisione ---------- */

@@ -69,7 +69,7 @@ cardCruscotto=function(){
   var bene=con.filter(function(d){ return fuori.indexOf(d)<0; });
   var h='<div class="card"><div class="eyebrow glow">Risultati · massa muscolare</div>';
   h+=ris.map(function(d){ return krow(d, val[d.id]); }).join("");
-  h+='<div class="xs mut" style="margin-top:6px">Se questi tre sono verdi la massa sta arrivando. Se uno non lo è, la causa è quasi sempre qui sotto.</div></div>';
+  h+='<div class="xs mut mt8">Se questi tre sono verdi la massa sta arrivando. Se uno non lo è, la causa è quasi sempre qui sotto.</div></div>';
   h+='<div class="card"><div class="eyebrow">Cause · cosa li muove</div>';
   h+=cau.map(function(d){ return krow(d, val[d.id]); }).join("")+'</div>';
   h+='<div class="card"><div class="between"><div class="eyebrow '+(fuori.length?"amb":"")+'">Controlli</div>'+
@@ -80,12 +80,12 @@ cardCruscotto=function(){
     h+='<details class="altro"'+(fuori.length? '' : ' style="margin-top:6px"')+'><summary>'+nOk+' in regola'+(bene.length-nOk? ' · '+(bene.length-nOk)+' senza dati' : '')+'</summary>'+
       bene.map(function(d){ return krow(d, val[d.id]); }).join("")+'</details>';
   }
-  h+='<div class="xs mut" style="margin-top:8px">I controlli si accendono solo quando escono dal bersaglio. Tocca una riga per la definizione, il bersaglio e la fonte.</div></div>';
+  h+='<div class="xs mut mt8">I controlli si accendono solo quando escono dal bersaglio. Tocca una riga per la definizione, il bersaglio e la fonte.</div></div>';
   return h;
 };
 
 /* ---------- Forza: dal piano di oggi, con il giudizio della revisione ---------- */
-var STATO_FORZA_COL={salita:"var(--ok)", tetto:"var(--ok)", fermo:"var(--dim)", stallo:"var(--amb)", calo:"var(--alert)", nuovo:"var(--faint)"};
+var STATO_FORZA_COL={salita:"var(--ok)", tetto:"var(--ok)", fermo:"var(--dim)", stallo:"var(--amb)", calo:"var(--alert)", nuovo:"var(--dim)"};
 cardForza=function(){
   var f=forzaStato(); if(!f.tutti.length) return "";
   var h='<div class="card"><div class="between"><div class="eyebrow">Forza · multiarticolari del piano</div><div class="xs mut">'+(f.pct==null? "" : f.su.length+" su "+f.val.length+" in salita")+'</div></div>';
@@ -95,17 +95,17 @@ cardForza=function(){
       '<small style="display:block;color:'+STATO_FORZA_COL[r.sedute<2? "nuovo" : r.stato]+'">'+esc(r.sedute<2? (r.sedute? "1 seduta nel blocco: si giudica dalla prossima" : "nuovo nel piano") : REV_STATO[r.stato])+'</small></span>'+(vals.length>=2? gSpark(vals.slice(-14),{}) : '<span></span>')+
       '<span class="fv"><b>'+(r.delta==null? "–" : (r.delta>0?"+":"")+r.delta+"%")+'</b><small class="mut">4 settimane</small></span></button>';
   });
-  return h+'<div class="xs mut" style="margin-top:8px">Lo stesso giudizio della revisione delle sedute. Forza stimata con Epley, carico × (1 + ripetizioni/30), sulla serie migliore di ogni seduta, dall\'ingresso dell\'esercizio nel blocco attuale; a corpo libero conta le ripetizioni. Tocca una riga per l\'andamento.</div></div>';
+  return h+'<div class="xs mut mt8">Lo stesso giudizio della revisione delle sedute. Forza stimata con Epley, carico × (1 + ripetizioni/30), sulla serie migliore di ogni seduta, dall\'ingresso dell\'esercizio nel blocco attuale; a corpo libero conta le ripetizioni. Tocca una riga per l\'andamento.</div></div>';
 };
 var _liftSheet0=liftSheet;
 liftSheet=function(n){
   var ss=liftSedute(n); if(ss.length<2) return _liftSheet0(n);
   var r=revEsercizio(n), pesi=ss.some(function(o){ return o.load>0; });
   var pts=ss.map(function(o,i){ return {x:i, y:o.v, l:o.d.slice(0,5)}; });
-  sheet('<div class="eyebrow glow">'+(pesi? "Forza stimata" : "Ripetizioni migliori")+' · '+esc(REV_STATO[r.stato])+'</div><h2 style="margin:4px 0 8px;font-size:19px">'+esc(n)+'</h2>'+
+  sheet('<div class="eyebrow glow">'+(pesi? "Forza stimata" : "Ripetizioni migliori")+' · '+esc(REV_STATO[r.stato])+'</div><h2 style="margin:4px 0 8px;font-size:20px">'+esc(n)+'</h2>'+
     '<div class="gwrap">'+gLine(pts,{unit: pesi? " kg" : "", dec:1, alt:"Andamento di "+n, area:true})+'</div>'+
-    '<div class="xs mut" style="margin-top:6px">'+esc(r.dato)+'. Ogni punto è una seduta dal blocco attuale.</div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<div class="xs mut mt8">'+esc(r.dato)+'. Ogni punto è una seduta dal blocco attuale.</div>'+
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 };
 function cardCarichiChiave(){
   var righe=liftPiano().filter(function(l){ return !l.b; }).map(function(l){
@@ -115,9 +115,9 @@ function cardCarichiChiave(){
       '<td class="n" style="color:'+(dd>0?"var(--ok)":dd<0?"var(--amb)":"var(--dim)")+'">'+(dd>0?"+"+dec(dd):dd? dec(dd) : "=")+'</td></tr>';
   }).filter(Boolean);
   if(!righe.length) return "";
-  return '<div class="card"><div class="eyebrow">Carichi chiave</div><table style="margin-top:8px">'+
+  return '<div class="card"><div class="eyebrow">Carichi chiave</div><table class="mt8">'+
     '<tr><th>Esercizio</th><th class="n">Oggi</th><th class="n">Inizio blocco</th><th class="n">Δ</th></tr>'+righe.join("")+'</table>'+
-    (liftPiano().some(function(l){ return meta(l.n).tot; })? '<div class="xs mut" style="margin-top:6px">* totale dei due manubri.</div>' : '')+'</div>';
+    (liftPiano().some(function(l){ return meta(l.n).tot; })? '<div class="xs mut mt8">* totale dei due manubri.</div>' : '')+'</div>';
 }
 
 /* ---------- Revisione: stato per esercizio + cio' che la diagnosi vede fuori dagli esercizi ---------- */
@@ -125,13 +125,13 @@ function cardEsercizi(){
   var visti={}, per={};
   giorniBase().forEach(function(d){ ((((PLAN||{})[d])||{}).ex||[]).forEach(function(x){ if(!x||!x.n||visti[x.n]||meta(x.n).sec) return; visti[x.n]=1; var r=revEsercizio(x.n), k=r.sedute<2? "nuovo" : r.stato; (per[k]=per[k]||[]).push({r:r, d:d}); }); });
   var ord=["calo","stallo","fermo","tetto","salita","nuovo"], n=0;
-  var h='<div class="card"><div class="between"><div class="eyebrow">Stato degli esercizi</div><button class="xs" data-a="revperche" style="color:var(--glow);font-weight:700">Come decide</button></div>';
+  var h='<div class="card"><div class="between"><div class="eyebrow">Stato degli esercizi</div><button class="xs b7 c-act" data-a="revperche">Come decide</button></div>';
   ord.forEach(function(s){ var xs=per[s]; if(!xs) return; n+=xs.length;
     h+='<div class="eyebrow" style="margin:10px 0 4px;color:'+STATO_FORZA_COL[s]+'">'+esc(s==="nuovo"? "da valutare: meno di 2 sedute nel blocco" : REV_STATO[s])+' · '+xs.length+'</div>';
-    h+=xs.map(function(o){ return '<div class="between sm" style="padding:4px 0;gap:8px"><span>'+esc(o.r.n)+' <span class="xs mut">'+o.d+'</span></span><span class="xs mut" style="text-align:right">'+esc(o.r.dato.split(" · ").slice(-1)[0])+'</span></div>'; }).join("");
+    h+=xs.map(function(o){ return '<div class="between sm" style="padding:4px 0;gap:8px"><span>'+esc(o.r.n)+' <span class="xs mut">'+o.d+'</span></span><span class="xs mut ta-r">'+esc(o.r.dato.split(" · ").slice(-1)[0])+'</span></div>'; }).join("");
   });
   if(!n) return "";
-  return h+'<div class="xs mut" style="margin-top:8px">È lo stesso giudizio che usa la seduta preparata in Oggi: un esercizio in stallo o in calo diventa una proposta di cambio prima della sua seduta.</div></div>';
+  return h+'<div class="xs mut mt8">È lo stesso giudizio che usa la seduta preparata in Oggi: un esercizio in stallo o in calo diventa una proposta di cambio prima della sua seduta.</div></div>';
 }
 
 /* ---------- le schede di Progressi: Settimana, Forza, Revisione, KPI ----------

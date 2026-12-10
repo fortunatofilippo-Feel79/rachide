@@ -259,11 +259,11 @@ function stoCarico(x, load){
 /* avvisi sulla scheda dell'esercizio, in seduta */
 function propNotaEsercizio(e, def){
   var h="";
-  if(def.perZona) h+='<div class="flag info" style="margin-top:9px"><b>⟲</b><div>Oggi al posto di '+esc(def.da)+': la zona '+esc(zonaNome(def.zona).toLowerCase())+' era segnalata.</div></div>';
-  else if(def.zona) h+='<div class="flag disc" style="margin-top:9px"><b>⚠</b><div>Carica la zona '+esc(zonaNome(def.zona).toLowerCase())+', segnalata oggi. Fino a 5/10 continua; se sale, ferma la serie e tocca ⚠ Dolore.</div></div>';
-  if(def.scesoDa) h+='<div class="flag info" style="margin-top:9px"><b>↓</b><div><b>'+e.load+' kg invece di '+def.scesoDa+'.</b> Due sedute pulite fino al top del range, poi risali.</div></div>';
-  if(def.corta) h+='<div class="xs mut" style="margin-top:8px">Seduta accorciata: meno serie, carico invariato.</div>';
-  if(def.perAccorcia) h+='<div class="xs mut" style="margin-top:8px">Entrato nella seduta accorciata: il gruppo era l\'unico sotto il minimo della settimana.</div>';
+  if(def.perZona) h+='<div class="flag info mt8"><b>⟲</b><div>Oggi al posto di '+esc(def.da)+': la zona '+esc(zonaNome(def.zona).toLowerCase())+' era segnalata.</div></div>';
+  else if(def.zona) h+='<div class="flag disc mt8"><b>⚠</b><div>Carica la zona '+esc(zonaNome(def.zona).toLowerCase())+', segnalata oggi. Fino a 5/10 continua; se sale, ferma la serie e tocca ⚠ Dolore.</div></div>';
+  if(def.scesoDa) h+='<div class="flag info mt8"><b>↓</b><div><b>'+e.load+' kg invece di '+def.scesoDa+'.</b> Due sedute pulite fino al top del range, poi risali.</div></div>';
+  if(def.corta) h+='<div class="xs mut mt8">Seduta accorciata: meno serie, carico invariato.</div>';
+  if(def.perAccorcia) h+='<div class="xs mut mt8">Entrato nella seduta accorciata: il gruppo era l\'unico sotto il minimo della settimana.</div>';
   return h;
 }
 
@@ -272,48 +272,48 @@ function stoEffetto(p){
   if(!p.con || !p.senza || typeof fineSettimana!=="function") return "";
   var a=fineSettimana(p.con), b=fineSettimana(p.senza);
   if(a.ok===b.ok && a.sotto.join()===b.sotto.join()) return '<div class="xs" style="margin-top:4px;color:var(--mut)"><b>'+fineEtichetta(a)+'.</b> Uguale con e senza: '+esc(fineTesto(a))+'.</div>';
-  return '<div class="xs" style="margin-top:4px"><b>'+fineEtichetta(a)+'.</b> <span style="color:'+(a.ok>=b.ok?'var(--ok)':'var(--amb)')+'">'+(a.ok>=b.ok?'✓':'▲')+' Con il sì: '+esc(fineTesto(a))+'</span> · <span style="color:'+(b.ok>a.ok?'var(--ok)':'var(--amb)')+'">'+(b.ok>a.ok?'✓':'▲')+' senza: '+esc(fineTesto(b))+'</span></div>';
+  return '<div class="xs mt4"><b>'+fineEtichetta(a)+'.</b> <span style="color:'+(a.ok>=b.ok?'var(--ok)':'var(--amb)')+'">'+(a.ok>=b.ok?'✓':'▲')+' Con il sì: '+esc(fineTesto(a))+'</span> · <span style="color:'+(b.ok>a.ok?'var(--ok)':'var(--amb)')+'">'+(b.ok>a.ok?'✓':'▲')+' senza: '+esc(fineTesto(b))+'</span></div>';
 }
 /* ---------- la scheda in Oggi ---------- */
 function stoProposta(p){
   var d=stoDecisa(p.id);
   var h='<div class="prop" style="margin-top:10px'+(d==="ok"? ";border-color:var(--ok)" : d==="no"? ";opacity:.7" : "")+'">'+
-    '<div class="sm" style="font-weight:700">'+esc(p.t)+'</div>'+
-    '<div class="xs mut" style="margin-top:4px"><b>Perché.</b> '+esc(p.perche)+'</div>'+
-    '<div class="xs mut" style="margin-top:3px"><b>Cosa cambia.</b> '+esc(p.effetto)+'</div>'+stoEffetto(p);
-  if(!d) h+='<div class="grid2" style="margin-top:9px"><button class="btn sm pri" data-a="stook" data-id="'+esc(p.id)+'">Autorizzo</button>'+
+    '<div class="sm b7">'+esc(p.t)+'</div>'+
+    '<div class="xs mut mt4"><b>Perché.</b> '+esc(p.perche)+'</div>'+
+    '<div class="xs mut mt4"><b>Cosa cambia.</b> '+esc(p.effetto)+'</div>'+stoEffetto(p);
+  if(!d) h+='<div class="grid2 mt8"><button class="btn sm pri" data-a="stook" data-id="'+esc(p.id)+'">Autorizzo</button>'+
     '<button class="btn sm ghost" data-a="stono" data-id="'+esc(p.id)+'">No, resto sul piano</button></div>';
-  else h+='<div class="between" style="margin-top:8px"><div class="xs" style="font-weight:700;color:'+(d==="ok"?"var(--ok)":"var(--mut)")+'">'+(d==="ok"? "Autorizzata ✓" : "Rifiutata: resta il piano")+'</div>'+
+  else h+='<div class="between mt8"><div class="xs" style="font-weight:700;color:'+(d==="ok"?"var(--ok)":"var(--mut)")+'">'+(d==="ok"? "Autorizzata ✓" : "Rifiutata: resta il piano")+'</div>'+
     '<button class="lnk" data-a="stox" data-id="'+esc(p.id)+'">Cambia idea</button></div>';
   return h+'</div>';
 }
 function cardStato(lista, conSeduta){
   var st=statoOggi(), pr=conSeduta? proposteOggi(lista) : [];
   var h='<div class="card" style="border-color:'+STO_COL[st.lvl]+'"><div class="between"><div class="eyebrow" style="color:'+STO_COL[st.lvl]+'">Stato di oggi</div>'+
-    '<button class="lnk" data-a="stoinfo">Come lo calcolo?</button></div>'+
-    '<h2 style="margin:5px 0 8px;font-size:18px">'+(conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl]+'</h2>';
+    '<button class="lnk sm" data-a="stoinfo">Come lo calcolo?</button></div>'+
+    '<h2 style="margin:5px 0 8px;font-size:17px">'+(conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl]+'</h2>';
   st.segnali.forEach(function(x){
-    var c = x.lvl==null ? "var(--faint)" : STO_COL[x.lvl];
+    var c = x.lvl==null ? "var(--dim)" : STO_COL[x.lvl];
     h+='<div class="strow"><i style="background:'+c+'"></i><span class="sn">'+esc(x.n)+'</span><span class="sv">'+esc(x.t)+'</span></div>';
   });
   var cl=(typeof hrvCaloLento==="function")? hrvCaloLento() : null;
   if(cl && cl.calo) h+='<div class="xs" style="margin-top:8px;color:var(--amb)">'+esc(hrvCaloTesto(cl))+'</div>';
   var rcn=st.segnali.filter(function(x){ return x.k==="recupero" && x.nota; })[0];
-  if(rcn && !pr.some(function(p){ return p.tipo==="fermi"; })) h+='<div class="xs mut" style="margin-top:8px">'+esc(rcn.nota)+'</div>';
-  if(!st.segnali.some(function(x){ return x.k==="recupero" && x.lvl!=null; })) h+='<button class="btn sm" style="width:100%;margin-top:10px" data-a="ben" data-m="mattina">Compila il mattino</button>';
+  if(rcn && !pr.some(function(p){ return p.tipo==="fermi"; })) h+='<div class="xs mut mt8">'+esc(rcn.nota)+'</div>';
+  if(!st.segnali.some(function(x){ return x.k==="recupero" && x.lvl!=null; })) h+='<button class="btn sm w100 mt12" data-a="ben" data-m="mattina">Compila il mattino</button>';
   if(conSeduta){
     if(pr.length){
-      h+='<div class="eyebrow" style="margin-top:12px">'+(pr.length>1? pr.length+" proposte" : "Una proposta")+' per la seduta · decidi tu</div>';
+      h+='<div class="eyebrow mt12">'+(pr.length>1? pr.length+" proposte" : "Una proposta")+' per la seduta · decidi tu</div>';
       pr.forEach(function(p){ h+=stoProposta(p); });
-    } else if(st.letti) h+='<div class="xs" style="margin-top:8px;color:var(--ok)">Nessuna modifica da proporre: la seduta resta quella del piano.</div>';
+    } else if(st.letti) h+='<div class="xs mt8 c-ok">Nessuna modifica da proporre: la seduta resta quella del piano.</div>';
   } else {
     var sug=(typeof beneSuggerimentiOggi==="function")? beneSuggerimentiOggi(st) : [];
-    sug.forEach(function(s){ h+='<div class="xs" style="margin-top:8px"><b>'+esc(s.t)+'</b> <span class="mut">'+esc(s.m)+'</span></div>'; });
+    sug.forEach(function(s){ h+='<div class="xs mt8"><b>'+esc(s.t)+'</b> <span class="mut">'+esc(s.m)+'</span></div>'; });
   }
   return h+'</div>';
 }
 function stoInfo(){
-  sheet('<div class="eyebrow glow">Stato di oggi</div><h2 style="margin:4px 0 8px">Come lo calcolo</h2>'+
+  sheet('<div class="eyebrow glow">Stato di oggi</div><h2 class="my4-8">Come lo calcolo</h2>'+
     '<div class="sm">Metto insieme i dati che registri e li leggo uno accanto all\'altro. Ogni riga ha un colore: verde è nella norma, giallo è da tenere d\'occhio, rosso pesa da solo.</div>'+
     '<div class="gsez"><div class="eyebrow">I segnali</div><div class="sm">'+
     '<b>Recupero</b>: HRV sotto la tua fascia e FC a riposo sopra la norma insieme, oppure stress alto con sonno corto. Fascia e norma usano solo le notti dopo l\'ultimo cambio di misura ('+CAMBIO_MISURA+'). '+
@@ -326,9 +326,9 @@ function stoInfo(){
     '<b>Reflusso</b>: 2 o 3 ieri sera.</div></div>'+
     '<div class="gsez"><div class="eyebrow">Il giudizio</div><div class="sm">Un rosso, o tre gialli insieme, fanno una giornata da gestire. Un giallo solo: avanti con giudizio.</div></div>'+
     '<div class="gsez"><div class="eyebrow">Le proposte</div><div class="sm">Niente cambia da solo: ogni modifica alla seduta è una proposta che autorizzi o rifiuti, e puoi cambiare idea finché non inizi. Le tue decisioni vanno nel briefing del coach.</div></div>'+
-    '<div class="gsez"><div class="eyebrow">Perché proposte e non blocchi</div><div class="sm">Regolare l\'allenamento sull\'HRV rende più o meno come un piano fisso, con meno giornate a vuoto (<a href="https://pubmed.ncbi.nlm.nih.gov/34489178/" target="_blank" rel="noopener" style="color:var(--glow)">Düking 2021</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8507742/" target="_blank" rel="noopener" style="color:var(--glow)">Manresa-Rocamora 2021</a>): il segnale aiuta, ma non basta a decidere al posto tuo. '+
-    'Scendere di un gradino quando l\'esecuzione non tiene costa poco: la crescita non dipende dal carico se la serie arriva vicino al limite (<a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener" style="color:var(--glow)">Lopez 2021</a>). Le soglie sono scelte del progetto: il coach le può cambiare.</div></div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<div class="gsez"><div class="eyebrow">Perché proposte e non blocchi</div><div class="sm">Regolare l\'allenamento sull\'HRV rende più o meno come un piano fisso, con meno giornate a vuoto (<a href="https://pubmed.ncbi.nlm.nih.gov/34489178/" target="_blank" rel="noopener" class="c-act">Düking 2021</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8507742/" target="_blank" rel="noopener" class="c-act">Manresa-Rocamora 2021</a>): il segnale aiuta, ma non basta a decidere al posto tuo. '+
+    'Scendere di un gradino quando l\'esecuzione non tiene costa poco: la crescita non dipende dal carico se la serie arriva vicino al limite (<a href="https://pubmed.ncbi.nlm.nih.gov/33433148/" target="_blank" rel="noopener" class="c-act">Lopez 2021</a>). Le soglie sono scelte del progetto: il coach le può cambiare.</div></div>'+
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 /* per il coach: stato e decisioni, in una riga */
 function stoTestoCoach(){

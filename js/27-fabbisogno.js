@@ -93,8 +93,8 @@ function fabQuadro(){
 }
 /* la riga dentro la scheda Cibo */
 function fabRiga(){
-  var q=fabQuadro(); if(q.dispendio==null) return '<div class="xs mut" style="margin-top:6px">Fabbisogno: completa il profilo per una stima. <button class="lnk" data-a="profilo">Apri il profilo</button></div>';
-  var h='<div class="xs mut" style="margin-top:6px">Fabbisogno stimato '+(q.fonte==="dati"? "dai tuoi dati" : "dalla formula")+': <b style="color:var(--bone)">'+kfmt(q.dispendio)+' kcal</b>'+
+  var q=fabQuadro(); if(q.dispendio==null) return '<div class="xs mut mt8">Fabbisogno: completa il profilo per una stima. <button class="lnk" data-a="profilo">Apri il profilo</button></div>';
+  var h='<div class="xs mut mt8">Fabbisogno stimato '+(q.fonte==="dati"? "dai tuoi dati" : "dalla formula")+': <b style="color:var(--bone)">'+kfmt(q.dispendio)+' kcal</b>'+
     (q.fonte==="dati"? " (± "+q.reale.margine+")" : "")+' · target '+(q.target.kcal-q.dispendio>=0?"+":"")+(q.target.kcal-q.dispendio)+' sopra. <button class="lnk" data-a="fabinfo">Dettagli</button></div>';
   q.proposte.forEach(function(p){ h+=stoProposta(p); });
   return h;
@@ -103,30 +103,30 @@ function fabRiga(){
 function cardFabbisogno(){
   var q=fabQuadro(), f=q.formula, r=q.reale, tg=q.target;
   var h='<div class="card"><div class="between"><div class="eyebrow glow">Fabbisogno e target</div><button class="btn sm ghost" data-a="profilo">Profilo</button></div>';
-  h+='<div class="grid3" style="margin-top:10px">'+
+  h+='<div class="grid3 mt12">'+
     mini("Dalla formula", f.ok? kfmt(f.tdee)+' <small>kcal</small>' : "–")+
     mini("Dai tuoi dati", r.ok? kfmt(r.tdee)+' <small>kcal</small>' : "–")+
     mini("Target", kfmt(tg.kcal)+' <small>kcal</small>')+'</div>';
-  if(f.ok) h+='<div class="xs mut" style="margin-top:8px"><b>Formula.</b> A riposo '+kfmt(f.bmr)+' kcal ('+dec(f.peso)+' kg, '+f.eta+' anni) × attività '+dec(f.pal)+' ('+f.lavoro.toLowerCase()+', '+dec(f.sedute)+' sedute a settimana'+(f.passi? ', '+kfmt(f.passi)+' passi' : '')+').</div>';
+  if(f.ok) h+='<div class="xs mut mt8"><b>Formula.</b> A riposo '+kfmt(f.bmr)+' kcal ('+dec(f.peso)+' kg, '+f.eta+' anni) × attività '+dec(f.pal)+' ('+f.lavoro.toLowerCase()+', '+dec(f.sedute)+' sedute a settimana'+(f.passi? ', '+kfmt(f.passi)+' passi' : '')+').</div>';
   else h+='<div class="xs" style="margin-top:8px;color:var(--amb)">Per la formula manca: '+esc(f.manca.join(", "))+'. <button class="lnk" data-a="profilo">Completa il profilo</button></div>';
-  if(r.ok) h+='<div class="xs mut" style="margin-top:6px"><b>Dati.</b> '+r.n+' giornate complete: '+kfmt(r.mangiato)+' kcal mangiate in media, peso '+(r.pendenza>0?"+":"")+r.pendenza+' g a settimana ('+(r.daPeso>0?"+":"")+r.daPeso+' kcal al giorno finite nel peso). Margine ± '+r.margine+(r.sporca? ', pendenza calcolata anche su pesate di rientro' : '')+'.</div>';
-  else h+='<div class="xs mut" style="margin-top:6px"><b>Dati.</b> Non ancora: '+esc(r.why)+'. Contano solo le giornate con colazione, pranzo e cena registrati (o segnati come saltati) e senza voci stimate.</div>';
-  h+='<div class="xs mut" style="margin-top:6px"><b>Target.</b> '+tg.p+' g proteine'+(q.peso? ' ('+dec(r1(tg.p/q.peso))+' g/kg)' : '')+' · '+tg.c+' g carboidrati · '+tg.g+' g grassi. Per crescere di '+pesoCorridoio().join("-")+' g a settimana servono circa '+q.surplus+' kcal sopra il dispendio.</div>';
-  if(f.ok && r.ok && Math.abs(f.tdee-r.tdee)>250) h+='<div class="flag info" style="margin-top:8px"><b>≠</b><div>Formula e dati distano '+kfmt(Math.abs(f.tdee-r.tdee))+' kcal. Vale il dato misurato su di te, se le giornate sono registrate per intero; altrimenti la differenza è cibo non segnato.</div></div>';
+  if(r.ok) h+='<div class="xs mut mt8"><b>Dati.</b> '+r.n+' giornate complete: '+kfmt(r.mangiato)+' kcal mangiate in media, peso '+(r.pendenza>0?"+":"")+r.pendenza+' g a settimana ('+(r.daPeso>0?"+":"")+r.daPeso+' kcal al giorno finite nel peso). Margine ± '+r.margine+(r.sporca? ', pendenza calcolata anche su pesate di rientro' : '')+'.</div>';
+  else h+='<div class="xs mut mt8"><b>Dati.</b> Non ancora: '+esc(r.why)+'. Contano solo le giornate con colazione, pranzo e cena registrati (o segnati come saltati) e senza voci stimate.</div>';
+  h+='<div class="xs mut mt8"><b>Target.</b> '+tg.p+' g proteine'+(q.peso? ' ('+dec(r1(tg.p/q.peso))+' g/kg)' : '')+' · '+tg.c+' g carboidrati · '+tg.g+' g grassi. Per crescere di '+pesoCorridoio().join("-")+' g a settimana servono circa '+q.surplus+' kcal sopra il dispendio.</div>';
+  if(f.ok && r.ok && Math.abs(f.tdee-r.tdee)>250) h+='<div class="flag info mt8"><b>≠</b><div>Formula e dati distano '+kfmt(Math.abs(f.tdee-r.tdee))+' kcal. Vale il dato misurato su di te, se le giornate sono registrate per intero; altrimenti la differenza è cibo non segnato.</div></div>';
   q.proposte.forEach(function(p){ h+=stoProposta(p); });
-  if(!q.proposte.length && q.dispendio!=null) h+='<div class="xs" style="margin-top:8px;color:var(--ok)">Nessuna modifica da proporre al target.</div>';
-  h+='<button class="lnk xs" style="margin-top:8px" data-a="fabinfo">Come lo calcolo e con quali fonti</button></div>';
+  if(!q.proposte.length && q.dispendio!=null) h+='<div class="xs mt8 c-ok">Nessuna modifica da proporre al target.</div>';
+  h+='<button class="lnk xs mt8" data-a="fabinfo">Come lo calcolo e con quali fonti</button></div>';
   return h;
 }
 function fabInfo(){
-  sheet('<div class="eyebrow glow">Fabbisogno</div><h2 style="margin:4px 0 8px">Come lo calcolo</h2>'+
+  sheet('<div class="eyebrow glow">Fabbisogno</div><h2 class="my4-8">Come lo calcolo</h2>'+
     '<div class="gsez"><div class="eyebrow">1 · La formula, per partire</div><div class="sm">Metabolismo a riposo di Mifflin-St Jeor (10 × peso + 6,25 × altezza − 5 × età, + 5 per gli uomini, − 161 per le donne), moltiplicato per un fattore di attività: 1,4 se lavori seduto, 1,55 se ti muovi, 1,75 se il lavoro è fisico; + 0,025 per ogni seduta a settimana; ± 0,05 per i passi. '+
-    'È l\'equazione che sbaglia meno tra le più usate, ma sul singolo l\'errore può superare il 10% (<a href="https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/" target="_blank" rel="noopener" style="color:var(--glow)">Frankenfield 2005</a>). I fattori di attività sono una scelta del progetto.</div></div>'+
+    'È l\'equazione che sbaglia meno tra le più usate, ma sul singolo l\'errore può superare il 10% (<a href="https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/" target="_blank" rel="noopener" class="c-act">Frankenfield 2005</a>). I fattori di attività sono una scelta del progetto.</div></div>'+
     '<div class="gsez"><div class="eyebrow">2 · I tuoi dati, quando bastano</div><div class="sm">Calorie medie delle giornate registrate per intero negli ultimi '+FAB_FINESTRA+' giorni, meno l\'energia finita nel peso: pendenza del peso × 7,7 kcal al grammo. Servono almeno '+FAB_MIN_GIORNI+' giornate complete e una pendenza affidabile. '+
-    'È lo stesso principio delle app a dispendio adattivo (<a href="https://macrofactor.com/algorithm-accuracy/" target="_blank" rel="noopener" style="color:var(--glow)">MacroFactor</a>). Il margine tiene conto di quanto variano le tue giornate e del fatto che un grammo di muscolo contiene meno energia di un grammo di grasso (<a href="https://pubmed.ncbi.nlm.nih.gov/21872751/" target="_blank" rel="noopener" style="color:var(--glow)">Hall 2011</a>).</div></div>'+
+    'È lo stesso principio delle app a dispendio adattivo (<a href="https://macrofactor.com/algorithm-accuracy/" target="_blank" rel="noopener" class="c-act">MacroFactor</a>). Il margine tiene conto di quanto variano le tue giornate e del fatto che un grammo di muscolo contiene meno energia di un grammo di grasso (<a href="https://pubmed.ncbi.nlm.nih.gov/21872751/" target="_blank" rel="noopener" class="c-act">Hall 2011</a>).</div></div>'+
     '<div class="gsez"><div class="eyebrow">3 · Il target</div><div class="sm">Dispendio più il surplus che serve a stare nel corridoio di crescita del piano. Se il target attuale dista più di '+FAB_SOGLIA+' kcal ti propongo di spostarlo, al massimo di '+FAB_MAX+' per volta e non più di una volta ogni due settimane. Le proteine non scendono sotto 1,6 g per kg. I grassi restano a '+FAB_GRASSI+' g: è la scelta del piano per il reflusso.</div></div>'+
     '<div class="gsez"><div class="eyebrow">Cosa lo rende affidabile</div><div class="sm">Registrare tutti e tre i pasti principali, pesare dove puoi invece di stimare, pesarti al mattino almeno 3 volte a settimana. Una giornata con una voce ancora «stimata» non entra nel calcolo.</div></div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 /* autorizzare una proposta sul target la applica subito */
 function fabApplica(id){
@@ -139,14 +139,14 @@ function fabApplica(id){
 formProfilo=function(){
   var p=S.profilo||{}, pe=ultimoPeso();
   var pills=function(id, opz, sel){ return '<div class="pills" id="'+id+'" style="flex-wrap:wrap">'+opz.map(function(o){ return '<button class="pill'+(sel===o[0]?" on":"")+'" data-pv="'+o[0]+'">'+o[1]+(o[2]? ' <span class="mut" style="font-weight:400">· '+o[2]+'</span>' : '')+'</button>'; }).join("")+'</div>'; };
-  sheet('<div class="eyebrow">Profilo</div><h2 style="margin:4px 0 10px">Dati fissi</h2>'+
-    '<div class="grid2"><label class="fld" style="margin:0"><span class="eyebrow">Altezza (cm)</span><input type="number" inputmode="numeric" id="pAlt" value="'+(p.altezza||"")+'" placeholder="es. 170"></label>'+
-    '<label class="fld" style="margin:0"><span class="eyebrow">Anno di nascita</span><input type="number" inputmode="numeric" id="pAnno" value="'+(p.anno||"")+'" placeholder="es. 1979"></label></div>'+
+  sheet('<div class="eyebrow">Profilo</div><h2 class="my4-12">Dati fissi</h2>'+
+    '<div class="grid2"><label class="fld m0"><span class="eyebrow">Altezza (cm)</span><input type="number" inputmode="numeric" id="pAlt" value="'+(p.altezza||"")+'" placeholder="es. 170"></label>'+
+    '<label class="fld m0"><span class="eyebrow">Anno di nascita</span><input type="number" inputmode="numeric" id="pAnno" value="'+(p.anno||"")+'" placeholder="es. 1979"></label></div>'+
     '<div class="eyebrow" style="margin:12px 0 6px">Sesso (per la formula del metabolismo)</div>'+pills("pSesso", [["M","Uomo"],["F","Donna"]], p.sesso)+
     '<div class="eyebrow" style="margin:12px 0 6px">La tua giornata tipo, allenamento escluso</div>'+pills("pLav", FAB_LAVORO, p.lavoro)+
-    '<div class="xs mut" style="margin-top:8px">L\'altezza serve al rapporto vita/altezza; il resto alla stima del fabbisogno. Il peso arriva dalle pesate del mattino'+(pe?': ultimo '+dec(pe)+' kg':'')+'.</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="saveprof">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<div class="xs mut mt8">L\'altezza serve al rapporto vita/altezza; il resto alla stima del fabbisogno. Il peso arriva dalle pesate del mattino'+(pe?': ultimo '+dec(pe)+' kg':'')+'.</div>'+
+    '<button class="btn pri mt16" data-a="saveprof">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 };
 saveProfilo=async function(){
   var a=num(document.getElementById("pAlt").value), an=num(document.getElementById("pAnno").value);

@@ -361,7 +361,7 @@ function alimLeggi1(testo, mk){
 var ALIMF={mk:"col", righe:[], scelte:{}, q:null};
 var ALIM_SRC={tuo:"già mangiato", codice:"dal codice a barre", coach:"catalogo del coach", alim:"tabella alimenti", mio:"tuo alimento"};
 function alimRigaHtml(r, i){
-  if(!r.voce) return '<div class="vrow attesa" style="display:block"><div class="vtxt"><b>'+esc(r.testo)+'</b><span class="xs" style="color:var(--amb)">'+
+  if(!r.voce) return '<div class="vrow attesa" style="display:block"><div class="vtxt"><b>'+esc(r.testo)+'</b><span class="xs c-att">'+
     (r.proposta? esc(r.nota) : 'non lo conosco')+'</span></div>'+
     '<div class="pills" style="flex-wrap:wrap;margin:6px 0 4px">'+
       (r.proposta? '<button class="pill" data-a="alimsi" data-i="'+i+'">Sì, è «'+esc(r.proposta.n)+'»</button>' : '')+
@@ -380,11 +380,11 @@ function alimAggiornaLista(){
     var sc=ALIMF.scelte[r.nome]; if(sc!=null && r.altri[sc]){ var o=r.altri[sc];
     r.voce = o.p100!=null ? voceDaCento(o, r.voce && r.voce.gr ? r.voce.gr : (o.porz||100)) : {n:o.n, d:o.d||"", p:o.p, c:o.c, g:o.g, q:(r.voce&&r.voce.q&&!r.voce.gr)? r.voce.q : 1};
     if(o.a) r.voce.a=o.a; r.fonte=o.src; r.nota=""; } });
-  if(!ALIMF.righe.length){ box.innerHTML='<div class="xs mut" style="margin-top:8px">Esempio: «pollo 200 g, riso 80, un cucchiaio d\'olio, una mela». Senza quantità vale una porzione.</div>'; return; }
+  if(!ALIMF.righe.length){ box.innerHTML='<div class="xs mut mt8">Esempio: «pollo 200 g, riso 80, un cucchiaio d\'olio, una mela». Senza quantità vale una porzione.</div>'; return; }
   var tot={p:0,c:0,g:0,a:0}; ALIMF.righe.forEach(function(r){ if(r.voce){ var q=r.voce.q||1; tot.p+=r.voce.p*q; tot.c+=r.voce.c*q; tot.g+=r.voce.g*q; tot.a+=(r.voce.a||0)*q; } });
   var ok=ALIMF.righe.filter(function(r){ return r.voce; }).length;
   box.innerHTML='<div class="card" style="padding:2px 12px;margin-top:10px">'+ALIMF.righe.map(alimRigaHtml).join("")+'</div>'+
-    (ok? '<div class="between" style="margin-top:8px"><div class="xs mut">Tocca una riga per scegliere un altro alimento.</div><div class="sm" style="font-weight:700">'+macTxt(tot)+'</div></div>' : '');
+    (ok? '<div class="between mt8"><div class="xs mut">Tocca una riga per scegliere un altro alimento.</div><div class="sm b7">'+macTxt(tot)+'</div></div>' : '');
 }
 /* il pasto a parole: scrivi, vedi cosa ho capito, aggiungi tutto con un tocco */
 function formScrivi(mk, testo, scelte){
@@ -397,13 +397,13 @@ function formScrivi(mk, testo, scelte){
   sheet((typeof aggTesta==="function"? aggTesta(mk, "scrivi") : '<div class="eyebrow">'+esc(cibDate())+' · scrivi cosa hai mangiato</div>'+
     '<div class="pills" style="flex-wrap:wrap;margin:6px 0 10px">'+MEALS.map(function(x){ return '<button class="pill'+(x.k===mk?" on":"")+'" data-a="alimpasto" data-m="'+x.k+'">'+esc(x.n.replace("Spuntino ","Spunt. "))+'</button>'; }).join("")+'</div>')+
     '<textarea id="alimTxt" rows="3" placeholder="pollo 200 g, riso 80, un cucchiaio d\'olio">'+esc(testo||"")+'</textarea>'+
-    (ALIMF.chips.length? '<div class="xs mut" style="margin:8px 0 4px">I tuoi soliti in '+esc(m.n.toLowerCase())+': tocca per aggiungerli</div><div class="pills" style="flex-wrap:wrap">'+
+    (ALIMF.chips.length? '<div class="xs mut" style="margin:8px 0 4px">I tuoi soliti in '+esc(m.n.toLowerCase())+': tocca per aggiungerli</div><div class="pills fwrap">'+
       ALIMF.chips.map(function(v,i){ return '<button class="pill" data-a="alimchip" data-i="'+i+'">'+esc(v.n+(v.gr? " "+v.gr+" g" : ""))+'</button>'; }).join("")+'</div>' : '')+
     '<div id="alimRis"></div>'+
     '<div class="eyebrow" style="margin:12px 0 6px">Se non lo riconosco, la porzione era</div><div class="pills" id="cibPz">'+
     PORZ.map(function(p,i){ return '<button class="pill'+(i===1?" on":"")+'" data-q="'+p[1]+'">'+p[0]+'</button>'; }).join("")+'</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="alimok">Aggiungi a '+esc(m.n.toLowerCase())+'</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="pasto" data-m="'+mk+'">Vedi il pasto</button>');
+    '<button class="btn pri mt16" data-a="alimok">Aggiungi a '+esc(m.n.toLowerCase())+'</button>'+
+    '<button class="btn ghost mt8" data-a="pasto" data-m="'+mk+'">Vedi il pasto</button>');
   alimAggiornaLista();
   setTimeout(function(){ var t=document.getElementById("alimTxt"); if(t) t.focus(); }, 60);
 }
@@ -420,11 +420,11 @@ async function alimConferma(){
 function alimAlternative(i){
   var r=ALIMF.righe[i], t=document.getElementById("alimTxt"); if(!r || !r.altri.length) return;
   var testo=t? t.value : "";
-  sheet('<div class="eyebrow glow">«'+esc(r.testo)+'»</div><h2 style="margin:4px 0 10px;font-size:18px">Quale intendevi?</h2>'+
+  sheet('<div class="eyebrow glow">«'+esc(r.testo)+'»</div><h2 style="margin:4px 0 10px;font-size:17px">Quale intendevi?</h2>'+
     '<div class="card" style="padding:2px 12px">'+r.altri.map(function(o,k){
       return '<button class="item" data-a="alimsc" data-k="'+k+'" data-n="'+esc(r.nome)+'"><div class="t"><b>'+esc(o.n)+'</b><span class="xs mut">'+esc([o.d, ALIM_SRC[o.src]].filter(Boolean).join(" · "))+'</span></div>'+
         '<div class="xs" style="font-weight:700;color:var(--glow);white-space:nowrap">'+(o.p100!=null? macTxt({p:o.p100,c:o.c100,g:o.g100,a:o.a100||0})+' <span class="mut">/100 g</span>' : macTxt(o))+'</div></button>'; }).join("")+'</div>'+
-    '<button class="btn ghost" style="margin-top:12px" data-a="alimback">Indietro</button>');
+    '<button class="btn ghost mt12" data-a="alimback">Indietro</button>');
   ALIMF.testo=testo;
 }
 /* quanto ne hai mangiato: un alimento della tabella, in grammi */
@@ -435,17 +435,17 @@ function formQuanto(nome, grammi){
   [50,100,150,200,250].forEach(function(n){ if(Math.abs(n-x.porz)>4) opz.push([n, n+" g"]); });
   var st=(typeof cibPrefHa==="function") && cibPrefHa(nome);
   sheet('<div class="between"><div class="eyebrow glow">'+esc(meal(ALIMF.mk).n)+((typeof AGG!=="undefined" && AGG.scegli)? ' · parte del piatto' : '')+'</div>'+
-      '<button class="vx" style="padding:6px;font-size:18px;color:'+(st?"var(--amb)":"var(--mut)")+'" data-a="cibpref" data-n="'+esc(x.n)+'" aria-label="preferito" aria-pressed="'+!!st+'">'+(st?"★":"☆")+'</button></div>'+
-    '<h2 style="margin:4px 0 2px;font-size:18px">'+esc(x.n)+'</h2>'+
+      '<button class="vx" style="padding:6px;font-size:17px;color:'+(st?"var(--amb)":"var(--mut)")+'" data-a="cibpref" data-n="'+esc(x.n)+'" aria-label="preferito" aria-pressed="'+!!st+'">'+(st?"★":"☆")+'</button></div>'+
+    '<h2 style="margin:4px 0 2px;font-size:17px">'+esc(x.n)+'</h2>'+
     '<div class="xs mut">per 100 g: '+macTxt({p:x.p100,c:x.c100,g:x.g100,a:x.a100||0})+' · valori medi</div>'+
     '<div class="eyebrow" style="margin:14px 0 6px">Quanto ne hai mangiato</div>'+
-    '<div class="pills" style="flex-wrap:wrap">'+opz.map(function(o){ return '<button class="pill'+(Math.abs(o[0]-g)<0.5?" on":"")+'" data-a="alimg" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("")+'</div>'+
+    '<div class="pills fwrap">'+opz.map(function(o){ return '<button class="pill'+(Math.abs(o[0]-g)<0.5?" on":"")+'" data-a="alimg" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("")+'</div>'+
     '<label class="fld"><span class="eyebrow">Oppure i grammi esatti</span><input type="number" inputmode="decimal" id="alimgr" value="'+Math.round(g)+'"></label>'+
-    '<div class="card" style="margin:12px 0 0;padding:10px 12px"><div class="between"><div class="sm" style="font-weight:700">'+Math.round(g)+' g</div>'+
-      '<div class="sm" style="font-weight:700;color:var(--glow)">'+macTxt(v)+'</div></div></div>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="alimadd">'+((typeof AGG!=="undefined" && AGG.scegli)? 'Metti nel piatto' : 'Aggiungi a '+esc(meal(ALIMF.mk).n.toLowerCase()))+'</button>'+
-    (x.src==="mio"? '<button class="btn sm ghost" style="margin-top:8px" data-a="alimtogli" data-n="'+esc(x.n)+'">Togli dai miei alimenti</button>' : '')+
-    '<button class="btn ghost" style="margin-top:8px" data-a="aggtab" data-m="'+ALIMF.mk+'" data-t="'+((typeof AGG!=="undefined" && AGG.tab!=="scrivi")? AGG.tab : "cat")+'">Indietro</button>');
+    '<div class="card" style="margin:12px 0 0;padding:10px 12px"><div class="between"><div class="sm b7">'+Math.round(g)+' g</div>'+
+      '<div class="sm b7 c-act">'+macTxt(v)+'</div></div></div>'+
+    '<button class="btn pri mt12" data-a="alimadd">'+((typeof AGG!=="undefined" && AGG.scegli)? 'Metti nel piatto' : 'Aggiungi a '+esc(meal(ALIMF.mk).n.toLowerCase()))+'</button>'+
+    (x.src==="mio"? '<button class="btn sm ghost mt8" data-a="alimtogli" data-n="'+esc(x.n)+'">Togli dai miei alimenti</button>' : '')+
+    '<button class="btn ghost mt8" data-a="aggtab" data-m="'+ALIMF.mk+'" data-t="'+((typeof AGG!=="undefined" && AGG.tab!=="scrivi")? AGG.tab : "cat")+'">Indietro</button>');
 }
 /* la tabella da sfogliare, dentro il pasto */
 function alimSfoglia(mk, cat){

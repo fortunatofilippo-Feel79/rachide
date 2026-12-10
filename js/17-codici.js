@@ -80,12 +80,12 @@ async function nativoOk(){
 }
 function scanApri(mk){
   SCAN.mk=mk||"col"; SCAN.letto=false;
-  sheet('<div class="eyebrow glow">Codice a barre · '+esc(meal(SCAN.mk).n)+'</div><h2 style="margin:4px 0 10px">Inquadra il codice</h2>'+
+  sheet('<div class="eyebrow glow">Codice a barre · '+esc(meal(SCAN.mk).n)+'</div><h2 class="my4-12">Inquadra il codice</h2>'+
     '<div class="scanbox"><video id="scanv" playsinline muted autoplay></video><div class="scanmira"></div><div class="scanmsg" id="scanmsg">Accendo la fotocamera…</div></div>'+
-    '<div class="xs mut" style="margin-top:8px">Tieni il codice orizzontale dentro il riquadro, a 10-15 cm. Il primo prodotto si cerca online, poi resta sul telefono.</div>'+
-    '<div class="grid2" style="margin-top:12px"><label class="btn" style="cursor:pointer">Da una foto<input type="file" accept="image/*" capture="environment" id="scanf" style="display:none"></label>'+
+    '<div class="xs mut mt8">Tieni il codice orizzontale dentro il riquadro, a 10-15 cm. Il primo prodotto si cerca online, poi resta sul telefono.</div>'+
+    '<div class="grid2 mt12"><label class="btn" style="cursor:pointer">Da una foto<input type="file" accept="image/*" capture="environment" id="scanf" style="display:none"></label>'+
     '<button class="btn" data-a="scanman">Scrivi il numero</button></div>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="pasto" data-m="'+SCAN.mk+'">Indietro</button>');
+    '<button class="btn ghost mt8" data-a="pasto" data-m="'+SCAN.mk+'">Indietro</button>');
   scanVideo();
 }
 function scanMsg(t){ var m=document.getElementById("scanmsg"); if(m) m.textContent=t; }
@@ -138,10 +138,10 @@ async function decodificaImmagine(url){
 }
 function scanManuale(){
   scanStop();
-  sheet('<div class="eyebrow glow">Codice a barre · '+esc(meal(SCAN.mk).n)+'</div><h2 style="margin:4px 0 10px">Scrivi il numero</h2>'+
+  sheet('<div class="eyebrow glow">Codice a barre · '+esc(meal(SCAN.mk).n)+'</div><h2 class="my4-12">Scrivi il numero</h2>'+
     '<label class="fld"><span class="eyebrow">Le cifre sotto le barre (8 o 13)</span><input type="text" inputmode="numeric" id="scann" autocomplete="off" placeholder="8001234567890"></label>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="scanmanok">Cerca</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="scan" data-m="'+SCAN.mk+'">Torna alla fotocamera</button>');
+    '<button class="btn pri mt12" data-a="scanmanok">Cerca</button>'+
+    '<button class="btn ghost mt8" data-a="scan" data-m="'+SCAN.mk+'">Torna alla fotocamera</button>');
   setTimeout(function(){ var i=document.getElementById("scann"); if(i) i.focus(); }, 60);
 }
 async function scanTrovato(raw){
@@ -151,7 +151,7 @@ async function scanTrovato(raw){
   SCAN.letto=true; scanStop(); suono("serie");
   var x=(S.prodotti||{})[code];
   if(x && prodottoCompleto(x)) return formProdotto(code);
-  sheet('<div class="eyebrow glow">Codice '+esc(code)+'</div><h2 style="margin:4px 0 10px">Cerco il prodotto…</h2><div class="sm mut">Open Food Facts, il database libero dei prodotti alimentari.</div>');
+  sheet('<div class="eyebrow glow">Codice '+esc(code)+'</div><h2 class="my4-12">Cerco il prodotto…</h2><div class="sm mut">Open Food Facts, il database libero dei prodotti alimentari.</div>');
   try{
     var y=await offCerca(code);
     if(y){ y.uso=today(); prodottoSalva(y); save(); }
@@ -171,20 +171,20 @@ function formProdotto(code, grammi){
   if(x.serv) opz.push([x.serv, "1 porzione ("+Math.round(x.serv)+" g)"]);
   [30,50,100,150,200].forEach(function(n){ if(!x.serv || Math.abs(n-x.serv)>2) opz.push([n, n+" g"]); });
   sheet('<div class="eyebrow glow">'+esc(meal(SCAN.mk).n)+' · codice '+esc(code)+'</div>'+
-    '<h2 style="margin:4px 0 2px;font-size:18px">'+esc(x.n)+'</h2>'+
+    '<h2 style="margin:4px 0 2px;font-size:17px">'+esc(x.n)+'</h2>'+
     '<div class="xs mut">'+esc([x.marca, x.q].filter(Boolean).join(" · "))+'</div>'+
     '<div class="prod100"><div><b>'+dec(x.p100)+'</b><span>proteine</span></div><div><b>'+dec(x.c100)+'</b><span>carboidrati</span></div><div><b>'+dec(x.g100)+'</b><span>grassi</span></div><div><b>'+(x.kcal100==null?"–":x.kcal100)+'</b><span>kcal</span></div></div>'+
-    '<div class="xs mut" style="margin-top:2px">per 100 g'+(x.fonte==="etichetta"?" · dall'etichetta":"")+'</div>'+
+    '<div class="xs mut mt4">per 100 g'+(x.fonte==="etichetta"?" · dall'etichetta":"")+'</div>'+
     '<div class="eyebrow" style="margin:14px 0 6px">Quanto ne hai mangiato</div>'+
-    '<div class="pills" style="flex-wrap:wrap">'+opz.map(function(o){ return '<button class="pill'+(Math.abs(o[0]-g)<0.5?" on":"")+'" data-a="prodg" data-v="'+o[0]+'" data-n="'+code+'">'+esc(o[1])+'</button>'; }).join("")+'</div>'+
+    '<div class="pills fwrap">'+opz.map(function(o){ return '<button class="pill'+(Math.abs(o[0]-g)<0.5?" on":"")+'" data-a="prodg" data-v="'+o[0]+'" data-n="'+code+'">'+esc(o[1])+'</button>'; }).join("")+'</div>'+
     '<label class="fld"><span class="eyebrow">Oppure i grammi esatti</span><input type="number" inputmode="decimal" id="prodgr" data-n="'+code+'" value="'+Math.round(g)+'"></label>'+
-    '<div class="card" style="margin:12px 0 0;padding:10px 12px"><div class="between"><div class="sm" style="font-weight:700">'+Math.round(g)+' g</div>'+
-      '<div class="sm" style="font-weight:700;color:var(--glow)">'+dec(v.p)+' P · '+dec(v.c)+' C · '+dec(v.g)+' G</div></div>'+
+    '<div class="card" style="margin:12px 0 0;padding:10px 12px"><div class="between"><div class="sm b7">'+Math.round(g)+' g</div>'+
+      '<div class="sm b7 c-act">'+dec(v.p)+' P · '+dec(v.c)+' C · '+dec(v.g)+' G</div></div>'+
       '<div class="xs mut">≈ '+Math.round(4*v.p+4*v.c+9*v.g)+' kcal · '+b1(v.p/BLK.p)+'P '+b1(v.c/BLK.c)+'C '+b1(v.g/BLK.g)+'G in blocchi</div></div>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="prodadd" data-n="'+code+'">Aggiungi a '+esc(meal(SCAN.mk).n.toLowerCase())+'</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="prodedit" data-n="'+code+'">Correggi i valori</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="pasto" data-m="'+SCAN.mk+'">Indietro</button>'+
-    (x.fonte==="off"? '<div class="xs mut" style="margin-top:10px">Dati: <a href="https://world.openfoodfacts.org/product/'+esc(code)+'" target="_blank" rel="noopener" style="color:var(--glow)">Open Food Facts</a>, licenza ODbL. Controlla l\'etichetta se un valore ti sembra strano.</div>' : ''));
+    '<button class="btn pri mt12" data-a="prodadd" data-n="'+code+'">Aggiungi a '+esc(meal(SCAN.mk).n.toLowerCase())+'</button>'+
+    '<button class="btn ghost mt8" data-a="prodedit" data-n="'+code+'">Correggi i valori</button>'+
+    '<button class="btn ghost mt8" data-a="pasto" data-m="'+SCAN.mk+'">Indietro</button>'+
+    (x.fonte==="off"? '<div class="xs mut mt12">Dati: <a href="https://world.openfoodfacts.org/product/'+esc(code)+'" target="_blank" rel="noopener" class="c-act">Open Food Facts</a>, licenza ODbL. Controlla l\'etichetta se un valore ti sembra strano.</div>' : ''));
 }
 async function prodottoAggiungi(code){
   var x=(S.prodotti||{})[code]; if(!x) return;
@@ -198,15 +198,15 @@ async function prodottoAggiungi(code){
 /* valori dall'etichetta: per 100 g */
 function formEtichetta(code, x, msg){
   x=x||{};
-  var f=function(id, lab, v){ return '<label class="fld" style="margin:0"><span class="eyebrow">'+lab+'</span><input type="number" step="0.1" inputmode="decimal" id="'+id+'" value="'+(v==null?"":v)+'"></label>'; };
-  sheet('<div class="eyebrow amb">Codice '+esc(code)+'</div><h2 style="margin:4px 0 6px">Valori dall\'etichetta</h2>'+
+  var f=function(id, lab, v){ return '<label class="fld m0"><span class="eyebrow">'+lab+'</span><input type="number" step="0.1" inputmode="decimal" id="'+id+'" value="'+(v==null?"":v)+'"></label>'; };
+  sheet('<div class="eyebrow amb">Codice '+esc(code)+'</div><h2 class="my4-8">Valori dall\'etichetta</h2>'+
     (msg? '<div class="sm mut">'+esc(msg)+'</div>' : '')+
     '<label class="fld"><span class="eyebrow">Nome</span><input type="text" id="etn" value="'+esc(x.n&&x.n.indexOf("Prodotto ")!==0? x.n : "")+'" placeholder="es. Yogurt greco 0%"></label>'+
     '<div class="eyebrow" style="margin:12px 0 4px">Per 100 g</div>'+
-    '<div class="grid2">'+f("etp","Proteine g",x.p100)+f("etc","Carboidrati g",x.c100)+'</div><div class="grid2" style="margin-top:8px">'+f("etg","Grassi g",x.g100)+f("etk","Kcal (facoltativo)",x.kcal100)+'</div>'+
+    '<div class="grid2">'+f("etp","Proteine g",x.p100)+f("etc","Carboidrati g",x.c100)+'</div><div class="grid2 mt8">'+f("etg","Grassi g",x.g100)+f("etk","Kcal (facoltativo)",x.kcal100)+'</div>'+
     '<label class="fld"><span class="eyebrow">Una porzione, in grammi (facoltativo)</span><input type="number" inputmode="decimal" id="ets" value="'+(x.serv||"")+'"></label>'+
-    '<button class="btn pri" style="margin-top:12px" data-a="etsave" data-n="'+code+'">Salva il prodotto</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="pasto" data-m="'+SCAN.mk+'">Annulla</button>');
+    '<button class="btn pri mt12" data-a="etsave" data-n="'+code+'">Salva il prodotto</button>'+
+    '<button class="btn ghost mt8" data-a="pasto" data-m="'+SCAN.mk+'">Annulla</button>');
 }
 function etichettaSalva(code){
   var v=function(id){ var e=document.getElementById(id); return e? numero(e.value) : null; };
@@ -225,7 +225,7 @@ function etichettaSalva(code){
 function prodottiCard(mk){
   var l=prodottiRecenti().filter(prodottoCompleto).slice(0,6);
   if(!l.length) return "";
-  return '<div class="eyebrow" style="margin-bottom:6px">Prodotti letti col codice</div><div class="card" style="padding:2px 12px;margin-bottom:14px">'+
+  return '<div class="eyebrow mb8">Prodotti letti col codice</div><div class="card" style="padding:2px 12px;margin-bottom:14px">'+
     l.map(function(x){ return '<button class="item" data-a="prodapri" data-n="'+esc(x.code)+'" data-m="'+mk+'"><div class="t"><b>'+esc(x.n)+'</b><span class="xs mut">'+
       esc([x.marca, (x.serv? Math.round(x.serv)+" g a porzione" : "")].filter(Boolean).join(" · "))+'</span></div>'+
       '<div class="xs" style="font-weight:700;color:var(--glow);white-space:nowrap">'+dec(x.p100)+'P · '+dec(x.c100)+'C · '+dec(x.g100)+'G</div></button>'; }).join("")+

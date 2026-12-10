@@ -307,29 +307,29 @@ function tecMappa(m, m2){
 function tecScheda(n){
   var t=tecDef(n); if(!t) return "";
   var g=G[n] || G[t.nome] || (t.da? G[t.da] : null), pd=(typeof posDef==="function")? posDef(n) : null, h="";
-  if(t.da) h+='<div class="xs mut" style="margin-top:6px">Variante di «'+esc(t.da)+'»'+(t.nota? ': '+esc(t.nota) : '.')+'</div>';
-  else if(t.nota) h+='<div class="flag info" style="margin-top:8px"><b>i</b><div>'+esc(t.nota)+'</div></div>';
+  if(t.da) h+='<div class="xs mut mt8">Variante di «'+esc(t.da)+'»'+(t.nota? ': '+esc(t.nota) : '.')+'</div>';
+  else if(t.nota) h+='<div class="flag info mt8"><b>i</b><div>'+esc(t.nota)+'</div></div>';
   h+='<div class="gsez"><div class="eyebrow glow">1 · Come ti metti</div><div class="tectab">'+
     t.corpo.map(function(r){ return '<div class="tecr"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>'; }).join("")+'</div></div>';
   h+='<div class="gsez"><div class="eyebrow glow">2 · Come ti muovi</div>'+
     t.mov.map(function(r,i){ return '<div class="tecf"><i>'+(i+1)+'</i><div><b>'+esc(r[0])+'</b>'+
       (r[1]? '<span class="tect">'+esc(r[1])+'</span>' : '')+(r[2]? '<span class="tect resp">'+esc(r[2])+'</span>' : '')+
-      (r[3]? '<div class="sm" style="margin-top:2px">'+esc(r[3])+'</div>' : '')+'</div></div>'; }).join("")+'</div>';
-  h+='<div class="gsez"><div class="eyebrow" style="color:var(--ok)">3 · Cosa devi sentire</div>'+tecMappa(t.m, t.m2)+
-    '<div class="sm" style="margin-top:4px"><span class="tecdot" style="background:rgba(232,120,90,.95)"></span><b>Lavora di più:</b> '+esc(tecMuscoli(t.m).join(", "))+
+      (r[3]? '<div class="sm mt4">'+esc(r[3])+'</div>' : '')+'</div></div>'; }).join("")+'</div>';
+  h+='<div class="gsez"><div class="eyebrow c-ok">3 · Cosa devi sentire</div>'+tecMappa(t.m, t.m2)+
+    '<div class="sm mt4"><span class="tecdot" style="background:rgba(232,120,90,.95)"></span><b>Lavora di più:</b> '+esc(tecMuscoli(t.m).join(", "))+
     ((t.m2||[]).length? '<br><span class="tecdot" style="background:rgba(232,120,90,.38)"></span><b>Partecipa:</b> '+esc(tecMuscoli(t.m2).join(", ")) : '')+'</div>'+
-    (g && g.f? '<div class="sm" style="margin-top:6px">'+esc(g.f)+'</div>' : '');
+    (g && g.f? '<div class="sm mt8">'+esc(g.f)+'</div>' : '');
   /* le zone: quelle della figura se c'e', altrimenti quelle della scheda (esercizi della libreria) */
   var no=(pd && pd.no && pd.no.length)? pd.no : (t.no||[]);
-  if(no.length) h+='<div class="sm" style="margin-top:8px"><b style="color:var(--alert)">Qui non devi sentire fastidio:</b></div><div class="chips" style="margin-top:4px">'+
+  if(no.length) h+='<div class="sm mt8"><b class="c-stop">Qui non devi sentire fastidio:</b></div><div class="chips mt4">'+
     no.map(function(z){ return '<span class="no">'+esc(zonaNome(z))+'</span>'; }).join("")+'</div>'+
-    '<div class="xs mut" style="margin-top:4px">Se lo senti: ferma la serie e tocca ⚠ Dolore, con zona e intensità.</div>';
+    '<div class="xs mut mt4">Se lo senti: ferma la serie e tocca ⚠ Dolore, con zona e intensità.</div>';
   h+='</div>';
-  h+='<div class="gsez"><div class="eyebrow" style="color:var(--alert)">4 · Stai sbagliando se</div>'+
+  h+='<div class="gsez"><div class="eyebrow c-stop">4 · Stai sbagliando se</div>'+
     t.err.map(function(r){ return '<div class="tece"><div class="sm"><b>'+esc(r[0])+'.</b></div><div class="sm tecfix"><b>Fai così:</b> '+esc(r[1])+'</div></div>'; }).join("")+'</div>';
-  if(g) h+='<details class="altro" style="margin-top:14px"><summary>Le note del coach su questo esercizio</summary>'+
-    '<div class="sm" style="margin-top:8px">'+esc(g.p)+'</div>'+
-    '<div class="sm" style="margin-top:6px"><b>Errori.</b> '+esc(g.e)+'</div><div class="sm" style="margin-top:6px"><b>Correzione.</b> '+esc(g.c)+'</div></details>';
+  if(g) h+='<details class="altro mt16"><summary>Le note del coach su questo esercizio</summary>'+
+    '<div class="sm mt8">'+esc(g.p)+'</div>'+
+    '<div class="sm mt8"><b>Errori.</b> '+esc(g.e)+'</div><div class="sm mt8"><b>Correzione.</b> '+esc(g.c)+'</div></details>';
   return h;
 }
 /* il promemoria sulla scheda dell'esercizio, in seduta: le tre cose da tenere a mente */
@@ -341,7 +341,7 @@ function tecBreve(n, i){
   return '<button class="tecbr" data-a="tip" data-i="'+i+'" aria-label="Come si fa">'+
     '<div class="eyebrow glow">Posizione</div><ul>'+punti.slice(0,4).map(function(p){ return '<li>'+esc(p)+'</li>'; }).join("")+'</ul>'+
     (tempo? '<div class="tecl"><b>Tempo</b><span>'+esc(tempo)+'</span></div>' : '')+
-    '<div class="tecl"><b style="color:var(--ok)">Senti</b><span>'+esc(tecMuscoli(t.m).join(", "))+'</span></div>'+
-    (t.err.length? '<div class="tecl"><b style="color:var(--alert)">Occhio</b><span>'+esc(t.err[0][0].charAt(0).toLowerCase()+t.err[0][0].slice(1))+': '+esc(t.err[0][1].charAt(0).toLowerCase()+t.err[0][1].slice(1))+'</span></div>' : '')+
+    '<div class="tecl"><b class="c-ok">Senti</b><span>'+esc(tecMuscoli(t.m).join(", "))+'</span></div>'+
+    (t.err.length? '<div class="tecl"><b class="c-stop">Occhio</b><span>'+esc(t.err[0][0].charAt(0).toLowerCase()+t.err[0][0].slice(1))+': '+esc(t.err[0][1].charAt(0).toLowerCase()+t.err[0][1].slice(1))+'</span></div>' : '')+
     '<div class="xs" style="margin-top:6px;color:var(--glow);font-weight:700">Scheda completa ›</div></button>';
 }

@@ -197,7 +197,7 @@ function rigaBenessereSett(){
   var prec=(S.beneSett||{})[weekOf(today())-1];
   return '<button class="card flat" data-a="nav" data-v="corpo" style="display:block;width:100%;text-align:left;padding:12px 14px">'+
     '<div class="between"><div class="eyebrow">La settimana · benessere</div><div class="ch" style="color:var(--dim)">›</div></div>'+
-    '<div class="sm" style="margin-top:4px"><b style="color:'+col+'">'+ix.indice+'/100</b> · '+esc(ix.titolo.toLowerCase())+
+    '<div class="sm mt4"><b style="color:'+col+'">'+ix.indice+'/100</b> · '+esc(ix.titolo.toLowerCase())+
     (prec!=null? ' <span class="xs mut">('+(ix.indice-prec>=0?"+":"")+(ix.indice-prec)+' sulla scorsa)</span>' : '')+
     (deb? ' · da guardare: <b>'+esc(deb.n.toLowerCase())+'</b>' : ' · nessuna area fuori posto')+'</div></button>';
 }
@@ -205,12 +205,12 @@ function rigaBenessereSett(){
 /* ---------- la scheda ---------- */
 function cardBenessere(){
   var ix=beneIndice(); beneSegna(ix.indice);
-  var col = ix.indice==null? "var(--faint)" : ix.indice>=80? "var(--ok)" : ix.indice>=60? "var(--amb)" : "var(--alert)";
+  var col = ix.indice==null? "var(--dim)" : ix.indice>=80? "var(--ok)" : ix.indice>=60? "var(--amb)" : "var(--alert)";
   var w=weekOf(today()), prec=(S.beneSett||{})[w-1];
   var h='<div class="card" style="border-color:'+col+'"><div class="between"><div class="eyebrow" style="color:'+col+'">Benessere della settimana</div>'+
     '<button class="lnk xs" data-a="beneinfo">Come lo calcolo?</button></div>'+
-    '<div class="between" style="margin-top:6px;align-items:flex-end"><div><span class="num" style="font-size:32px;color:'+col+'">'+(ix.indice==null? "–" : ix.indice)+'</span><small class="mut" style="font-weight:600"> su 100</small></div>'+
-    '<div style="text-align:right"><div class="sm" style="font-weight:700">'+ix.titolo+'</div>'+
+    '<div class="between" style="margin-top:6px;align-items:flex-end"><div><span class="num" style="font-size:28px;color:'+col+'">'+(ix.indice==null? "–" : ix.indice)+'</span><small class="mut b6"> su 100</small></div>'+
+    '<div class="ta-r"><div class="sm b7">'+ix.titolo+'</div>'+
     (prec!=null && ix.indice!=null? '<div class="xs mut">settimana scorsa '+prec+' ('+(ix.indice-prec>=0?"+":"")+(ix.indice-prec)+')</div>' : '')+'</div></div>';
   ix.aree.forEach(function(a){
     var c=STATO_COL[a.stato];
@@ -218,35 +218,35 @@ function cardBenessere(){
        '<span class="bnbar"><i style="width:'+(a.punti==null? 0 : a.punti)+'%;background:'+c+'"></i></span>'+
        '<span class="bnv" style="color:'+c+'">'+(a.punti==null? "–" : a.punti)+'</span></button>';
   });
-  if(ix.indice==null) h+='<div class="xs mut" style="margin-top:8px">Servono dati in almeno tre aree: il benessere del mattino e della sera sono i primi da compilare.</div>';
+  if(ix.indice==null) h+='<div class="xs mut mt8">Servono dati in almeno tre aree: il benessere del mattino e della sera sono i primi da compilare.</div>';
   var sg=beneSuggerimenti(ix);
   if(sg.length){
-    h+='<div class="eyebrow" style="margin-top:14px">Cosa fare questa settimana</div>';
+    h+='<div class="eyebrow mt16">Cosa fare questa settimana</div>';
     sg.forEach(function(s,i){ h+='<div class="flag '+(s.stato==="ko"?"stop":"disc")+'" style="margin-top:8px"><b>'+(i+1)+'</b><div><b>'+esc(s.area)+'.</b> '+esc(s.m)+'</div></div>'; });
   } else if(ix.indice!=null) h+='<div class="xs" style="margin-top:10px;color:var(--ok)">Nessuna area fuori posto: continua così.</div>';
   var lt=beneLetture().slice(0,4);
-  h+='<div class="eyebrow" style="margin-top:14px">I tuoi dati letti insieme</div>';
-  if(lt.length){ lt.forEach(function(l){ h+='<div class="gsez" style="margin-top:8px"><div class="sm"><b>'+esc(l.t)+'.</b> '+esc(l.m)+' <span class="xs mut">('+esc(l.n)+')</span></div></div>'; });
-    h+='<div class="xs mut" style="margin-top:8px">Sono associazioni nei tuoi ultimi '+BENE_GIORNI+' giorni, non prove di causa: servono a sapere dove guardare.</div>'; }
-  else h+='<div class="xs mut" style="margin-top:6px">Ancora niente da incrociare: servono almeno '+BENE_MIN_N+' giornate per parte (per esempio 4 notti corte e 4 lunghe) negli ultimi '+BENE_GIORNI+' giorni.</div>';
+  h+='<div class="eyebrow mt16">I tuoi dati letti insieme</div>';
+  if(lt.length){ lt.forEach(function(l){ h+='<div class="gsez mt8"><div class="sm"><b>'+esc(l.t)+'.</b> '+esc(l.m)+' <span class="xs mut">('+esc(l.n)+')</span></div></div>'; });
+    h+='<div class="xs mut mt8">Sono associazioni nei tuoi ultimi '+BENE_GIORNI+' giorni, non prove di causa: servono a sapere dove guardare.</div>'; }
+  else h+='<div class="xs mut mt8">Ancora niente da incrociare: servono almeno '+BENE_MIN_N+' giornate per parte (per esempio 4 notti corte e 4 lunghe) negli ultimi '+BENE_GIORNI+' giorni.</div>';
   return h+'</div>';
 }
 function beneArea(k){
   var ix=beneIndice(), a=ix.aree.filter(function(x){ return x.k===k; })[0]; if(!a) return;
-  sheet('<div class="eyebrow glow">Benessere</div><h2 style="margin:4px 0 10px">'+esc(a.n)+(a.punti==null? "" : " · "+a.punti+" su 100")+'</h2>'+
+  sheet('<div class="eyebrow glow">Benessere</div><h2 class="my4-12">'+esc(a.n)+(a.punti==null? "" : " · "+a.punti+" su 100")+'</h2>'+
     '<div class="card" style="padding:2px 12px">'+a.voci.map(function(v){
       var kp=KPI.some(function(x){ return x.id===v.id; });
       return '<'+(kp? 'button data-a="kpi" data-v="'+v.id+'"' : 'div')+' class="krow"><i style="background:'+STATO_COL[v.stato]+'"></i><span class="kn">'+esc(v.n)+'</span><span class="kv">'+esc(v.txt)+'</span></'+(kp?'button':'div')+'>'; }).join("")+'</div>'+
-    '<div class="xs mut" style="margin-top:8px">Verde vale 100, giallo 55, rosso 15; il grigio non conta. Tocca una riga per la definizione, il bersaglio e la fonte.</div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<div class="xs mut mt8">Verde vale 100, giallo 55, rosso 15; il grigio non conta. Tocca una riga per la definizione, il bersaglio e la fonte.</div>'+
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 function beneInfo(){
-  sheet('<div class="eyebrow glow">Benessere</div><h2 style="margin:4px 0 8px">Come lo calcolo</h2>'+
+  sheet('<div class="eyebrow glow">Benessere</div><h2 class="my4-8">Come lo calcolo</h2>'+
     '<div class="sm">È la media di sei aree. Ogni area è la media dei suoi indicatori: verde vale 100, giallo 55, rosso 15. Un indicatore senza dati non conta, e servono almeno tre aree con dati.</div>'+
     BENE_DOM.map(function(d){ return '<div class="gsez"><div class="eyebrow">'+esc(d.n)+'</div><div class="sm">'+d.kpi.map(function(id){ var x=KPI.filter(function(y){ return y.id===id; })[0]; return x? esc(x.nome)+' ('+esc(x.bersaglio)+')' : id; }).join(" · ")+
       (d.extra==="mente"? " · come ti senti, 1-5 (da 3,5 in su)" : d.extra==="resp"? " · respirazione 4-7 (7 sere su 10)" : "")+'</div></div>'; }).join("")+
     '<div class="gsez"><div class="eyebrow">Cosa non è</div><div class="sm">Non è una misura clinica: i pesi uguali e i tre gradini sono una scelta del progetto. Serve a vedere in un numero se la settimana va nella direzione giusta e quale area guardare per prima. Bersagli e fonti di ogni indicatore sono nel cruscotto.</div></div>'+
-    '<button class="btn" style="margin-top:14px" data-a="x">Chiudi</button>');
+    '<button class="btn mt16" data-a="x">Chiudi</button>');
 }
 document.addEventListener("click", function(ev){
   var el=ev.target.closest("[data-a]"); if(!el) return;

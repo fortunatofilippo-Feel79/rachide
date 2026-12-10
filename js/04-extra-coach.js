@@ -75,26 +75,26 @@ function extraDel(i){
 function formExtra(){
   var sug=extraSuggeriti(), cat=extraCatalogo();
   var h='<div class="eyebrow amb">Solo per oggi</div>'+
-    '<h2 style="margin:3px 0 2px;font-size:18px">Aggiungi un esercizio</h2>'+
-    '<div class="sm mut" style="margin-bottom:12px">Vale per questa sessione. Il piano non cambia: domani non lo trovi.</div>';
+    '<h2 style="margin:3px 0 2px;font-size:17px">Aggiungi un esercizio</h2>'+
+    '<div class="sm mut mb12">Vale per questa sessione. Il piano non cambia: domani non lo trovi.</div>';
 
   if(sug.length){
-    h+='<div class="eyebrow" style="margin-bottom:6px">Dagli altri giorni</div>'+
-       '<div class="xs mut" style="margin-bottom:6px">Tecnica e carichi gi\u00e0 tuoi: parte dall\'ultimo che hai fatto.</div>'+
+    h+='<div class="eyebrow mb8">Dagli altri giorni</div>'+
+       '<div class="xs mut mb8">Tecnica e carichi gi\u00e0 tuoi: parte dall\'ultimo che hai fatto.</div>'+
        '<div class="card" style="padding:2px 12px;margin-bottom:14px">';
     sug.forEach(function(x){
       var m=meta(x.n), ll=lastLoad(x.n,0);
       h+='<button class="item" data-a="exadd" data-n="'+esc(x.n)+'" data-p="1">'+
          '<div class="t"><b>'+esc(x.n)+'</b><span class="xs mut">'+esc(m.g||"")+' \u00b7 '+esc(x.da)+
          (ll?' \u00b7 ultimo '+ll+' kg':'')+'</span></div>'+
-         '<div style="font-weight:700;color:var(--glow)">+</div></button>';
+         '<div class="b7 c-act">+</div></button>';
     });
     h+='</div>';
   }
 
   var gruppi=Object.keys(cat).sort();
   if(gruppi.length){
-    h+='<div class="eyebrow" style="margin-bottom:6px">Resto del catalogo</div><div class="card" style="padding:2px 12px">';
+    h+='<div class="eyebrow mb8">Resto del catalogo</div><div class="card" style="padding:2px 12px">';
     gruppi.forEach(function(g){
       h+='<div class="eyebrow" style="padding:9px 0 3px;color:var(--mut)">'+esc(g)+'</div>';
       cat[g].forEach(function(n){
@@ -103,7 +103,7 @@ function formExtra(){
            '<div class="t"><b>'+esc(n)+'</b><span class="xs mut">'+
            (m.band?"con banda":(m.sec?"a tempo":(m.t==="iso"?"isolamento":"multiarticolare")))+
            (ll?' \u00b7 ultimo '+ll+' kg':'')+'</span></div>'+
-           '<div style="font-weight:700;color:var(--glow)">+</div></button>';
+           '<div class="b7 c-act">+</div></button>';
       });
     });
     h+='</div>';
@@ -111,7 +111,7 @@ function formExtra(){
     h+='<div class="card flat" style="text-align:center;padding:18px"><div class="sm mut">Hai gi\u00e0 in sessione tutto il catalogo.</div></div>';
   }
 
-  h+='<button class="btn ghost" style="margin-top:14px" data-a="x">Chiudi</button>';
+  h+='<button class="btn ghost mt16" data-a="x">Chiudi</button>';
   sheet(h);
 }
 
@@ -180,7 +180,7 @@ function coachCard(day){
 function coachBadge(day){
   var n=coachPer(day).length;
   if(!n) return "";
-  return '<div class="flag info" style="margin-top:8px"><b>'+n+'</b><div>'+
+  return '<div class="flag info mt8"><b>'+n+'</b><div>'+
     (n===1?'Un promemoria del coach':'Promemoria del coach: '+n)+' per il giorno '+day+
     '. Li vedi appena apri la sessione.</div></div>';
 }

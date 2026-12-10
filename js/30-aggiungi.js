@@ -104,7 +104,7 @@ async function aggPiatto(mk, voci){
 function aggTesta(mk, tab){
   var g=cibDay(), it=g[mk]||[], t=cibSomma(it);
   return '<div class="between"><div><div class="eyebrow">'+esc(cibDate())+' · aggiungi</div>'+
-      '<h2 style="margin:3px 0 0;font-size:18px">'+esc(meal(mk).n)+'</h2></div>'+
+      '<h2 style="margin:3px 0 0;font-size:17px">'+esc(meal(mk).n)+'</h2></div>'+
       '<button class="btn sm'+(it.length?' pri':' ghost')+'" data-a="pasto" data-m="'+mk+'" style="width:auto">'+(it.length? it.length+(it.length===1?' voce':' voci')+' · '+Math.round(kcalDi(t))+' kcal ›' : 'Il pasto ›')+'</button></div>'+
     '<div class="pills" style="flex-wrap:wrap;margin:8px 0 6px">'+MEALS.map(function(x){ return '<button class="pill'+(x.k===mk?" on":"")+'" data-a="aggpasto" data-m="'+x.k+'">'+esc(x.n.replace("Spuntino ","Spunt. "))+'</button>'; }).join("")+'</div>'+
     '<div class="ctabs" style="margin-bottom:10px">'+AGG_TAB.map(function(x){ return '<button class="pill'+(x[0]===tab?" on":"")+'" data-a="aggtab" data-m="'+mk+'" data-t="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
@@ -119,7 +119,7 @@ function formAggiungi(mk, tab, cat){
   if(AGG.tab==="freq") h+=aggFrequenti(mk);
   else if(AGG.tab==="comp") h+=aggComponi(mk);
   else h+=aggCatalogo(mk);
-  h+='<button class="btn ghost" style="margin-top:14px" data-a="x">Chiudi</button>';
+  h+='<button class="btn ghost mt16" data-a="x">Chiudi</button>';
   sheet(h);
 }
 /* primo foglio: i frequenti se ci sono, altrimenti il catalogo */
@@ -150,28 +150,28 @@ function aggFrequenti(mk){
   if(ul) h+='<button class="btn" style="margin-bottom:10px;text-align:left" data-a="cibrip" data-m="'+mk+'"><b>Come '+(ul.n===1?'ieri':cibDayLabel(CIB_DAY+ul.n))+'</b> <span class="xs mut">'+
       esc(ul.voci.map(function(v){ return v.n; }).join(", ").slice(0,70))+' · '+macTxt(cibSomma(ul.voci))+'</span></button>';
   if(pf.length){
-    h+='<div class="eyebrow" style="margin-bottom:6px">I tuoi piatti in '+esc(meal(mk).n.toLowerCase())+'</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+
+    h+='<div class="eyebrow mb8">I tuoi piatti in '+esc(meal(mk).n.toLowerCase())+'</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+
       pf.map(function(o,i){ return '<button class="item" data-a="aggpf" data-m="'+mk+'" data-i="'+i+'"><div class="t"><b>'+esc(o.k)+'</b><span class="xs mut">'+o.n+' volte in 90 giorni</span></div>'+
         '<div class="xs" style="font-weight:700;color:var(--glow);white-space:nowrap">'+macTxt(cibSomma(o.voci))+'</div></button>'; }).join("")+'</div>';
   }
   if(ric.length){
-    h+='<div class="eyebrow" style="margin-bottom:6px">Ricette</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+
+    h+='<div class="eyebrow mb8">Ricette</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+
       ric.map(function(r){ var tt=r.voci? cibSomma(r.voci) : cibSomma((r.v||[]).map(function(x){ var c=cibFind(x[0]); return c? {p:c.p, c:c.c, g:c.g, q:x[1]||1} : null; }).filter(Boolean));
-        return '<div class="between"><button class="item" style="flex:1" data-a="cibric" data-m="'+mk+'" data-n="'+esc(r.n)+'"><div class="t"><b>'+esc(r.n)+(r.mia?' <span class="xs mut">· tua</span>':'')+'</b><span class="xs mut">'+
+        return '<div class="between"><button class="item f1" data-a="cibric" data-m="'+mk+'" data-n="'+esc(r.n)+'"><div class="t"><b>'+esc(r.n)+(r.mia?' <span class="xs mut">· tua</span>':'')+'</b><span class="xs mut">'+
           esc((r.voci? r.voci.map(function(x){ return x.n; }) : r.v.map(function(x){ return x[0]; })).join(", "))+'</span></div>'+
           '<div class="xs" style="font-weight:700;color:var(--glow);white-space:nowrap">'+(tt? macTxt(tt) : '+')+'</div></button>'+
           (r.mia? '<button class="vx" style="padding:8px" data-a="ricvia" data-m="'+mk+'" data-n="'+esc(r.n)+'" aria-label="togli la ricetta">✕</button>' : '')+'</div>'; }).join("")+'</div>';
   }
   if(pref.length){
     var ph=pref.map(function(n){ return aggVoceRiga(n, mk); }).join("");
-    if(ph) h+='<div class="eyebrow" style="margin-bottom:6px">Preferiti</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+ph+'</div>';
+    if(ph) h+='<div class="eyebrow mb8">Preferiti</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+ph+'</div>';
   }
   _CIBR=cibStorico(mk).filter(function(v){ return v.same>0 || v.cnt>=2; }).slice(0,8);
-  if(_CIBR.length) h+='<div class="eyebrow" style="margin-bottom:6px">Usati spesso in '+esc(meal(mk).n.toLowerCase())+'</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+
+  if(_CIBR.length) h+='<div class="eyebrow mb8">Usati spesso in '+esc(meal(mk).n.toLowerCase())+'</div><div class="card" style="padding:2px 12px;margin-bottom:12px">'+
     _CIBR.map(function(v,i){ return cibVoceBtn(v, mk, i, "r"); }).join("")+'</div>';
   if(typeof prodottiCard==="function") h+=prodottiCard(mk);
   if(!h) h='<div class="card flat" style="text-align:center;padding:14px"><div class="sm mut">Qui compariranno da soli i piatti che ripeti, le ricette e i tuoi preferiti (tocca ☆ nel catalogo).</div>'+
-    '<button class="btn sm" style="margin-top:10px" data-a="aggtab" data-m="'+mk+'" data-t="cat">Apri il catalogo</button></div>';
+    '<button class="btn sm mt12" data-a="aggtab" data-m="'+mk+'" data-t="cat">Apri il catalogo</button></div>';
   return h;
 }
 
@@ -197,14 +197,14 @@ function aggSeleziona(k, n){
   AGG.piatto[k]= x? {n:n, gr:(u && u.gr) || x.porz} : {n:n, q:(u && u.q) || 1};
 }
 function aggComponi(mk){
-  var h='<div class="xs mut" style="margin-bottom:8px">Una parte alla volta: tocca un alimento, regola i grammi, poi «Aggiungi il piatto». Le parti che non ti servono lasciale vuote.</div>', tot={p:0,c:0,g:0,a:0}, n=0;
+  var h='<div class="xs mut mb8">Una parte alla volta: tocca un alimento, regola i grammi, poi «Aggiungi il piatto». Le parti che non ti servono lasciale vuote.</div>', tot={p:0,c:0,g:0,a:0}, n=0;
   PIATTO.forEach(function(sl){
     var sel=AGG.piatto[sl.k], v=aggVoce(sel);
     h+='<div class="card" style="padding:10px 12px;margin-bottom:8px"><div class="between"><div class="eyebrow">'+esc(sl.n)+'</div>'+
-      (v? '<div class="xs" style="font-weight:700;color:var(--glow)">'+macTxt(v, v.q||1)+'</div>' : '')+'</div>';
+      (v? '<div class="xs b7 c-act">'+macTxt(v, v.q||1)+'</div>' : '')+'</div>';
     if(v){
       n++; tot.p+=v.p*(v.q||1); tot.c+=v.c*(v.q||1); tot.g+=v.g*(v.q||1); tot.a+=(v.a||0)*(v.q||1);
-      h+='<div class="between" style="margin-top:6px"><div class="sm" style="font-weight:600">'+esc(sel.n)+'</div>'+
+      h+='<div class="between mt8"><div class="sm b6">'+esc(sel.n)+'</div>'+
         '<div class="vq"><button data-a="aggq" data-k="'+sl.k+'" data-d="-1" aria-label="meno">−</button>'+
         '<span class="sm" style="min-width:58px;text-align:center;display:inline-block">'+(sel.gr!=null? Math.round(sel.gr)+' g' : '×'+b1(sel.q||1))+'</span>'+
         '<button data-a="aggq" data-k="'+sl.k+'" data-d="1" aria-label="più">+</button>'+
@@ -215,7 +215,7 @@ function aggComponi(mk){
       '<button class="pill" data-a="aggaltro" data-m="'+mk+'" data-k="'+sl.k+'">Altro…</button></div></div>';
   });
   if(n){
-    h+='<div class="between" style="margin:6px 0 8px"><div class="sm mut">Il piatto</div><div class="sm" style="font-weight:700">'+macTxt(tot)+'</div></div>'+
+    h+='<div class="between" style="margin:6px 0 8px"><div class="sm mut">Il piatto</div><div class="sm b7">'+macTxt(tot)+'</div></div>'+
       '<button class="btn pri" data-a="aggpiatto" data-m="'+mk+'">Aggiungi il piatto a '+esc(meal(mk).n.toLowerCase())+'</button>';
   }
   return h;
@@ -241,7 +241,7 @@ function aggListaCat(cat){
 function aggCatalogo(mk){
   var h='';
   if(AGG.scegli){ var sl=PIATTO.filter(function(p){ return p.k===AGG.scegli; })[0];
-    h+='<div class="flag info" style="margin-bottom:8px"><b>i</b><div>Scegli la '+esc((sl? sl.n : "parte").toLowerCase())+' del piatto. <button class="lnk xs" data-a="aggtab" data-m="'+mk+'" data-t="comp">torna al piatto</button></div></div>'; }
+    h+='<div class="flag info mb8"><b>i</b><div>Scegli la '+esc((sl? sl.n : "parte").toLowerCase())+' del piatto. <button class="lnk xs" data-a="aggtab" data-m="'+mk+'" data-t="comp">torna al piatto</button></div></div>'; }
   h+='<input type="search" id="aggq" placeholder="Cerca fra tutti gli alimenti" value="'+esc(AGG.q)+'" aria-label="Cerca un alimento">'+
     '<button class="btn sm ghost" style="margin:8px 0" data-a="alimcrea" data-m="'+mk+'">＋ Crea un alimento (valori dell\'etichetta)</button>'+
     '<div id="aggRis">'+aggRisultati(mk)+'</div>';
@@ -258,8 +258,8 @@ function aggRisultati(mk){
   var l=aggListaCat(AGG.cat);
   if(!l.length) return h+'<div class="sm mut" style="margin:8px 0">'+(AGG.cat==="mio"? 'Ancora nessun alimento tuo: «Crea un alimento» qui sopra, con i valori dell\'etichetta.' : 'Vuoto.')+'</div>';
   h+='<div class="card" style="padding:2px 12px">'+l.map(function(n){ return aggVoceRiga(n, mk); }).join("")+'</div>';
-  if(AGG.cat==="mio") h+='<div class="xs mut" style="margin-top:6px">Per togliere un tuo alimento aprilo e tocca «Togli dai miei alimenti».</div>';
-  else if(AGG.cat!=="coach") h+='<div class="xs mut" style="margin-top:8px">Valori medi per 100 g (CREA, USDA). Per un prodotto confezionato è più preciso il codice a barre. ★ = preferito: va in testa e nei Frequenti.</div>';
+  if(AGG.cat==="mio") h+='<div class="xs mut mt8">Per togliere un tuo alimento aprilo e tocca «Togli dai miei alimenti».</div>';
+  else if(AGG.cat!=="coach") h+='<div class="xs mut mt8">Valori medi per 100 g (CREA, USDA). Per un prodotto confezionato è più preciso il codice a barre. ★ = preferito: va in testa e nei Frequenti.</div>';
   return h;
 }
 
@@ -268,7 +268,7 @@ var CREA={mk:"pra", testo:""};
 function formCreaAlimento(mk, nome, testo){
   CREA={mk:mk||AGG.mk, testo:testo||""};
   var cat=AGG.cat && AGG_CAT.some(function(c){ return c[0]===AGG.cat && ALIM[c[0]]; })? AGG.cat : "pia";
-  sheet('<div class="eyebrow glow">Alimento tuo</div><h2 style="margin:4px 0 10px;font-size:18px">Crea un alimento</h2>'+
+  sheet('<div class="eyebrow glow">Alimento tuo</div><h2 style="margin:4px 0 10px;font-size:17px">Crea un alimento</h2>'+
     '<label class="fld"><span class="eyebrow">Nome</span><input type="text" id="caN" value="'+esc(nome||"")+'" placeholder="es. Pollo al curry di casa"></label>'+
     '<label class="fld"><span class="eyebrow">Categoria</span><select id="caC">'+ALIM_CAT.map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===cat?" selected":"")+'>'+c[1]+'</option>'; }).join("")+'</select></label>'+
     '<label class="fld"><span class="eyebrow">I valori che hai sono</span><div class="pills" id="caPer"><button class="pill on" data-sd="100">per 100 g</button><button class="pill" data-sd="porz">per porzione</button></div></label>'+
@@ -277,9 +277,9 @@ function formCreaAlimento(mk, nome, testo){
       '<label class="fld"><span class="eyebrow">Grassi g</span><input type="number" step="0.1" inputmode="decimal" id="caG"></label></div>'+
     '<div class="grid2"><label class="fld"><span class="eyebrow">Una porzione, grammi</span><input type="number" inputmode="numeric" id="caPz" placeholder="es. 300"></label>'+
       '<label class="fld"><span class="eyebrow">Si chiama</span><input type="text" id="caPt" placeholder="1 piatto, 1 vasetto…"></label></div>'+
-    '<div class="xs mut" style="margin-top:6px">Dall\'etichetta: la colonna «per 100 g». Per un piatto fatto in casa va bene una stima a porzione: scegli «per porzione» e scrivi quanto pesa. Va sul foglio con gli altri tuoi alimenti.</div>'+
-    '<button class="btn pri" style="margin-top:14px" data-a="caok">Salva l\'alimento</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="aggtab" data-m="'+CREA.mk+'" data-t="'+(AGG.tab||"cat")+'">Indietro</button>');
+    '<div class="xs mut mt8">Dall\'etichetta: la colonna «per 100 g». Per un piatto fatto in casa va bene una stima a porzione: scegli «per porzione» e scrivi quanto pesa. Va sul foglio con gli altri tuoi alimenti.</div>'+
+    '<button class="btn pri mt16" data-a="caok">Salva l\'alimento</button>'+
+    '<button class="btn ghost mt8" data-a="aggtab" data-m="'+CREA.mk+'" data-t="'+(AGG.tab||"cat")+'">Indietro</button>');
 }
 function creaConferma(){
   var v=function(id){ var e=document.getElementById(id); return e? e.value : ""; };
@@ -308,7 +308,7 @@ document.addEventListener("click", function(ev){
     if(s.gr!=null) s.gr=Math.max(5, s.gr+d*aggPasso(s)); else s.q=Math.max(0.5, (s.q||1)+d*0.5);
     formAggiungi(AGG.mk, "comp"); return; }
   if(a==="aggaltro"){ AGG.scegli=el.dataset.k; var sl=PIATTO.filter(function(p){ return p.k===el.dataset.k; })[0]; AGG.cat=sl? sl.cats[0] : AGG.cat; AGG.q="";
-    AGG.tab="cat"; var mk2=el.dataset.m; var h=aggTesta(mk2, "cat")+aggCatalogo(mk2)+'<button class="btn ghost" style="margin-top:14px" data-a="x">Chiudi</button>'; sheet(h); return; }
+    AGG.tab="cat"; var mk2=el.dataset.m; var h=aggTesta(mk2, "cat")+aggCatalogo(mk2)+'<button class="btn ghost mt16" data-a="x">Chiudi</button>'; sheet(h); return; }
   if(a==="aggpiatto"){ var mk3=el.dataset.m, voci=PIATTO.map(function(sl){ return aggVoce(AGG.piatto[sl.k]); }).filter(Boolean);
     if(!voci.length) return;
     (async function(){ for(var i=0;i<voci.length;i++) await cibAddVoce(mk3, voci[i]); })().then(function(){ AGG.piatto={}; render(); formPasto(mk3); toast("Piatto aggiunto: "+voci.length+(voci.length===1?" voce":" voci")); });

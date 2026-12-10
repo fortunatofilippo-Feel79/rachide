@@ -48,21 +48,21 @@ function chipsEsercizio(n){
   var li=(typeof libInfo==="function")? libInfo(n) : null;
   if(li){ if(li.eq) c.unshift(libEqNome(li.eq)); if(li.pat && LIB_PAT[li.pat]) c.push(LIB_PAT[li.pat].toLowerCase()); if(li.liv) c.push(["","base","intermedio","avanzato"][li.liv]); }
   var h='<div class="chips">'+c.filter(Boolean).map(function(x){ return '<span>'+esc(x)+'</span>'; }).join("")+'</div>';
-  if(li) li.av.forEach(function(k){ if(LIB_AV[k]) h+='<div class="flag disc" style="margin-top:6px"><b>!</b><div>'+esc(LIB_AV[k])+'</div></div>'; });
+  if(li) li.av.forEach(function(k){ if(LIB_AV[k]) h+='<div class="flag disc mt8"><b>!</b><div>'+esc(LIB_AV[k])+'</div></div>'; });
   return h;
 }
 function guideSheet(n, tip, giorno){
   /* scheda: quella dell'esercizio; per una variante senza scheda propria, quella dell'esercizio di cui usa la figura */
   var fi=figuraDi(n), gDa=(!G[n] && fi.tipo==="simile" && G[fi.da])? fi.da : null, g=G[n] || (gDa? G[gDa] : null);
-  var h='<div class="eyebrow amb">Come si fa</div><h2 style="margin:3px 0 6px;font-size:19px">'+esc(n)+'</h2>';
+  var h='<div class="eyebrow amb">Come si fa</div><h2 style="margin:3px 0 6px;font-size:20px">'+esc(n)+'</h2>';
   if(EX[n]) h+=chipsEsercizio(n);
   /* scheda sul corpo: come ti metti, come ti muovi, cosa senti, quando sbagli. La figura passa in fondo, chiusa. */
   var tec=(typeof tecHas==="function") && tecHas(n);
   if(tec){
     if(tip) h+='<div class="flag info"><b>Oggi</b><div>'+esc(tip)+'</div></div>';
     h+=tecScheda(n);
-    if(figHas(n)) h+='<details class="altro" style="margin-top:10px"><summary>Figura: partenza, arrivo e animazione</summary><div style="margin-top:8px">'+posBlock(n)+'</div>'+
-      (fi.tipo==="simile"? '<div class="xs mut" style="margin-top:4px">Figura di «'+esc(fi.da)+'»: il movimento è lo stesso.</div>' : '')+'</details>';
+    if(figHas(n)) h+='<details class="altro mt12"><summary>Figura: partenza, arrivo e animazione</summary><div class="mt8">'+posBlock(n)+'</div>'+
+      (fi.tipo==="simile"? '<div class="xs mut mt4">Figura di «'+esc(fi.da)+'»: il movimento è lo stesso.</div>' : '')+'</details>';
   }
   if(!tec && figHas(n)) h+=posBlock(n);
   if(tec){ /* il resto della scheda vecchia non serve */ }
@@ -71,12 +71,12 @@ function guideSheet(n, tip, giorno){
   if(tip && !tec) h+='<div class="flag info"><b>Oggi</b><div>'+esc(tip)+'</div></div>';
   if(g && !tec){
     h+='<div class="gsez"><div class="eyebrow glow">Posizione e movimento</div><div class="sm">'+esc(g.p)+'</div></div>';
-    h+='<div class="gsez"><div class="eyebrow" style="color:var(--ok)">Devi sentire</div><div class="sm">'+esc(g.f)+'</div></div>';
+    h+='<div class="gsez"><div class="eyebrow c-ok">Devi sentire</div><div class="sm">'+esc(g.f)+'</div></div>';
     var pd=posDef(n);
-    if(pd && pd.no && pd.no.length) h+='<div class="gsez"><div class="eyebrow" style="color:var(--alert)">NON devi sentire fastidio qui</div><div class="chips" style="margin-top:4px">'+
+    if(pd && pd.no && pd.no.length) h+='<div class="gsez"><div class="eyebrow c-stop">NON devi sentire fastidio qui</div><div class="chips mt4">'+
       pd.no.map(function(z){ return '<span class="no">'+esc(zonaNome(z))+'</span>'; }).join("")+'</div>'+
-      '<div class="xs mut" style="margin-top:4px">Se lo senti: ferma la serie e tocca ⚠ Dolore, segnando zona e intensità.</div></div>';
-    h+='<div class="gsez"><div class="eyebrow" style="color:var(--alert)">Stai sbagliando se</div><div class="sm">'+esc(g.e)+'</div></div>';
+      '<div class="xs mut mt4">Se lo senti: ferma la serie e tocca ⚠ Dolore, segnando zona e intensità.</div></div>';
+    h+='<div class="gsez"><div class="eyebrow c-stop">Stai sbagliando se</div><div class="sm">'+esc(g.e)+'</div></div>';
     h+='<div class="gsez"><div class="eyebrow amb">Correzione</div><div class="sm">'+esc(g.c)+'</div></div>';
   } else if(!tec && !tip && !figHas(n)){ h+='<div class="sm mut">Nessuna scheda tecnica per questo esercizio.</div>'; }
   var al=ALT[n], so=sostituisce(n);
@@ -85,8 +85,8 @@ function guideSheet(n, tip, giorno){
       (al.bande? '<button class="btn sm" data-a="guida" data-n="'+esc(al.bande)+'">Bande · '+esc(al.bande)+'</button>' : '')+
       (al.corpo? '<button class="btn sm" data-a="guida" data-n="'+esc(al.corpo)+'">Corpo libero · '+esc(al.corpo)+'</button>' : '')+'</div></div>';
   }
-  if(so.length) h+='<div class="xs mut" style="margin-top:10px">Sostituisce fuori casa: '+esc(so.join(", "))+'.</div>';
-  if(EX[n] && !S.draft && typeof sedAggiungiA==="function") h+='<button class="btn" style="margin-top:16px" data-a="libadd" data-n="'+esc(n)+'">＋ Aggiungi a una seduta</button>';
+  if(so.length) h+='<div class="xs mut mt12">Sostituisce fuori casa: '+esc(so.join(", "))+'.</div>';
+  if(EX[n] && !S.draft && typeof sedAggiungiA==="function") h+='<button class="btn mt16" data-a="libadd" data-n="'+esc(n)+'">＋ Aggiungi a una seduta</button>';
   h+='<button class="btn'+(EX[n] && !S.draft? ' ghost' : '')+'" style="margin-top:'+(EX[n] && !S.draft? 8 : 16)+'px" data-a="x">Chiudi</button>';
   Fig.vel=1; Fig.pausa=false;
   sheet(h);
@@ -133,16 +133,16 @@ function warmPasso(){
   var wl=warmDi(d.day), i=WG.i, x=wl[i], nome=x.fig, dur=x.sec||60, testo=x.d;
   var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+wl.length+'</div>'+
     '<div class="xs mut">'+(i<4? "blocco scoliosi" : "per la seduta di oggi")+'</div></div>'+
-    '<h2 style="margin:4px 0 2px;font-size:19px">'+esc(x.n)+'</h2>'+
-    '<div class="sm mut" style="margin-bottom:6px">'+esc(testo)+'</div>'+
+    '<h2 style="margin:4px 0 2px;font-size:20px">'+esc(x.n)+'</h2>'+
+    '<div class="sm mut mb8">'+esc(testo)+'</div>'+
     figBox(nome, {cls:"grande"})+
     (posDef(nome)? '<ul class="wgcheck">'+posDef(nome).co.map(function(c){ return '<li>'+esc(c[1])+'</li>'; }).join("")+'</ul>' : '')+
     '<div class="wgtimer"><svg viewBox="0 0 44 44" class="ring"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" id="wgring" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg>'+
     '<div><div class="rclk" id="wgclock">'+mmss(dur)+'</div><div class="xs mut" id="wgnext">'+(i<wl.length-1? "Poi: "+esc(wl[i+1].n) : "Ultimo blocco")+'</div></div></div>'+
-    '<div class="grid3" style="margin-top:12px"><button class="btn sm ghost" data-a="wgprev"'+(i===0?" disabled":"")+'>‹ Indietro</button>'+
+    '<div class="grid3 mt12"><button class="btn sm ghost" data-a="wgprev"'+(i===0?" disabled":"")+'>‹ Indietro</button>'+
     '<button class="btn sm" data-a="wgpausa" id="wgpb">Pausa</button>'+
     '<button class="btn sm ghost" data-a="wgnext">Avanti ›</button></div>'+
-    '<button class="btn ghost" style="margin-top:10px" data-a="wgstop">Chiudi la guida</button>';
+    '<button class="btn ghost mt12" data-a="wgstop">Chiudi la guida</button>';
   sheet(h);
   Fig.riparti();
   suono("step");
@@ -205,11 +205,11 @@ function holdBox(i, def){
   if(hold && hold.i===i){
     return '<div class="hold'+(hold.ok?" ok":"")+'" id="hbox"><div><div class="eyebrow">'+(hold.lato==="S"?"Sinistra · ":hold.lato==="D"?"Destra · ":"")+'bersaglio '+hold.target+' s</div>'+
       '<div class="rclk" id="hclock">'+(hold.fase==="pre"?"3":"0:00")+'</div></div>'+
-      '<div class="row"><button class="btn sm ghost" data-a="hold0">Annulla</button><button class="btn sm amb" data-a="holdok">Stop</button></div></div>';
+      '<div class="row"><button class="btn sm ghost" data-a="hold0">Annulla</button><button class="btn sm pri" data-a="holdok">Stop</button></div></div>';
   }
-  if(def.u) return '<div class="grid2" style="margin-top:8px"><button class="btn sm" data-a="hold" data-i="'+i+'" data-v="S">▶ Timer sinistra</button>'+
+  if(def.u) return '<div class="grid2 mt8"><button class="btn sm" data-a="hold" data-i="'+i+'" data-v="S">▶ Timer sinistra</button>'+
     '<button class="btn sm" data-a="hold" data-i="'+i+'" data-v="D">▶ Timer destra</button></div>';
-  return '<button class="btn sm" style="width:100%;margin-top:8px" data-a="hold" data-i="'+i+'">▶ Timer con conto alla rovescia</button>';
+  return '<button class="btn sm w100 mt8" data-a="hold" data-i="'+i+'">▶ Timer con conto alla rovescia</button>';
 }
 
 /* ---------- libreria: tutti gli esercizi, quando ti serve ----------
@@ -251,8 +251,8 @@ function viewEsercizi(){
   var tutti=libIndice(), lista=tutti.filter(libPasso);
   var h=topbar("Esercizi", tutti.length+" con la scheda: come ti metti, come ti muovi, cosa senti");
   h+='<div class="wrap">';
-  h+='<button class="btn" style="margin-top:12px" data-a="sedlista">✎ Modifica le sedute del piano</button>';
-  h+='<input type="search" id="libq" placeholder="Cerca: nome, muscolo, attrezzo" value="'+esc(LIB_Q)+'" style="margin-top:12px" aria-label="Cerca un esercizio">';
+  h+='<button class="btn mt12" data-a="sedlista">✎ Modifica le sedute del piano</button>';
+  h+='<input type="search" id="libq" placeholder="Cerca: nome, muscolo, attrezzo" value="'+esc(LIB_Q)+'" class="mt12" aria-label="Cerca un esercizio">';
   var pill=function(f){ return '<button class="pill'+(LIBF.eq===f[0]?" on":"")+'" data-a="libf" data-v="'+f[0]+'">'+f[1]+'</button>'; };
   h+='<div class="libf"><div class="pills">'+[["tutti","Tutti"]].concat(LIB_EQ).map(pill).join("")+'</div></div>';
   var sel=function(id, etichetta, cur, opz){ return '<label class="libsel"><span class="xs mut">'+etichetta+'</span><select id="'+id+'" aria-label="'+etichetta+'"><option value="">Tutti</option>'+
@@ -264,7 +264,7 @@ function viewEsercizi(){
     sel("libsed","Seduta",LIBF.sed,sedute)+'</div>';
   var filtri=LIBF.eq!=="tutti" || LIBF.pat || LIBF.mu || LIBF.sed;
   h+='<div class="between" style="margin:10px 0 2px"><div class="xs mut" id="libn">'+lista.length+(lista.length===1?" esercizio":" esercizi")+'</div>'+
-    (filtri? '<button class="xs" data-a="libazz" style="color:var(--glow);font-weight:700">Togli i filtri</button>' : '')+'</div>';
+    (filtri? '<button class="xs b7 c-act" data-a="libazz">Togli i filtri</button>' : '')+'</div>';
   h+='<div class="libgrid" id="libgrid">'+lista.map(function(x){ return libCard(x); }).join("")+'</div>';
   if(!lista.length) h+='<div class="sm mut" style="margin:12px 0">Nessun esercizio con questi filtri.</div>';
   h+='<div class="xs mut" style="margin:12px 0 4px">Tocca un esercizio: la scheda completa, i muscoli che lavorano, gli errori e come correggerli. Da lì puoi aggiungerlo a una seduta.</div>';

@@ -86,7 +86,7 @@ function dolEditorDentro(pref){
   var m=DOLED[pref]||{}, zs=Object.keys(m);
   var h='<div class="dolwrap">'+dolMappaSVG(pref, m)+'<div class="xs mut" style="text-align:center;margin-top:-2px">Tocca il punto, poi scegli quanto. Sinistra e destra sono le tue.</div></div>';
   ZONE_GRUPPI.forEach(function(g){
-    h+=(g[0]? '<div class="kar" style="margin-top:8px">'+g[0]+'</div>' : '')+'<div class="pills" style="flex-wrap:wrap;padding:0">'+g[1].map(function(z){
+    h+=(g[0]? '<div class="kar mt8">'+g[0]+'</div>' : '')+'<div class="pills" style="flex-wrap:wrap;padding:0">'+g[1].map(function(z){
       return '<button class="pill'+(m[z]!=null?" on":"")+'" data-a="dz" data-p="'+pref+'" data-z="'+z+'">'+esc(zonaNome(z))+'</button>'; }).join("")+'</div>';
   });
   zs.forEach(function(z){
@@ -94,10 +94,10 @@ function dolEditorDentro(pref){
     for(var v=1; v<=10; v++) h+='<button class="pill'+(m[z]===v?" on":"")+'" data-a="dv" data-p="'+pref+'" data-z="'+z+'" data-v="'+v+'">'+v+'</button>';
     h+='</div></div>';
   });
-  h+= zs.length ? '<button class="btn sm ghost" style="width:100%;margin-top:8px" data-a="dnone" data-p="'+pref+'">Nessun dolore</button>'
-                : '<div class="xs" style="margin-top:6px;color:var(--ok)">Nessun dolore segnato.</div>';
-  if(dolMax(m)>=DOL_STOP) h+='<div class="flag stop" style="margin-top:8px">⚠<div>Sopra 5: se sei in seduta, ferma la serie. Le salite di carico si fermano finché non rientra.</div></div>';
-  else if(dolMax(m)>=DOL_CAMBIA) h+='<div class="flag disc" style="margin-top:8px">⚠<div>Da 3: per questa zona passa a un altro esercizio e annotalo. Se si ripete, fisioterapista (regola 15).</div></div>';
+  h+= zs.length ? '<button class="btn sm ghost w100 mt8" data-a="dnone" data-p="'+pref+'">Nessun dolore</button>'
+                : '<div class="xs mt8 c-ok">Nessun dolore segnato.</div>';
+  if(dolMax(m)>=DOL_STOP) h+='<div class="flag stop mt8">⚠<div>Sopra 5: se sei in seduta, ferma la serie. Le salite di carico si fermano finché non rientra.</div></div>';
+  else if(dolMax(m)>=DOL_CAMBIA) h+='<div class="flag disc mt8">⚠<div>Da 3: per questa zona passa a un altro esercizio e annotalo. Se si ripete, fisioterapista (regola 15).</div></div>';
   return h;
 }
 function dolEditor(pref, mappa, titolo){
@@ -112,11 +112,11 @@ function dolNessuno(pref){ DOLED[pref]={}; dolAggiorna(pref); }
 /* ---------- il flag sull'esercizio ---------- */
 function dolEsercizio(i){
   var d=S.draft, e=d && d.ex[i]; if(!e) return;
-  sheet('<div class="eyebrow amb">Durante · '+esc(e.n)+'</div><h2 style="margin:4px 0 6px">Dove senti dolore?</h2>'+
+  sheet('<div class="eyebrow amb">Durante · '+esc(e.n)+'</div><h2 class="my4-8">Dove senti dolore?</h2>'+
     '<div class="sm mut">Resta segnato su questo esercizio e finisce nella chiusura della seduta.</div>'+
     dolEditor("e", e.dol||{}, "Zona e intensità, 0-10")+
-    '<button class="btn pri" style="margin-top:14px" data-a="dolesok" data-i="'+i+'">Salva</button>'+
-    '<button class="btn ghost" style="margin-top:8px" data-a="x">Annulla</button>');
+    '<button class="btn pri mt16" data-a="dolesok" data-i="'+i+'">Salva</button>'+
+    '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 function dolEsercizioSalva(i){
   var d=S.draft, e=d && d.ex[i]; if(!e) return;
