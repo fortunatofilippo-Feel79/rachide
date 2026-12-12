@@ -167,3 +167,64 @@ test('Libreria: la scheda dell\'esercizio parte dallo schema fermo; la figura gr
   c.guideSheet('Box Squat');
   assert.match(out, /<div class="fgsch lib">/);
 });
+
+/* Corpo 5.10: 40 giorni di mattine, con due buchi negli ultimi 7 (HRV) e il peso a giorni alterni */
+function corpoConDati() {
+  const c = carica(); c.PLAN = c.buildPlan();
+  c.S.ben = [];
+  for (let i = 40; i >= 0; i--) c.S.ben.push(ben(c, -i, { hrv: (i === 2 || i === 4) ? null : 48 + (i % 5), rhr: 56 + (i % 3), hc: 78 + (i % 6),
+    sonno: 6.5 + (i % 3) * 0.25, stress: i % 2, peso: i % 2 ? null : 70 + i * 0.01, dolm: 1, dolmz: '' }));
+  c.S.profilo = { altezza: 175 };
+  c.S.mis = [{ date: giorno(c, -16), w: 0, vita: 85 }, { date: giorno(c, -2), w: 0, vita: 84 }];
+  return c;
+}
+
+test('Corpo: tre famiglie, ogni casella con periodo e fonte veri e andamento con fascia o limite', () => {
+  const c = corpoConDati();
+  const h = c.corpoPannello();
+  const fam = [...h.matchAll(/<h3 class="cfam">([^<]+)<small>/g)].map(m => m[1]);
+  assert.deepEqual(fam, ['Misure del corpo', 'Punteggio del dispositivo', 'Come ti senti']);
+  const dopo = t => h.slice(h.indexOf('>' + t + '<small>'));
+  assert.match(dopo('Punteggio del dispositivo').split('<h3')[0], /data-v="hc"/);
+  assert.match(dopo('Come ti senti'), /data-v="stress"[\s\S]*data-v="dolore"/);
+  assert.match(h, /<button class="par largo" data-a="cpar" data-v="vita"/);
+  /* l'HRV ha 5 notti su 7: il periodo lo dice, e i due buchi si vedono nell'andamento */
+  assert.match(h, /<span class="parper">media 7 g · 5 notti su 7 · Zepp<\/span>/);
+  const hrv = h.slice(h.indexOf('data-v="hrv"'), h.indexOf('data-v="fc"'));
+  assert.equal((hrv.match(/class="cspm"/g) || []).length, 2);
+  assert.match(hrv, /class="cspb"/, 'la fascia dell\'HRV');
+  assert.match(h, /ultima pesata (oggi|ieri) · bilancia, a digiuno/);
+  assert.match(h, /misura di [a-z]{3} \d+, ogni 14 giorni · metro/);
+  assert.match(h, /tuo voto della sera/);
+  /* lo stato resta simbolo e parola */
+  (h.match(/<span class="pars [^"]+">[^<]*</g) || []).forEach(s => assert.match(s, />(✓ nella norma|▲ da guardare|✕ fuori norma|○ manca il dato)</));
+  assert.ok(!/undefined|NaN/.test(h));
+});
+
+test('Corpo, dettaglio: 28 giorni con limiti con nome e numero, giorni senza dato, tocco, tabella; 7 giorni a un tocco', () => {
+  const c = corpoConDati(); let html = ''; c.sheet = x => { html = x; };
+  c.CPAR_PER = 28;
+  c.cparApri('fc');
+  assert.match(html, /<button class="on" data-a="cparper" data-v="28"/);
+  assert.match(html, /class="gt amb">norma \d+<\/text>/);
+  assert.match(html, /class="gt amb">limite \+5% [\d,]+<\/text>/);
+  assert.equal((html.match(/class="ghit"/g) || []).length, 28);
+  assert.match(html, /id="cptip" aria-live="polite"/);
+  assert.equal((html.match(/<tr><td>/g) || []).length, 28, 'la tabella dei numeri');
+  assert.match(html, /Come si calcola[\s\S]*Bersaglio:<\/b> entro \+5% della norma/);
+  c.cparApri('hrv');
+  assert.match(html, /class="gt ok">tua fascia \d+-\d+<\/text>/);
+  assert.equal((html.match(/class="gbuco"/g) || []).length, 2, 'i due giorni senza HRV');
+  /* il tocco: giorno e valore */
+  const el = { getAttribute: a => ({ 'data-v': '27', 'data-x': '326' })[a] };
+  const tip = { textContent: '' }, linea = { set: {}, setAttribute(a, v) { this.set[a] = v; } };
+  c.document.getElementById = id => (id === 'cptip' ? tip : id === 'gxh' ? linea : null);
+  c.cparPunto(el);
+  assert.match(tip.textContent, /^oggi · \d+ ms$/);
+  assert.equal(linea.set.x1, '326');
+  /* 7 giorni */
+  c.CPAR_PER = 7; c.cparApri('sonno');
+  assert.equal((html.match(/class="ghit"/g) || []).length, 7);
+  assert.match(html, /class="gt amb">almeno 7 h<\/text>/);
+  assert.ok(!/undefined|NaN/.test(html));
+});
