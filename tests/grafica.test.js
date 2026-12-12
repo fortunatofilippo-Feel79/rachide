@@ -113,3 +113,57 @@ test('bilancio a barre: se oggi e\' l\'ultima occasione, sotto il mantenimento d
   assert.equal((h.match(/class="vl c-stop">✕ /g) || []).length, 7);
   assert.match(h, /È l'ultima seduta della settimana\./);
 });
+
+test('schema fermo: tre fotogrammi dalle due pose (partenza, a meta\', fine corsa), traccia e freccia solo al centro', () => {
+  const c = carica();
+  const h = c.figSchema('Floor Press manubri');
+  assert.equal((h.match(/<figure class="fgfr">/g) || []).length, 3);
+  assert.match(h, /<b>1<\/b> Partenza[\s\S]*<b>2<\/b> A metà[\s\S]*<b>3<\/b> Fine corsa/);
+  assert.equal((h.match(/class="fg-tr"/g) || []).length, 1, 'la traccia ambra una volta sola');
+  assert.equal((h.match(/class="fg-dir"/g) || []).length, 1, 'la freccia una volta sola');
+  const d = c.fgDef('Floor Press manubri');
+  assert.match(h, new RegExp('<li><span>1 → 3</span>' + d.k[0].c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  /* con tre o piu' pose: un fotogramma per posa */
+  assert.equal((c.figSchema('Y-T-W a busto inclinato').match(/<figure class="fgfr">/g) || []).length, 3);
+  assert.equal((c.figSchema('Dead bug').match(/<figure class="fgfr">/g) || []).length, 4);
+  /* ogni figura del motore da' uno schema pulito */
+  Object.keys(c.FIG).concat(Object.keys(c.FIG_ALIAS)).forEach(n => {
+    const s = c.figSchema(n);
+    assert.ok(s.length > 200 && !/NaN|undefined/.test(s), n);
+  });
+  assert.equal(c.figSchema('Esercizio che non esiste'), '');
+});
+
+test('seduta: «Ancora» sul primo esercizio e sui multiarticolari, con il perche\' prima della prima serie; RIR 1-2 segnati sui composti', () => {
+  const c = carica(); c.PLAN = c.buildPlan();
+  c.startSession('A', false, false, 'casa');
+  const ex = c.S.draft.ex, h0 = c.exTab(ex[0], 0, ex[0].def);
+  assert.match(h0, /<span class="anc"><svg[^>]*>[\s\S]*?<\/svg>Ancora<\/span>/);
+  assert.match(h0, /Resta intera se accorci; si cambia a fine blocco \(4–6 settimane\), prima solo per stallo o dolore\./);
+  ex.forEach((e, i) => {
+    const h = c.exTab(e, i, e.def), comp = c.meta(e.n).t === 'comp';
+    assert.equal(/class="anc"/.test(h), i === 0 || comp, e.n);
+    assert.equal((h.match(/class="tg"/g) || []).length, c.meta(e.n).sec ? 0 : comp ? 2 : 0, e.n + ': bersaglio RIR');
+    if (!c.meta(e.n).sec) assert.match(h, /<div class="rirb big">/);
+  });
+  /* dopo la prima serie il badge resta, il perche' no */
+  c.serieChiudi(ex[0], ex[0].def, 0, 2);
+  const h1 = c.exTab(ex[0], 0, ex[0].def);
+  assert.match(h1, /Ancora<\/span>/);
+  assert.doesNotMatch(h1, /Resta intera se accorci/);
+  /* il perche' segue le regole del coach */
+  c.REG.bloccoMin = 5; c.REG.bloccoMax = 8;
+  assert.match(c.ancoraPerche(), /\(5–8 settimane\)/);
+  /* un esercizio solo per oggi non e' un'ancora */
+  assert.equal(c.sesAncora(Object.assign({}, ex[0], { extra: true }), 0), false);
+});
+
+test('Libreria: la scheda dell\'esercizio parte dallo schema fermo; la figura grande con l\'animazione resta sotto', () => {
+  const c = carica(); c.PLAN = c.buildPlan();
+  let out = ''; c.sheet = h => { out = h; }; c.posAggiorna = () => {};
+  c.guideSheet('RDL (Romanian Deadlift)');
+  assert.match(out, /<div class="fgsch lib">/);
+  assert.ok(out.indexOf('fgsch') < out.indexOf('posblock'), 'prima lo schema, poi la figura grande');
+  c.guideSheet('Box Squat');
+  assert.match(out, /<div class="fgsch lib">/);
+});

@@ -61,10 +61,13 @@ function tecRiga(n){
 }
 function sesTecnica(e, i, full){
   if(full) return "";
+  /* 5.10: lo schema fermo sta gia' in cima (figSchema); la tecnica scritta resta qui, chiusa,
+     e la figura animata resta in «Come si fa» */
+  var sch=typeof figSchema==="function" && figHas(e.n);
   var t=(typeof tecHas==="function" && tecHas(e.n))? tecRiga(e.n) : "";
-  var corpo=t? tecBreve(e.n, i) : (figHas(e.n)? '<div class="exfig" data-a="tip" data-i="'+i+'">'+figBox(e.n, {cls:"compatta"})+'</div>' : "");
+  var corpo=t? tecBreve(e.n, i) : (figHas(e.n) && !sch? '<div class="exfig" data-a="tip" data-i="'+i+'">'+figBox(e.n, {cls:"compatta"})+'</div>' : "");
   if(!corpo) return "";
-  return '<details class="sestec"'+(e.sets.length? '' : ' open')+'><summary><span><b>Tecnica</b> · '+esc(t || "la figura")+'</span><i aria-hidden="true">▾</i></summary>'+corpo+'</details>';
+  return '<details class="sestec"'+(e.sets.length || sch? '' : ' open')+'><summary><span><b>Tecnica</b> · '+esc(t || "la figura")+'</span><i aria-hidden="true">▾</i></summary>'+corpo+'</details>';
 }
 
 /* gli avvisi dell'esercizio: prima della prima serie, poi restano quelli che servono */
@@ -93,10 +96,23 @@ function sesAvvisi(e, i, def){
   return h;
 }
 
+/* 5.10 · «Ancora»: il primo esercizio e i multiarticolari restano interi quando la seduta si
+   accorcia (23-generatore.js, accorcia) e restano per un blocco di settimane, cambiati prima solo
+   per stallo o dolore (32-revisione.js). Il badge rende visibile la regola, non ne crea una nuova. */
+var ANCORA_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.4"/><path d="M12 7.5V21M5 13H2.5a9.5 9.5 0 0 0 19 0H19M8 11h8"/></svg>';
+function sesAncora(e, i){ return !e.extra && !!S.draft && S.draft.day!=="J" && (i===0 || meta(e.n).t==="comp"); }
+function ancoraPerche(){
+  var r=(typeof REG!=="undefined")? REG : {bloccoMin:4, bloccoMax:6};
+  return "Resta intera se accorci; si cambia a fine blocco ("+r.bloccoMin+"–"+r.bloccoMax+" settimane), prima solo per stallo o dolore.";
+}
+
 /* la tabella: una riga per serie, con la volta scorsa */
 function sesTabella(e, i, def, full){
   var m=meta(e.n), sets=e.sets, sec=!!m.sec, uni=!!def.u, k=sesTipo(e, def), pr=sesPrima(e, def);
   var ed=(SES.ed && SES.ed.i===i)? SES.ed : null, ora=!full || e.more;
+  /* 5.10: per le serie a ripetizioni kg e ripetizioni stanno sempre aperti, grandi, con − e +;
+     la banda si sceglie ancora toccandola, le tenute a tempo restano come prima */
+  var gr=!sec, kgGr=gr && k==="kg";
   var cols=2+(pr? 1 : 0)+(k? 1 : 0)+(sec? 0 : 1);
   var cella=function(j){ return pr? '<td>'+esc(pr.v[j]||"–")+'</td>' : ''; };
   var h='<table class="stab"><thead><tr><th>#</th>'+(pr? '<th>'+pr.data+'</th>' : '')+(k? '<th>'+(k==="kg"? "kg" : "Banda")+'</th>' : '')+
@@ -115,18 +131,28 @@ function sesTabella(e, i, def, full){
   if(ora){
     var j=sets.length;
     h+='<tr class="cu"><td>'+(full? "+" : j+1)+'</td>'+cella(j)+
-      (k? '<td><button class="bx'+(ed && ed.k==="kg"? " on" : "")+'" data-a="sesed" data-i="'+i+'" data-k="kg" aria-label="Cambia '+(k==="kg"? "il carico" : "la banda")+'">'+(k==="kg"? dec(e.load) : esc(e.band))+'</button></td>' : '')+
-      '<td><button class="bx'+(ed && ed.k==="rep"? " on" : "")+'" data-a="sesed" data-i="'+i+'" data-k="rep" aria-label="Cambia '+(sec? "i secondi" : "le ripetizioni")+'">'+sesRep(e, def)+'</button></td>'+
+      (k? '<td>'+(kgGr? '<b>'+dec(e.load)+'</b>' : '<button class="bx'+(ed && ed.k==="kg"? " on" : "")+'" data-a="sesed" data-i="'+i+'" data-k="kg" aria-label="Cambia '+(k==="kg"? "il carico" : "la banda")+'">'+(k==="kg"? dec(e.load) : esc(e.band))+'</button>')+'</td>' : '')+
+      '<td>'+(gr? '<b>'+sesRep(e, def)+'</b>' : '<button class="bx'+(ed && ed.k==="rep"? " on" : "")+'" data-a="sesed" data-i="'+i+'" data-k="rep" aria-label="Cambia '+(sec? "i secondi" : "le ripetizioni")+'">'+sesRep(e, def)+'</button>')+'</td>'+
       (sec? '' : '<td class="c-act">?</td>')+'</tr>';
-    if(ed && ed.k==="kg") h+='<tr class="ed"><td colspan="'+cols+'">'+(k==="kg"?
+    if(gr){
+      var pz=function(lab, meno, val, piu, al){ return '<div><div class="rirl">'+lab+'</div><div class="step big"><button data-a="'+meno+'" data-i="'+i+'" aria-label="'+al+' in meno">−</button><div class="val">'+val+'</div><button data-a="'+piu+'" data-i="'+i+'" aria-label="'+al+' in più">+</button></div></div>'; };
+      var rr=def.lo===def.hi? def.lo : def.lo+"–"+def.hi;
+      var kgP=kgGr? pz("kg"+(/manubri/i.test(e.n)? " per manubrio" : ""), "load-", dec(e.load)+'<small>kg</small>', "load+", "Carico") : "";
+      h+='<tr class="ed sv"><td colspan="'+cols+'">'+(uni?
+        kgP+'<div class="grid2 mt8">'+pz("Sinistra · "+rr, "l-", e.cur.S, "l+", "Una a sinistra")+pz("Destra · "+rr, "r-", e.cur.D, "r+", "Una a destra")+'</div>' :
+        '<div class="grid2">'+(kgP || '<div class="rirl sv0">'+(k==="banda"? 'Banda: tocca il nome per cambiarla' : 'Corpo libero')+'</div>')+pz("ripetizioni · "+rr, "v-", e.cur.v, "v+", "Una ripetizione")+'</div>')+
+        '</td></tr>';
+    }
+    if(ed && ed.k==="kg" && !kgGr) h+='<tr class="ed"><td colspan="'+cols+'">'+(k==="kg"?
       '<div class="step"><button data-a="load-" data-i="'+i+'" aria-label="Meno carico">−</button><div class="val">'+dec(e.load)+'<small>kg</small></div><button data-a="load+" data-i="'+i+'" aria-label="Più carico">+</button></div>' :
       '<div class="pills">'+BANDS.map(function(b){ return '<button class="pill '+(e.band===b? "on" : "")+'" data-a="band" data-i="'+i+'" data-v="'+b+'">'+b+'</button>'; }).join("")+'</div>')+'</td></tr>';
-    if(ed && ed.k==="rep") h+='<tr class="ed"><td colspan="'+cols+'">'+(uni?
+    if(ed && ed.k==="rep" && !gr) h+='<tr class="ed"><td colspan="'+cols+'">'+(uni?
       '<div class="grid2"><div><div class="rirl">Sinistra</div><div class="step"><button data-a="l-" data-i="'+i+'" aria-label="Meno a sinistra">−</button><div class="val">'+e.cur.S+'</div><button data-a="l+" data-i="'+i+'" aria-label="Più a sinistra">+</button></div></div>'+
       '<div><div class="rirl">Destra</div><div class="step"><button data-a="r-" data-i="'+i+'" aria-label="Meno a destra">−</button><div class="val">'+e.cur.D+'</div><button data-a="r+" data-i="'+i+'" aria-label="Più a destra">+</button></div></div></div>' :
       '<div class="step"><button data-a="v-" data-i="'+i+'" aria-label="Meno">−</button><div class="val">'+e.cur.v+(sec? '<small>s</small>' : '')+'</div><button data-a="v+" data-i="'+i+'" aria-label="Più">+</button></div>')+'</td></tr>';
     if(!sec) h+='<tr class="rr"><td colspan="'+cols+'"><div class="rirl">Quante ne avevi ancora? Toccare chiude la serie'+(m.t==="comp"? " · multiarticolare: 1-2" : "")+'</div>'+
-      '<div class="rirb">'+[0,1,2,3,4].map(function(v){ return '<button data-a="sesrir" data-i="'+i+'" data-v="'+v+'" aria-label="'+(v===0? "Zero, cedimento" : v===4? "4 o più" : v)+': chiude la serie">'+(v===4? "4+" : v)+'</button>'; }).join("")+'</div></td></tr>';
+      '<div class="rirb big">'+[0,1,2,3,4].map(function(v){ var tg=m.t==="comp" && (v===1 || v===2);
+        return '<button'+(tg? ' class="tg"' : '')+' data-a="sesrir" data-i="'+i+'" data-v="'+v+'" aria-label="'+(v===0? "Zero, cedimento" : v===4? "4 o più" : v)+(tg? ", bersaglio" : "")+': chiude la serie">'+(v===4? "4+" : v)+'</button>'; }).join("")+'</div></td></tr>';
   }
   for(var q=sets.length+(ora? 1 : 0); q<def.s; q++){
     var lp=(e.piano && q>=e.piano.k)? e.piano.base : e.load;
@@ -142,10 +168,15 @@ function exTab(e, i, def){
   var sub=esc(m.g)+' · '+def.s+' × '+rng+(def.u? ' per lato' : '')+(k==="kg"? ' · '+dec(e.load)+' kg' : k==="banda"? ' · banda '+esc(e.band) : '');
   var h='<div class="sescard'+(full? " fatto" : "")+(e.extra? " extra" : "")+'">';
   if(e.extra) h+='<div class="between mb8"><div class="eyebrow amb">Solo per oggi</div><button class="btn sm ghost" data-a="exrm" data-i="'+i+'">Togli</button></div>';
+  var anc=sesAncora(e, i);
   h+='<div class="sestit"><div class="f1"><h2 class="m0">'+esc(e.n)+'</h2><div class="sm mut mt4">'+sub+'</div>'+
     (def.da? '<div class="xs c-act mt4">Al posto di: '+esc(def.da)+'</div>' : '')+'</div>'+
     '<div class="sesbt">'+((G[e.n] || def.tip || figHas(e.n) || (typeof tecHas==="function" && tecHas(e.n)))? '<button class="btn sm ghost" data-a="tip" data-i="'+i+'">Come si fa</button>' : '')+
     '<button class="btn sm dolbtn sq" data-a="doles" data-i="'+i+'" aria-label="Segnala dolore">⚠</button></div></div>';
+  /* il badge a tutta larghezza: il perche' sta in una riga, non stretto accanto ai pulsanti */
+  if(anc) h+='<div class="ancw mt8"><span class="anc">'+ANCORA_ICO+'Ancora</span>'+(sets.length? '' : '<span class="xs mut">'+esc(ancoraPerche())+'</span>')+'</div>';
+  /* 5.10: lo schema fermo in cima, finche' l'esercizio e' aperto */
+  if(!full && typeof figSchema==="function" && figHas(e.n)) h+=figSchema(e.n, {cls:"ses"});
   h+=sesTecnica(e, i, full);
   if(!full && !sets.length) h+=sesAvvisi(e, i, def);
   else if(!full && e.piano) h+='<div class="xs c-act mt8">⇅ '+esc(pianoSerieTesto(e.piano))+'</div>';
@@ -155,7 +186,7 @@ function exTab(e, i, def){
     if(sec){
       h+=holdBox(i, Object.assign({n:e.n}, def));
       h+='<button class="btn pri mt8" data-a="set" data-i="'+i+'">Serie '+(sets.length+1)+(full? " (extra)" : "")+' fatta</button>';
-    } else h+='<div class="xs mut mt4">Per cambiare kg o ripetizioni tocca il numero; il resto è già scritto dal piano. 0 = cedimento; da 4 in su la serie era comoda e conta mezza.</div>';
+    } else h+='<div class="xs mut mt4">Il tocco sul RIR chiude la serie con '+(k==="kg"? 'i kg e le ripetizioni' : 'le ripetizioni')+' qui sopra. 0 = cedimento'+(m.t==="comp"? '; bordo spesso = bersaglio' : '')+'; da 4 in su la serie era comoda e conta mezza.</div>';
   }
   if(e.dol && dolMax(e.dol)>0){ var dm=dolMax(e.dol); h+='<div class="xs mt8 b7 '+(dm>=DOL_STOP? "c-stop" : dm>=DOL_CAMBIA? "c-att" : "c-ok")+'">Dolore segnato: '+esc(dolTesto(e.dol))+'</div>'; }
   var iv=intervalli(sets);
