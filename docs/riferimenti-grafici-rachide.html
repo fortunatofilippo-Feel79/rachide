@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Riferimenti grafici Rachide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --base:#07110F; --panel:#0C1B17; --panel2:#10231E; --panel3:#142B24;
+  --line:rgba(190,230,214,.13); --line2:rgba(190,230,214,.22);
+  --text:#EDF7F2; --muted:#A7BFB4; --faint:#7E978B;
+  --teal:#2DD4BF; --teal-dark:#06302A; --green:#4ADE80; --amber:#FBBF24;
+  --red:#FB7185; --violet:#C4B5FD;
+  --radius:24px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--base);color:var(--text);font-family:"Manrope",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(900px 520px at 85% -10%,rgba(45,212,191,.10),transparent 60%),
+  radial-gradient(760px 480px at -10% 22%,rgba(196,181,253,.07),transparent 60%);}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding:0 20px 72px}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:8px}
+
+/* ---------- Hero ---------- */
+.hero{padding:52px 0 8px;max-width:820px}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--teal);border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08);padding:7px 13px;border-radius:999px}
+.hero .kicker i{width:7px;height:7px;border-radius:50%;background:var(--teal);display:block}
+.hero h1{font-size:clamp(38px,6.4vw,64px);line-height:1.04;letter-spacing:-.025em;font-weight:800;margin:22px 0 16px}
+.hero h1 em{font-family:"Newsreader",serif;font-style:italic;font-weight:500;color:var(--teal);letter-spacing:-.01em}
+.hero p{font-size:clamp(16px,2.2vw,19px);line-height:1.6;color:var(--muted);margin:0;max-width:680px}
+.hero p strong{color:var(--text)}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta span{font-size:13.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.025);padding:9px 14px;border-radius:999px}
+.meta span b{color:var(--text)}
+nav.pills{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 6px;position:sticky;top:12px;z-index:20;background:rgba(7,17,15,.82);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:7px;width:fit-content;max-width:100%}
+nav.pills a{text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);padding:9px 16px;border-radius:999px;min-height:38px;display:inline-flex;align-items:center}
+nav.pills a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+
+/* ---------- Sections ---------- */
+section{margin-top:64px;scroll-margin-top:84px}
+.sec-head{max-width:720px;margin-bottom:30px}
+.sec-head .num{font-size:13px;font-weight:800;color:var(--teal);letter-spacing:.14em}
+.sec-head h2{font-size:clamp(28px,4.4vw,40px);letter-spacing:-.02em;line-height:1.12;margin:10px 0 10px;font-weight:800}
+.sec-head p{color:var(--muted);line-height:1.65;font-size:16.5px;margin:0}
+
+/* ---------- Mockup grid ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:56px 40px}
+.unit{min-width:0}
+.phone{width:min(392px,100%);margin:0 auto;background:#050D0B;border:1px solid var(--line2);border-radius:48px;padding:11px;box-shadow:0 34px 70px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.03)}
+.screen{background:linear-gradient(180deg,#0A1A15,#07120F 42%);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;min-height:740px}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;font-size:13px;font-weight:700}
+.status .icons{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:12px}
+.batt{display:inline-block;width:24px;height:12px;border:1.5px solid var(--faint);border-radius:4px;position:relative}
+.batt::before{content:"";position:absolute;inset:2px;right:6px;background:var(--muted);border-radius:2px}
+.batt::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:5px;background:var(--faint);border-radius:0 2px 2px 0}
+.island{width:96px;height:26px;background:#000;border-radius:999px;margin:-2px auto 0}
+.body{padding:16px 20px 18px;flex:1;display:flex;flex-direction:column;gap:14px}
+.tabbar{display:flex;border-top:1px solid var(--line);padding:10px 8px 16px;background:rgba(5,13,11,.65)}
+.tabbar div{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--faint)}
+.tabbar div svg{display:block;margin:0 auto 4px}
+.tabbar div.on{color:var(--teal)}
+.tabbar div.on.mind{color:var(--violet)}
+.tabbar .fab{flex:0 0 54px}
+.tabbar .fab span{display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin:-14px auto 2px;border-radius:50%;background:var(--teal);color:var(--teal-dark);font-size:22px;font-weight:800;box-shadow:0 8px 20px rgba(45,212,191,.35)}
+
+/* phone components */
+.p-date{font-size:13.5px;font-weight:700;color:var(--faint)}
+.p-title{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0 0}
+.p-sub{font-size:14px;color:var(--muted);line-height:1.5;margin:5px 0 0}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:16px}
+.card h4{margin:0;font-size:15.5px;font-weight:800}
+.card .small{font-size:13px;color:var(--muted);line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.chip.amber{color:var(--amber);background:rgba(251,191,36,.12)}
+.chip.teal{color:var(--teal);background:rgba(45,212,191,.13)}
+.chip.green{color:var(--green);background:rgba(74,222,128,.12)}
+.chip.violet{color:var(--violet);background:rgba(196,181,253,.14)}
+.chip.neutral{color:var(--muted);background:rgba(255,255,255,.07)}
+.chip.red{color:var(--red);background:rgba(251,113,133,.12)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;border:0;border-radius:17px;background:var(--teal);color:var(--teal-dark);font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.btn.violet{background:var(--violet);color:#2A1B52}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line2);min-height:50px;font-size:15px}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:13px}
+.metric{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:15px;padding:11px 12px}
+.metric .v{font-size:19px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.metric .v small{font-size:12px;color:var(--muted);font-weight:700}
+.metric .l{font-size:11.5px;color:var(--faint);font-weight:700;margin-top:3px;line-height:1.35}
+.metric .v.miss{color:var(--amber);font-size:15px;padding-top:3px}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.bar.violet i{background:var(--violet)}
+.bar.green i{background:var(--green)}
+.balance{display:flex;flex-direction:column;gap:11px;margin-top:13px}
+.brow{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:11px;font-size:13px;font-weight:700}
+.brow .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px}
+.brow .track{height:10px;border-radius:99px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.brow .zone{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.18)}
+.brow .fill{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:var(--teal)}
+.brow .fill.low{background:var(--amber)}
+.legend{display:flex;gap:16px;font-size:11.5px;color:var(--faint);font-weight:700;margin-top:12px}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+/* seduta */
+.schema{background:#081511;border:1px solid var(--line);border-radius:18px;padding:14px 10px 10px}
+.schema .frames{display:grid;grid-template-columns:1fr 1fr 1fr}
+.schema figure{margin:0;text-align:center}
+.schema svg{width:100%;height:auto;display:block}
+.schema figcaption{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:2px}
+.schema figcaption b{color:var(--teal)}
+.setline{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigstat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+.bigstat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bigstat .v small{font-size:14px;color:var(--muted)}
+.bigstat .l{font-size:12px;color:var(--faint);font-weight:700;margin-top:2px}
+.rir{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:11px}
+.rir button{min-height:52px;border-radius:15px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);font-size:17px;font-weight:800}
+.rir button small{display:block;font-size:10.5px;color:var(--faint);font-weight:700;margin-top:1px}
+.rir button.sel{background:var(--teal);color:var(--teal-dark);border-color:var(--teal)}
+.rir button.sel small{color:rgba(6,48,42,.75)}
+.why{display:flex;gap:11px}
+.why .pin{flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:rgba(45,212,191,.14);display:flex;align-items:center;justify-content:center}
+.why p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.why p b{color:var(--text)}
+
+/* mente */
+.weeks{display:flex;gap:7px;margin-top:14px}
+.weeks div{flex:1;text-align:center}
+.weeks i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.12)}
+.weeks div.done i{background:var(--violet)}
+.weeks div.now i{background:var(--violet);box-shadow:0 0 0 3px rgba(196,181,253,.25)}
+.weeks span{font-size:10.5px;color:var(--faint);font-weight:800;display:block;margin-top:6px}
+.weeks div.now span{color:var(--violet)}
+.checkin{display:flex;flex-direction:column;gap:15px;margin-top:14px}
+.ci .row{font-size:14px;font-weight:700}
+.ci .val{color:var(--violet);font-variant-numeric:tabular-nums}
+.dots{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:8px}
+.dots button{min-height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:var(--faint);font-size:11px;font-weight:800;padding:0}
+.dots button.sel{background:var(--violet);color:#2A1B52}
+.quote{font-family:"Newsreader",serif;font-style:italic;font-size:18.5px;line-height:1.45;color:#E4DCFF;margin:0}
+
+/* corpo */
+.fam{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--faint);margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.src{font-size:11px;color:var(--faint);font-weight:700;margin-top:10px;line-height:1.45}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{border-radius:16px;padding:14px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.score .v{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score .v small{font-size:14px;color:var(--muted)}
+.score .l{font-size:12.5px;font-weight:800;margin-top:2px}
+.score .s{font-size:11.5px;color:var(--faint);font-weight:700;margin-top:3px;line-height:1.4}
+.score.future{border-style:dashed;opacity:.85}
+.score.future .v{color:var(--faint);font-size:22px;padding-top:6px}
+
+/* ---------- Grafiche esercizi ---------- */
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ex-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:22px;min-width:0}
+.ex-card .ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ex-card h3{margin:0;font-size:21px;letter-spacing:-.02em}
+.ex-card .ex-sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin:5px 0 0}
+.ex-frames{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.ex-frames figure{margin:0;background:#081511;border:1px solid var(--line);border-radius:16px;padding:8px 4px 6px;text-align:center}
+.ex-frames svg{width:100%;height:auto;display:block}
+.ex-frames figcaption{font-size:11.5px;font-weight:800;color:var(--muted);padding:4px 0 2px}
+.ex-frames figcaption b{color:var(--amber)}
+.ex-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.ex-cue{color:var(--muted);font-size:14px;line-height:1.6;margin:13px 0 0}
+.ex-cue b{color:var(--text)}
+.mini-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:16px}
+.mini-strip figure{margin:0;background:#081511;border:1px solid var(--line);border-radius:14px;padding:6px 2px 4px;text-align:center}
+.mini-strip svg{width:100%;height:auto;display:block}
+.mini-strip figcaption{font-size:10px;font-weight:800;color:var(--faint);line-height:1.3;padding:3px 2px 2px}
+.sys-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.sys-step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.sys-step .n{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--teal)}
+.sys-step h4{margin:8px 0 7px;font-size:16.5px;letter-spacing:-.01em}
+.sys-step p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.sys-step code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;color:#CDE8DC;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:7px}
+@media(max-width:900px){.ex-grid{grid-template-columns:1fr}.sys-steps{grid-template-columns:1fr}.mini-strip{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:430px){.ex-card{padding:17px}.ex-frames{gap:6px}.ex-frames figcaption{font-size:10.5px}}
+
+/* annotations */
+.notes{max-width:392px;margin:24px auto 0}
+.notes .tag{font-size:12.5px;font-weight:800;letter-spacing:.13em;color:var(--teal)}
+.notes h3{font-size:22px;letter-spacing:-.02em;margin:7px 0 8px}
+.notes p{color:var(--muted);line-height:1.6;font-size:15px;margin:0 0 14px}
+.notes ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.notes li{display:flex;gap:10px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.notes li::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-top:8px}
+.notes li b{color:var(--text)}
+.notes.violet .tag{color:var(--violet)} .notes.violet li::before{background:var(--violet)}
+
+/* sistema */
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.swatch{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:14px;color:var(--text);min-height:44px}
+.swatch .c{height:64px;border-radius:13px;margin-bottom:12px;border:1px solid rgba(255,255,255,.08)}
+.swatch .n{font-weight:800;font-size:15px}
+.swatch .h{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.swatch .u{font-size:13px;color:var(--faint);line-height:1.45;margin-top:7px}
+.swatch .copy{font-size:11.5px;font-weight:800;color:var(--teal);margin-top:9px}
+.sysgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.panel h3{margin:0 0 6px;font-size:20px;letter-spacing:-.015em}
+.panel .sub{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 18px}
+.type-scale div{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.type-scale div:first-of-type{border-top:0}
+.type-scale .spec{font-size:12px;color:var(--faint);font-weight:700;white-space:nowrap}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rules li{display:flex;gap:13px;padding:13px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--muted)}
+.rules li:first-child{border-top:0;padding-top:2px}
+.rules li b{color:var(--text)}
+.rules .ic{flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(45,212,191,.12);display:flex;align-items:center;justify-content:center}
+.light-preview{background:#F4F8F5;color:#12241D;border-radius:20px;padding:20px}
+.light-preview h4{margin:0 0 4px;font-size:19px;letter-spacing:-.015em}
+.light-preview p{margin:0;color:#4C655A;font-size:14px;line-height:1.55}
+.light-preview .bar{background:#DCE9E1;margin-top:14px}
+.light-preview .bar i{background:#0D9488}
+.light-preview .btn{margin-top:16px;background:#0D9488;color:#fff;min-height:52px}
+
+/* istruzione */
+.brief{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:28px;padding:clamp(24px,4vw,42px)}
+.brief h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;margin:0 0 12px;line-height:1.15}
+.brief>p{color:var(--muted);line-height:1.65;font-size:16px;max-width:720px;margin:0 0 22px}
+.brief pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13.5px;line-height:1.7;color:#CDE8DC;background:#050D0B;border:1px solid var(--line);border-radius:18px;padding:22px;margin:0}
+.copyrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.copybtn{min-height:52px;padding:0 24px;border:0;border-radius:15px;background:var(--teal);color:var(--teal-dark);font-size:15.5px;font-weight:800}
+.copyrow span{font-size:13.5px;color:var(--faint);font-weight:600}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:22px;color:var(--faint);font-size:13.5px;line-height:1.6}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr;gap:64px}
+  .swatches{grid-template-columns:1fr 1fr}
+  .sysgrid{grid-template-columns:1fr}
+  nav.pills{width:100%;flex-wrap:wrap;justify-content:center;border-radius:24px}
+  nav.pills a{white-space:nowrap}
+}
+@media(max-width:430px){
+  .wrap{padding:0 14px 60px}
+  .hero{padding-top:38px}
+  .screen{min-height:0}
+  .body{padding:14px 16px 16px}
+  .swatches{grid-template-columns:1fr 1fr;gap:10px}
+  .panel{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker"><i></i>Riferimento visivo originale · per Claude Code</span>
+    <h1>Rachide, in quattro <em>schermate.</em></h1>
+    <p>Modelli grafici da cui prendere spunto per la revisione di Rachide: <strong>gerarchia, densità, componenti e tono</strong>. Non sono la copia di un'altra app e non vanno ricopiati pixel per pixel: sono la direzione — calma, leggibile, onesta con i dati — da prototipare e approvare prima di estenderla.</p>
+    <div class="meta">
+      <span><b>4</b> mockup mobile</span>
+      <span><b>8</b> esercizi · <b>24</b> fotogrammi</span>
+      <span>Base scura <b>#07110F</b></span>
+      <span><b>1</b> azione primaria per schermata</span>
+      <span>Numeri nei mockup: <b>esempi</b></span>
+    </div>
+  </header>
+
+  <nav class="pills" aria-label="Sezioni">
+    <a href="#oggi">Oggi</a><a href="#seduta">Seduta</a><a href="#mente">Mente</a><a href="#corpo">Corpo</a><a href="#esercizi">Grafiche esercizi</a><a href="#sistema">Sistema visivo</a><a href="#istruzione">Istruzione</a>
+  </nav>
+
+  <section aria-label="Mockup">
+    <div class="grid">
+
+      <!-- ============ 1 OGGI ============ -->
+      <article class="unit" id="oggi">
+        <div class="phone"><div class="screen">
+          <div class="status"><span>9:41</span><span class="icons">5G <span class="batt"></span></span></div>
+          <div class="island"></div>
+          <div class="body">
+            <div>
+              <div class="p-date">Sabato 12 dicembre</div>
+              <h3 class="p-title">Buongiorno, Filippo</h3>
+              <p class="p-sub">Seduta A a casa, pratica Mente e camminata: ecco la giornata in un colpo d'occhio.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Recupero</h4><span class="chip amber">Dati parziali</span></div>
+              <div class="metrics">
+                <div class="metric"><div class="v">7<small>h</small> 12<small>m</small></div><div class="l">Sonno · Helio</div></div>
+                <div class="metric"><div class="v miss">Manca</div><div class="l">HRV di stanotte</div></div>
+                <div class="metric"><div class="v">54<small> bpm</small></div><div class="l">FC a riposo · Helio</div></div>
+              </div>
+              <p class="small" style="margin:12px 0 0">Niente «via libera» verde finché manca l'HRV: seduta come da piano, RIR prudente sulle prime serie.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Seduta A · Spinta e gambe</h4><span class="chip teal">Casa · pesi</span></div>
+              <p class="small" style="margin:7px 0 14px">Floor Press, Box Squat e complementari · circa 48 minuti · 3ª di 4 questa settimana</p>
+              <button class="btn" type="button">Inizia la seduta</button>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Mente · Settimana 3</h4><span class="chip violet">15 min</span></div>
+              <p class="small" style="margin:7px 0 12px">Respiro e corpo. Terza pratica della settimana, senza fretta.</p>
+              <div class="bar violet"><i style="width:66%"></i></div>
+              <p class="small" style="margin:9px 0 0">2 di 3 pratiche fatte</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Camminata svelta</h4><span class="chip neutral">62 / 90 min</span></div>
+              <div class="bar" style="margin-top:13px"><i style="width:69%"></i></div>
+              <p class="small" style="margin:9px 0 0">Obiettivo settimanale in progressione. Una camminata da 28 minuti chiude la settimana.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Bilancio gruppi</h4><span class="chip neutral">Ultimi 7 giorni</span></div>
+              <div class="balance">
+                <div class="brow"><span>Petto</span><div class="track"><div class="zone" style="left:42%;width:42%"></div><div class="fill" style="width:58%"></div></div><span class="n">11 serie</span></div>
+                <div class="brow"><span>Dorso</span><div class="track"><div class="zone" style="left:42%;width:42%"></div><div class="fill" style="width:66%"></div></div><span class="n">13 serie</span></div>
+                <div class="brow"><span>Gambe</span><div class="track"><div class="zone" style="left:42%;width:42%"></div><div class="fill low" style="width:34%"></div></div><span class="n">7 serie</span></div>
+                <div class="brow"><span>Spalle</span><div class="track"><div class="zone" style="left:42%;width:42%"></div><div class="fill" style="width:50%"></div></div><span class="n">10 serie</span></div>
+                <div class="brow"><span>Braccia</span><div class="track"><div class="zone" style="left:42%;width:42%"></div><div class="fill" style="width:54%"></div></div><span class="n">11 serie</span></div>
+                <div class="brow"><span>Core</span><div class="track"><div class="zone" style="left:42%;width:42%"></div><div class="fill low" style="width:30%"></div></div><span class="n">6 serie</span></div>
+              </div>
+              <div class="legend"><span><i style="background:rgba(74,222,128,.35)"></i>Zona bersaglio 10–20</span><span><i style="background:var(--amber)"></i>Sotto il minimo</span></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>Oggi</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Piano</div>
+            <div class="fab"><span>+</span>Registra</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>Corpo</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Coach</div>
+          </div>
+        </div></div>
+        <div class="notes">
+          <span class="tag">MOCKUP 01</span>
+          <h3>Oggi — una sola cosa da fare</h3>
+          <p>La schermata risponde a una domanda: «cosa faccio adesso?» Tutto il resto è contesto, in ordine di importanza.</p>
+          <ul>
+            <li><span><b>Una azione primaria:</b> «Inizia la seduta». Niente tre pulsanti in competizione, niente doppioni.</span></li>
+            <li><span><b>Stato onesto:</b> con l'HRV mancante lo stato è ambra «Dati parziali», mai verde. Il verde si guadagna con dati reali nella norma.</span></li>
+            <li><span><b>Mente e camminata</b> hanno lo stesso peso visivo dell'allenamento: sono parte del piano, non un'aggiunta.</span></li>
+            <li><span><b>Mini-barre con zona bersaglio</b> al posto della riga di testo che si tronca: il bilancio si legge in un secondo.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ============ 2 SEDUTA ============ -->
+      <article class="unit" id="seduta">
+        <div class="phone"><div class="screen">
+          <div class="status"><span>9:41</span><span class="icons">5G <span class="batt"></span></span></div>
+          <div class="island"></div>
+          <div class="body">
+            <div>
+              <div class="p-date">Seduta A · Esercizio 1 di 6</div>
+              <div class="row" style="align-items:flex-start">
+                <h3 class="p-title">Floor Press</h3>
+                <span class="chip teal" style="margin-top:6px">⚓ Ancora</span>
+              </div>
+              <p class="p-sub">Spinta orizzontale · manubri · petto, spalle, tricipiti</p>
+            </div>
+
+            <div class="schema" role="img" aria-label="Schema di movimento Floor Press: partenza con gomiti a terra, metà salita, arrivo a braccia distese">
+              <div class="frames">
+                <figure><div data-pose="floor-press:0"></div><figcaption><b>1</b> · Partenza</figcaption></figure>
+                <figure><div data-pose="floor-press:1"></div><figcaption><b>2</b> · Metà</figcaption></figure>
+                <figure><div data-pose="floor-press:2"></div><figcaption><b>3</b> · Arrivo</figcaption></figure>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Serie 2 di 4</h4><span class="chip neutral">Scorsa: 22 kg × 8</span></div>
+              <div class="setline" style="margin-top:13px">
+                <div class="bigstat"><div class="v">22 <small>kg</small></div><div class="l">Carico per manubrio</div></div>
+                <div class="bigstat"><div class="v">9 <small>rip.</small></div><div class="l">Range 8–10</div></div>
+              </div>
+              <p class="small" style="margin:15px 0 0;font-weight:700;color:var(--text)">Quante ne restavano? <span style="color:var(--faint);font-weight:600">(RIR)</span></p>
+              <div class="rir" role="group" aria-label="Ripetizioni in riserva">
+                <button type="button">0<small>cedimento</small></button>
+                <button type="button" class="sel">1<small>quasi</small></button>
+                <button type="button">2<small>buono</small></button>
+                <button type="button">3+<small>facile</small></button>
+              </div>
+              <button class="btn" type="button" style="margin-top:15px">Registra serie</button>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Fuori casa, stesso schema</h4><span class="chip neutral">Banda</span></div>
+              <p class="small" style="margin:7px 0 0"><b style="color:var(--text)">Push-up con banda</b> — conta per volume e bilancio, progressione registrata a parte. A casa riprendi l'ancora da dove l'hai lasciata.</p>
+            </div>
+
+            <div class="card why">
+              <div class="pin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="5" r="2.6"/><path d="M12 8v13M5 13H2a10 10 0 0 0 20 0h-3"/></svg></div>
+              <p><b>Perché resta:</b> è un esercizio-ancora. Resta intero anche accorciando la seduta e cambia solo per stallo di tre sedute o a fine blocco — così la progressione si misura davvero.</p>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>Oggi</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Piano</div>
+            <div class="fab"><span>+</span>Registra</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>Corpo</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Coach</div>
+          </div>
+        </div></div>
+        <div class="notes">
+          <span class="tag">MOCKUP 02</span>
+          <h3>Seduta — riconoscere, registrare, andare</h3>
+          <p>In seduta non si legge: si guarda un secondo, si tocca, si continua. Tutto è dimensionato per mani stanche e telefono a terra.</p>
+          <ul>
+            <li><span><b>Figura 2D statica</b> partenza → metà → arrivo con manubri, muscoli in turchese e freccia di traiettoria: stessa figura per tutta la libreria, generata dai dati. Niente animazioni complesse che nessuno guarda.</span></li>
+            <li><span><b>Badge «Ancora» visibile</b> con il perché in una riga: la fissità del motore smette di essere invisibile.</span></li>
+            <li><span><b>Serie e RIR grandi e toccabili</b> (almeno 52 px), una sola azione primaria: «Registra serie».</span></li>
+            <li><span><b>Alternativa fuori casa</b> dichiarata nella scheda, stesso schema di movimento, storico separato.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ============ 3 MENTE ============ -->
+      <article class="unit" id="mente">
+        <div class="phone"><div class="screen">
+          <div class="status"><span>9:41</span><span class="icons">5G <span class="batt"></span></span></div>
+          <div class="island"></div>
+          <div class="body">
+            <div>
+              <div class="p-date">Protocollo mindfulness · 8 settimane</div>
+              <h3 class="p-title">Mente</h3>
+              <p class="p-sub">Settimana 3 — restare con il respiro e con il corpo, anche quando la mente si muove.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Il percorso</h4><span class="chip violet">Settimana 3 di 8</span></div>
+              <div class="weeks">
+                <div class="done"><i></i><span>1</span></div>
+                <div class="done"><i></i><span>2</span></div>
+                <div class="now"><i></i><span>3</span></div>
+                <div><i></i><span>4</span></div>
+                <div><i></i><span>5</span></div>
+                <div><i></i><span>6</span></div>
+                <div><i></i><span>7</span></div>
+                <div><i></i><span>8</span></div>
+              </div>
+              <p class="small" style="margin:13px 0 0">Base MBSR/MBCT, una pratica al giorno. Le settimane completate restano; una saltata non si «recupera», si riprende.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Pratica di oggi</h4><span class="chip violet">15 minuti</span></div>
+              <p class="quote" style="margin:12px 0 6px">«Respiro e corpo, senza dover correggere niente.»</p>
+              <p class="small" style="margin:0 0 15px">Audio guidato · seduto o sdraiato · telefono in non disturbare consigliato</p>
+              <button class="btn violet" type="button">Avvia la pratica</button>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Spazio di respiro</h4><span class="chip neutral">3 minuti</span></div>
+              <p class="small" style="margin:7px 0 13px">Per i momenti pieni: riconoscere, raccogliere l'attenzione sul respiro, allargare al corpo.</p>
+              <button class="btn ghost" type="button">Inizia i 3 minuti</button>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Check-in di adesso</h4><span class="chip neutral">0–10</span></div>
+              <div class="checkin">
+                <div class="ci">
+                  <div class="row"><span>Stress</span><span class="val">4</span></div>
+                  <div class="dots" data-ci="Stress"></div>
+                </div>
+                <div class="ci">
+                  <div class="row"><span>Ruminazione</span><span class="val">6</span></div>
+                  <div class="dots" data-ci="Ruminazione"></div>
+                </div>
+                <div class="ci">
+                  <div class="row"><span>Corpo teso</span><span class="val">3</span></div>
+                  <div class="dots" data-ci="Corpo teso"></div>
+                </div>
+              </div>
+              <p class="small" style="margin:15px 0 0">Osserva com'è, senza doverlo cambiare subito. Questi stati si leggono accanto a sonno e carico, in Corpo.</p>
+            </div>
+
+            <p class="small" style="color:var(--faint);line-height:1.55;margin:0;padding:0 4px">Pratica di consapevolezza con basi scientifiche. Non è una terapia e non promette effetti clinici: se ansia o umore peggiorano, parlane con un professionista.</p>
+          </div>
+          <div class="tabbar">
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>Oggi</div>
+            <div class="on mind"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21c-5-3.5-8-7-8-11a8 8 0 0 1 16 0c0 4-3 7.5-8 11Z"/><circle cx="12" cy="10" r="3"/></svg>Mente</div>
+            <div class="fab"><span>+</span>Registra</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>Corpo</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Coach</div>
+          </div>
+        </div></div>
+        <div class="notes violet">
+          <span class="tag">MOCKUP 03</span>
+          <h3>Mente — sobria, senza promesse</h3>
+          <p>Il viola distingue il modulo mente dal turchese dell'azione fisica. Tono calmo, nessuna promessa clinica, confini dichiarati.</p>
+          <ul>
+            <li><span><b>Percorso visibile:</b> 8 settimane, dove sei, cosa viene dopo. La continuità conta più della perfezione.</span></li>
+            <li><span><b>Una pratica primaria</b> (15 minuti) e lo spazio di respiro da 3 minuti come strumento per i momenti pieni.</span></li>
+            <li><span><b>Check-in soggettivo</b> stress / ruminazione / corpo su scala ancorata 0–10, da leggere accanto a sonno e carico.</span></li>
+            <li><span><b>Confini espliciti:</b> non è terapia, niente effetti promessi, invito a rivolgersi a un professionista se serve.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- ============ 4 CORPO ============ -->
+      <article class="unit" id="corpo">
+        <div class="phone"><div class="screen">
+          <div class="status"><span>9:41</span><span class="icons">5G <span class="batt"></span></span></div>
+          <div class="island"></div>
+          <div class="body">
+            <div>
+              <div class="p-date">Ultimi 7 giorni · aggiornato stamattina</div>
+              <h3 class="p-title">Corpo</h3>
+              <p class="p-sub">Carico, risposta e stato della mente: una lettura, non un elenco di numeri.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Carico sostenibile</h4><span class="chip green">Nella norma</span></div>
+              <p class="small" style="margin:8px 0 0">3 sedute su 4, 46 serie dure, camminata 62 su 90 minuti. Il recupero regge: la quarta seduta può restare intera.</p>
+              <div class="bar green" style="margin-top:13px"><i style="width:74%"></i></div>
+              <p class="src">Verde perché i segnali ci sono e sono nella norma — non di default.</p>
+            </div>
+
+            <div>
+              <p class="fam">MISURE GREZZE · FATTI, CON LA FONTE</p>
+              <div class="kpis">
+                <div class="metric"><div class="v">7<small>h</small> 12<small>m</small></div><div class="l">Sonno stanotte</div></div>
+                <div class="metric"><div class="v">48<small> ms</small></div><div class="l">HRV media 7 g</div></div>
+                <div class="metric"><div class="v">54<small> bpm</small></div><div class="l">FC riposo 7 g</div></div>
+              </div>
+              <p class="src">Fonte: Amazfit Helio Ring via Zepp · periodo e unità sempre accanto al numero.</p>
+            </div>
+
+            <div>
+              <p class="fam">PUNTEGGIO DEL DISPOSITIVO · INTERPRETAZIONE, NON MISURA</p>
+              <div class="split">
+                <div class="score">
+                  <div class="v">78<small> /100</small></div>
+                  <div class="l">HybridCharge</div>
+                  <div class="s">Oggi · Zepp / Helio</div>
+                </div>
+                <div class="score future">
+                  <div class="v">—</div>
+                  <div class="l">Readiness</div>
+                  <div class="s">In futuro · Oura<br>Serie separata</div>
+                </div>
+              </div>
+              <p class="src">I punteggi di produttori diversi non si mescolano mai nelle medie: quando cambia l'anello, cambia la serie.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Mobilità</h4><span class="chip green">2 / 2 blocchi</span></div>
+              <p class="small" style="margin:8px 0 0">Caviglia, rotazione toracica, spalla e anca: dose registrata, 11 + 10 minuti questa settimana.</p>
+              <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:13px">
+                <span class="small"><b style="color:var(--text)">Prossimo test</b> · tra 12 giorni</span>
+                <span class="chip neutral">Ogni 28 g</span>
+              </div>
+              <p class="small" style="margin:8px 0 0">Caviglia, rotazione toracica, mani dietro la schiena, catena posteriore — differenza tra i lati e valore assoluto.</p>
+            </div>
+
+            <div class="card">
+              <div class="row"><h4>Stato soggettivo</h4><span class="chip violet">Media 7 g</span></div>
+              <div class="metrics">
+                <div class="metric"><div class="v">4,2</div><div class="l">Stress /10</div></div>
+                <div class="metric"><div class="v">5,1</div><div class="l">Ruminazione /10</div></div>
+                <div class="metric"><div class="v">2,8</div><div class="l">Dolore /10</div></div>
+              </div>
+              <p class="small" style="margin:12px 0 0">La tua esperienza, accanto alle misure: è qui che pratica, sonno e carico si incontrano.</p>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>Oggi</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Piano</div>
+            <div class="fab"><span>+</span>Registra</div>
+            <div class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>Corpo</div>
+            <div><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Coach</div>
+          </div>
+        </div></div>
+        <div class="notes">
+          <span class="tag">MOCKUP 04</span>
+          <h3>Corpo — KPI classificati, non accumulati</h3>
+          <p>Quattro famiglie dichiarate in schermata, così ogni numero dice che cos'è e da dove viene.</p>
+          <ul>
+            <li><span><b>Misure grezze</b> (sonno, HRV, FC) con fonte Helio, periodo e unità sempre visibili.</span></li>
+            <li><span><b>Punteggio del dispositivo separato:</b> HybridCharge oggi, readiness Oura domani, serie mai mescolate.</span></li>
+            <li><span><b>Carico e risposta</b> in una frase leggibile — «sostenibile» — prima dei numeri che la giustificano.</span></li>
+            <li><span><b>Mobilità allenata e misurata:</b> blocchi fatti, dose registrata, prossimo test con data.</span></li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+
+  <!-- ============ GRAFICHE ESERCIZI ============ -->
+  <section id="esercizi">
+    <div class="sec-head">
+      <span class="num">NUOVO SISTEMA</span>
+      <h2>Grafiche esercizi — figure vere, non diagrammi</h2>
+      <p>Otto esercizi rappresentativi del piano, ciascuno in <strong style="color:var(--text)">tre fotogrammi statici</strong>: partenza, metà, arrivo. Stessa figura umana per tutta la libreria, vista laterale o frontale scelta per schema di movimento, attrezzo disegnato, <span style="color:var(--teal);font-weight:700">muscoli primari in turchese</span> e <span style="color:var(--amber);font-weight:700">freccia di traiettoria in ambra</span> nel fotogramma centrale. Si legge in un secondo, anche in miniatura, senza animazioni.</p>
+    </div>
+
+    <div class="ex-grid" id="ex-grid"></div>
+
+    <div class="panel" style="margin-top:22px">
+      <h3>Test miniatura — formato lista Libreria</h3>
+      <p class="sub">Lo stesso fotogramma di arrivo a circa 64 px, come comparirebbe nella lista dei 108 esercizi. Se si riconosce qui, si riconosce ovunque: è il criterio di accettazione di ogni nuovo schema.</p>
+      <div class="mini-strip" id="mini-strip"></div>
+    </div>
+
+    <div class="sec-head" style="margin-top:52px">
+      <span class="num">COME SI COSTRUISCE</span>
+      <h2>Pose base + modificatori, generate dai dati</h2>
+      <p>Non 108 disegni a mano: un motore SVG compone ogni schema da una posa base per schema di movimento e da modificatori dichiarati nei dati dell'esercizio. Un esercizio nuovo ottiene la sua grafica automaticamente.</p>
+    </div>
+    <div class="sys-steps">
+      <div class="sys-step"><span class="n">PASSO 1</span><h4>Pose base per schema</h4><p>Una figura unica, articolazioni come snodi con coordinate. Circa 15–20 pose base per i 15 schemi già in catalogo: spinta orizzontale, tirata, squat, hinge, affondo, alzata, mobilità. Ogni posa dichiara vista laterale o frontale e i tre fotogrammi.</p></div>
+      <div class="sys-step"><span class="n">PASSO 2</span><h4>Modificatori componibili</h4><p>Attrezzo e contesto come layer sopra la posa: <code>manubri</code> <code>banda</code> <code>box</code> <code>unilaterale</code> <code>piedi-rialzati</code> <code>pausa</code> <code>rotazione</code>. Floor Press e push-up con banda condividono la posa: cambia solo il modificatore, come già fa il motore casa/fuori.</p></div>
+      <div class="sys-step"><span class="n">PASSO 3</span><h4>Muscoli e traiettoria</h4><p>I muscoli primari, già presenti nella scheda, si accendono sulla figura con lo stesso linguaggio della mappa fronte/retro. La freccia ambra mostra direzione e ampiezza; il rosso resta riservato ai segnali di stop.</p></div>
+      <div class="sys-step"><span class="n">PASSO 4</span><h4>SVG inline da codice</h4><p>Niente immagini esterne, niente librerie: lo SVG si genera dai dati, funziona offline, segue tema scuro e chiaro e pesa pochissimo rispetto alle animazioni attuali, che vanno rimosse con il loro codice.</p></div>
+      <div class="sys-step"><span class="n">PASSO 5</span><h4>Due formati, stessa fonte</h4><p>Miniatura scansionabile nella lista della Libreria e formato grande in cima alla scheda, sopra la tecnica. La scheda mantiene muscoli, errori, correzioni e avvisi: la grafica orienta, il testo spiega.</p></div>
+      <div class="sys-step"><span class="n">PASSO 6</span><h4>Test di copertura</h4><p>Test automatici: ogni esercizio del catalogo genera uno schema, nessuno schema è vuoto, nessun riferimento residuo alle animazioni. Così tra sei mesi un esercizio nuovo non entra in libreria senza figura.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ SISTEMA ============ -->
+  <section id="sistema">
+    <div class="sec-head">
+      <span class="num">SISTEMA VISIVO</span>
+      <h2>Profondo, naturale, calmo</h2>
+      <p>Una base verde-notte, colori con ruoli dichiarati e mai decorativi a caso. Tocca una scheda per copiare il codice colore.</p>
+    </div>
+
+    <div class="swatches">
+      <button class="swatch" type="button" data-hex="#07110F"><div class="c" style="background:#07110F"></div><div class="n">Base</div><div class="h">#07110F</div><div class="u">Sfondo profondo naturale. Card un gradino più chiare, mai bordi duri.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#2DD4BF"><div class="c" style="background:#2DD4BF"></div><div class="n">Turchese · azione</div><div class="h">#2DD4BF</div><div class="u">Solo l'azione primaria e ciò che è attivo. Se tutto è turchese, niente lo è.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#4ADE80"><div class="c" style="background:#4ADE80"></div><div class="n">Verde · nella norma</div><div class="h">#4ADE80</div><div class="u">Solo con dati reali nella norma. Dati mancanti = stato neutro o ambra.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#FBBF24"><div class="c" style="background:#FBBF24"></div><div class="n">Ambra · attenzione</div><div class="h">#FBBF24</div><div class="u">Dati parziali, sotto il minimo, da guardare. Non allarma, segnala.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#FB7185"><div class="c" style="background:#FB7185"></div><div class="n">Rosso · fermati</div><div class="h">#FB7185</div><div class="u">Solo segnali di stop: dolore, avvisi di sicurezza. Raro, quindi credibile.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#C4B5FD"><div class="c" style="background:#C4B5FD"></div><div class="n">Viola · mente</div><div class="h">#C4B5FD</div><div class="u">Il modulo mindfulness e gli stati soggettivi. Distingue senza gridare.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#EDF7F2"><div class="c" style="background:#EDF7F2"></div><div class="n">Testo</div><div class="h">#EDF7F2</div><div class="u">Bianco verdastro, mai bianco puro: leggibile la sera, morbido di giorno.</div><div class="copy">Tocca per copiare</div></button>
+      <button class="swatch" type="button" data-hex="#A7BFB4"><div class="c" style="background:#A7BFB4"></div><div class="n">Testo secondario</div><div class="h">#A7BFB4</div><div class="u">Spiegazioni e contesto. L'italiano diretto spiega, non etichetta.</div><div class="copy">Tocca per copiare</div></button>
+    </div>
+
+    <div class="sysgrid">
+      <div class="panel">
+        <h3>Tipografia e componenti</h3>
+        <p class="sub">Grande, con numeri tabellari. Card morbide (raggio 20), una azione primaria per schermata, tocchi da almeno 48 px.</p>
+        <div class="type-scale">
+          <div><span style="font-size:30px;font-weight:800;letter-spacing:-.02em">Buongiorno</span><span class="spec">Titolo · 27–30 / 800</span></div>
+          <div><span style="font-size:19px;font-weight:800">Floor Press · 22 kg × 9</span><span class="spec">Card · 16–19 / 800</span></div>
+          <div><span style="font-size:15.5px;color:var(--muted)">Seduta come da piano, RIR prudente sulle prime serie.</span><span class="spec">Testo · 15 / 500</span></div>
+          <div><span style="font-family:'Newsreader',serif;font-style:italic;font-size:19px;color:#E4DCFF">«Senza dover correggere niente.»</span><span class="spec">Voce Mente · serif corsivo</span></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:20px">
+          <span class="chip teal">⚓ Ancora</span>
+          <span class="chip amber">Dati parziali</span>
+          <span class="chip green">Nella norma</span>
+          <span class="chip violet">Settimana 3 di 8</span>
+          <span class="chip neutral">Fonte: Helio · 7 giorni</span>
+          <span class="chip red">Fermati se fa male</span>
+        </div>
+        <button class="btn" type="button" style="margin-top:20px">Azione primaria · 56 px</button>
+        <button class="btn ghost" type="button" style="margin-top:10px">Azione secondaria · 50 px</button>
+      </div>
+
+      <div class="panel">
+        <h3>Regole da non perdere</h3>
+        <p class="sub">Sono le stesse già decise per il progetto: qui diventano regole grafiche verificabili.</p>
+        <ul class="rules">
+          <li><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span><b>Una azione primaria per schermata.</b> Il resto è contesto o azione secondaria evidente.</span></li>
+          <li><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><span><b>Verde solo con dati reali.</b> Se manca un segnale, stato neutro o ambra con il perché scritto.</span></li>
+          <li><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-8"/></svg></span><span><b>Ogni grafico dichiara fonte, periodo e unità.</b> Un numero senza provenienza non entra in schermata.</span></li>
+          <li><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"><circle cx="7" cy="7" r="3"/><path d="M7 10v6l-3 5M7 16l4 5M7 12l5-2"/></svg></span><span><b>Figure 2D statiche invece di animazioni:</b> partenza, metà, arrivo, muscoli evidenziati, stessa figura per tutta la libreria (vedi sezione Grafiche esercizi).</span></li>
+          <li><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span><b>Modalità chiara da prevedere</b> per camminata e uso all'aperto, con gli stessi ruoli colore.</span></li>
+        </ul>
+        <div class="light-preview" style="margin-top:22px">
+          <h4>Camminata svelta · modalità chiara</h4>
+          <p>62 di 90 minuti questa settimana. Stessa gerarchia, contrasto pieno sotto il sole.</p>
+          <div class="bar"><i style="width:69%"></i></div>
+          <button class="btn" type="button">Registra camminata</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ISTRUZIONE ============ -->
+  <section id="istruzione">
+    <div class="brief">
+      <h2>Istruzione per Claude Code</h2>
+      <p>Da incollare nel documento di progetto, sezione grafica, o da inviare insieme al link di questa pagina. Il punto centrale: prototipo prima, approvazione di Filippo, poi estensione.</p>
+      <pre id="brief-text">Riferimenti grafici per Rachide — come usarli
+
+Usa i 4 mockup (Oggi, Seduta, Mente, Corpo) come riferimento di
+gerarchia, densità, componenti e tono. Non copiarli pixel per pixel
+e non prendere asset, icone o layout da altre app: sono modelli
+originali di direzione, da adattare alla struttura reale di Rachide.
+
+Sistema visivo:
+- Base scura profonda naturale #07110F, card morbide un gradino
+  più chiare, tipografia grande con numeri tabellari.
+- Colori con ruolo dichiarato: turchese #2DD4BF azione primaria,
+  verde #4ADE80 solo con dati reali nella norma, ambra #FBBF24
+  attenzione/dati parziali, rosso #FB7185 solo segnali di stop,
+  viola #C4B5FD modulo Mente e stati soggettivi.
+- Una sola azione primaria per schermata; tocchi da almeno 48 px;
+  barra inferiore con etichette e Registra centrale.
+- Ogni grafico e KPI dichiara fonte, periodo e unità; misure
+  grezze, punteggi del dispositivo, stati soggettivi e
+  carico/risposta restano famiglie separate e leggibili.
+- Grafiche esercizi: figure umane 2D statiche (partenza, metà,
+  arrivo) al posto delle animazioni, come nella sezione dedicata
+  di questa pagina. Stessa figura per tutta la libreria, vista
+  laterale o frontale per schema, attrezzo disegnato, muscoli
+  primari in turchese, freccia di traiettoria in ambra.
+  Costruzione: pose base per i 15 schemi di movimento +
+  modificatori componibili (manubri, banda, box, unilaterale,
+  piedi rialzati, pausa, rotazione), SVG inline generato dai
+  dati dell'esercizio, miniatura in lista e formato grande in
+  scheda. Prototipa prima gli 8 esercizi di riferimento e
+  fermati per l'approvazione; poi estendi a tutta la libreria,
+  rimuovi animazioni e codice collegato, e aggiungi test che
+  ogni esercizio generi uno schema non vuoto.
+- Prevedi la modalità chiara per camminata e uso all'aperto,
+  con gli stessi ruoli colore.
+- Tono sobrio in italiano diretto: spiega il perché delle
+  decisioni del motore (ancoraggi, stati, adattamenti), nessuna
+  promessa clinica nel modulo Mente.
+
+Procedura: prototipa prima Oggi, Seduta, Mente e Corpo in questo
+linguaggio visivo e fermati. Attendi l'approvazione di Filippo su
+stile, densità e leggibilità prima di estendere il sistema a tutta
+l'app. Funzionalità nella vita reale, efficacia e attrattiva
+visiva restano le tre priorità, in quest'ordine.</pre>
+      <div class="copyrow">
+        <button class="copybtn" type="button" id="copy-brief">Copia l'istruzione</button>
+        <span id="copy-feedback" aria-live="polite">Pronta da incollare nel documento di progetto.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Modelli grafici originali per Rachide, preparati come spunto visivo per Claude Code. I valori mostrati nei mockup sono esempi illustrativi, non i dati reali di Filippo. Palette: base #07110F · azione #2DD4BF · norma #4ADE80 · attenzione #FBBF24 · fermati #FB7185 · mente #C4B5FD.
+  </footer>
+</div>
+
+<script>
+// ===== Grafiche esercizi: figura unica, pose base + modificatori, SVG generato dai dati =====
+(function(){
+var C={body:'#DCEDE2',far:'#6E8B7D',shirt:'#1F4D42',shirtFar:'#173A32',shorts:'#0F2A20',shortsFar:'#0B1F17',
+hi:'#2DD4BF',hi2:'#4ADE80',amber:'#FBBF24',violet:'#C4B5FD',floor:'#33544A',shoe:'#EDF7F2',shoeFar:'#8FA99B',
+plate:'#A9C4B6',hair:'#10291F'};
+var uid=0;
+function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];}
+function seg(a,b,w,c,op){return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"'+(op?' opacity="'+op+'"':'')+'/>';}
+function circ(p,r,c,op){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+c+'"'+(op?' opacity="'+op+'"':'')+'/>';}
+function leg(hip,knee,ankle,far,toe){
+  var skin=far?C.far:C.body, sh=far?C.shortsFar:C.shorts, shoe=far?C.shoeFar:C.shoe;
+  var t=toe||[ankle[0]+16,ankle[1]+1];
+  return seg(knee,ankle,12,skin)+seg(hip,knee,15.5,skin)+seg(hip,lerp(hip,knee,.5),17.5,sh)+seg([ankle[0],ankle[1]+1],t,8.5,shoe);
+}
+function arm(sh,el,wr,far){
+  var skin=far?C.far:C.body, sl=far?C.shirtFar:C.shirt;
+  return seg(el,wr,10.5,skin)+seg(sh,el,12,skin)+seg(sh,lerp(sh,el,.45),14,sl)+circ(wr,5.5,skin);
+}
+function headSide(p,flip){
+  var d=flip?-1:1;
+  return circ(p,12.5,C.body)+'<path d="M '+(p[0]-12*d)+' '+(p[1]+4)+' A 12.5 12.5 0 0 1 '+(p[0]+8*d)+' '+(p[1]-9)+' L '+(p[0]+1*d)+' '+(p[1]-5)+' A 9.5 9.5 0 0 0 '+(p[0]-8*d)+' '+(p[1]+7)+' Z" fill="'+C.hair+'"/>';
+}
+function headFront(p){
+  return circ(p,12.5,C.body)+'<path d="M '+(p[0]-12.5)+' '+(p[1]-1)+' A 12.5 12.5 0 0 1 '+(p[0]+12.5)+' '+(p[1]-1)+' L '+(p[0]+10)+' '+(p[1]-6)+' A 11 11 0 0 0 '+(p[0]-10)+' '+(p[1]-6)+' Z" fill="'+C.hair+'"/>';
+}
+function dumbbell(p,ang){
+  return '<g transform="rotate('+(ang||0)+' '+p[0]+' '+p[1]+')">'
+    +'<rect x="'+(p[0]-12)+'" y="'+(p[1]-2.6)+'" width="24" height="5.2" rx="2.6" fill="'+C.shoe+'"/>'
+    +'<rect x="'+(p[0]-16)+'" y="'+(p[1]-11)+'" width="7" height="22" rx="3.5" fill="'+C.plate+'"/>'
+    +'<rect x="'+(p[0]+9)+'" y="'+(p[1]-11)+'" width="7" height="22" rx="3.5" fill="'+C.plate+'"/></g>';
+}
+function boxEl(b){
+  return '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="7" fill="#122E25" stroke="rgba(190,230,214,.25)" stroke-width="1.6"/>'
+    +'<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="9" rx="4.5" fill="#1E4D42"/>';
+}
+function highlights(p){
+  var s='';
+  (p.hl||[]).forEach(function(h){ s+=seg(h[0],h[1],h[2]||7.5,h[3]||C.hi,.95); });
+  (p.hc||[]).forEach(function(h){ s+=circ(h[0],h[1]||8.5,C.hi,.95); });
+  return s;
+}
+function render(p){
+  uid++;
+  var s='<svg viewBox="'+(p.vb||'0 0 220 180')+'" role="img" aria-hidden="true"><defs>'
+    +'<marker id="arr'+uid+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+C.amber+'"/></marker></defs>'
+    +'<ellipse cx="110" cy="163" rx="82" ry="6" fill="#000" opacity=".35"/>'
+    +seg([8,160],[212,160],3,C.floor);
+  if(p.box) s+=boxEl(p.box);
+  if(p.view==='front'){
+    s+=leg(p.hipL,p.kneeL,p.ankL,false,p.toeL)+leg(p.hipR,p.kneeR,p.ankR,false,p.toeR);
+    s+='<polygon points="'+p.shL+' '+p.shR+' '+p.hipR+' '+p.hipL+'" fill="'+C.shirt+'" stroke="'+C.shirt+'" stroke-width="13" stroke-linejoin="round"/>';
+    s+='<polygon points="'+p.hipL+' '+p.hipR+' '+lerp(p.hipR,p.kneeR,.42)+' '+lerp(p.hipL,p.kneeL,.42)+'" fill="'+C.shorts+'" stroke="'+C.shorts+'" stroke-width="9" stroke-linejoin="round"/>';
+    s+=seg(lerp(p.shL,p.shR,.5),p.head,11,C.body);
+    s+=arm(p.shL,p.elbL,p.wriL,false)+arm(p.shR,p.elbR,p.wriR,false);
+    s+=highlights(p)+headFront(p.head);
+  } else {
+    var sh2=p.sh2||[p.sh[0]+11,p.sh[1]+2], hip2=p.hip2||[p.hip[0]-7,p.hip[1]+2];
+    if(p.knee2) s+=leg(hip2,p.knee2,p.ankle2,true,p.toe2);
+    if(p.elbow2) s+=arm(sh2,p.elbow2,p.wrist2,true);
+    s+=leg(p.hip,p.knee,p.ankle,false,p.toe);
+    s+=seg(p.sh,p.hip,27,C.shirt)+seg(p.hip,lerp(p.hip,p.sh,.2),25,C.shorts);
+    s+=seg(p.sh,lerp(p.sh,p.head,.55),11,C.body);
+    s+=arm(p.sh,p.elbow,p.wrist,false);
+    s+=highlights(p)+headSide(p.head,p.flip);
+  }
+  if(p.band){
+    s+='<rect x="'+(p.band[0]-26)+'" y="'+(p.band[1]-11)+'" width="52" height="7" rx="3.5" fill="#33544A"/>'
+      +seg(p.band,p.wriL,4.5,C.violet)+seg(p.band,p.wriR,4.5,C.violet)
+      +'<circle cx="'+p.band[0]+'" cy="'+p.band[1]+'" r="5" fill="none" stroke="'+C.violet+'" stroke-width="3.4"/>';
+  }
+  (p.db||[]).forEach(function(d){ s+=dumbbell(d[0],d[1]); });
+  if(p.arrow) s+='<path d="'+p.arrow+'" fill="none" stroke="'+C.amber+'" stroke-width="4" stroke-linecap="round" marker-end="url(#arr'+uid+')"/>';
+  return s+'</svg>';
+}
+
+var EX=[
+{id:'floor-press',title:'Floor Press',view:'Vista laterale',sub:'Spinta orizzontale · manubri · supino a terra',
+ muscles:['Petto','Tricipiti','Deltoide anteriore'],cue:'<b>Gomiti a terra, poi spinta verticale.</b> Ginocchia piegate, piedi appoggiati: la schiena resta a terra e la spalla sinistra lavora in un range protetto.',
+ frames:[
+  {vb:'0 46 220 134',head:[36,140],sh:[56,142],hip:[112,146],knee:[138,116],ankle:[152,156],knee2:[126,121],ankle2:[140,156],
+   elbow:[54,154],wrist:[74,132],elbow2:[67,154],wrist2:[87,132],db:[[[74,132],0],[[87,132],0]],
+   hl:[[[62,139],[90,143],9]],hc:[[[60,151],6]]},
+  {vb:'0 46 220 134',head:[36,140],sh:[56,142],hip:[112,146],knee:[138,116],ankle:[152,156],knee2:[126,121],ankle2:[140,156],
+   elbow:[58,132],wrist:[68,106],elbow2:[71,132],wrist2:[81,106],db:[[[68,106],0],[[81,106],0]],
+   hl:[[[62,139],[90,143],9],[[60,128],[66,112],6]],arrow:'M100 126 C108 106 108 90 101 74'},
+  {vb:'0 46 220 134',head:[36,140],sh:[56,142],hip:[112,146],knee:[138,116],ankle:[152,156],knee2:[126,121],ankle2:[140,156],
+   elbow:[58,112],wrist:[58,84],elbow2:[71,112],wrist2:[71,84],db:[[[58,84],0],[[71,84],0]],
+   hl:[[[62,139],[90,143],9],[[58,106],[58,90],6]]}
+ ]},
+{id:'rematore',title:'Rematore manubri',view:'Vista laterale',sub:'Tirata orizzontale · hinge · schiena neutra',
+ muscles:['Dorso','Bicipiti','Deltoide posteriore'],cue:'<b>Manubrio verso il fianco, gomito indietro.</b> Cerniera d’anca stabile, schiena piatta: tira la scapola, non solo il braccio.',
+ frames:[
+  {head:[142,62],sh:[120,72],hip:[70,94],knee:[86,124],ankle:[80,156],knee2:[68,126],ankle2:[58,156],
+   elbow:[116,102],wrist:[118,130],elbow2:[104,100],wrist2:[106,126],db:[[[118,130],0]],
+   hl:[[[84,88],[112,75],9]]},
+  {head:[142,62],sh:[120,72],hip:[70,94],knee:[86,124],ankle:[80,156],knee2:[68,126],ankle2:[58,156],
+   elbow:[94,94],wrist:[104,118],elbow2:[86,94],wrist2:[94,116],db:[[[104,118],0]],
+   hl:[[[84,88],[112,75],9],[[98,104],[103,114],6]],arrow:'M142 130 C130 114 116 105 102 101'},
+  {head:[142,62],sh:[120,72],hip:[70,94],knee:[86,124],ankle:[80,156],knee2:[68,126],ankle2:[58,156],
+   elbow:[78,84],wrist:[90,104],elbow2:[72,86],wrist2:[82,104],db:[[[90,104],0]],
+   hl:[[[84,88],[112,75],9],[[82,92],[88,101],6]]}
+ ]},
+{id:'shoulder-press',title:'Shoulder Press',view:'Vista frontale',sub:'Spinta verticale · manubri · dalle spalle sopra la testa',
+ muscles:['Deltoidi','Tricipiti'],cue:'<b>Manubri dalle spalle a sopra la testa,</b> senza inarcare la schiena. Costole giù, glutei attivi: la spinta è verticale, non indietro.',
+ frames:[
+  {view:'front',head:[110,40],shL:[86,62],shR:[134,62],hipL:[97,104],hipR:[123,104],kneeL:[95,132],kneeR:[125,132],ankL:[93,158],ankR:[127,158],
+   elbL:[70,84],wriL:[72,60],elbR:[150,84],wriR:[148,60],db:[[[72,58],0],[[148,58],0]],hc:[[[86,62],9],[[134,62],9]]},
+  {view:'front',head:[110,40],shL:[86,62],shR:[134,62],hipL:[97,104],hipR:[123,104],kneeL:[95,132],kneeR:[125,132],ankL:[93,158],ankR:[127,158],
+   elbL:[72,60],wriL:[84,38],elbR:[148,60],wriR:[136,38],db:[[[84,36],0],[[136,36],0]],hc:[[[86,62],9],[[134,62],9]],
+   hl:[[[76,56],[82,44],6],[[144,56],[138,44],6]],arrow:'M172 74 V40'},
+  {view:'front',head:[110,40],shL:[86,62],shR:[134,62],hipL:[97,104],hipR:[123,104],kneeL:[95,132],kneeR:[125,132],ankL:[93,158],ankR:[127,158],
+   elbL:[92,40],wriL:[94,17],elbR:[128,40],wriR:[126,17],db:[[[94,15],0],[[126,15],0]],hc:[[[86,62],9],[[134,62],9]],
+   hl:[[[92,36],[93,24],6],[[128,36],[127,24],6]]}
+ ]},
+{id:'box-squat',title:'Box Squat',view:'Vista laterale',sub:'Squat · discesa controllata verso il box · manubrio al petto',
+ muscles:['Quadricipiti','Glutei'],cue:'<b>Scendi indietro fino a toccare il box,</b> poi risali spingendo il pavimento. Il box è un riferimento di profondità, non una sedia su cui crollare.',
+ frames:[
+  {box:[32,118,54,42],head:[104,34],sh:[102,54],hip:[102,94],knee:[104,126],ankle:[102,158],knee2:[92,126],ankle2:[90,158],
+   elbow:[110,80],wrist:[122,66],db:[[[122,64],90]],hl:[[[104,102],[104,120],8]]},
+  {box:[32,118,54,42],head:[96,44],sh:[92,64],hip:[86,106],knee:[112,122],ankle:[104,158],knee2:[100,124],ankle2:[92,158],
+   elbow:[100,88],wrist:[112,74],db:[[[112,72],90]],hl:[[[92,110],[108,120],8]],hc:[[[84,104],8]],
+   arrow:'M128 84 C118 96 108 104 96 108'},
+  {box:[32,118,54,42],head:[88,52],sh:[82,72],hip:[74,114],knee:[110,116],ankle:[104,158],knee2:[98,120],ankle2:[92,158],
+   elbow:[90,96],wrist:[102,82],db:[[[102,80],90]],hl:[[[80,116],[104,116],8]],hc:[[[72,112],8]]}
+ ]},
+{id:'rdl',title:'Split-stance RDL',view:'Vista laterale',sub:'Hinge unilaterale · manubri vicini alle gambe · schiena piatta',
+ muscles:['Femorali','Glutei'],cue:'<b>Anca indietro, manubri che sfiorano le gambe.</b> Ginocchio morbido, schiena piatta: senti tirare i femorali, non la lombare.',
+ frames:[
+  {head:[98,34],sh:[96,54],hip:[96,94],knee:[106,126],ankle:[104,158],knee2:[76,128],ankle2:[62,158],toe2:[78,158],
+   elbow:[98,82],wrist:[98,108],elbow2:[86,82],wrist2:[86,108],db:[[[98,110],0]],
+   hl:[[[92,102],[100,122],8]]},
+  {head:[142,64],sh:[124,70],hip:[86,92],knee:[104,124],ankle:[104,158],knee2:[76,128],ankle2:[62,158],toe2:[78,158],
+   elbow:[122,98],wrist:[120,124],elbow2:[110,96],wrist2:[108,122],db:[[[120,126],0]],
+   hl:[[[84,100],[96,120],8]],hc:[[[84,90],8]],arrow:'M152 100 C144 116 138 128 132 138'},
+  {head:[152,76],sh:[134,80],hip:[80,90],knee:[102,124],ankle:[104,158],knee2:[76,128],ankle2:[62,158],toe2:[78,158],
+   elbow:[130,106],wrist:[126,134],elbow2:[118,104],wrist2:[114,132],db:[[[126,136],0]],
+   hl:[[[78,98],[92,120],8]],hc:[[[78,88],8]]}
+ ]},
+{id:'bulgarian',title:'Bulgarian Split Squat',view:'Vista laterale',sub:'Affondo unilaterale · piede posteriore rialzato · manubri',
+ muscles:['Quadricipiti','Glutei'],cue:'<b>Discesa verticale, busto quasi eretto.</b> Il piede dietro è solo un appoggio: il lavoro lo fa la gamba davanti, ginocchio in linea col piede.',
+ frames:[
+  {box:[16,114,48,46],head:[120,32],sh:[118,52],hip:[116,92],knee:[132,124],ankle:[140,158],
+   knee2:[88,124],ankle2:[56,112],toe2:[38,112],hip2:[110,94],
+   elbow:[118,80],wrist:[118,106],elbow2:[106,80],wrist2:[106,106],db:[[[118,108],0]],
+   hl:[[[120,100],[130,120],8]]},
+  {box:[16,114,48,46],head:[117,46],sh:[114,66],hip:[112,108],knee:[138,126],ankle:[140,158],
+   knee2:[90,138],ankle2:[56,112],toe2:[38,112],hip2:[106,110],
+   elbow:[114,92],wrist:[114,118],elbow2:[102,92],wrist2:[102,118],db:[[[114,120],0]],
+   hl:[[[116,114],[134,124],8]],hc:[[[110,106],8]],arrow:'M172 76 V114'},
+  {box:[16,114,48,46],head:[114,58],sh:[110,78],hip:[108,120],knee:[142,124],ankle:[140,158],
+   knee2:[92,148],ankle2:[56,112],toe2:[38,112],hip2:[102,122],
+   elbow:[110,102],wrist:[110,128],elbow2:[98,102],wrist2:[98,128],db:[[[110,130],0]],
+   hl:[[[114,122],[136,124],8]],hc:[[[106,118],8]]}
+ ]},
+{id:'face-pull',title:'Face Pull con banda',view:'Vista frontale',sub:'Tirata verso il viso · gomiti alti · scapole insieme',
+ muscles:['Deltoidi posteriori','Rotatori','Trapezio medio'],cue:'<b>Banda verso il viso, gomiti alti e larghi.</b> Mani ai lati della testa e scapole che si avvicinano: è l’esercizio che protegge la spalla, non saltarlo.',
+ frames:[
+  {view:'front',head:[110,46],shL:[86,68],shR:[134,68],hipL:[97,106],hipR:[123,106],kneeL:[95,134],kneeR:[125,134],ankL:[93,158],ankR:[127,158],
+   elbL:[84,90],wriL:[98,74],elbR:[136,90],wriR:[122,74],band:[110,20],hc:[[[86,68],8.5],[[134,68],8.5]]},
+  {view:'front',head:[110,46],shL:[86,68],shR:[134,68],hipL:[97,106],hipR:[123,106],kneeL:[95,134],kneeR:[125,134],ankL:[93,158],ankR:[127,158],
+   elbL:[66,78],wriL:[84,60],elbR:[154,78],wriR:[136,60],band:[110,20],hc:[[[86,68],8.5],[[134,68],8.5]],
+   hl:[[[70,74],[80,64],6],[[150,74],[140,64],6]],arrow:'M96 102 C82 98 70 92 61 83'},
+  {view:'front',head:[110,46],shL:[86,68],shR:[134,68],hipL:[97,106],hipR:[123,106],kneeL:[95,134],kneeR:[125,134],ankL:[93,158],ankR:[127,158],
+   elbL:[56,64],wriL:[80,50],elbR:[164,64],wriR:[140,50],band:[110,20],hc:[[[86,68],8.5],[[134,68],8.5]],
+   hl:[[[62,62],[76,54],6],[[158,62],[144,54],6]]}
+ ]},
+{id:'cossack',title:'Cossack Squat',view:'Vista frontale',sub:'Mobilità anca · spostamento laterale · gamba opposta distesa',
+ muscles:['Adduttori','Quadricipiti','Anca'],cue:'<b>Spostati di lato e scendi sull’anca,</b> gamba opposta distesa con punta in su. Profondità graduale, tallone della gamba piegata a terra.',
+ frames:[
+  {view:'front',head:[110,36],shL:[88,58],shR:[132,58],hipL:[98,100],hipR:[122,100],kneeL:[78,128],kneeR:[142,128],ankL:[58,158],ankR:[162,158],
+   toeL:[42,158],toeR:[178,158],elbL:[82,84],wriL:[98,96],elbR:[138,84],wriR:[122,96],
+   hl:[[[96,108],[84,124],7],[[124,108],[138,124],7]]},
+  {view:'front',head:[126,44],shL:[104,66],shR:[148,66],hipL:[116,108],hipR:[140,108],kneeL:[88,132],kneeR:[158,128],ankL:[52,156],ankR:[156,158],
+   toeL:[38,148],toeR:[172,158],elbL:[98,90],wriL:[116,102],elbR:[154,90],wriR:[138,102],
+   hl:[[[112,116],[94,130],7],[[144,114],[156,124],8]],arrow:'M64 84 H100'},
+  {view:'front',head:[132,54],shL:[110,76],shR:[154,76],hipL:[124,120],hipR:[146,120],kneeL:[92,138],kneeR:[166,126],ankL:[48,154],ankR:[160,158],
+   toeL:[34,145],toeR:[176,158],elbL:[104,100],wriL:[122,112],elbR:[160,100],wriR:[144,112],
+   hl:[[[118,126],[98,136],7],[[150,122],[162,125],8]],hc:[[[146,118],8]]}
+ ]}
+];
+
+var labels=['Partenza','Metà','Arrivo'];
+var grid=document.getElementById('ex-grid');
+if(grid){
+  grid.innerHTML=EX.map(function(ex){
+    var frames=ex.frames.map(function(f,i){
+      return '<figure>'+render(f)+'<figcaption><b>'+(i+1)+'</b> · '+labels[i]+'</figcaption></figure>';
+    }).join('');
+    var chips=ex.muscles.map(function(m){return '<span class="chip teal">'+m+'</span>';}).join('')
+      +'<span class="chip neutral">'+ex.view+'</span>';
+    return '<article class="ex-card"><div class="ex-top"><div><h3>'+ex.title+'</h3><p class="ex-sub">'+ex.sub+'</p></div></div>'
+      +'<div class="ex-frames" role="img" aria-label="Schema '+ex.title+': partenza, metà, arrivo">'+frames+'</div>'
+      +'<div class="ex-meta">'+chips+'</div><p class="ex-cue">'+ex.cue+'</p></article>';
+  }).join('');
+}
+var mini=document.getElementById('mini-strip');
+if(mini){
+  mini.innerHTML=EX.map(function(ex){
+    return '<figure>'+render(ex.frames[2])+'<figcaption>'+ex.title+'</figcaption></figure>';
+  }).join('');
+}
+document.querySelectorAll('[data-pose]').forEach(function(el){
+  var parts=el.getAttribute('data-pose').split(':');
+  var ex=EX.filter(function(e){return e.id===parts[0];})[0];
+  if(ex) el.innerHTML=render(ex.frames[parseInt(parts[1],10)||0]);
+});
+})();
+
+// Check-in Mente: costruisce le scale 0-10 e le rende selezionabili
+document.querySelectorAll('.dots').forEach(function(group){
+  var label = group.getAttribute('data-ci');
+  var valEl = group.parentElement.querySelector('.val');
+  var initial = parseInt(valEl.textContent, 10) || 0;
+  for (var i = 0; i <= 10; i++) {
+    (function(n){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = n;
+      b.setAttribute('aria-label', label + ': ' + n + ' su 10');
+      if (n === initial) b.className = 'sel';
+      b.addEventListener('click', function(){
+        group.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel');
+        valEl.textContent = n;
+      });
+      group.appendChild(b);
+    })(i);
+  }
+});
+
+// RIR selezionabile nel mockup Seduta
+document.querySelectorAll('.rir').forEach(function(group){
+  group.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      group.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+});
+
+// Copia negli appunti con fallback
+function copyText(text, done){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+    document.body.removeChild(ta);
+  }
+}
+document.querySelectorAll('.swatch').forEach(function(s){
+  s.addEventListener('click', function(){
+    var hex = s.getAttribute('data-hex');
+    var hint = s.querySelector('.copy');
+    copyText(hex, function(){
+      hint.textContent = 'Copiato ' + hex;
+      setTimeout(function(){ hint.textContent = 'Tocca per copiare'; }, 1800);
+    });
+  });
+});
+var copyBtn = document.getElementById('copy-brief');
+copyBtn.addEventListener('click', function(){
+  copyText(document.getElementById('brief-text').textContent.trim(), function(){
+    document.getElementById('copy-feedback').textContent = 'Istruzione copiata: incollala nel documento di progetto.';
+    copyBtn.textContent = 'Copiata ✓';
+    setTimeout(function(){ copyBtn.textContent = "Copia l'istruzione"; }, 2200);
+  });
+});
+</script>
+</body>
+</html>
