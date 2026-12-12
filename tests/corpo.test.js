@@ -17,19 +17,19 @@ function conDati() {
 test('il pannello: otto caselle con valore, stato a simbolo, norma e andamento', () => {
   const c = conDati();
   const h = c.corpoPannello();
-  assert.equal((h.match(/<button class="par" data-a="cpar"/g) || []).length, 8);
+  assert.equal((h.match(/<button class="par( largo)?" data-a="cpar"/g) || []).length, 8);
   for (const k of ['hrv', 'fc', 'hc', 'sonno', 'stress', 'peso', 'dolore', 'vita']) assert.match(h, new RegExp('data-v="' + k + '"'));
   assert.match(h, /<span class="pars c-ok">✓ nella norma<\/span>/);
   assert.match(h, /<span class="parno">fascia \d+-\d+<\/span>/);
-  assert.match(h, /Vita\/altezza<\/span><span class="parv">0,48<\/span>/);
-  assert.equal((h.match(/class="gsp"/g) || []).length, 8);
+  assert.match(h, /Vita\/altezza<\/span><span class="pars [^"]+">[^<]+<\/span><\/span><span class="parv">0,48<\/span>/);
+  assert.equal((h.match(/class="csp"/g) || []).length, 8, '5.10: andamento con fascia o limite in ogni casella');
   assert.ok(!/undefined|NaN/.test(h));
 });
 
 test('senza dati la casella lo dice, non inventa', () => {
   const c = carica(); c.PLAN = c.buildPlan(); c.S.ben = []; c.S.mis = [];
   const h = c.corpoPannello();
-  assert.match(h, /HRV<\/span><span class="parv">–<\/span><span class="pars mut">○ manca il dato<\/span><span class="parno">fascia dopo 14 notti/);
+  assert.match(h, /HRV<\/span><span class="pars mut">○ manca il dato<\/span><\/span><span class="parv">–<\/span><span class="parsp">[\s\S]*?<\/span><span class="parno">fascia dopo 14 notti<\/span><span class="parper">nessun dato in 7 giorni · Zepp<\/span>/);
   assert.ok(!/undefined|NaN/.test(h));
 });
 

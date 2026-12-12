@@ -165,5 +165,5 @@ function cardPianificaSettimana(w){
   return '<div class="card jcard"><div class="eyebrow amb">Nuova settimana</div>'+
     '<h2 class="my4-8">Quante sedute riesci a fare?</h2>'+
     '<div class="sm mut">Scegli sedute e minuti: l\'app propone i giorni, costruisce le sedute e mostra il bilancio dei 7 gruppi. Di solito '+seduteSolite()+' sedute da '+minutiSoliti()+'′.</div>'+
-    '<button class="btn pri mt12" data-a="piano">Pianifica la settimana</button></div>';
+    '<button class="btn mt12" data-a="piano">Pianifica la settimana</button></div>'; /* 5.10: pieno resta solo «Inizia» */
 }

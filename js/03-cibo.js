@@ -588,7 +588,8 @@ function cardCibo(){
   h+='</div>';
   ["pra","cen"].forEach(function(k){ if(cibCondManca(g, k)) h+=cibCondRiga(k, false); });
   var mkOra=cibPastoOra(g);
-  h+='<div class="grid2 mt12"><button class="btn pri sm" data-a="aggapri" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>'+
+  /* 5.10: in Oggi il solo pulsante pieno e' «Inizia» della seduta */
+  h+='<div class="grid2 mt12"><button class="btn sm" data-a="aggapri" data-m="'+mkOra+'">＋ Aggiungi a '+esc(meal(mkOra).n.toLowerCase())+'</button>'+
     '<button class="btn sm" data-a="alimscrivi" data-m="'+mkOra+'">Scrivi</button></div>';
 
   var hint=cibHint(r,g);

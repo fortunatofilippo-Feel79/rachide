@@ -757,5 +757,29 @@ function figBox(n, opt){
     fgDisegna(fgDef(n), fgAl(fgDef(n), 0).p, {vb:fgInquadra(n)})+'</g></svg><div class="figtempo"></div></div>'+
     (opt.cap===false? "" : '<div class="figbar"><i></i></div><div class="figcap">'+esc(figDidascalia(n,0))+'</div>')+'</div>';
 }
+/* 5.10 · lo schema fermo (prototipo approvato il 12/12/2026): le stesse pose dell'animazione,
+   ferme. Con due pose: partenza (a meta' della prima pausa), a meta' del movimento, fine corsa
+   (a meta' della seconda pausa); traccia e freccia solo nel fotogramma centrale. Con tre o piu'
+   pose (Y-T-W, dead bug, affondi): un fotogramma per posa, a meta' della sua pausa. */
+var FG_FASI=["Partenza", "A metà", "Fine corsa"];
+function figSchemaTempi(def){
+  var k=def.k;
+  if(k.length===2){ var h0=k[0].h||0, d0=k[0].d||1, h1=k[1].h||0; return [h0*0.5, h0+d0*0.5, h0+d0+h1*0.5]; }
+  var t=0; return k.map(function(x){ var m=t+(x.h||0)*0.5; t+=(x.h||0)+(x.d||1); return m; });
+}
+function figSchema(n, opt){
+  var def=fgDef(n); if(!def) return "";
+  opt=opt||{};
+  var nome=fgNome(n), vb=fgInquadra(n), ts=figSchemaTempi(def), due=def.k.length===2;
+  var fr=ts.map(function(t, i){
+    var lab=due? FG_FASI[i] : "Posa "+(i+1), cen=due && i===1;
+    return '<figure class="fgfr"><svg viewBox="'+fgVB(n)+'" class="fg" role="img" aria-label="'+esc(n+", "+lab.toLowerCase())+'">'+FG_DEFS+
+      fgDisegna(def, fgAl(def, t).p, {vb:vb, traccia:cen? fgTraccia(nome, def) : "", post:cen? function(){ return fgFreccia(def, t); } : null})+
+      '</svg><figcaption><b>'+(i+1)+'</b>'+(due? ' '+lab : '')+'</figcaption></figure>';
+  }).join("");
+  var caps=due? [["1 → 3", def.k[0].c], ["3 → 1", def.k[1].c]] : def.k.map(function(x, i){ return [String(i+1), x.c]; });
+  return '<div class="fgsch'+(opt.cls? " "+opt.cls : "")+'"><div class="fgstrip n'+ts.length+'">'+fr+'</div>'+
+    '<ol class="fgcaps">'+caps.filter(function(c){ return c[1]; }).map(function(c){ return '<li><span>'+c[0]+'</span>'+esc(c[1])+'</li>'; }).join("")+'</ol></div>';
+}
 /* miniatura ferma, per elenchi e anteprime */
 function figMini(n){ return figHas(n)? '<div class="figmini">'+figSVG(n, null, {traccia:false})+'</div>' : '<div class="figmini vuota"></div>'; }

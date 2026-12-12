@@ -838,7 +838,7 @@ nav.tabs button.plus::before{display:none}
 .cbene .f1>b,.cbene .f1>span{display:block}
 .cbene .f1>span{margin-top:2px}
 .cbn{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;min-width:56px;text-align:center}
-.pargrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pargrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 .par{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:44px;min-width:0}
 .parn{font-size:13px;color:var(--mut)}
 .parv{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
@@ -882,3 +882,65 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .card.jcard{border-color:var(--amb)}
 /* 5.9 · test dei 2 km */
 .ukkol{margin:10px 0 0;padding-left:20px;line-height:1.45}.ukkol li{margin-top:4px}
+/* 5.10 · Oggi: serie per gruppo in barre, come nel prototipo approvato (fatte / oggi a righe / giorni dopo, zona) */
+.bilo .bro{display:grid;grid-template-columns:66px minmax(0,1fr) 76px;align-items:center;gap:8px;margin-top:10px}
+.bilo .nm{font-size:13px;font-weight:600}
+.brw{display:block;height:12px;border-radius:6px;overflow:hidden;background:var(--surf2)}
+.brs{display:block}
+.bdefs{position:absolute;width:0;height:0;overflow:hidden}
+.brs .bz{fill:rgba(127,176,105,.22)}.brs .bzl{stroke:rgba(127,176,105,.7);stroke-width:1}
+.brs .b1{fill:var(--glow)}.brs .b2{fill:url(#brigh)}.brs .b3{fill:rgba(111,179,196,.3)}.brs .bgap{fill:var(--surf)}
+.bdefs .r1{fill:rgba(111,179,196,.75)}.bdefs .r2{fill:rgba(111,179,196,.3)}
+.bilo .vl{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.bleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mut)}
+.bleg span{display:flex;align-items:center;gap:6px}
+.bleg i{display:inline-block;width:14px;height:10px;border-radius:3px}
+.bleg .l1{background:var(--glow)}.bleg .l2{background:repeating-linear-gradient(135deg,rgba(111,179,196,.75) 0 3px,rgba(111,179,196,.3) 3px 6px)}
+.bleg .l3{background:rgba(111,179,196,.3)}.bleg .lz{background:rgba(127,176,105,.3);border:1px solid rgba(127,176,105,.7)}
+/* 5.10 · schema fermo dell'esercizio: tre fotogrammi (o uno per posa) e le due frasi del movimento */
+.fgsch{margin:10px 0 4px}
+.fgstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fgstrip.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fgfr{margin:0;background:radial-gradient(120% 90% at 50% 100%,rgba(111,179,196,.10),transparent 60%),var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px 2px 0;overflow:hidden}
+.fgfr svg.fg{display:block;width:100%;height:auto}
+.fgfr figcaption{font-size:13px;color:var(--mut);text-align:center;padding:2px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgfr figcaption b{color:var(--bone)}
+.fgcaps{list-style:none;margin:8px 0 0;padding:0;font-size:15px;color:var(--mut);display:grid;gap:4px;line-height:1.4}
+.fgcaps span{display:inline-block;min-width:46px;font-weight:700;color:var(--amb);font-size:13px}
+/* 5.10 · seduta: «Ancora» con il perché, kg e ripetizioni grandi, RIR da 56 px */
+.ancw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.anc{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--glow);border:1px solid rgba(111,179,196,.6);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.anc svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.stab tr.cu td b{font-size:17px;font-weight:700;color:var(--bone)}
+.stab tr.sv td{padding-top:2px}
+.step.big button{width:52px;height:56px;font-size:28px;color:var(--bone)}
+.step.big .val{font-size:28px;font-weight:800}
+.rirl.sv0{align-self:end;margin-bottom:18px}
+.rirb.big button{height:56px;font-size:20px}
+.rirb.big button.tg{border-width:3px}
+/* 5.10 · Corpo in tre famiglie: caselle con periodo e fonte, andamento con fascia o limite e buchi */
+.cfam{font-size:15px;font-weight:700;margin:18px 0 0;display:flex;flex-direction:column;gap:2px}
+.cfam small{font-size:13px;font-weight:500;color:var(--mut)}
+.par.largo{grid-column:1/-1}
+.par{align-items:stretch}
+.parh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.parh .pars{white-space:nowrap}
+.parper{font-size:13px;color:var(--mut);line-height:1.3}
+.par .parno{color:var(--bone)}
+.csp{width:100%;height:auto;display:block}
+.csp .cspb{fill:rgba(127,176,105,.2)}
+.csp .cspr{stroke:var(--dim);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.csp .cspl{fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.csp .cspp{fill:var(--mut)}
+.csp .cspm{fill:none;stroke:var(--amb);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.csp .cspd{fill:var(--bone);stroke:var(--surf);stroke-width:2;vector-effect:non-scaling-stroke}
+.gch .gt.ok{fill:var(--ok)}
+.cdet .gch .gt.ok,.cdet .gch .gt.amb{paint-order:stroke;stroke:var(--surf);stroke-width:3px}
+.gch .gbuco{fill:none;stroke:var(--amb);stroke-width:1.2}
+.gch .ghit{fill:transparent;cursor:pointer}
+.gch .gxh{stroke:var(--mut);stroke-width:1}
+.cdet .gch{touch-action:pan-y}
+.ctab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.ctab th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:4px 0}
+.ctab td{padding:6px 0;border-top:1px solid var(--line)}
+.ctab td+td,.ctab th+th{text-align:right}

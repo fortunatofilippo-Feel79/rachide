@@ -56,6 +56,9 @@ function guideSheet(n, tip, giorno){
   var fi=figuraDi(n), gDa=(!G[n] && fi.tipo==="simile" && G[fi.da])? fi.da : null, g=G[n] || (gDa? G[gDa] : null);
   var h='<div class="eyebrow amb">Come si fa</div><h2 style="margin:3px 0 6px;font-size:20px">'+esc(n)+'</h2>';
   if(EX[n]) h+=chipsEsercizio(n);
+  /* 5.10: lo schema fermo in tre fotogrammi in cima alla scheda (prototipo approvato il 12/12/2026);
+     partenza, arrivo, animazione ed errore tipico restano nella figura grande qui sotto */
+  if(figHas(n) && typeof figSchema==="function") h+=figSchema(n, {cls:"lib"});
   /* scheda sul corpo: come ti metti, come ti muovi, cosa senti, quando sbagli. La figura passa in fondo, chiusa. */
   var tec=(typeof tecHas==="function") && tecHas(n);
   if(tec){

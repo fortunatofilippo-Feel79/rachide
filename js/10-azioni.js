@@ -151,6 +151,8 @@ document.addEventListener("click", function(ev){
   if(a==="benm"||a==="bens"){ agendaApri(a); return; }
   /* 5.7: Corpo come pannello (proposta 49) */
   if(a==="cpar"){ cparApri(v); return; }
+  if(a==="cparper"){ CPAR_PER=+v; cparApri(el.dataset.k); return; }
+  if(a==="cpunto"){ cparPunto(el); return; }
   if(a==="ccard"){ ccardApri(v); return; }
   if(a==="cbene"){ sheet(cardBenessere()+'<button class="btn ghost mt12" data-a="x">Chiudi</button>'); return; }
   if(a==="savemis"){ saveMis(); return; }

@@ -9,20 +9,25 @@ function gnum(n,d){ return (Math.round(n*Math.pow(10,d||0))/Math.pow(10,d||0)); 
 function gfmt(v,o){ if(v==null||isNaN(v)) return "–"; var d=(o&&o.dec!=null)? o.dec : (Math.abs(v)>=100? 0 : Math.abs(v)>=10? 1 : 2); return String(gnum(v,d)).replace(".",","); }
 function gvuoto(t){ return '<div class="gvuoto">'+esc(t||"Servono più rilevazioni per disegnare l'andamento.")+'</div>'; }
 
-/* linea: pts [{x,y,l}] con y null = buco; o.band [lo,hi] fascia bersaglio; o.ref [{y,t}] righe tratteggiate */
+/* linea: pts [{x,y,l}] con y null = buco; o.band [lo,hi] fascia bersaglio; o.ref [{y,t}] righe tratteggiate.
+   5.10, facoltativi: o.xr [x0,x1] asse fisso (es. 28 giorni anche con poche misure); o.fmt(v) numeri
+   dell'asse e o.fmtv(v) ultimo valore; o.bandT nome della fascia; o.buchi cerchio ambra vuoto in basso
+   nei giorni senza dato; o.tap {a,k} una zona da toccare per ogni x intero, con la linea verticale #gxh */
 function gLine(pts, o){
   o=o||{};
   var ok=pts.filter(function(p){ return p.y!=null && !isNaN(p.y); });
   if(ok.length<2) return gvuoto(o.vuoto);
   var W=o.w||320, H=o.h||116, L=34, R=14, T=14, B=20;
-  var x0=Math.min.apply(null,ok.map(function(p){return p.x;})), x1=Math.max.apply(null,ok.map(function(p){return p.x;})); if(x1===x0) x1=x0+1;
+  var x0=Math.min.apply(null,ok.map(function(p){return p.x;})), x1=Math.max.apply(null,ok.map(function(p){return p.x;})); if(o.xr){ x0=o.xr[0]; x1=o.xr[1]; } if(x1===x0) x1=x0+1;
+  var F=o.fmt || function(v){ return gfmt(v,o.dec); };
   var ys=ok.map(function(p){return p.y;}); if(o.band){ ys.push(o.band[0], o.band[1]); } (o.ref||[]).forEach(function(r){ ys.push(r.y); });
   var lo=Math.min.apply(null,ys), hi=Math.max.apply(null,ys); if(o.min!=null) lo=Math.min(lo,o.min); if(o.max!=null) hi=Math.max(hi,o.max);
   var pad=(hi-lo)*0.12 || Math.abs(hi)*0.05 || 1; lo-=pad; hi+=pad; if(o.zero && lo>0) lo=0;
   var X=function(x){ return L+(x-x0)/(x1-x0)*(W-L-R); }, Y=function(y){ return T+(hi-y)/(hi-lo)*(H-T-B); };
   var s='<svg viewBox="0 0 '+W+' '+H+'" class="gch" role="img" aria-label="'+esc(o.alt||"Andamento")+': da '+gfmt(ok[0].y)+' a '+gfmt(ok[ok.length-1].y)+'">';
-  [lo+pad, (lo+hi)/2, hi-pad].forEach(function(v){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+r1(Y(v))+'" y2="'+r1(Y(v))+'" class="gg"/><text x="'+(L-5)+'" y="'+r1(Y(v)+3)+'" text-anchor="end" class="gt">'+gfmt(v,o.dec)+'</text>'; });
-  if(o.band) s+='<rect x="'+L+'" y="'+r1(Y(o.band[1]))+'" width="'+(W-L-R)+'" height="'+r1(Math.max(1,Y(o.band[0])-Y(o.band[1])))+'" class="gband"/>';
+  [lo+pad, (lo+hi)/2, hi-pad].forEach(function(v){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+r1(Y(v))+'" y2="'+r1(Y(v))+'" class="gg"/><text x="'+(L-5)+'" y="'+r1(Y(v)+3)+'" text-anchor="end" class="gt">'+F(v)+'</text>'; });
+  if(o.band) s+='<rect x="'+L+'" y="'+r1(Y(o.band[1]))+'" width="'+(W-L-R)+'" height="'+r1(Math.max(1,Y(o.band[0])-Y(o.band[1])))+'" class="gband"/>'+
+    (o.bandT? '<text x="'+(L+5)+'" y="'+r1(Y(o.band[1])+13)+'" class="gt ok">'+esc(o.bandT)+'</text>' : '');
   (o.ref||[]).forEach(function(r){ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+r1(Y(r.y))+'" y2="'+r1(Y(r.y))+'" class="gref"/><text x="'+(W-R)+'" y="'+r1(Y(r.y)-3)+'" text-anchor="end" class="gt amb">'+esc(r.t||"")+'</text>'; });
   var seg=[], cur=[]; pts.forEach(function(p){ if(p.y==null||isNaN(p.y)){ if(cur.length) seg.push(cur); cur=[]; } else cur.push(p); }); if(cur.length) seg.push(cur);
   var col=o.color||GC.line;
@@ -34,10 +39,16 @@ function gLine(pts, o){
   });
   if(o.dots!==false && ok.length<=40) ok.forEach(function(p,i){ s+='<circle cx="'+r1(X(p.x))+'" cy="'+r1(Y(p.y))+'" r="'+(i===ok.length-1?3.6:2)+'" fill="'+(i===ok.length-1?col:"var(--bg)")+'" stroke="'+col+'" stroke-width="1.5"/>'; });
   else { var q=ok[ok.length-1]; s+='<circle cx="'+r1(X(q.x))+'" cy="'+r1(Y(q.y))+'" r="3.6" fill="'+col+'"/>'; }
+  if(o.buchi) pts.forEach(function(p){ if(p.y==null||isNaN(p.y)) s+='<circle cx="'+r1(X(p.x))+'" cy="'+(H-B-3)+'" r="2.6" class="gbuco"/>'; });
   var q2=ok[ok.length-1], tx=Math.min(W-R, Math.max(L+14, X(q2.x)));
-  s+='<text x="'+r1(tx)+'" y="'+r1(Y(q2.y)-7)+'" text-anchor="middle" class="gv">'+gfmt(q2.y,o.dec)+(o.unit||"")+'</text>';
+  s+='<text x="'+r1(tx)+'" y="'+r1(Y(q2.y)-7)+'" text-anchor="middle" class="gv">'+(o.fmtv? o.fmtv(q2.y) : F(q2.y)+(o.unit||""))+'</text>';
   var xl=o.xl||[ok[0], ok[ok.length-1]];
   xl.forEach(function(p,i){ if(p.l) s+='<text x="'+r1(X(p.x))+'" y="'+(H-5)+'" text-anchor="'+(i===0?"start":(i===xl.length-1?"end":"middle"))+'" class="gt">'+esc(p.l)+'</text>'; });
+  if(o.tap){
+    var st=(W-L-R)/Math.max(1, x1-x0);
+    s+='<line id="gxh" class="gxh" x1="-9" x2="-9" y1="'+T+'" y2="'+(H-B)+'"/>';
+    for(var xi=x0; xi<=x1; xi++) s+='<rect class="ghit" x="'+r1(X(xi)-st/2)+'" y="0" width="'+r1(st)+'" height="'+H+'" data-a="'+o.tap.a+'" data-k="'+esc(o.tap.k||"")+'" data-v="'+(xi-x0)+'" data-x="'+r1(X(xi))+'"/>';
+  }
   return s+'</svg>';
 }
 /* barre: items [{l,v,parts:[{v,c}]}] */

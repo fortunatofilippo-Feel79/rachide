@@ -118,11 +118,12 @@ function viewOggi(){
            : ((lu==="casa" && p.dischi!=="solo bande")? '<div class="xs mt8 mut">Dischi '+esc(p.dischi)+'</div>' : '')))+
        (lu!=="casa"? '<div class="xs mut mt8">'+(lu==="bande"?"Con le bande":"Senza attrezzi")+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>':"")+
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
-       (!futura && typeof fineSettimana==="function"? (function(){ var f=fineSettimana(lista); return '<div class="xs" style="margin-top:8px;color:'+(f.sotto.length?'var(--amb)':'var(--ok)')+'"><b>'+(f.sotto.length?'▲ ':'✓ ')+fineEtichetta(f)+':</b> '+esc(fineTesto(f))+(f.ultima?' · è l\'ultima seduta della settimana':'')+'</div>'; })() : "")+
        ((typeof rigaDecisioni==="function")? rigaDecisioni({w:w, d:next, vp:vp, futura:futura, l:lu, piano:listaPiano, lista:lista}) : '')+
        '<button class="btn pri mt12" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
        '<button class="btn sm ghost w100 mt8" data-a="jolly" data-v="piano">Quanto tempo hai? · 15-90′</button>'+
        '</div>';
+    /* 5.10: come finisce la settimana, in barre per gruppo sotto la seduta (era una riga di testo) */
+    if(!futura && typeof barreOggi==="function") h+=barreOggi(lista, w);
     if(typeof rigaRicalcolo==="function") h+=rigaRicalcolo();
     h+=coachBadge(next);
     h+=cardRischio(w, rischioSettimana(w));

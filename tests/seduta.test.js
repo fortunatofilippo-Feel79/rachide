@@ -21,7 +21,7 @@ test('la tabella: una riga per serie, la volta scorsa serie per serie, il RIR ch
   const h = c.exTab(e, i, def);
   assert.match(h, /<table class="stab">/);
   assert.match(h, /<th>26\/10<\/th>/);
-  assert.match(h, /<td>20×12<\/td><td><button class="bx"/);
+  assert.match(h, /<td>20×12<\/td><td><b>20<\/b><\/td>/, '5.10: nella riga i numeri, sotto i comandi grandi');
   assert.match(h, /<td>18×12<\/td>/);
   assert.equal(righe(h, 'cu'), 1);
   assert.equal(righe(h, 'pe'), def.s - 1);
@@ -47,14 +47,14 @@ test('un tocco sul RIR: la serie si salva con il suo RIR, parte il recupero, la 
   assert.match(c.sesRestBar(), /data-a="rest0">Salta/);
 });
 
-test('kg e ripetizioni si cambiano toccando il numero; una serie fatta si corregge o si toglie', () => {
+test('kg e ripetizioni sempre aperti, grandi, con − e + (5.10); una serie fatta si corregge o si toglie', () => {
   const { c, i, e, def } = seduta();
-  c.SES.ed = { i, k: 'kg' };
   let h = c.exTab(e, i, def);
-  assert.match(h, /<tr class="ed">[\s\S]*data-a="load\+"/);
-  c.SES.ed = { i, k: 'rep' };
-  h = c.exTab(e, i, def);
-  assert.match(h, /<tr class="ed">[\s\S]*data-a="v\+"/);
+  assert.match(h, /<tr class="ed sv">[\s\S]*class="step big"><button data-a="load-"[\s\S]*data-a="load\+"[\s\S]*data-a="v-"[\s\S]*data-a="v\+"/);
+  assert.match(h, />kg per manubrio</);
+  assert.match(h, />ripetizioni · \d+–\d+</);
+  assert.equal((h.match(/data-a="load\+"/g) || []).length, 1, 'un solo comando per il carico');
+  assert.ok(!/data-a="sesed" data-i="\d+" data-k="(kg|rep)"/.test(h), 'niente piu\' numeri da toccare per aprire i comandi');
   c.serieChiudi(e, def, i, 3);
   assert.equal(c.SES.ed, null, 'chiusa la serie, il modificatore si chiude');
   c.SES.ed = { i, k: 'riga', j: 0 };
@@ -67,19 +67,25 @@ test('progressione per serie (regola 78): la tabella mostra gia\' il carico che 
   const { c, i, e, def } = seduta();
   e.load = 22; e.piano = { k: 1, alto: 22, base: 20 };
   let h = c.exTab(e, i, def);
-  assert.match(h, /<button class="bx" data-a="sesed" data-i="\d+" data-k="kg"[^>]*>22<\/button>/);
+  assert.match(h, /<tr class="cu"><td>1<\/td><td>20×12<\/td><td><b>22<\/b><\/td>/);
+  assert.match(h, /<div class="val">22<small>kg<\/small><\/div>/);
   assert.match(h, /<tr class="pe"><td>2<\/td><td>20×11<\/td><td>20<\/td>/);
   c.serieChiudi(e, def, i, 2);
   assert.equal(e.load, 20);
   assert.equal(e.sets[0].load, 22);
 });
 
-test('la tecnica e\' aperta prima della prima serie, poi e\' una riga che si apre', () => {
+test('5.10: lo schema fermo sta in cima finche\' l\'esercizio e\' aperto; la tecnica scritta e\' una riga che si apre', () => {
   const { c, i, e, def } = seduta();
-  assert.match(c.exTab(e, i, def), /<details class="sestec" open>/);
+  let h = c.exTab(e, i, def);
+  assert.match(h, /<div class="fgsch ses">/);
+  assert.match(h, /<details class="sestec"><summary><span><b>Tecnica<\/b> · /, 'con lo schema la tecnica parte chiusa');
   c.serieChiudi(e, def, i, 2);
-  const h = c.exTab(e, i, def);
+  h = c.exTab(e, i, def);
+  assert.match(h, /<div class="fgsch ses">/);
   assert.match(h, /<details class="sestec"><summary><span><b>Tecnica<\/b> · /);
+  while (e.sets.length < def.s) c.serieChiudi(e, def, i, 2);
+  assert.ok(!/fgsch/.test(c.exTab(e, i, def)), 'esercizio chiuso: niente schema');
 });
 
 test('Riduci: la seduta resta in una barra, Oggi torna con «Riprendi», niente seconda seduta sopra', () => {
