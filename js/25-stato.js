@@ -104,7 +104,20 @@ function statoOggi(){
   var lvl = rossi.length || gialli.length>=3 ? 2 : gialli.length ? 1 : 0;
   var perche = lvl===0 ? (con.length? "Nessun segnale fuori posto: la seduta resta quella del piano." : "Mancano i dati di oggi.")
     : rossi.concat(gialli).map(function(x){ return x.n.toLowerCase(); }).join(", ");
-  return {lvl:lvl, titolo:STO_TIT[lvl], segnali:sg, perche:perche, letti:con.length};
+  /* 5.10 · stato onesto: il verde solo con la lettura del corpo di stanotte. Basta la stessa
+     coppia che usa recovery() (HRV e FC a riposo, oppure HybridCharge che ne fa le veci);
+     senza, il livello resta 0 (nessuna proposta cambia) ma il titolo dice «Dati parziali». */
+  var manca=stoMancaCorpo(), parziale=lvl===0 && manca.length>0;
+  return {lvl:lvl, titolo:parziale? STO_PARZ : STO_TIT[lvl], segnali:sg, perche:perche, letti:con.length,
+    parziale:parziale, manca:manca, col:parziale? "var(--amb)" : STO_COL[lvl]};
+}
+var STO_PARZ="Dati parziali", STO_PARZ_RIPOSO="Recupero: dati parziali";
+/* che cosa manca della lettura del corpo di stanotte; vuoto se basta per giudicare */
+function stoMancaCorpo(){
+  var b=benOn(today()); if(!b) return ["il mattino"];
+  var hrv=plaus("hrv", b.hrv), fc=plaus("rhr", b.rhr), hc=b.hc!=null && b.hc!=="" && plaus("hc", +b.hc);
+  if((hrv && fc) || hc) return [];
+  return [!hrv && "HRV", !fc && "FC a riposo"].filter(Boolean);
 }
 
 /* ---------- scendere di carico: quando ha senso proporlo ----------
@@ -351,8 +364,13 @@ function stoBreve(x){
   if(x.k==="cibo"){ return x.t.split(" · ")[0]; }
   return x.t.split(" · ").slice(0,2).join(" · ");
 }
-function stoFrase(st){
+function stoFrase(st, conSeduta){
   var rc=st.segnali.filter(function(x){ return x.k==="recupero"; })[0], fuori=st.segnali.filter(function(x){ return x.lvl>=1; });
+  if(st.parziale){
+    var cosa=st.manca[0]==="il mattino"? "Manca il mattino: senza HRV e FC di stanotte lo stato è a metà."
+      : (st.manca.length>1? "Mancano " : "Manca ")+st.manca.map(function(m){ return m==="HRV"? "l'HRV" : "la "+m; }).join(" e ")+" di stanotte: lo stato è a metà.";
+    return cosa+(conSeduta===false? "" : " Seduta come da piano, RIR prudente sulle prime serie.");
+  }
   if(!st.letti) return "Mancano i dati di oggi: compila il mattino.";
   var a=[];
   if(rc && rc.lvl===0) a.push("Recupero nella norma");
@@ -363,14 +381,14 @@ function stoFrase(st){
   var f=a.join(" · "); return f.charAt(0).toUpperCase()+f.slice(1)+".";
 }
 function cardVerdetto(conSeduta){
-  var st=statoOggi(), col=STO_COL[st.lvl];
+  var st=statoOggi(), col=st.col;
   var ord=st.segnali.slice().sort(function(a,b){ var la=a.lvl==null? -1 : a.lvl, lb=b.lvl==null? -1 : b.lvl;
     if(lb!==la) return lb-la; var pr={recupero:0, sonno:1, carico:2}; return (pr[a.k]!=null? pr[a.k] : 9)-(pr[b.k]!=null? pr[b.k] : 9); });
   var tre=ord.slice(0,3);
   var h='<div class="card verd" style="border-color:'+col+'"><div class="between"><div class="eyebrow" style="color:'+col+'">Stato di oggi</div>'+
     '<button class="lnk sm" data-a="stotutti">Tutti i segnali</button></div>'+
-    '<h2 class="verd-t">'+(conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl]+'</h2>'+
-    '<div class="sm mut">'+esc(stoFrase(st))+'</div>';
+    '<h2 class="verd-t">'+(st.parziale? (conSeduta? STO_PARZ : STO_PARZ_RIPOSO) : (conSeduta? STO_TIT : STO_TIT_RIPOSO)[st.lvl])+'</h2>'+
+    '<div class="sm mut">'+esc(stoFrase(st, conSeduta))+'</div>';
   if(tre.length) h+='<div class="ind3">'+tre.map(function(x){ var c=x.lvl==null? "mut" : ["c-ok","c-att","c-stop"][x.lvl];
     return '<div><span class="ik">'+esc(STO_CORTO[x.k]||x.n)+'</span><b class="'+c+'">'+(x.lvl==null? "○" : STO_SIMB[x.lvl])+' '+esc(stoBreve(x))+'</b></div>'; }).join("")+'</div>';
   var cl=(typeof hrvCaloLento==="function")? hrvCaloLento() : null;
@@ -384,7 +402,8 @@ function cardVerdetto(conSeduta){
 }
 /* tutti i segnali, in un foglio */
 function stoTutti(){
-  var st=statoOggi(), h='<div class="eyebrow" style="color:'+STO_COL[st.lvl]+'">Stato di oggi</div><h2 class="my4-8">'+STO_TIT[st.lvl]+'</h2>';
+  var st=statoOggi(), h='<div class="eyebrow" style="color:'+st.col+'">Stato di oggi</div><h2 class="my4-8">'+st.titolo+'</h2>'+
+    (st.parziale? '<div class="sm c-att mb8">▲ '+esc(stoFrase(st, false))+'</div>' : '');
   st.segnali.forEach(function(x){
     var c = x.lvl==null ? "var(--dim)" : STO_COL[x.lvl];
     h+='<div class="strow"><i style="background:'+c+'"></i><span class="sn">'+(x.lvl==null? "○" : STO_SIMB[x.lvl])+' '+esc(x.n)+'</span><span class="sv">'+esc(x.t)+'</span></div>';

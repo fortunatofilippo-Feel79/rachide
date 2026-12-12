@@ -882,3 +882,18 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .card.jcard{border-color:var(--amb)}
 /* 5.9 · test dei 2 km */
 .ukkol{margin:10px 0 0;padding-left:20px;line-height:1.45}.ukkol li{margin-top:4px}
+/* 5.10 · Oggi: serie per gruppo in barre, come nel prototipo approvato (fatte / oggi a righe / giorni dopo, zona) */
+.bilo .bro{display:grid;grid-template-columns:66px minmax(0,1fr) 76px;align-items:center;gap:8px;margin-top:10px}
+.bilo .nm{font-size:13px;font-weight:600}
+.brw{display:block;height:12px;border-radius:6px;overflow:hidden;background:var(--surf2)}
+.brs{display:block}
+.bdefs{position:absolute;width:0;height:0;overflow:hidden}
+.brs .bz{fill:rgba(127,176,105,.22)}.brs .bzl{stroke:rgba(127,176,105,.7);stroke-width:1}
+.brs .b1{fill:var(--glow)}.brs .b2{fill:url(#brigh)}.brs .b3{fill:rgba(111,179,196,.3)}.brs .bgap{fill:var(--surf)}
+.bdefs .r1{fill:rgba(111,179,196,.75)}.bdefs .r2{fill:rgba(111,179,196,.3)}
+.bilo .vl{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.bleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mut)}
+.bleg span{display:flex;align-items:center;gap:6px}
+.bleg i{display:inline-block;width:14px;height:10px;border-radius:3px}
+.bleg .l1{background:var(--glow)}.bleg .l2{background:repeating-linear-gradient(135deg,rgba(111,179,196,.75) 0 3px,rgba(111,179,196,.3) 3px 6px)}
+.bleg .l3{background:rgba(111,179,196,.3)}.bleg .lz{background:rgba(127,176,105,.3);border:1px solid rgba(127,176,105,.7)}

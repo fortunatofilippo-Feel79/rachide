@@ -212,7 +212,8 @@ function cardCamminata(){
   h+='<h2 class="my4-8">'+(test? 'Test dei 2 km' : c.tipo==="intervalli"? 'A intervalli · '+c.min+'′' : 'Svelta · '+c.min+'′')+'</h2>'+
     '<div class="sm mut">'+(test? 'Sono passate 4 settimane dall\'ultimo test (o non l\'hai ancora fatto): oggi la camminata è il test, così vedi se il cuore migliora.' : esc(camTesto(c))+'.')+
     ' All\'aperto, almeno 1 h dopo un pasto pieno.'+(c.dopoForza? ' Dopo la seduta di oggi va bene: non lavora le gambe.' : '')+'</div>'+
-    '<div class="grid2 mt12">'+(test? '<button class="btn pri" data-a="ukk">Fai il test</button>' : '<button class="btn pri" data-a="piucam">Registra</button>')+
+    /* 5.10: in Oggi il solo pulsante pieno e' «Inizia» della seduta; qui pulsanti normali */
+    '<div class="grid2 mt12">'+(test? '<button class="btn" data-a="ukk">Fai il test</button>' : '<button class="btn" data-a="piucam">Registra</button>')+
     '<button class="btn ghost" data-a="aerobinfo">Come sale</button></div></div>';
   return h;
 }

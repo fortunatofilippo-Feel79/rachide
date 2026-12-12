@@ -73,8 +73,9 @@ test('stato senza seduta: il titolo parla di recupero, non di "avanti"', () => {
   const c = nuovo();
   assert.equal(c.STO_TIT_RIPOSO.length, c.STO_TIT.length);
   const h = c.cardVerdetto(false);
-  assert.ok(c.STO_TIT_RIPOSO.some(t => h.includes(t)));
-  assert.ok(!c.STO_TIT.some(t => h.includes('>' + t + '<')));
+  /* 5.10: senza la lettura del corpo il titolo e' «Recupero: dati parziali», sempre sul recupero */
+  assert.ok(c.STO_TIT_RIPOSO.concat([c.STO_PARZ_RIPOSO]).some(t => h.includes(t)));
+  assert.ok(!c.STO_TIT.concat([c.STO_PARZ]).some(t => h.includes('>' + t + '<')));
 });
 
 test('la card della seduta dice cosa prepara il riscaldamento', () => {

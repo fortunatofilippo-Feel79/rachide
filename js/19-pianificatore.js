@@ -136,6 +136,39 @@ function fineTesto(f){
 }
 /* come si chiama la previsione: fine settimana se oggi e' l'ultima o il piano copre il resto */
 function fineEtichetta(f){ return (f.ultima || f.futuro)? "Fine settimana" : "Dopo oggi"; }
+/* 5.10 · in Oggi le serie per gruppo diventano barre (prototipo approvato il 12/12/2026).
+   Come nel prototipo: turchese pieno = gia' fatte, turchese a righe = la seduta di oggi,
+   turchese chiaro = le sedute del piano nei giorni dopo; fascia verde = zona 10-20 (core 6-12).
+   Il colore delle barre dice cosa sono, lo stato sta nel numero a destra con il simbolo
+   (▲ ambra fuori zona, ✕ rosso sotto il mantenimento a fine settimana). Stessi numeri di
+   fineSettimana(). Larghezze in percentuale negli attributi SVG: niente stili scritti nel codice. */
+function barreOggi(lista, w){
+  w=w||weekOf(today());
+  var fatte=serieGiaFatte(w), oggi=contributi(lista||[]), f=fineSettimana(lista, w), et=fineEtichetta(f), fine=et==="Fine settimana";
+  var zz=Object.keys(TGT).map(function(g){ return TGT[g].join("–"); }), zona=zz.filter(function(z, i){ return zz.indexOf(z)===i; });
+  var nOk=0, righe=Object.keys(TGT).map(function(g){
+    var r=TGT[g], a=fatte[g]||0, o=oggi[g]||0, t=f.tot[g]||0, d=Math.max(0, t-a-o), mm=minMant(g), max=Math.max(r[1]*1.15, t, 1);
+    /* rosso solo se la previsione copre la settimana: con giorni liberi e nessuna seduta dopo resta ambra */
+    var st=(t<mm-0.01 && fine)? "ko" : (t<r[0]-0.01 || t>r[1]+0.01)? "att" : "ok"; if(st==="ok") nOk++;
+    var P=function(v){ return r1(Math.min(100, v/max*100)); }, xa=P(a), xo=P(a+o), xt=P(t);
+    var rt=function(cl, x, wd){ wd=r1(wd); return wd>0? '<rect class="'+cl+'" x="'+x+'%" y="0" width="'+wd+'%" height="100%"/>' : ''; };
+    var ln=function(x){ return '<line class="bzl" x1="'+x+'%" x2="'+x+'%" y1="0" y2="100%"/>'; };
+    return '<div class="bro"><span class="nm">'+g+'</span><span class="brw">'+
+      '<svg class="brs" width="100%" height="100%" role="img" aria-label="'+esc(g+": "+dec(r1(a))+" fatte, "+dec(r1(o))+" oggi, "+dec(r1(d))+" nei giorni dopo; "+et.toLowerCase()+" "+dec(r1(t))+", zona "+r[0]+"-"+r[1])+'">'+
+      rt("bz", P(r[0]), P(r[1])-P(r[0]))+ln(P(r[0]))+ln(P(r[1]))+
+      rt("b1", 0, xa)+rt("b2", xa, xo-xa)+rt("b3", xo, xt-xo)+
+      /* 2 px di fondo tra un pezzo e l'altro: fatte, oggi e giorni dopo restano separati */
+      (xa>0 && xt>xa? '<rect class="bgap" x="'+xa+'%" y="0" width="2" height="100%"/>' : '')+(xo>xa && xt>xo? '<rect class="bgap" x="'+xo+'%" y="0" width="2" height="100%"/>' : '')+
+      '</svg></span><span class="vl'+{ok:"", att:" c-att", ko:" c-stop"}[st]+'">'+{ok:"", att:"▲ ", ko:"✕ "}[st]+dec(r1(a))+' → '+dec(r1(t))+'</span></div>';
+  }).join("");
+  return '<div class="card bilo"><svg class="bdefs" width="0" height="0" aria-hidden="true"><defs><pattern id="brigh" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">'+
+    '<rect class="r1" x="0" y="0" width="3" height="6"/><rect class="r2" x="3" y="0" width="3" height="6"/></pattern></defs></svg>'+
+    '<div class="between"><div class="eyebrow">Serie per gruppo · '+et.toLowerCase()+'</div>'+
+    '<div class="sm b7 '+(nOk<f.n? "c-att" : "c-ok")+'">'+(nOk<f.n? "▲ " : "✓ ")+nOk+' su '+f.n+' nella zona</div></div>'+righe+
+    '<div class="bleg"><span><i class="l1"></i>fatte</span><span><i class="l2"></i>con la seduta di oggi</span>'+(f.futuro? '<span><i class="l3"></i>giorni dopo</span>' : '')+
+    '<span><i class="lz"></i>zona '+zona[0]+(zona[1]? ' (core '+TGT.Core.join("–")+')' : '')+'</span></div>'+
+    (f.ultima? '<div class="xs mut mt4">È l\'ultima seduta della settimana.</div>' : '')+'</div>';
+}
 
 /* ---------- 5.3 · il resto della settimana si ricalcola da solo (proposta 51) ----------
    Dopo una decisione, dopo una seduta salvata e al primo accesso del giorno le sedute dei
