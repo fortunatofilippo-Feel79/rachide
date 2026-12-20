@@ -214,3 +214,15 @@ test('con un malanno o in ripresa la revisione non propone serie o esercizi in p
     assert.ok(t.includes('ordine'), 'le altre proposte restano');
   }
 });
+
+test('i grafici a linea usano i decimali dichiarati: vita/altezza a tre, sonno a uno', () => {
+  const c = nuovo();
+  c.S.profilo = Object.assign({}, c.S.profilo || {}, { altezza: 175 });
+  c.S.mis = [[-28, 84, 100], [-14, 84.6, 100], [-1, 85.2, 100]].map(([gg, vita, torace]) => ({ date: giorno(c, gg), w: c.weekOf(giorno(c, gg)), vita, torace }));
+  const testi = h => (h.match(/<text[^>]*>[^<]*<\/text>/g) || []).map(t => t.replace(/<[^>]+>/g, ''));
+  assert.ok(testi(c.kpiGrafico('vita_altezza')).includes('0,487'), '85,2 / 175 = 0,487, non 0,49');
+  for (let n = 30; n >= 1; n--) { const d = giorno(c, -n); c.S.ben.push({ date: d, w: c.weekOf(d), sonno: 6.5 + (n % 7) / 10, hrv: 44 + (n % 5) * 0.7 }); }
+  const numeri = h => testi(h).filter(t => /^\d+(,\d+)?( h)?$/.test(t));
+  numeri(c.kpiGrafico('sonno7')).forEach(t => assert.match(t, /^\d+(,\d)?( h)?$/, 'sonno con un decimale: ' + t));
+  numeri(c.kpiGrafico('hrv7')).forEach(t => assert.match(t, /^\d+$/, 'HRV intera: ' + t));
+});

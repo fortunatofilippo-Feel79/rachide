@@ -19,7 +19,7 @@ function gLine(pts, o){
   if(ok.length<2) return gvuoto(o.vuoto);
   var W=o.w||320, H=o.h||116, L=34, R=14, T=14, B=20;
   var x0=Math.min.apply(null,ok.map(function(p){return p.x;})), x1=Math.max.apply(null,ok.map(function(p){return p.x;})); if(o.xr){ x0=o.xr[0]; x1=o.xr[1]; } if(x1===x0) x1=x0+1;
-  var F=o.fmt || function(v){ return gfmt(v,o.dec); };
+  var F=o.fmt || function(v){ return gfmt(v,{dec:o.dec}); };   /* 5.11: prima o.dec arrivava come numero e gfmt lo ignorava */
   var ys=ok.map(function(p){return p.y;}); if(o.band){ ys.push(o.band[0], o.band[1]); } (o.ref||[]).forEach(function(r){ ys.push(r.y); });
   var lo=Math.min.apply(null,ys), hi=Math.max.apply(null,ys); if(o.min!=null) lo=Math.min(lo,o.min); if(o.max!=null) hi=Math.max(hi,o.max);
   var pad=(hi-lo)*0.12 || Math.abs(hi)*0.05 || 1; lo-=pad; hi+=pad; if(o.zero && lo>0) lo=0;
