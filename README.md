@@ -26,6 +26,8 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Oggi per momento**: prima della seduta stato, seduta preparata e riscaldamento; dopo, cibo e sera; la settimana in una riga che si apre.
 - **Cruscotto KPI** per l'obiettivo massa: tre risultati (forza sui multiarticolari, peso nel corridoio, serie per gruppo), le cause che li muovono e i controlli che si accendono solo fuori bersaglio; ogni indicatore con definizione, bersaglio, fonte e andamento. Progressi in quattro schede (Settimana, Forza, Revisione, KPI), con un solo giudizio per esercizio; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
 
+- **Libreria Markour e Percorsi** (5.12): 67 esercizi dallo studio del profilo @_markour_, ognuno con la fonte e l'evidenza; percorsi a lungo termine (verticale, HSPU, dragon flag, pistol squat, skill) con prerequisiti, flag di sicurezza e gradini che l'app propone e tu confermi; routine gobba, protocollo bacino e correttivo quotidiano con la spunta del giorno; consigli in sola lettura. Fuori dalle sedute della settimana: il piano non cambia.
+
 Tutte le definizioni (KPI, schede del foglio, regole del motore, operazioni di patch) sono in [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md), generato dal codice.
 
 ## Struttura
@@ -66,12 +68,16 @@ js/31-libreria.js       libreria degli esercizi di casa (torre, manubri, bande, 
 js/32-revisione.js      revisione delle sedute: stato delle progressioni, equilibrio dei gruppi, proposte, meno tempo, camminate
 js/33-riscaldamento.js  riscaldamento personalizzato: attivazione per schema e serie di avvicinamento
 js/34-cruscotto.js      cruscotto in tre livelli, KPI forza, Forza e Revisione dal piano, schede di Progressi
+js/41-markour-dati.js   libreria Markour (generato da tools/importa-markour.js, non modificarlo a mano)
+js/42-markour.js        libreria Markour, Percorsi a lungo termine, blocchi di mobilita', consigli
 js/vendor/              ZXing 0.23.0 (lettura dei codici a barre, Apache 2.0)
 js/99-avvio.js          avvio, service worker
 sw.js                   funzionamento offline
 apps-script/            script del foglio Google (v3) e istruzioni
 tests/                  test automatici (node --test, senza dipendenze)
 tools/genera-doc.js     genera docs/DATI_E_KPI.md
+tools/importa-markour.js importa e valida la libreria Markour (dati/markour/), report in docs/MARKOUR_IMPORT.md
+dati/markour/           copia pubblica della libreria Markour e dei consigli (studio del profilo @_markour_)
 ```
 
 ## Sviluppo
@@ -87,6 +93,8 @@ npm run controlla
 ```
 
 Il primo esegue i test (motore, piano flessibile, figure, KPI, promemoria, script del foglio contro un finto Google Sheets, integrazione app-foglio con due telefoni). Il secondo controlla anche che la documentazione per il coach sia allineata al codice. Gli stessi controlli girano su GitHub a ogni push.
+
+Per aggiornare la libreria Markour: `node tools/importa-markour.js <percorso di esercizi.json>` (toglie le note personali nuove, valida, rigenera `js/41-markour-dati.js` e il report). Senza argomenti rigenera dalla copia in `dati/markour/`.
 
 Quando cambi un file dell'app, aumenta la versione in due punti uguali: `VERSIONE_APP` in `js/01-dati.js` e `VERSIONE` in `sw.js` (un test verifica che coincidano). I telefoni scaricano la versione nuova da soli e mostrano «Nuova versione pronta».
 

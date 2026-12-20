@@ -129,7 +129,7 @@ function seed(){
 function statoDaSalvato(saved){
   var ok = !!(saved && typeof saved==="object" && !Array.isArray(saved));
   if(ok) S=Object.assign(S, saved); else seed();
-  ["log","sess","mis","ben","sim","mob","patches"].forEach(function(k){ if(!Array.isArray(S[k])) S[k]=[]; });
+  ["log","sess","mis","ben","sim","mob","patches","mk"].forEach(function(k){ if(!Array.isArray(S[k])) S[k]=[]; });
   if(!S.dirtyBen) S.dirtyBen={};
   if(!S.benTs) S.benTs={};
   if(ok) migraSonno();

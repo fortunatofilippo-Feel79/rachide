@@ -6,13 +6,14 @@ const carica = () => { const c = base(); c.S.patches = []; c.PLAN = c.buildPlan(
 /* 5.7 (proposta 48, 10/12/2026): la scheda Esercizi diventa Piano, in tre parti.
    Settimana: i sette giorni, il bilancio dei gruppi, «Adatta la settimana».
    Sedute: tutte le sedute del piano (prima «Altre sedute» in fondo a Oggi).
-   Libreria: le schede degli esercizi. */
+   Libreria: le schede degli esercizi.
+   5.12: la quarta parte, Percorsi (libreria Markour, separata dalle sedute). */
 
 test('la scheda si chiama Piano e si apre sulla settimana', () => {
   const c = carica();
   const h = c.viewEsercizi();
   assert.match(h, /<h1>Piano<\/h1>/);
-  assert.match(h, /class="seg3 mt12" role="tablist">.*data-v="sett">Settimana<.*data-v="sed">Sedute<.*data-v="lib">Libreria</);
+  assert.match(h, /class="seg4 mt12" role="tablist">.*data-v="sett">Settimana<.*data-v="sed">Sedute<.*data-v="lib">Libreria<.*data-v="perc">Percorsi</);
   assert.match(h, /aria-selected="true" class="on" data-a="pianosez" data-v="sett"/);
   assert.match(h, /La settimana/);
   assert.match(h, /data-a="piano">Adatta la settimana/);
