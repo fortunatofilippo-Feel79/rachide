@@ -441,12 +441,12 @@ function diagnose(){
   if(sig.length) out.push({k:"segnale", t:"Ultimo segnale articolare: "+sig[sig.length-1].date,
     m:sig[sig.length-1].note||"Registrato nel tracker."});
   /* 4. composizione */
-  var m2=S.mis.filter(x=>x.vita&&x.torace).slice(-2);
-  if(m2.length===2){
-    var a=m2[0].vita/m2[0].torace, b=m2[1].vita/m2[1].torace;
-    if(b>a+0.005 && m2[1].peso>=m2[0].peso) out.push({k:"comp", t:"Vita/Torace "+b.toFixed(3),
-      m:"Salito da "+a.toFixed(3)+" mentre il peso non scendeva. Se si conferma alla prossima misura, il surplus è troppo aggressivo."});
-  }
+  /* 5.11: la stessa lettura del KPI vita/torace (vtStato): sotto 0,01 e' errore di misura (era 0,005) */
+  var vts=(typeof vtStato==="function")? vtStato() : null;
+  if(vts && (vts.stato==="att" || vts.stato==="ko")){ var vp=vts.p, vb=vp[vp.length-1], va=vp[vp.length-2];
+    out.push({k:"comp", t:"Vita/Torace "+vb.vt.toFixed(3),
+      m: vts.stato==="ko"? "In salita da tre misure ("+vp[vp.length-3].vt.toFixed(3)+" → "+vb.vt.toFixed(3)+") e il peso non scende: il surplus è troppo aggressivo. Tieni le calorie nella parte bassa del corridoio."
+        : "Salito da "+va.vt.toFixed(3)+", oltre l'errore di misura (0,01). Se si conferma alla prossima misura, il surplus è troppo aggressivo."}); }
   /* 5. riscaldamento — sull'ultima settimana con sessioni, non sull'ultima completa,
      e sempre dicendo di quale settimana si parla */
   var wLast = ws.length ? ws[ws.length-1] : null;
@@ -606,7 +606,7 @@ function progressioni(){
   }); });
   cand.sort(function(a,b){ return a.ord-b.ord || s2d(a.ultima)-s2d(b.ultima) || (a.n<b.n?-1:1); });
   /* recupero basso: i carichi si fermano solo se hai autorizzato la proposta dello stato di oggi */
-  var fz=frozen(), rb0=recoveryOggi(), dec0=(rb0 && typeof stoDecisa==="function")? stoDecisa("fermi|"+today()) : null;
+  var fz=frozen(), rb0=recoveryOggi() || ((typeof malFermi==="function")? malFermi() : null), dec0=(rb0 && typeof stoDecisa==="function")? stoDecisa("fermi|"+today()) : null;
   var notte=(typeof dolNotteRecente==="function") && dolNotteRecente();   /* regola 19 */
   var rbasso=(rb0 && dec0==="ok")? rb0 : null, ferma=fz||!!rbasso||notte;
   _PGC={scelta: ferma? null : (cand[0]||null), coda: ferma? cand : cand.slice(1), frozen:fz, notte:notte, recupero:rbasso, recuperoProposto:(rb0 && !dec0)? rb0 : null};
@@ -693,6 +693,7 @@ function statoRows(){
       diagnosi: cur? dg.map(function(x){ return x.t; }).join(" | ").slice(0,900) : "",
       prot_gkg: (function(){ if(!cib.length) return ""; var pe=pes.length? media(pes) : ultimoPeso(); return pe? r1(media(cib.map(function(b){ return b.cibP||0; }))/pe) : ""; })(),
       vita_altezza: (function(){ var mm=S.mis.filter(function(x){ return x.w===w && x.vita; })[0], al=S.profilo&&S.profilo.altezza; return (mm&&al)? Math.round(mm.vita/al*1000)/1000 : ""; })(),
+      vita_torace: (function(){ var mm=S.mis.filter(function(x){ return x.w===w && x.vita && x.torace; })[0]; return mm? Math.round(mm.vita/mm.torace*1000)/1000 : ""; })(),
       dolore_mattina: (function(){ var v=bb.filter(function(b){ return (b.dolmz||"")!=="" || (b.dolm!=null && b.dolm!==""); }).map(function(b){ return dolMax(dolDi(b,"dolmz","dolm")); }); return v.length? r1(media(v)) : ""; })(),
       dolore_seduta_max: (function(){ var v=S.sess.filter(function(s){ return s.w===w && ((s.dolz||"")!=="" || (s.dol!=null && s.dol!=="")); }).map(function(s){ return dolMax(dolDi(s,"dolz","dol")); }); return v.length? Math.max.apply(null,v) : ""; })(),
       dolore_zone: (function(){ var c={}; bb.forEach(function(b){ var m=dolDi(b,"dolmz","dolm"); Object.keys(m).forEach(function(z){ if(m[z]>0) c[z]=(c[z]||0)+1; }); });

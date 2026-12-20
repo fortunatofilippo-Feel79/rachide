@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.10.0";
+var VERSIONE_APP = "5.11.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -501,6 +501,10 @@ var FONTI={
   singer:{t:"Singer et al. 2024 · Front Sports Act Living", u:"https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/text"},
   morton:{t:"Morton et al. 2018 · Br J Sports Med 52:376", u:"https://bjsm.bmj.com/content/52/6/376"},
   iraki:{t:"Iraki et al. 2019 · Sports 7:154", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710/"},
+  weidner98:{t:"Weidner, Cranston, Schurr, Kaminsky 1998 · The effect of exercise training on the severity and duration of a viral upper respiratory illness, Med Sci Sports Exerc 30:1578", u:"https://pubmed.ncbi.nlm.nih.gov/9813869/"},
+  dick14:{t:"Dick, Diehl 2014 · Febrile illness in the athlete, Sports Health", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC4000470"},
+  soi24:{t:"Special Olympics International 2024 · Guidelines for training and competition of athletes with fever", u:"https://media.specialolympics.org/resources/sports-essentials/guidance/SOI-Guidelines-For-Training-and-Competition-of-Athletes-with-Fever.pdf"},
+  barrios16:{t:"Barrios, Martin-Biggers, Quick, Byrd-Bredbenner 2016 · Reliability and criterion validity of self-measured waist, hip, and neck circumferences, BMC Med Res Methodol", u:"https://bmcmedresmethodol.biomedcentral.com/articles/10.1186/s12874-016-0150-2"},
   nice:{t:"NICE · rapporto vita/altezza sotto 0,5", u:"https://www.nice.org.uk/news/articles/keep-the-size-of-your-waist-to-less-than-half-of-your-height-nice--recommends"},
   plews:{t:"Plews · HRV, media mobile a 7 giorni (tesi AUT)", u:"https://openrepository.aut.ac.nz/handle/10292/7122"},
   aasm:{t:"AASM e SRS 2015 · almeno 7 ore negli adulti", u:"https://www.aasm.org/resources/pdf/adultsleepdurationconsensus.pdf"},
@@ -566,6 +570,9 @@ var KPI=[
    come:"Giorni con almeno un pasto registrato", bersaglio:"≥ 5 su 7", ok:5, att:3, verso:"su", fonte:"piano"},
   {id:"vita_altezza", area:"Corpo e cibo", nome:"Rapporto vita/altezza", unita:"", freq:"ogni 14 giorni",
    come:"Circonferenza vita / altezza", bersaglio:"< 0,5", ok:0.499, att:0.599, verso:"giu", fonte:"nice"},
+  /* 5.11 · richiesta di Filippo del 20/12/2026: come si muove il rapporto vita/torace che gia' misura */
+  {id:"vita_torace", area:"Corpo e cibo", nome:"Rapporto vita/torace", unita:"", freq:"ogni 14 giorni",
+   come:"Circonferenza vita / circonferenza torace, a ogni misura (al mattino a digiuno, stesso metro, torace a fine espirazione normale). In fase di massa conta come si muove: se il torace cresce e la vita resta, i chili in più sono soprattutto muscolo. Non è un indice di salute validato (per la salute c'è vita/altezza): niente soglia fissa, si guarda l'andamento. Misurandosi da soli si sbaglia di qualche millimetro, fino a circa 2 cm: con un torace di circa 100 cm, 1 cm di vita sposta il rapporto di 0,01, quindi sotto 0,01 è errore di misura. Giallo se sale più di 0,01 dall'ultima misura; rosso se sale da tre misure (più di 0,01 in tutto) e il peso non scende", bersaglio:"stabile o in discesa", verso:"giu", fonte:"barrios16"},
   {id:"hrv7", area:"Recupero e salute", nome:"HRV, media 7 giorni", unita:"", freq:"giornaliero",
    come:"Media a 7 giorni del logaritmo dell'HRV notturna, confrontata con la tua fascia normale degli ultimi 60 giorni (media ± mezza deviazione standard)", bersaglio:"dentro o sopra la fascia", verso:"fascia", fonte:"plews"},
   {id:"fc7", area:"Recupero e salute", nome:"FC a riposo, media 7 giorni", unita:"bpm", freq:"giornaliero",

@@ -88,7 +88,8 @@ function viewOggi(){
   if(completa){
     h+='<div class="card" style="border-color:var(--ok)"><div class="eyebrow c-ok">Settimana completa</div>'+
        '<h2 style="margin:5px 0 6px">'+(stw.stato==="piena"? "Tutti i gruppi al minimo" : "Tutte le sedute del piano fatte")+'</h2>'+
-       '<div class="sm mut">Il recupero fa parte del programma quanto le sessioni. Se vuoi allenarti lo stesso, apri le altre sedute qui sotto.</div></div>';
+       '<div class="sm mut">Il recupero fa parte del programma quanto le sessioni.</div>'+
+       ((typeof jollyExtra==="function")? jollyExtra() : '')+'</div>';
   } else if(stw.ok && !stw.aperte){
     h+=cardSettimanaFatta(w, stw, next);
   } else {
@@ -97,6 +98,8 @@ function viewOggi(){
     var lista=(vp && vp.l===lu)? listaSeduta(vp) : listaPerOggi(next, lu), adattata=!!vp, minN=Math.round(minutiSeduta(lista));
     /* stato di oggi: i segnali insieme e le proposte da autorizzare; la seduta mostrata e' gia' quella autorizzata */
     futuraHero=futura;
+    /* 5.11: febbre o malessere, riposo autorizzato */
+    var malRiposo=!futura && malOggi()==="corpo" && stoDecisa("malriposo|"+today())==="ok";
     pStato=cardVerdetto(!futura);
     var listaPiano=lista; if(!futura){ lista=stoApplicaLista(lista); minN=Math.round(minutiSeduta(lista)); }
     var cambiStato=[]; lista.forEach(function(x,k){ var y=listaPiano[k]; if(!y) return; if(x.n!==y.n) cambiStato.push(y.n+" → "+x.n); else if(x.s!==y.s) cambiStato.push(x.n+" −"+(y.s-x.s)); });
@@ -119,8 +122,10 @@ function viewOggi(){
        (lu!=="casa"? '<div class="xs mut mt8">'+(lu==="bande"?"Con le bande":"Senza attrezzi")+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>':"")+
        (cambiStato.length? '<div class="xs" style="color:var(--ok);margin-top:6px"><b>Proposte autorizzate:</b> '+esc(cambiStato.join(" · "))+'</div>' : "")+
        ((typeof rigaDecisioni==="function")? rigaDecisioni({w:w, d:next, vp:vp, futura:futura, l:lu, piano:listaPiano, lista:lista}) : '')+
-       '<button class="btn pri mt12" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : futura? 'Anticipala a oggi' : 'Inizia')+'</button>'+
-       '<button class="btn sm ghost w100 mt8" data-a="jolly" data-v="piano">Quanto tempo hai? · 15-90′</button>'+
+       (malRiposo? '<div class="flag stop mt12">✕<div><b>Oggi riposo, autorizzato.</b> Febbre o malessere: la seduta la sposti dal Piano. Si riprende dopo 24 ore senza febbre, con una seduta corta.</div></div>'+
+         '<button class="btn pri mt12" data-a="piano">Sposta la seduta</button><button class="btn sm ghost w100 mt8" data-a="open" data-d="'+next+'" data-l="'+lu+'">Allenati lo stesso</button>'
+       : '<button class="btn pri mt12" data-a="open" data-d="'+next+'" data-l="'+lu+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : futura? 'Anticipala a oggi' : 'Inizia')+'</button>')+
+       (malRiposo? '' : '<button class="btn sm ghost w100 mt8" data-a="jolly" data-v="piano">Quanto tempo hai? · 15-90′</button>')+
        '</div>';
     /* 5.10: come finisce la settimana, in barre per gruppo sotto la seduta (era una riga di testo) */
     if(!futura && typeof barreOggi==="function") h+=barreOggi(lista, w);
@@ -158,7 +163,7 @@ function viewOggi(){
   var rigaSett=function(dentro){ return '<details class="more settrow"'+(pk?' open':'')+'><summary>'+esc(settSum)+'</summary>'+dentro+'</details>'; };
   /* 5.8: la settimana finisce con un gruppo sotto il minimo, anche con le sedute in piano:
      la jolly a bisogni in vista, anche dopo la seduta di oggi */
-  var pCompleta="", mcJ=(!completa && fase!=="prima" && typeof jollyDaProporre==="function")? jollyDaProporre(w) : [];
+  var pCompleta="", mcJ=(!completa && fase!=="prima" && !malOggi() && typeof jollyDaProporre==="function")? jollyDaProporre(w) : [];
   if(mcJ.length) pCompleta='<div class="card jcard"><div class="eyebrow amb">Completa la settimana</div>'+
     '<h2 class="my4-8">Mancano '+esc(mcJ.map(function(m){ var n=Math.ceil(m.min-m.t-0.01); return m.g.toLowerCase()+' '+n+' serie'; }).join(", "))+'</h2>'+
     '<div class="sm mut">'+(fase==="fatta"? 'Se oggi trovi ancora tempo, la jolly aggiunge solo quello che serve: complementari, isolamento e core, diversi da quelli di oggi.' :
@@ -178,15 +183,20 @@ function viewOggi(){
     /* giorno senza seduta: se una seduta del piano e' saltata o un gruppo rischia di restare
        sotto il mantenimento, la seduta jolly in testa (regola 81) */
     var saltR=saltate(w), rskR=(!completa && dispoGiorno(w, today())!=="no")? rischioSettimana(w) : {serve:0};
-    var jollyCard=!completa && dispoGiorno(w, today())!=="no" && (saltR.length || rskR.serve);
-    if(!jollyCard && dispoGiorno(w, today())!=="no") h+=pCompleta;
+    var malJ=(typeof malOggi==="function") && !!malOggi();
+    var jollyCard=!malJ && !completa && dispoGiorno(w, today())!=="no" && (saltR.length || rskR.serve);
+    var mostraComp=!jollyCard && !malJ && dispoGiorno(w, today())!=="no" && !!pCompleta;
+    if(mostraComp) h+=pCompleta;
+    /* 5.11: a settimana chiusa la sua scheda resta in vista, con la jolly (era dentro «La settimana») */
+    var chiusaVista=!jollyCard && !mostraComp && (completa || (stw.ok && !stw.aperte && stw.stato==="piena"));
+    if(chiusaVista) h+=pSed;
     if(jollyCard)
       h+='<div class="card" style="border-color:var(--amb)"><div class="eyebrow amb">Seduta jolly</div>'+
         '<h2 style="margin:5px 0 6px">'+(saltR.length? 'Saltata: '+esc(saltR.map(function(e){ return e.d+" ("+GG_NOME[ggDi(e.data)].toLowerCase()+")"; }).join(", ")) : 'Un gruppo resta indietro')+'</h2>'+
         '<div class="sm mut">'+(rskR.serve? 'A fine settimana '+esc(rskR.gruppi.join(", "))+' '+(rskR.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento. ' : '')+'Se oggi hai un po\' di tempo, l\'app costruisce la seduta dai gruppi più indietro. Facoltativa.</div>'+
         '<button class="btn mt12" data-a="jolly">Quanto tempo hai?</button></div>';
     h+=pPianifica+pAgenda+pCons+pStato+pAtt+pCibo;
-    h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
+    h+=rigaSett((chiusaVista? '' : pSed)+pProg+pSett+pChius)+pBen+pAltre;
   }
   h+='<div style="height:24px"></div></div>';
   return h;

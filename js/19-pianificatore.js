@@ -589,6 +589,7 @@ var JS={t:30, i:0, pasto:false, modo:"bisogni", lista:null};
 /* modo: «piano» dal tasto della seduta di oggi (la seduta del piano nel tempo che hai);
    dalle altre entrate parte da quello che manca */
 function jollyApri(modo){
+  if(typeof malOggi==="function" && malOggi()){ toast("Oggi hai segnato un malanno: niente jolly finché non passa"); return; }
   var w=weekOf(today()), dv=dispoGiorno(w, today());
   JS={t:tempoVicino(tempoGiorno(w, today())<=60? tempoGiorno(w, today()) : 60), i:(dv==="fuori"?2:dv==="fuori0"?3:0), pasto:false, modo:(modo==="piano"||modo==="bisogni")? modo : null, lista:null};
   if(JS.t>45) JS.t=30;
@@ -692,17 +693,27 @@ function cardSettimanaFatta(w, s, next){
     '<h2 style="margin:5px 0 6px">'+(s.stato==="piena"? 'Tutti i gruppi al minimo' : ten? 'Mantenimento raggiunto' : 'Il piano della settimana è finito')+'</h2>'+
     '<div class="sm mut">'+(s.stato==="piena"? 'Con '+s.real+(s.real===1?' seduta':' sedute')+' hai già il minimo di serie dure in tutti e 7 i gruppi. Il recupero fa parte del programma.'
       : (s.sotto.length? 'Restano sotto il minimo di serie: '+esc(s.sotto.join(", "))+'.' : ''))+'</div>';
+  if(typeof malOggi==="function" && malOggi()) return h+'</div>';
   if(s.stato!=="piena") h+='<button class="btn mt12" data-a="jolly">Se hai tempo · Quanto tempo hai?</button>'+
       '<div class="xs mut mt8">Seduta jolly: l\'app la costruisce dai gruppi che mancano. Facoltativa.</div>';
-  else if(next) h+='<button class="btn sm ghost" style="width:100%;margin-top:12px" data-a="open" data-d="'+next+'">Se vuoi allenarti lo stesso: giorno '+next+'</button>';
+  else h+=jollyExtra()+(next? '<button class="btn sm ghost w100 mt8" data-a="open" data-d="'+next+'">Oppure il giorno '+next+' del piano</button>' : '');
   return h+'</div>';
+}
+/* 5.11 · la jolly anche a settimana chiusa (richiesta di Filippo del 20/12/2026): «ho completato la
+   settimana e volevo allenarmi mezz'ora a corpo libero sui gruppi che hanno lavorato meno».
+   Con tutti i gruppi al minimo la jolly aggiunge serie ai gruppi piu' bassi, fino a meta' fascia
+   (jollyValore). Niente jolly con un malanno segnato stamattina. */
+function jollyExtra(){
+  if(typeof malOggi==="function" && malOggi()) return '';
+  return '<button class="btn mt12" data-a="jolly" data-v="bisogni">Se hai tempo · Quanto tempo hai?</button>'+
+    '<div class="xs mut mt8">Seduta jolly, facoltativa: serie in più ai gruppi più bassi della settimana, fino a metà fascia, nel tempo e nel luogo che scegli, anche a corpo libero.</div>';
 }
 /* in Oggi, quando a fine settimana qualche gruppo resterebbe sotto il mantenimento */
 function cardRischio(w, rs){
   if(!rs || !rs.serve) return "";
   return '<div class="flag disc mt12">⚠<div><b>A fine settimana '+esc(rs.gruppi.join(", "))+' '+(rs.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento.</b> '+
     'Anche una seduta jolly breve basta.'+
-    '<button class="btn sm w100 mt8" data-a="jolly">Quanto tempo hai?</button>'+
+    ((typeof malOggi==="function" && malOggi())? '' : '<button class="btn sm w100 mt8" data-a="jolly">Quanto tempo hai?</button>')+
     '<button class="btn sm ghost" style="margin-top:6px;width:100%" data-a="piano">Oppure scegli un altro giorno</button></div></div>';
 }
 /* nel pianificatore: un giorno occupato diventa 30' a corpo libero, il piu' lontano dalle altre sedute */

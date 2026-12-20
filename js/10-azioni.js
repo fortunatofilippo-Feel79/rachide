@@ -245,7 +245,7 @@ document.addEventListener("click", function(ev){
   if(axp){ var aq=document.getElementById("bAlcQ"); if(aq) aq.classList.toggle("hide", axp.dataset.x!=="1"); }
   /* nt = dolore di notte, sv = camminata svelta: senza qui i loro «Sì» non si potevano scegliere.
      5.9: tp = camminata continua o a intervalli, pc = percorso solito */
-  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn","tp","pc"];
+  var keys=["en","sig","r","c","p","x","q","s","st","me","sd","mo","dl","do","nt","sv","rn","tp","pc","ml"];
   for(var i=0;i<keys.length;i++){
     var b=ev.target.closest("[data-"+keys[i]+"]");
     if(b && b.classList.contains("pill")){
@@ -555,7 +555,11 @@ function formBen(date, isAdd, momento){
     '<div class="scala">Solo la notte appena passata, da quando sei andato a letto: bruciore, acido in gola, tosse o risvegli per il reflusso. <b>0</b> niente · <b>1</b> lieve, non ti ha svegliato · <b>2</b> ti ha disturbato o svegliato una volta · <b>3</b> forte: più risvegli, ti sei dovuto alzare o prendere qualcosa. Quello del giorno lo segni stasera.</div>'+
     dolEditor("m", dolDi(b,"dolmz","dolm"), "Dolore stamattina · dove e quanto"+(ie.dolm? " (ieri "+dolTesto(dolDi(ie,"dolmz","dolm"))+")" : ""))+
     '<label class="fld"><span class="eyebrow">Dolore di notte · ti ha svegliato o non passava da sdraiato</span><div class="pills" id="bNotte">'+
-      '<button class="pill '+(b.dolnotte?"":"on")+'" data-nt="0">No</button><button class="pill '+(b.dolnotte?"on":"")+'" data-nt="1">Sì</button></div></label>';
+      '<button class="pill '+(b.dolnotte?"":"on")+'" data-nt="0">No</button><button class="pill '+(b.dolnotte?"on":"")+'" data-nt="1">Sì</button></div></label>'+
+    /* 5.11 · Mi sento poco bene */
+    '<label class="fld"><span class="eyebrow">Ti senti poco bene?</span><div class="pills" id="bMal">'+
+      MAL_TIPI.map(function(t){ return '<button class="pill '+(malDi(b)===t[0]?"on":"")+'" data-ml="'+t[0]+'">'+t[1]+'</button>'; }).join("")+'</div></label>'+
+    '<div class="scala">'+MAL_SPIEGA+'</div>';
   }
   if(ser){
     h+='<label class="fld"><span class="eyebrow">Bruciore di stomaco di giorno · 0 nessuno · 3 forte'+hi(ie.refl)+'</span><div class="pills" id="bRefl">'+
@@ -599,6 +603,7 @@ async function saveBen(origDate){
     dolm: c("#ded-m")? dolMax(DOLED.m||{}) : (prev.dolm==null?null:prev.dolm),
     dolmz: c("#ded-m")? dolStr(DOLED.m||{}) : (prev.dolmz||""),
     passi:(prev.passi===undefined?null:prev.passi), ipo:(prev.ipo===undefined?null:prev.ipo),
+    mal: c("#bMal")? (function(){ var e=document.querySelector("#bMal .pill.on"); return e? e.dataset.ml : ""; })() : (prev.mal||""),
     sede: c("#bSede")? (sedeEl? sedeEl.dataset.sd : (prev.sede||"")) : (prev.sede||""),
     citta: c("#bSede")? ((sedeEl && sedeEl.dataset.sd==="Fuori" && cit)? cit.value.trim() : "") : (prev.citta||""),
     note: nt? nt.value : (prev.note||"")});

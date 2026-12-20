@@ -11,6 +11,16 @@
    Mai sul dolore notturno (regola 19: medico). Sul bruciore di stomaco si cerca la causa
    escludendo quelle gia' a posto (4.16).
    La risposta (Fatto / Non oggi) va nella colonna cons di App_Benessere.
+   5.11 (richiesta di Filippo del 20/12/2026: «che tengano conto del giorno in cui mi trovo e
+   dello stato generale di salute, coerentemente con il piano di allenamento»): il consiglio
+   legge anche la giornata (consContesto). E' lo schema degli interventi «al momento giusto»
+   delle app di salute (JITAI, Nahum-Shani 2018): poche variabili esplicite (seduta di oggi,
+   domani, camminata in piano, stato di oggi, malanno, giorno della settimana) e regole fisse che
+   scelgono il consiglio e la sua versione:
+   - i consigli sulla seduta (come chiudere le serie, RIR, durata) solo nei giorni di seduta;
+   - con lo stato giallo o rosso, un malanno o la ripresa, niente consigli che spingono;
+   - lo stesso segnale cambia testo se oggi c'e' la seduta, se e' gia' fatta o se e' riposo;
+   - fra i KPI da migliorare vince quello su cui puoi agire oggi, poi la rotazione per giorno.
    ============================================================ */
 
 /* ---------- ore della tua giornata ---------- */
@@ -30,6 +40,45 @@ function consOraSvelta(){
   var pe=consSeduta(), so=pe && pe.ora? hm(pe.ora) : null, ora=oraMin(), lim=consLetto()-120;
   var c=[18*60+30, 13*60+30, 7*60].filter(function(t){ return t<=lim && t>ora+20 && (so==null || Math.abs(t-so)>=120); });
   return c.length? consHm(c[0]) : null;
+}
+/* ---------- 5.11 · il contesto del giorno ----------
+   La seduta di oggi e' quella che Oggi mostra in testa (stessa regola di viewOggi): la prossima
+   che manca, se non e' in programma un altro giorno e la settimana non e' gia' chiusa. */
+function consProssima(w){
+  var giorni=giorniSettimana(w), next=giorni.filter(function(d){ return !sedutaCoperta(w, d); })[0], pN=prossimaDelPiano(w);
+  if(pN && giorni.indexOf(pN.d)>=0 && !sedutaCoperta(w, pN.d)) next=pN.d;
+  if(!next || !PLAN[next]) return null;
+  var vp=voceDelPiano(next), futura=!!(vp && vp.data!==today() && vp.stato==="futura");
+  return {d:next, futura:futura, l:(futura? vp.l : luogoOggi()), ora:(vp && vp.data===today() && vp.ora) || ""};
+}
+var CONS_LUOGO={casa:"", bande:" con le bande", corpo:" a corpo libero"};
+function consContesto(){
+  var oggi=today(), w=weekOf(oggi), b=benOn(oggi)||{};
+  var fatta=S.sess.some(function(s){ return s.date===oggi && !isRest(s); });
+  var stw=statoSettimana(w), pr=fatta? null : consProssima(w);
+  var sed=(pr && !pr.futura && !(stw.ok && !stw.aperte))? pr : null;
+  var mal=(typeof malOggi==="function")? malOggi() : "", rip=(typeof malRipresa==="function")? malRipresa() : 0;
+  var malR=mal==="corpo" && stoDecisa("malriposo|"+oggi)==="ok";
+  if(malR) sed=null;
+  var dd=d2s(new Date(s2d(oggi).getTime()+86400000)), pd=pianoDelGiorno(dd);
+  var dom=(pd && pd.stato==="futura")? {d:pd.d, ora:pd.ora||""} : null;
+  var ap=(typeof aerobPiano==="function")? aerobPiano(w) : null, cam=(ap && ap.oggi && !(aerobMin(oggi)>0) && mal!=="corpo")? ap.oggi : null;
+  var st=statoOggi(), gg=dateSettimana(w).indexOf(oggi)+1;
+  var tipo=sed? "seduta" : fatta? "fatta" : "riposo", parti=[];
+  parti.push(sed? "seduta "+sed.d+(sed.ora? " alle "+sed.ora : "")+(CONS_LUOGO[sed.l]||"") : fatta? "seduta di oggi fatta" : malR? "riposo per malanno" : "niente seduta");
+  if(cam) parti.push("camminata "+cam.min+"′");
+  if(dom) parti.push("domani "+dom.d);
+  parti.push("stato "+(st.parziale? "a metà" : ["verde","giallo","rosso"][st.lvl]));
+  if(mal) parti.push(mal==="corpo"? "febbre o malessere" : "raffreddore"); else if(rip) parti.push("ripresa dopo la febbre");
+  if(gg>0) parti.push("giorno "+gg+" di 7");
+  return {tipo:tipo, sed:sed, fatta:fatta, domani:dom, cam:cam, st:st, fuori:b.sede==="Fuori", gg:gg, mal:mal, ripresa:rip, malR:malR,
+    prudente: st.lvl>=1 || !!mal || !!rip, riga:parti.join(" · ")};
+}
+/* l'ora dello spuntino in piu': 90 minuti prima della seduta, se ha l'ora */
+function consSpuntinoQuando(x){
+  if(x && x.tipo==="seduta" && x.sed.ora) return " verso le "+consHm(hm(x.sed.ora)-90)+", un'ora e mezza prima della seduta";
+  if(x && x.tipo==="fatta") return " dopo la seduta";
+  return "";
 }
 /* i tuoi alimenti */
 function consProteico(){
@@ -135,20 +184,36 @@ function reflConsiglio(c){
 
 /* ---------- 1 · i segnali di stamattina, in ordine ---------- */
 var CONS_OGGI=[
+  /* 5.11 · Mi sento poco bene: viene prima di tutto */
+  {id:"malanno", n:"Malanno", fonti:["weidner98","dick14","soi24"],
+   se:function(c){ var s=(typeof malSegnale==="function")? malSegnale() : null; return s? s.n.toLowerCase()+": "+s.t : null; },
+   f:function(c){ var m=malOggi(), r=malRipresa(), pe=c.ctx && c.ctx.sed;
+     if(m==="corpo") return {t:"Febbre o malessere: oggi riposo",
+       m:"Niente seduta e niente camminata svelta"+(pe? ": la seduta "+pe.d+" la sposti dal Piano" : "")+". Bevi più del solito. Riprendi dopo 24 ore senza febbre e senza antipiretici, con una seduta corta. Dolore al petto, battito irregolare o fiato corto: medico, non coach.",
+       tec:"Autorizza «Oggi niente seduta» nello Stato di oggi, così il resto della giornata si adegua."};
+     if(m==="collo") return {t:"Raffreddore: "+(pe? "seduta leggera" : "movimento leggero"),
+       m:(pe? "Sintomi solo sopra il collo: la seduta "+pe.d+" si può fare leggera, più corta, con i carichi dell'ultima volta e RIR 3 sulle serie." : "Sintomi solo sopra il collo: oggi al massimo una camminata a passo tranquillo.")+" Se arrivano febbre o dolori in tutto il corpo, ti fermi.",
+       tec:pe? "Autorizza «Seduta più corta» e «Tieni i carichi» nello Stato di oggi." : "Stasera a letto alla solita ora, o prima."};
+     return {t:"Ripresa dopo la febbre",
+       m:"La febbre era "+(r===1? "ieri" : r+" giorni fa")+": se sei senza febbre da 24 ore senza antipiretici, "+(pe? "la seduta "+pe.d+" corta e con i carichi dell'ultima volta" : "una camminata tranquilla")+". La progressione riparte dalla prossima.",
+       tec:"Se durante lo sforzo ti senti peggio di ieri, ti fermi lì."}; }},
   {id:"recupero", n:"Recupero", fonti:["piano","gollwitzer"],
    se:function(c){ var r=recovery(today()); return r.lvl>=1 && r.parts.some(function(p){ return /^HRV |^FC riposo|^HybridCharge/.test(p); }) ? r.parts.join(" · ") : null; },
-   f:function(c){ return {t:"Giornata da tenere",
-     m:"La camminata svelta oggi diventa lenta (20-30′) e in seduta niente record: il corpo sta ancora recuperando.",
+   f:function(c){ var x=c.ctx||{}; return {t:"Giornata da tenere",
+     m: x.tipo==="seduta"? "La seduta "+x.sed.d+" resta, senza record: carichi dell'ultima volta e RIR 2-3 sulle prime serie (lo Stato di oggi te lo propone). La camminata svelta diventa lenta (20-30′)."
+       : x.tipo==="fatta"? "Seduta fatta: il resto della giornata è recupero. Niente camminata svelta, stasera a letto alla solita ora o prima."
+       : "Oggi riposo vero: al massimo una camminata lenta (20-30′), niente intervalli. Il corpo sta ancora recuperando.",
      tec:"Scrivilo ora: «se finisco il lavoro, allora 20′ a passo lento»."}; }},
   {id:"sonno", n:"Sonno della notte", fonti:["drake","brooks"],
    se:function(c){ return (c.b.sonno!=null && c.b.sonno<SONNO_BASSO)? "sonno "+sonnoTxt(c.b.sonno) : null; },
    f:function(c){ return {t:"Notte corta: proteggi la prossima",
-     m:"Ultimo caffè entro le "+consCaffe()+". Se puoi, un pisolino entro le 15. Stasera a letto 30′ prima del solito.",
+     m:"Ultimo caffè entro le "+consCaffe()+". Se puoi, un pisolino entro le 15. Stasera a letto 30′ prima del solito."+
+       ((c.ctx && c.ctx.tipo==="seduta")? " In seduta "+c.ctx.sed.d+" RIR prudente sulle prime serie." : (c.ctx && c.ctx.domani)? " Domani c'è la seduta "+c.ctx.domani.d+"." : ""),
      tec:"Pisolino a sveglia: 15′ sdraiato, poi in piedi. Oltre i 30′ peggiora."}; }},
   {id:"alcol", n:"Alcol", fonti:["piano"],
    se:function(c){ return c.b.alc? "alcol ieri sera" : null; },
-   f:function(c){ return {t:"Ieri alcol: oggi niente",
-     m:"Niente alcol stasera e in seduta non cercare i record: l'alcol abbassa l'HRV della notte dopo.",
+   f:function(c){ var x=c.ctx||{}; return {t:"Ieri alcol: oggi niente",
+     m:"Niente alcol stasera"+(x.tipo==="seduta"? " e in seduta "+x.sed.d+" non cercare i record" : "")+": l'alcol abbassa l'HRV della notte dopo."+(x.domani? " Domani c'è la seduta "+x.domani.d+"." : ""),
      tec:"Decidi adesso cosa bevi stasera al posto dell'alcol."}; }},
   {id:"stress", n:"Stress e mente", fonti:["balban"],
    se:function(c){ var i=c.ieri; if(!i) return null; return (i.stress!=null && i.stress>=STRESS_ALTO)? "stress "+i.stress+" ieri sera" : (i.mente!=null && i.mente<=2)? "mente "+i.mente+" ieri sera" : null; },
@@ -162,42 +227,48 @@ var CONS_OGGI=[
    f:function(c){ return reflConsiglio(c); }},
   {id:"cibo", n:"Cibo di ieri", fonti:["piano"],
    se:function(c){ var s=c.st.segnali.filter(function(x){ return x.k==="cibo" && x.lvl>=1; })[0]; return s? s.t : null; },
-   f:function(c){ return {t:"Recupera il cibo di ieri",
-     m:"Una porzione in più di carboidrati a colazione e a pranzo. Non spostare tutto a cena: peggiora il reflusso.",
+   f:function(c){ var x=c.ctx||{}; return {t:"Recupera il cibo di ieri",
+     m:"Una porzione in più di carboidrati a colazione e "+((x.tipo==="seduta" && x.sed.ora)? "nel pasto prima della seduta delle "+x.sed.ora : "a pranzo")+". Non spostare tutto a cena: peggiora il reflusso.",
      tec:"Prepara stasera la colazione di domani."}; }},
   {id:"fuori", n:"Notte fuori casa", fonti:["piano"],
    se:function(c){ return c.b.sede==="Fuori"? "notte fuori"+(c.b.citta? " ("+c.b.citta+")" : "") : null; },
-   f:function(c){ return {t:"Fuori casa: proteine e seduta corta",
-     m:"Seduta T1 o T2 con le bande o a corpo libero. A ogni pasto fuori ordina un secondo di proteine.",
-     tec:"Decidi ora a che ora ti alleni e mettilo in agenda."}; }},
+   f:function(c){ var x=c.ctx||{}, s=x.tipo==="seduta"; return {t:"Fuori casa: proteine e "+(s? "seduta corta" : "movimento"),
+     m:(s? "La seduta "+x.sed.d+((CONS_LUOGO[x.sed.l]||" con le bande"))+": stesso schema, stesse serie. " : x.tipo==="fatta"? "Seduta fatta. " : "Oggi niente seduta: 20′ a piedi in un'ora libera. ")+"A ogni pasto fuori ordina un secondo di proteine.",
+     tec:s? "Decidi ora a che ora ti alleni e mettilo in agenda." : "Scegli adesso dove mangi a pranzo, con un secondo di proteine."}; }},
   {id:"dolore", n:"Dolore", fonti:["piano","silbernagel"],
    se:function(c){ var m=dolDi(c.b,"dolmz","dolm"), z=Object.keys(m).filter(function(k){ return m[k]>=3; });
      return z.length? z.map(function(k){ return zonaNome(k).toLowerCase()+" "+m[k]+"/10"; }).join(", ")+" stamattina" : null; },
-   f:function(c){ return {t:"Dolore: muoviti senza provocarlo",
-     m:"Riscaldamento completo. In seduta, se arriva a 3/10, cambi esercizio (regola 15). Fuori seduta muoviti senza provocarlo.",
+   f:function(c){ var x=c.ctx||{}; return {t:"Dolore: muoviti senza provocarlo",
+     m: x.tipo==="seduta"? "Riscaldamento completo. In seduta "+x.sed.d+", se arriva a 3/10 cambi esercizio (regola 15): lo Stato di oggi ti propone le alternative. Fuori seduta muoviti senza provocarlo."
+       : "Oggi niente seduta: muoviti senza provocarlo, 10′ di mobilità dolce dove non fa male.",
      tec:"Segnalo subito col pulsante Dolore: le date servono al fisioterapista."}; }}
 ];
 
 /* ---------- 2 · i KPI da migliorare, nell'ordine della regola 68 ---------- */
 var CONS_KPI={
-  proteine:   {fonti:["morton","aragon"], f:function(c){ var g=Math.round((ultimoPeso()||66)*0.4); return {t:"Proteine a colazione",
-    m:"Colazione con circa "+g+" g di proteine (0,4 g/kg), per esempio con "+consProteico()+".", tec:"Mettilo in vista la sera prima."}; }},
-  pendenza:   {fonti:["iraki"], f:function(c){ return c.v.v<0 || c.v.v<(pesoCorridoio()[0])? {t:"Peso sotto il corridoio: uno spuntino in più",
-    m:"Oggi uno spuntino in più: "+consSpuntino()+".", tec:"Pre-impegno: mettilo nello zaino già stamattina."}
+  proteine:   {fonti:["morton","aragon"], oggi:function(x){ return x.tipo!=="riposo"; }, f:function(c){ var g=Math.round((ultimoPeso()||66)*0.4), x=c.ctx||{}; return {t:"Proteine a colazione",
+    m:"Colazione con circa "+g+" g di proteine (0,4 g/kg), per esempio con "+consProteico()+(x.tipo!=="riposo"? ", e altrettante nel pasto dopo la seduta" : "")+".", tec:"Mettilo in vista la sera prima."}; }},
+  pendenza:   {fonti:["iraki"], oggi:function(x){ return x.tipo==="seduta" && !!x.sed.ora; }, f:function(c){ return c.v.v<0 || c.v.v<(pesoCorridoio()[0])? {t:"Peso sotto il corridoio: uno spuntino in più",
+    m:"Oggi uno spuntino in più"+consSpuntinoQuando(c.ctx)+": "+consSpuntino()+".", tec:"Pre-impegno: mettilo nello zaino già stamattina."}
     : {t:"Peso sopra il corridoio: la sera più leggera", m:"Niente bis a cena e mezza porzione di carboidrati la sera.", tec:"Porzione nel piatto, pentola in cucina."}; }},
-  kcal:       {fonti:["iraki"], f:function(c){ return c.v.v<0? {t:"Calorie sotto il target: uno spuntino in più",
-    m:"Oggi uno spuntino in più: "+consSpuntino()+".", tec:"Pre-impegno: mettilo nello zaino già stamattina."}
+  kcal:       {fonti:["iraki"], oggi:function(x){ return x.tipo==="seduta" && !!x.sed.ora; }, f:function(c){ return c.v.v<0? {t:"Calorie sotto il target: uno spuntino in più",
+    m:"Oggi uno spuntino in più"+consSpuntinoQuando(c.ctx)+": "+consSpuntino()+".", tec:"Pre-impegno: mettilo nello zaino già stamattina."}
     : {t:"Calorie sopra il target: la sera più leggera", m:"Niente bis a cena e mezza porzione di carboidrati la sera.", tec:"Porzione nel piatto, pentola in cucina."}; }},
   giorni_cibo:{fonti:["gollwitzer"], f:function(){ return {t:"Registra ogni pasto",
     m:"Subito dopo ogni pasto, 20 secondi: «come l'ultima volta» o una delle tue ricette.", tec:"«Se mi alzo da tavola, allora registro»."}; }},
   vita_altezza:{fonti:["nice","sandercock"], f:function(){ var o=consOraSvelta(); return {t:"Vita: camminata svelta e niente alcol",
     m:"Oggi 30′ di camminata svelta"+(o? " alle "+o : "")+" e niente alcol stasera.", tec:"Se-allora con l'ora già scritta."}; }},
-  hrv7:       {fonti:["plews","sandercock"], f:function(){ var o=consOraSvelta(); return {t:"HRV bassa in settimana: tieni",
-    m:"Settimana da tenere, non da spingere: camminata svelta"+(o? " alle "+o : "")+" (regola 76) e a letto alla stessa ora.", tec:"Metti una sveglia anche per andare a letto."}; }},
+  /* 5.11: vita/torace in salita oltre l'errore di misura (vtStato) */
+  vita_torace:{fonti:["barrios16","iraki"], f:function(c){ var ko=c.v && c.v.stato==="ko"; return {t:ko? "Vita/torace in salita: surplus più basso" : "Vita/torace salito: rimisura bene",
+    m:(ko? "Da tre misure la vita cresce più del torace e il peso non scende: per due settimane niente bis a cena e mezza porzione di carboidrati la sera. "
+      : "Un solo salto può essere la misura: prima di cambiare il cibo, conferma. ")+"Prossima misura al mattino a digiuno, stesso metro, torace a fine espirazione normale.",
+    tec:"Metti in agenda la prossima misura fra 14 giorni, alla stessa ora."}; }},
+  hrv7:       {fonti:["plews","sandercock"], f:function(c){ var o=consOraSvelta(), x=(c&&c.ctx)||{}; return {t:"HRV bassa in settimana: tieni",
+    m:(x.tipo==="seduta"? "La seduta "+x.sed.d+" resta, senza record. " : "")+"Settimana da tenere, non da spingere: "+(x.mal||x.ripresa? "camminata tranquilla" : "camminata svelta"+(o? " alle "+o : "")+" (regola 76)")+" e a letto alla stessa ora.", tec:"Metti una sveglia anche per andare a letto."}; }},
   fc7:        {fonti:["piano"], f:function(){ return {t:"FC a riposo alta: due giorni tranquilli",
     m:"Niente serie a cedimento per due giorni. Se compaiono sintomi di malanno, fai la seduta da 15′.", tec:"Decidi adesso la versione corta, così non devi pensarci dopo."}; }},
-  sonno7:     {fonti:["aasm","drake"], f:function(){ return {t:"Più sonno questa settimana",
-    m:"Schermi spenti alle "+consHm(consLetto()-30)+" e ultimo caffè entro le "+consCaffe()+".", tec:"Stessa ora per 7 sere di fila."}; }},
+  sonno7:     {fonti:["aasm","drake"], oggi:function(x){ return !!x.domani; }, f:function(c){ var x=(c&&c.ctx)||{}; return {t:"Più sonno questa settimana",
+    m:"Schermi spenti alle "+consHm(consLetto()-30)+" e ultimo caffè entro le "+consCaffe()+"."+(x.domani? " Domani c'è la seduta "+x.domani.d+": stasera conta." : ""), tec:"Stessa ora per 7 sere di fila."}; }},
   stress7:    {fonti:["balban"], f:function(){ return {t:"Stress in settimana: sospiro ciclico",
     m:"Sospiro ciclico per 5′ ogni giorno: due inspirazioni dal naso, una espirazione lunga dalla bocca.", tec:"Sempre dopo lo stesso gesto, per esempio dopo pranzo."}; }},
   reflusso7:  {fonti:["acg","montreal"], f:function(){ var ce=consCena(), r=reflCause(stoGiorno(1), true);
@@ -213,16 +284,16 @@ var CONS_KPI={
     m:"10-15′ a piedi dopo pranzo e dopo cena: sono circa 3.000 passi.", tec:"«Se finisco di mangiare, allora esco 10′»."}; }},
   ipopnea:    {fonti:["piano"], f:function(){ return {t:"Ipopnea alta: niente alcol la sera",
     m:"Niente alcol la sera. Se resta sopra 5 per settimane, mostralo al medico: il wearable non fa diagnosi.", tec:"Segna la data in cui ne parli."}; }},
-  mobilita:   {fonti:["piano"], f:function(){ return {t:"Mobilità: lavora il lato limitato",
-    m:"5′ di mobilità sul lato limitato dopo la seduta.", tec:"Sempre dopo l'ultimo esercizio, prima di sederti."}; }},
+  mobilita:   {fonti:["piano"], oggi:function(x){ return x.tipo==="seduta"; }, f:function(c){ var x=(c&&c.ctx)||{}; return {t:"Mobilità: lavora il lato limitato",
+    m:x.tipo==="seduta"? "5′ di mobilità sul lato limitato dopo la seduta "+x.sed.d+"." : "5′ di mobilità sul lato limitato oggi, anche senza seduta.", tec:x.tipo==="seduta"? "Sempre dopo l'ultimo esercizio, prima di sederti." : "Legala a un gesto fisso: dopo la doccia del mattino."}; }},
   completezza:{fonti:["gollwitzer"], f:function(){ return {t:"Registra il mattino appena sveglio",
     m:"HRV, FC, HybridCharge, sonno e peso appena sveglio: un minuto.", tec:"«Se spengo la sveglia, allora apro Rachide»."}; }},
   camminate:  {fonti:["buffey"], f:function(){ return {t:"Una camminata dopo cena",
     m:"10′ a piedi dopo cena, a passo tranquillo.", tec:"«Se mi alzo da tavola, allora 10′ fuori»."}; }},
-  svelta:     {fonti:["piano","sandercock","gollwitzer"], f:function(){ var o=consOraSvelta(); return {t:"Camminata svelta di oggi",
+  svelta:     {fonti:["piano","sandercock","gollwitzer"], muove:true, oggi:function(x){ return !!x.cam || x.tipo==="riposo"; }, f:function(){ var o=consOraSvelta(); return {t:"Camminata svelta di oggi",
     m:"30′ svelta"+(o? " alle "+o : " in un'ora libera")+", almeno 1 h dopo un pasto pieno, al ritmo in cui parli ma non canti (regola 76).", tec:"Se-allora con l'ora già scritta: «alle "+(o||"…")+" esco a camminare»."}; }},
   /* 5.9: le camminate nel piano */
-  aerob_min:  {fonti:["who2020","garber11"], f:function(){ var p=(typeof aerobPiano==="function")? aerobPiano(weekOf(today())) : null, c=p && p.cam[0];
+  aerob_min:  {fonti:["who2020","garber11"], muove:true, oggi:function(x){ return !!x.cam; }, f:function(){ var p=(typeof aerobPiano==="function")? aerobPiano(weekOf(today())) : null, c=p && p.cam[0];
     return {t:"Camminata svelta: recupera i minuti",
     m:(p? "Questa settimana "+p.fatti+" di "+p.t+"′. " : "")+(c? "La prossima: "+GG_NOME[ggDi(c.data)].toLowerCase()+" "+c.min+"′, " : "Una camminata da 30′, ")+"all'aperto, almeno 1 h dopo un pasto pieno.", tec:"Mettila in agenda come una seduta, con l'ora."}; }},
   vo2:        {fonti:["oja91","laukkanen00","nemoto07"], f:function(){ return {t:"VO₂max sceso: guarda le ultime 4 settimane",
@@ -244,20 +315,20 @@ var CONS_KPI={
     m:(pe? "Oggi seduta "+pe.d+(pe.ora? " alle "+pe.ora : "")+"." : "Fissa adesso giorno e ora della prossima seduta.")+" Se manca tempo, la versione da 15′ vale.", tec:"Se-allora con l'ora della seduta."}; }},
   serie_gruppo:{fonti:["schoenfeld"], f:function(){ return {t:"Gruppi fuori range",
     m:"Prima della prossima seduta apri «Adatta la settimana»: sistema le serie dei gruppi che mancano.", tec:"Un minuto, prima di cambiarti."}; }},
-  serie_dure: {fonti:["carichi"], f:function(){ return {t:"Serie più vicine al limite",
+  serie_dure: {fonti:["carichi"], quando:"seduta", spinge:true, f:function(){ return {t:"Serie più vicine al limite",
     m:"Nelle ultime serie chiediti «ne farei ancora 3?». Se la risposta è sì, la serie era comoda.", tec:"Segna il RIR a ogni serie."}; }},
-  top_range:  {fonti:["piano"], f:function(){ return {t:"Segna il RIR di ogni serie",
+  top_range:  {fonti:["piano"], quando:"seduta", f:function(){ return {t:"Segna il RIR di ogni serie",
     m:"Senza RIR l'app non può farti salire: segnalo a ogni serie.", tec:"Subito, prima di appoggiare i pesi."}; }},
-  record:     {fonti:["piano"], f:function(){ return {t:"Segna il RIR di ogni serie",
+  record:     {fonti:["piano"], quando:"seduta", f:function(){ return {t:"Segna il RIR di ogni serie",
     m:"Senza RIR l'app non può farti salire: segnalo a ogni serie.", tec:"Subito, prima di appoggiare i pesi."}; }},
-  cedimenti:  {fonti:["piano"], f:function(){ return {t:"Composti: fermati prima",
+  cedimenti:  {fonti:["piano"], quando:"seduta", f:function(){ return {t:"Composti: fermati prima",
     m:"Sui composti chiudi a RIR 1-2, mai a cedimento.", tec:"Conta ad alta voce le ultime due ripetizioni."}; }},
-  durata:     {fonti:["singer"], f:function(){ return {t:"Seduta più corta",
+  durata:     {fonti:["singer"], quando:"seduta", f:function(){ return {t:"Seduta più corta",
     m:"Recuperi a timer e telefono lontano fra le serie.", tec:"Timer dell'app sempre acceso."}; }},
-  asimmetria: {fonti:["piano"], f:function(){ return {t:"Parti dal lato debole",
+  asimmetria: {fonti:["piano"], quando:"seduta", f:function(){ return {t:"Parti dal lato debole",
     m:"Negli esercizi a un lato parti dal lato debole; l'altro si ferma allo stesso numero.", tec:"Il lato debole è quello che l'app segna come «più duro»."}; }}
 };
-var CONS_ORDINE=["proteine","pendenza","kcal","giorni_cibo","vita_altezza",
+var CONS_ORDINE=["proteine","pendenza","kcal","giorni_cibo","vita_altezza","vita_torace",
   "hrv7","fc7","sonno7","stress7","reflusso7","dolore","passi","ipopnea","mobilita",
   "completezza","camminate","svelta","aerob_min","bruciore_cam","vo2","fc_cam","mente","resp",
   "forza","aderenza","serie_gruppo","serie_dure","top_range","record","cedimenti","durata","asimmetria"];
@@ -277,29 +348,44 @@ function consValori(){
   });
   return out;
 }
+/* 5.11: un consiglio sul KPI vale oggi? (seduta, giornata prudente, malanno) */
+function consVale(id, x){
+  var d=CONS_KPI[id]; if(!d) return false;
+  if(d.quando==="seduta" && x.tipo!=="seduta") return false;
+  if(d.spinge && x.prudente) return false;
+  if(d.muove && (x.mal || x.ripresa)) return false;
+  return true;
+}
+function consOggiConta(id, x){ var d=CONS_KPI[id]; return (d.quando==="seduta" && x.tipo==="seduta") || (d.oggi && d.oggi(x))? 1 : 0; }
 function consiglioOggi(){
   var oggi=today(), b=benOn(oggi);
-  if(!mattinaFatta(b)) return null;
-  var ieri=benOn(stoGiorno(1)), c={b:b, ieri:ieri, st:statoOggi()};
+  /* senza il mattino niente consiglio, tranne quando hai segnato un malanno (5.11) */
+  if(!mattinaFatta(b) && !(typeof malOggi==="function" && malOggi())) return null;
+  var ieri=benOn(stoGiorno(1)), ctx=consContesto(), c={b:b, ieri:ieri, st:ctx.st, ctx:ctx};
+  var conGiorno=function(o){ o.giorno=ctx.riga; return o; };
   /* 1 · segnali di stamattina */
   for(var i=0;i<CONS_OGGI.length;i++){
     var x=CONS_OGGI[i], d=x.se(c);
-    if(d){ var fx=x.f(c); return Object.assign({id:x.id, n:x.n, dato:d, fonti:c._fonti||x.fonti, tipo:"oggi"}, fx); }
+    if(d){ var fx=x.f(c); return conGiorno(Object.assign({id:x.id, n:x.n, dato:d, fonti:c._fonti||x.fonti, tipo:"oggi"}, fx)); }
   }
-  /* 2 · KPI in rosso, poi in giallo, a rotazione per giorno */
+  /* 2 · KPI in rosso, poi in giallo: prima quelli che valgono oggi, poi quelli su cui oggi
+     puoi agire; fra pari, a rotazione per giorno */
   var val=consValori(), giorno=Math.floor(s2d(oggi).getTime()/86400000);
-  var scegli=function(st){ return CONS_ORDINE.filter(function(id){ return val[id] && val[id].stato===st && CONS_KPI[id]; }); };
+  var scegli=function(st){ return CONS_ORDINE.filter(function(id){ return val[id] && val[id].stato===st && consVale(id, ctx); }); };
   var lista=scegli("ko"); if(!lista.length) lista=scegli("att");
   if(lista.length){
-    var id=lista[giorno%lista.length], def=CONS_KPI[id], kd=KPI.filter(function(k){ return k.id===id; })[0];
+    var top=Math.max.apply(null, lista.map(function(id){ return consOggiConta(id, ctx); }));
+    var pari=lista.filter(function(id){ return consOggiConta(id, ctx)===top; });
+    var id=pari[giorno%pari.length], def=CONS_KPI[id], kd=KPI.filter(function(k){ return k.id===id; })[0];
     var nome=kd? kd.nome : (id==="mente"? "Mente" : "Respirazione 4-7");
-    return Object.assign({id:id, n:nome, dato:nome+": "+val[id].txt+(val[id].stato==="ko"? " (fuori)" : " (attenzione)"), fonti:def.fonti, tipo:"kpi", altri:lista.length-1}, def.f({v:val[id]}));
+    return conGiorno(Object.assign({id:id, n:nome, dato:nome+": "+val[id].txt+(val[id].stato==="ko"? " (fuori)" : " (attenzione)"), fonti:def.fonti, tipo:"kpi", altri:lista.length-1}, def.f({v:val[id], ctx:ctx})));
   }
   /* 3 · tutto in verde */
   var ix=beneIndice(), deb=ix.aree.filter(function(a){ return a.punti!=null; }).sort(function(a,b){ return a.punti-b.punti; })[0];
   if(!deb) return null;
-  return {id:"tieni_"+deb.k, n:deb.n, tipo:"tieni", dato:"tutti i KPI in verde; l'area meno forte è "+deb.n.toLowerCase()+" ("+deb.punti+"/100)", fonti:["piano"],
-    t:"Tutto in verde: tieni", m:"Per tenere "+deb.n.toLowerCase()+": "+CONS_TIENI[deb.k]+".", tec:"Stesso momento della giornata, ogni giorno."};
+  var gesto=(deb.k==="corpo" && ctx.tipo!=="seduta")? "5′ di mobilità oggi, anche senza seduta" : CONS_TIENI[deb.k];
+  return conGiorno({id:"tieni_"+deb.k, n:deb.n, tipo:"tieni", dato:"tutti i KPI in verde; l'area meno forte è "+deb.n.toLowerCase()+" ("+deb.punti+"/100)", fonti:["piano"],
+    t:"Tutto in verde: tieni", m:"Per tenere "+deb.n.toLowerCase()+": "+gesto+".", tec:"Stesso momento della giornata, ogni giorno."});
 }
 
 /* ---------- risposta: Fatto / Non oggi ---------- */
@@ -317,7 +403,7 @@ async function consSegna(id, fatto){
 function consTestoCoach(){
   var c=consiglioOggi(), fatti=0, risposte=0;
   for(var i=0;i<7;i++){ var r=consRisposta(benOn(stoGiorno(i))); if(r){ risposte++; if(r.fatto) fatti++; } }
-  return "- Consiglio del giorno: "+(c? c.t+" ("+c.dato+")" : "nessuno (mattino non compilato)")+
+  return "- Consiglio del giorno: "+(c? c.t+" ("+c.dato+(c.giorno? "; giornata: "+c.giorno : "")+")" : "nessuno (mattino non compilato)")+
     " | ultimi 7 giorni: "+(risposte? fatti+" fatti su "+risposte+" risposte" : "nessuna risposta");
 }
 
@@ -336,6 +422,7 @@ function cardConsiglio(){
     '<div class="sm mt8"><b>Come:</b> '+esc(c.tec)+'</div>'+
     (c.ok? '<div class="xs mt8 c-ok">'+esc(c.ok)+'</div>' : '')+
     '<div class="xs mut mt8">Perché: '+esc(c.dato)+(c.altri? ' · altri '+c.altri+' da migliorare, a turno nei prossimi giorni' : '')+'</div>'+
+    (c.giorno? '<div class="xs mut mt4">Il tuo giorno: '+esc(c.giorno)+'</div>' : '')+
     '<div class="xs mut mt4">Fonte: '+consFonti(c.fonti)+'</div>';
   if(!detto) h+='<div class="grid2 mt12"><button class="btn sm" data-a="consok" data-id="'+esc(c.id)+'">Fatto</button>'+
     '<button class="btn sm ghost" data-a="consno" data-id="'+esc(c.id)+'">Non oggi</button></div>';
