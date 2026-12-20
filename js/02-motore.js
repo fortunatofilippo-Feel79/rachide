@@ -357,7 +357,7 @@ function eserciziPer(day, luogo, rid){
   var visti={}, out=[];
   lista.forEach(function(x){
     /* esercizi della libreria senza sostituto scritto: uno con lo stesso schema e l'attrezzo che hai (31-libreria.js) */
-    var m=ALT[x.n], a = (m && (luogo in m)) ? m[luogo] : (typeof libAlt==="function"? libAlt(x.n, luogo) : x.n);
+    var m=ALT[x.n], a = (m && (luogo in m)) ? m[luogo] : (typeof libAlt==="function"? libAlt(x.n, luogo, libEqVero(x)) : x.n);
     if(!a) return;
     /* stesso sostituto per due esercizi: si sommano le serie (al massimo 5), il volume non si perde */
     if(visti[a]){ var gia=out.filter(function(y){ return y.n===a; })[0]; if(gia) gia.s=Math.min(5, (gia.s||3)+(x.s||3)); return; }

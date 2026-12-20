@@ -476,7 +476,9 @@ function barreBilancio(bil){
    scheda («Seduta X del piano»): la prima e' la jolly a bisogni, qui sotto. */
 var JOLLY_LUOGHI=[["casa","casa","Casa · pesi"],["casa","corpo","Casa · corpo libero"],["fuori","bande","Fuori · bande"],["fuori0","corpo","Fuori · niente"]];
 /* vicino a un pasto: niente esercizi a testa in giu' o che comprimono l'addome (regole 52 e 81) */
-function vicinoPastoNo(n){ return /push-up|plank|rdl|hip hinge|pullover|bird-dog|dead bug|knee raise|crunch/i.test(n); }
+/* 5.13: anche gli esercizi segnati «rifl» nella libreria (compreso chi arriva da Markour) */
+function vicinoPastoNo(n){ return /push-up|plank|rdl|hip hinge|pullover|bird-dog|dead bug|knee raise|crunch/i.test(n) ||
+  (typeof libInfo==="function" && libInfo(n).av.indexOf("rifl")>=0); }
 function sedutaJolly(t, posto, l, pasto){
   var w=weekOf(today()), d=today(), dispo={}, tempo={}, forza={};
   dateSettimana(w).forEach(function(x){ dispo[x]=(x===d)? (posto||"casa") : "no"; });

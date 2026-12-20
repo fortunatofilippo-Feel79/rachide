@@ -181,6 +181,125 @@ const BLOCCHI = [
     voci: [['retrazione-mento', 0, 'collo']] }
 ];
 
+/* ---------- esercizi Markour nel ripianificatore (5.13, 20/12/2026) ----------
+   Approvato il 20/12/2026: aggiungere gli esercizi Markour al piano, tenendo l'equilibrio
+   dei gruppi e gli attrezzi del giorno. Entrano come esercizi della libreria di Rachide
+   (storico in S.log, contano nelle serie per gruppo) quelli a corpo libero che danno al
+   ripianificatore una scelta in piu' fuori casa, o il passo dopo in una catena.
+   Testo: SOLO dalla scheda Markour, per puntatore, e lo strumento lo verifica:
+     g0 = progressioni[gi].esecuzione[0], x0 = esecuzione[0], e1 = errori_comuni[1], c2 = cue_tecnici[2]
+   (si toglie solo la nota fra parentesi in fondo, che dice dove e' mostrato: resta nella scheda).
+   Tutto il resto e' regola Rachide e la scheda lo dice: gruppo, tipo, schema, livello, serie
+   e ripetizioni, zone da non sentire, tempi e respiro, errori dove Markour non ne indica,
+   dove entra nel ripianificatore. Muscoli: solo quelli della scheda Markour (MUSCOLI). */
+const MUSCOLI = { pettorali: 'petto', tricipiti: 'tricipiti', 'deltoidi anteriori': 'spalle_ant', core: 'addome', quadricipiti: 'quadricipiti',
+  glutei: 'glutei', bicipiti: 'bicipiti', spalle: 'spalle_ant', 'gluteo medio': 'glutei' };
+const Z = { spalle: ['spalla_sx', 'spalla_dx'], polsi: ['polso_sx', 'polso_dx'], gomiti: ['gomito_sx', 'gomito_dx'], ginocchia: ['ginocchio_sx', 'ginocchio_dx'] };
+const PIANIFICATORE = [
+  { n: 'Archer push-up', id: 'push-up', gi: 1, da: 'Push-up',
+    corpo: [['Braccia', 'g0']], err: [['e1', 'c2']],
+    g: 'Petto', t: 'compl', pat: 'spo', liv: 3, uni: true, rx: [3, 5, 10], av: ['rifl'], no: Z.spalle.concat(Z.polsi),
+    m: ['petto', 'tricipiti'], m2: ['spalle_ant', 'addome'], ind: ['Tricipiti', 'Spalle'],
+    rxPerche: 'dentro il dosaggio dichiarato per l\'ipertrofia (5-15 × 3-5), in basso perché si contano per lato',
+    rachide: ['il resto della tecnica è quella del Push-up', 'flag reflusso come il push-up della libreria Markour'],
+    dopo: { da: 'Push-up piedi rialzati', riparti: 'riparti da 3×5 per lato; fastidio a spalla o polso: torni ai Push-up piedi rialzati' },
+    dove: 'passo dopo i Push-up piedi rialzati (catena del coach, nell\'ordine dei gradini Markour); non riempie le sedute finché non è nel piano' },
+  { n: 'Dip tra due sedie', id: 'dip', gi: 0, da: 'Dip alle parallele',
+    corpo: [['Mani', 'g0']], err: [],
+    g: 'Tricipiti', t: 'comp', pat: 'dip', liv: 3, rx: [3, 5, 10], av: ['spalla'], no: Z.spalle.concat(Z.gomiti, Z.polsi, ['costole']),
+    m: ['tricipiti', 'petto'], m2: ['spalle_ant'], ind: ['Petto', 'Spalle'],
+    rxPerche: 'lo stesso range dei Dip alle parallele, così lo storico si confronta (Markour non dichiara un dosaggio)',
+    rachide: ['due sedie stabili e uguali, appoggiate al muro, che non si muovono: provale prima di caricarle', 'il resto della tecnica è quella dei Dip alle parallele'],
+    sostituisce: ['Dip alle parallele'],
+    dove: 'fuori casa al posto dei Dip alle parallele: stesso movimento, stesso gruppo' },
+  { n: 'Pistol squat assistito', id: 'pistol-squat', gi: 0,
+    corpo: [['Appoggio', 'g0'], ['Piede', 'R:Tutta la pianta a terra, peso fra il centro del piede e il tallone.'],
+      ['Gamba libera', 'R:Tesa in avanti, sollevata quanto basta per non toccare terra.'], ['Busto', 'R:Un po\' inclinato in avanti per bilanciare, schiena lunga.']],
+    mov: [['Discesa', '2-3 s', 'inspira', 'x0'], ['Ampiezza', '', '', 'x1'], ['Risalita', '1-2 s', 'espira', 'R:Spingi con il tallone della gamba d\'appoggio: le sedie servono all\'equilibrio, non a tirarti su.']],
+    errR: [['Il ginocchio cade verso l\'interno', 'Ginocchio in linea con il secondo dito del piede; scendi meno finché resta lì.'],
+      ['Tiri con le braccia più che spingere con la gamba', 'Mani leggere sulle sedie: se non sali senza tirare, accorcia la discesa.']],
+    g: 'Gambe', t: 'compl', pat: 'aff', liv: 2, uni: true, rx: [3, 6, 10], av: [], no: Z.ginocchia,
+    m: ['quadricipiti', 'glutei'], m2: ['addome'],
+    rxPerche: 'dentro il dosaggio dichiarato per l\'ipertrofia (5-15 × 3-5), contate per gamba',
+    rachide: ['tempi e respiro', 'gli errori della sezione 4 (Markour non ne indica)'],
+    riempi: { Gambe: ['bande', 'corpo'] },
+    dove: 'fuori casa fra gli esercizi che riempiono le gambe, dopo quelli che c\'erano' },
+  { n: 'Curl con la sedia', id: 'curl-sedia-bicipiti', gi: 0, da: 'Curl bicipiti manubri',
+    corpo: [['Carico', 'x0']], err: [],
+    g: 'Bicipiti', t: 'iso', pat: 'braccia', liv: 1, rx: [3, 8, 12], av: [], no: Z.gomiti.concat(Z.polsi),
+    m: ['bicipiti'], m2: [],
+    rxPerche: 'dentro il dosaggio dichiarato del workout con sedie (5-15 × 3-6)',
+    rachide: ['una sedia solida e leggera, presa salda sul sedile o sulle gambe della sedia', 'il resto della tecnica è quella del Curl bicipiti manubri'],
+    riempi: { Bicipiti: ['corpo'] },
+    dove: 'fuori casa senza bande fra gli esercizi che riempiono i bicipiti, dopo il Curl isometrico asciugamano' },
+  { n: 'Bear crawl con tocchi alle spalle', id: 'bear-crawl-shoulder-taps', gi: 0,
+    corpo: [['Posizione', 'x0'], ['Mani', 'R:Sotto le spalle, dita aperte.'], ['Ginocchia', 'R:Sotto le anche, sollevate di pochi centimetri.'],
+      ['Schiena', 'R:Piatta come un tavolo: il bacino non sale e non ruota.']],
+    mov: [['Tocco', '1 s', 'espira', 'R:Una mano lascia terra, tocca la spalla opposta e torna giù; poi l\'altra. Ogni tocco è una ripetizione.']],
+    errR: [['Il bacino ruota a ogni tocco', 'Piedi un po\' più larghi e tocco più lento: il bacino resta fermo.'],
+      ['Le ginocchia toccano terra', 'Restano sollevate di pochi centimetri per tutta la serie.']],
+    g: 'Core', t: 'core', pat: 'core', liv: 2, rx: [3, 10, 15], rxO: 'markour', av: ['rifl'], no: Z.polsi,
+    m: ['addome'], m2: ['spalle_ant', 'glutei'],
+    rachide: ['tempi e respiro', 'ogni tocco conta una ripetizione', 'gli errori della sezione 4 (Markour non ne indica)', 'flag reflusso come nella libreria Markour'],
+    riempi: { Core: ['bande', 'corpo'] },
+    dove: 'fuori casa fra gli esercizi che riempiono il core, dopo quelli che c\'erano' }
+];
+
+/* il testo di un puntatore, verificato: mai «non specificato», mai inventato */
+function testoMk(e, gi, k, punto) {
+  if (/^R:/.test(k)) return k.slice(2);
+  const tipo = k[0], i = +k.slice(1);
+  const src = { g: (e.progressioni[gi] || {}).esecuzione, x: e.esecuzione, e: e.errori_comuni, c: e.cue_tecnici }[tipo];
+  const t = src && src[i];
+  if (!t || /non specificat/i.test(t)) throw new Error('ripianificatore: ' + e.id + ' ' + k + ' non ha testo nella scheda');
+  const s = t.replace(/\s*\([^()]*\)\s*\.?\s*$/, '').replace(/\.\s*$/, '').trim();
+  return punto === false ? s : s + '.';
+}
+/* la nota fra parentesi che la scheda mette in fondo alla riga (dove e' mostrato o dichiarato) */
+function doveMostrato(e, gi, k) {
+  if (/^R:/.test(k)) return '';
+  const src = { g: (e.progressioni[gi] || {}).esecuzione, x: e.esecuzione, e: e.errori_comuni, c: e.cue_tecnici }[k[0]];
+  const m = String((src || [])[+k.slice(1)] || '').match(/\(([^()]*)\)\s*\.?\s*$/);
+  return m ? m[1] : '';
+}
+function pianificatore(L) {
+  return PIANIFICATORE.map(p => {
+    const e = L.find(x => x.id === p.id);
+    if (!e || !e.progressioni[p.gi]) throw new Error('ripianificatore: manca ' + p.id + ' gradino ' + p.gi);
+    const mus = e.muscoli_principali.map(m => MUSCOLI[m]);
+    p.m.concat(p.m2).forEach(k => { if (mus.indexOf(k) < 0) throw new Error('ripianificatore: ' + p.n + ', muscolo ' + k + ' non nella scheda Markour'); });
+    const gr = e.progressioni_dichiarate ? e.progressioni[p.gi].nome : '';
+    const corpo = p.corpo.map(r => [r[0], testoMk(e, p.gi, r[1])]);
+    const righeMk = p.corpo.concat((p.mov || []).map(r => [r[0], r[3]])).filter(r => !/^R:/.test(r[1])).map(r => '«' + r[0] + '»');
+    const righeR = p.corpo.concat((p.mov || []).map(r => [r[0], r[3]])).some(r => /^R:/.test(r[1]));
+    const mov = p.mov ? p.mov.map(r => [r[0], r[1], r[2], testoMk(e, p.gi, r[3])]) : null;
+    const err = (p.err || []).map(r => [testoMk(e, p.gi, r[0], false), testoMk(e, p.gi, r[1])]).concat(p.errR || []);
+    const movMk = (p.mov || []).filter(r => !/^R:/.test(r[3])).map(r => testoMk(e, p.gi, r[3]));
+    if (!corpo.length) throw new Error('ripianificatore: ' + p.n + ' senza testo della scheda');
+    const rxO = p.rxO || 'rachide';
+    const rxT = p.rx[0] + '×' + p.rx[1] + '-' + p.rx[2] + (p.uni ? ' per lato' : '');
+    const dove0 = doveMostrato(e, p.gi, p.corpo[0][1]);
+    const nota = 'Dalla libreria Markour: scheda «' + e.nome_it + '»' + (gr ? ', gradino «' + gr + '»' : '') + ' (scheda: ' + e.evidenza + (dove0 ? '; la riga «' + p.corpo[0][0] + '»: ' + dove0 : '') + '). ' +
+      'Testo della scheda: ' + (righeMk.length > 1 ? 'le righe ' : 'la riga ') + righeMk.join(', ') + ((p.err || []).length ? ' e il primo errore con la correzione' : '') + '. ' +
+      'Serie e ripetizioni ' + rxT + ': ' + (rxO === 'markour' ? 'dichiarate da Markour (' + e.dosaggio_tipo.replace(/\s*\(dichiarato\)\.?$/, '') + ')' : 'regola Rachide, ' + p.rxPerche) + '. ' +
+      'Regola Rachide: ' + (righeR ? ['le altre righe della tecnica'] : []).concat(p.rachide).join('; ') + '.';
+    const lib = { eq: 'corpo', g: p.g, t: p.t, pat: p.pat, liv: p.liv, rx: p.rx, av: p.av, no: p.no,
+      p: p.corpo.filter(r => !/^R:/.test(r[1])).map(r => testoMk(e, p.gi, r[1])).concat(movMk).join(' '),
+      f: 'Muscoli nella scheda Markour: ' + e.muscoli_principali.join(', ') + '.',
+      nota, corpo, m: p.m, m2: p.m2 };
+    if (p.uni) lib.uni = true;
+    if (p.da) lib.da = p.da;
+    if (mov) lib.mov = mov;
+    if (err.length) lib.err = err;
+    const out = { n: p.n, mk: { id: e.id, gi: p.gi, nome: e.nome_it, grad: gr, fonte: e.fonte, ev: e.evidenza }, rxO, lib, dove: p.dove };
+    if (p.ind) out.ind = p.ind;
+    if (p.riempi) out.riempi = p.riempi;
+    if (p.sostituisce) out.sostituisce = p.sostituisce;
+    if (p.dopo) out.dopo = { da: p.dopo.da, come: 'Gradino «' + gr + '» della scheda Markour «' + e.nome_it + '»: «' + testoMk(e, p.gi, p.corpo[0][1], false) + '». Regola Rachide: ' + p.dopo.riparti + '.' };
+    return out;
+  });
+}
+
 /* ---------- lettura dei numeri ---------- */
 const R = '(\\d+)(?:\\s*[-–/]\\s*(\\d+))?';
 const coppia = (a, b) => [+a, b !== undefined ? +b : +a];
@@ -430,6 +549,7 @@ function costruisci(testoPubblico, testoMetodo) {
     return { id, gi, ruolo };
   }) }));
   const cons = consigli(testoMetodo);
+  const pian = pianificatore(L);
   TRAGUARDI.forEach(t => t.voci.forEach(v => {
     const e = L.find(x => x.id === v.id);
     if (!e) throw new Error('traguardo ' + t.k + ': manca ' + v.id);
@@ -452,8 +572,9 @@ function costruisci(testoPubblico, testoMetodo) {
     'var MARKOUR=[\n' + ex.map(e => JSON.stringify(e)).join(',\n') + '\n];\n' +
     'var MARKOUR_BLOCCHI=' + JSON.stringify(blocchi) + ';\n' +
     'var MARKOUR_CONSIGLI=' + JSON.stringify(cons) + ';\n' +
-    'var MARKOUR_TRAGUARDI=' + JSON.stringify(TRAGUARDI) + ';\n';
-  return { L, ex, js, md: report(L, ex, blocchi, cons, sha(testoPubblico)), errori: [] };
+    'var MARKOUR_TRAGUARDI=' + JSON.stringify(TRAGUARDI) + ';\n' +
+    'var MARKOUR_LIB=[\n' + pian.map(x => JSON.stringify(x)).join(',\n') + '\n];\n';
+  return { L, ex, js, md: report(L, ex, blocchi, cons, sha(testoPubblico), pian), errori: [] };
 }
 
 function conta(L, k) { const c = {}; L.forEach(e => { c[e[k]] = (c[e[k]] || 0) + 1; }); return c; }
@@ -462,7 +583,7 @@ function rangeTesto(g) {
   const r = g.range, u = r.u === 'secondi' ? ' s' : '';
   return r.s + ' × ' + (r.lo === r.hi ? r.lo : r.lo + '-' + r.hi) + u + ' (' + (r.o === 'markour' ? 'Markour' : r.o === 'misto' ? 'Markour + Rachide' : 'Rachide') + ')';
 }
-function report(L, ex, blocchi, cons, impronta) {
+function report(L, ex, blocchi, cons, impronta, pian) {
   const R2 = [];
   const cat = conta(L, 'categoria'), liv = conta(L, 'livello'), ev = conta(L, 'evidenza');
   const grad = ex.reduce((a, e) => a + e.progressioni.length, 0);
@@ -529,6 +650,17 @@ function report(L, ex, blocchi, cons, impronta) {
     R2.push('- **' + t.nome + '** (' + t.fonte + '): ' + t.voci.map(v => v.testo + ' (`' + v.id + '`; lettura Rachide: ' + v.lettura + ')').join('; ') + '.');
   });
   R2.push('');
+  R2.push('## Nel ripianificatore di Rachide');
+  R2.push('');
+  R2.push('Esercizi Markour a corpo libero che entrano nella libreria di Rachide (storico nel diario, contano nelle serie per gruppo), per dare al ripianificatore una scelta in più fuori casa o il passo dopo in una catena. Il testo della tecnica viene dalla scheda Markour (verificato dallo strumento); serie, gruppo, zone, tempi e dove entrano sono regola Rachide e la scheda lo dice.');
+  R2.push('');
+  R2.push('| in Rachide | scheda Markour | dalla scheda | serie | dove entra (regola Rachide) |');
+  R2.push('|---|---|---|---|---|');
+  pian.forEach(x => {
+    R2.push('| ' + x.n + ' | `' + x.mk.id + '`' + (x.mk.grad ? ' gradino ' + (x.mk.gi + 1) + ' «' + x.mk.grad + '»' : '') + ' (' + x.mk.ev + ') | ' +
+      x.lib.corpo.map(r => r[1]).join(' ') + ' | ' + x.lib.rx[0] + '×' + x.lib.rx[1] + '-' + x.lib.rx[2] + (x.lib.uni ? ' per lato' : '') + ' (' + (x.rxO === 'markour' ? 'Markour' : 'Rachide') + ') | ' + x.dove + ' |');
+  });
+  R2.push('');
   R2.push('## Consigli e routine');
   R2.push('');
   R2.push(cons.voci.length + ' voci da `dati/markour/alimentazione-e-abitudini.md` (metodo-markour.md §9), solo lettura, con il livello di evidenza: ' +
@@ -566,5 +698,5 @@ function principale(argv) {
   console.log('Importati ' + r.ex.length + ' esercizi → ' + path.relative(RADICE, USCITA) + ', report ' + path.relative(RADICE, REPORT));
 }
 
-module.exports = { PERSONALE, valida, deriva, leggiDose, leggiCriterio, frammentoDose, senzaNotePersonali, costruisci, consigli, PUBBLICA, METODO, USCITA, REPORT, RANGE_RACHIDE, PERCORSI, EQUIVALENTI, TRAGUARDI };
+module.exports = { PERSONALE, valida, deriva, leggiDose, leggiCriterio, frammentoDose, senzaNotePersonali, costruisci, consigli, PUBBLICA, METODO, USCITA, REPORT, RANGE_RACHIDE, PERCORSI, EQUIVALENTI, TRAGUARDI, PIANIFICATORE, pianificatore, testoMk };
 if (require.main === module) principale(process.argv.slice(2));

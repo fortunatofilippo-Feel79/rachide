@@ -506,18 +506,41 @@ var LIB_ALT={
 };
 var LIB_PUO={bande:["bande","corpo"], corpo:["corpo"]};
 var PAT_VICINO={tiv:"tio", tio:"tiv", dip:"spo", spv:"spo", carry:"core", hinge:"ponte", ponte:"hinge"};
-function libAlt(n, luogo){
+/* 5.13: vale per ogni esercizio, non solo per quelli della libreria (il RDL del piano
+   restava coi manubri anche fuori casa). eqVero = l'attrezzo che dice la voce del piano
+   quando l'esercizio non lo dichiara (vedi libEqVero).
+   Ordine di ricerca: stesso gruppo e stesso schema; stesso gruppo e schema vicino; stesso
+   gruppo e qualsiasi schema; solo allora lo schema in un altro gruppo (prima la Tate press
+   a corpo libero diventava un curl isometrico: tricipiti persi, bicipiti contati due volte). */
+function libAlt(n, luogo, eqVero){
   var ok=LIB_PUO[luogo]; if(!ok) return n;
-  var i=libInfo(n); if(!LIB[n] || ok.indexOf(i.eq)>=0) return n;
+  var i=libInfo(n), eq=eqVero||i.eq; if(ok.indexOf(eq)>=0) return n;
   if(LIB_ALT[n] && (luogo in LIB_ALT[n])) return LIB_ALT[n][luogo];
-  var cerca=function(pat){ var c=Object.keys(LIB).concat(Object.keys(LIB_META)).filter(function(k){ var j=libInfo(k); return k!==n && j.pat===pat && ok.indexOf(j.eq)>=0 && LIB_ESCLUSI.indexOf(k)<0 && j.pat!=="mob"; });
-    /* prima lo stesso gruppo, poi il tipo piu' vicino, poi il livello piu' vicino (mai uno avanzato al posto di uno facile), poi l'attrezzo */
-    var T={comp:0, compl:1, iso:2, core:3}, liv=i.liv||1;
-    var punti=function(k){ var j=libInfo(k), m=meta(k);
-      return (m.g===meta(n).g? 0 : 100) + Math.abs((T[m.t]||1)-(T[meta(n).t]||1))*10 + ((j.liv||1)>liv? 20 : 0) + Math.abs((j.liv||1)-liv)*3 + ok.indexOf(j.eq); };
-    c.sort(function(a,b){ return punti(a)-punti(b) || a.localeCompare(b); });
-    return c[0]; };
-  return cerca(i.pat) || (PAT_VICINO[i.pat] && cerca(PAT_VICINO[i.pat])) || n;
+  var g0=meta(n).g, t0=meta(n).t, liv=i.liv||1, T={comp:0, compl:1, iso:2, core:3};
+  var tutti=Object.keys(LIB).concat(Object.keys(LIB_META)).filter(function(k){ var j=libInfo(k);
+    return k!==n && ok.indexOf(j.eq)>=0 && LIB_ESCLUSI.indexOf(k)<0 && j.pat!=="mob"; });
+  /* poi il tipo piu' vicino, poi il livello piu' vicino (mai uno avanzato al posto di uno facile), poi l'attrezzo */
+  var punti=function(k){ var j=libInfo(k), m=meta(k);
+    return Math.abs((T[m.t]||1)-(T[t0]||1))*10 + ((j.liv||1)>liv? 20 : 0) + Math.abs((j.liv||1)-liv)*3 + ok.indexOf(j.eq); };
+  var primo=function(f){ var c=tutti.filter(f); c.sort(function(a,b){ return punti(a)-punti(b) || a.localeCompare(b); }); return c[0]; };
+  var vic=PAT_VICINO[i.pat];
+  return (i.pat && primo(function(k){ return meta(k).g===g0 && libInfo(k).pat===i.pat; })) ||
+    (vic && primo(function(k){ return meta(k).g===g0 && libInfo(k).pat===vic; })) ||
+    (libGruppoNoto(g0) && primo(function(k){ return meta(k).g===g0; })) ||
+    (i.pat && primo(function(k){ return libInfo(k).pat===i.pat; })) ||
+    (vic && primo(function(k){ return libInfo(k).pat===vic; })) || n;
+}
+/* il gruppo e' uno di quelli contati (non «—» di un esercizio sconosciuto) */
+function libGruppoNoto(g){ return !!g && g!=="—"; }
+/* l'attrezzo vero di una voce del piano, per gli esercizi creati dal coach senza attrezzo
+   dichiarato (l'op «esercizio» non lo scrive): con un carico sono coi manubri, con una banda
+   con le bande. Per tutti gli altri decide libInfo. */
+function libEqVero(x){
+  var n=x.n, m=EX[n]||{};
+  if(LIB[n] || LIB_META[n] || m.eq || m.band || m.step) return null;
+  if(x.b) return "bande";
+  if(+x.L>0) return "manubri";
+  return null;
 }
 
 /* ---------- l'indice della libreria: tutti gli esercizi con la scheda ---------- */

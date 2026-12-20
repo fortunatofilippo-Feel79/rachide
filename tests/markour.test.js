@@ -360,3 +360,113 @@ test('briefing e foglio: il coach vede percorsi e proposte solo quando ci sono',
   c2.cfgApplica('markour', JSON.parse(JSON.stringify(c.S.mkStato || {})));
   eq(c2.S.mkStato, c.S.mkStato || {});
 });
+
+/* ============================================================
+   5.13: esercizi Markour nel ripianificatore. Il piano non cambia
+   (lo cambia la patch approvata); cambia quello che il ripianificatore
+   puo' scegliere fuori casa, sempre con l'attrezzo del giorno e
+   tenendo l'equilibrio dei gruppi.
+   ============================================================ */
+const PIANO_PROVA = [
+  { op: 'esercizio', n: 'Curl 3/7', g: 'Bicipiti', t: 'iso' },
+  { op: 'add', d: 'C', ex: { n: 'Curl 3/7', s: 2, lo: 20, hi: 25, L: 10 } },
+  { op: 'add', d: 'D', ex: { n: 'RDL (Romanian Deadlift)', s: 3, lo: 8, hi: 10, L: 14 } },
+  { op: 'add', d: 'D', ex: { n: 'Tate press a terra', s: 3, lo: 10, hi: 12, L: 10 } }
+];
+const conPiano = (now) => { const c = base(now ? { now } : undefined); c.S.patches = [{ ts: 'x', ops: PIANO_PROVA }]; c.PLAN = c.buildPlan(); return c; };
+const eqDi = (c, x) => c.libEqVero(x) || c.libInfo(x.n).eq;
+
+test('ripianificatore: gli esercizi Markour entrano nella libreria con la fonte, il testo della scheda e le regole Rachide dette', () => {
+  const c = carica();
+  const norm = (t) => String(t).replace(/\s*\([^()]*\)\s*\.?\s*$/, '').replace(/\.\s*$/, '').trim();
+  assert.ok(c.MARKOUR_LIB.length >= 5);
+  for (const x of c.MARKOUR_LIB) {
+    const e = c.mkEx(x.mk.id), l = c.LIB[x.n];
+    assert.ok(e && l, x.n);
+    assert.equal(l.eq, 'corpo', x.n + ': solo corpo libero');
+    assert.equal(c.EX[x.n].mk, x.mk.id);
+    assert.equal(x.mk.fonte, e.fonte, x.n + ': fonte');
+    /* ogni riga che non e' di Rachide e' testo della scheda Markour */
+    const fonti = e.esecuzione.concat(e.progressioni[x.mk.gi].esecuzione, e.errori_comuni, e.cue_tecnici).map(norm);
+    const daScheda = x.lib.corpo.map(r => r[1]).filter(t => fonti.includes(norm(t)));
+    assert.ok(daScheda.length >= 1, x.n + ': almeno una riga dalla scheda');
+    assert.match(x.lib.nota, /Dalla libreria Markour: scheda «/);
+    assert.match(x.lib.nota, /Regola Rachide: /);
+    assert.match(x.lib.nota, x.rxO === 'markour' ? /dichiarate da Markour/ : /regola Rachide/);
+    assert.ok(!/non specificat/i.test(JSON.stringify(x.lib.corpo.concat(x.lib.mov || [], x.lib.err || []))), x.n + ': niente «non specificato» come tecnica');
+    const h = c.tecScheda(x.n);
+    assert.match(h, /data-a="mkapri"/);
+    assert.ok(h.includes(x.mk.fonte), x.n + ': link alla fonte');
+    c.mkScheda(x.mk.id);
+    assert.match(testo(scheda(c)), new RegExp('Nel ripianificatore di Rachide:[\\s\\S]*' + x.n.replace(/[()]/g, '.')));
+  }
+  /* lo strumento rifiuta un puntatore senza testo: niente tecnica inventata */
+  const L = JSON.parse(fs.readFileSync(imp.PUBBLICA, 'utf8'));
+  assert.throws(() => imp.testoMk(L.find(e => e.id === 'dip'), 0, 'e0'), /non ha testo/);
+  /* il piano non cambia finche' non lo approvi: nessun esercizio Markour nelle sedute A-D */
+  const nomi = c.MARKOUR_LIB.map(x => x.n);
+  ['A', 'B', 'C', 'D'].forEach(d => c.PLAN[d].ex.forEach(x => assert.ok(!nomi.includes(x.n), d + ': ' + x.n)));
+});
+
+test('ripianificatore: riempiono i gruppi fuori casa in coda, sostituiscono i dip, allungano la catena dei push-up', () => {
+  const c = carica();
+  assert.equal(c.RIEMPI.Gambe.corpo[0], 'Affondi indietro', 'le scelte di prima restano prime');
+  assert.equal(c.RIEMPI.Gambe.corpo.slice(-1)[0], 'Pistol squat assistito');
+  assert.ok(c.RIEMPI.Core.bande.includes('Bear crawl con tocchi alle spalle'));
+  assert.equal(c.RIEMPI.Bicipiti.corpo.slice(-1)[0], 'Curl con la sedia');
+  assert.ok(!Object.values(c.RIEMPI).some(r => Object.values(r).some(l => l.includes('Dip tra due sedie') || l.includes('Archer push-up'))),
+    'i carichi sulla spalla non riempiono da soli');
+  assert.equal(c.LIB_ALT['Dip alle parallele'].corpo, 'Dip tra due sedie');
+  assert.equal(c.VARIANTI['Push-up piedi rialzati'].next, 'Archer push-up');
+  assert.match(c.VARIANTI['Push-up piedi rialzati'].come, /scheda Markour[\s\S]*Regola Rachide/);
+  assert.ok(c.vicinoPastoNo('Bear crawl con tocchi alle spalle'), 'reflusso: lontano dai pasti');
+  assert.ok(c.vicinoPastoNo('Hollow hold'), 'vale per ogni esercizio segnato reflusso');
+  assert.ok(!c.vicinoPastoNo('Curl con la sedia'));
+});
+
+test('fuori casa nessun esercizio chiede un attrezzo che non hai, e il sostituto resta nello stesso gruppo', () => {
+  const c = conPiano();
+  const tutti = Object.keys(c.LIB).concat(Object.keys(c.LIB_META));
+  for (const d of ['A', 'B', 'C', 'D']) {
+    for (const l of ['bande', 'corpo']) {
+      for (const x of c.eserciziPer(d, l)) {
+        assert.ok(c.LIB_PUO[l].includes(eqDi(c, x)), d + ' ' + l + ': ' + x.n + ' vuole ' + eqDi(c, x));
+        if (!x.da || c.ALT[x.da]) continue;
+        const g = c.meta(x.da).g;
+        const c1 = tutti.some(k => c.meta(k).g === g && c.LIB_PUO[l].includes(c.libInfo(k).eq) && c.libInfo(k).pat !== 'mob');
+        if (c1) assert.equal(c.meta(x.n).g, g, d + ' ' + l + ': ' + x.da + ' → ' + x.n);
+      }
+    }
+  }
+  const D = c.eserciziPer('D', 'corpo').map(x => x.n);
+  assert.ok(!D.includes('RDL (Romanian Deadlift)') && !D.includes('Tate press a terra'), 'niente manubri a corpo libero');
+  assert.equal(c.libAlt('RDL (Romanian Deadlift)', 'corpo'), 'Hip hinge una gamba', 'il RDL fuori casa diventa una cerniera a corpo libero');
+  assert.equal(c.meta(c.libAlt('Tate press a terra', 'corpo')).g, 'Tricipiti', 'la Tate press resta tricipiti (prima diventava un curl)');
+  assert.equal(c.libEqVero({ n: 'Curl 3/7', L: 10 }), 'manubri', 'esercizio del coach con carico: manubri');
+  assert.equal(c.libEqVero({ n: 'RDL (Romanian Deadlift)', L: 14 }), null, 'se l\'attrezzo e\' noto decide la libreria');
+  ['bande', 'corpo'].forEach(l => assert.equal(c.meta(c.libAlt('Curl 3/7', l, 'manubri')).g, 'Bicipiti', l));
+  assert.equal(c.libAlt('Curl 3/7', 'casa', 'manubri'), 'Curl 3/7', 'a casa resta com\'e\'');
+});
+
+test('la settimana del 21-27/12: due giorni a casa, due fuori con poco tempo, gruppi in equilibrio e solo l\'attrezzo che hai', () => {
+  const c = conPiano(new Date(2026, 11, 21, 7, 0, 0).getTime());
+  const w = c.weekOf('21/12/2026'), date = c.dateSettimana(w);
+  assert.equal(date[0], '21/12/2026');
+  for (const fuori of ['fuori', 'fuori0']) {
+    for (const t of [[75, 75, 30, 30], [60, 60, 15, 30]]) {
+      const posti = ['casa', 'casa', 'no', fuori, 'no', 'no', fuori], dispo = {}, tempo = {};
+      date.forEach((d, i) => { dispo[d] = posti[i]; });
+      [0, 1, 3, 6].forEach((i, k) => { tempo[date[i]] = t[k]; });
+      const g = c.generaSettimana(w, { dispo, tempo });
+      assert.equal(g.sedute.length, 4, fuori + ' ' + t);
+      for (const s of g.sedute) {
+        assert.ok(c.POSTO_MOD[dispo[s.data]].includes(s.l), s.data + ' ' + s.l);
+        const ok = s.l === 'casa' ? ['manubri', 'bande', 'torre', 'corpo'] : c.LIB_PUO[s.l];
+        c.listaSeduta(s).forEach(x => assert.ok(ok.includes(eqDi(c, x)), s.data + ' ' + s.l + ': ' + x.n));
+        assert.ok(c.minutiSeduta(c.listaSeduta(s)) <= s.t * c.TOLL + 0.01, s.data + ' nel tempo');
+      }
+      const b = c.bilancioDa(g);
+      Object.entries(b.gruppi).forEach(([k, v]) => assert.ok(v.tot >= c.minMant(k) - 0.01, fuori + ' ' + t + ': ' + k + ' ' + v.tot + ' sotto il mantenimento'));
+    }
+  }
+});

@@ -117,6 +117,18 @@ La scheda mostra «non specificato nei contenuti»; per registrare si usa il ran
 
 - **Full body intermedio esplosivo** (metodo-markour.md §2 (contenuti 2022)): 15/20 push ups (`push-up`; lettura Rachide: conta il limite basso dichiarato (15), in una serie); 15 dips (`dip`; lettura Rachide: in una serie); 8 handstand push ups (`handstand-push-up`; lettura Rachide: in una serie, dal gradino 2 (al muro) in su); 10 pull ups (`pull-up`; lettura Rachide: in una serie); 15 Australian chin ups (`australian-pull-up`; lettura Rachide: in una serie; a casa vale il rematore inverso alla torre (equivalenza Rachide)); 10 squat jumps (`squat-jump`; lettura Rachide: in una serie).
 
+## Nel ripianificatore di Rachide
+
+Esercizi Markour a corpo libero che entrano nella libreria di Rachide (storico nel diario, contano nelle serie per gruppo), per dare al ripianificatore una scelta in più fuori casa o il passo dopo in una catena. Il testo della tecnica viene dalla scheda Markour (verificato dallo strumento); serie, gruppo, zone, tempi e dove entrano sono regola Rachide e la scheda lo dice.
+
+| in Rachide | scheda Markour | dalla scheda | serie | dove entra (regola Rachide) |
+|---|---|---|---|---|
+| Archer push-up | `push-up` gradino 2 «Archer Push Ups» (dichiarato) | Piegamento con un braccio che spinge e l'altro teso lateralmente. | 3×5-10 per lato (Rachide) | passo dopo i Push-up piedi rialzati (catena del coach, nell'ordine dei gradini Markour); non riempie le sedute finché non è nel piano |
+| Dip tra due sedie | `dip` gradino 1 «Dip tra due sedie» (dichiarato) | Appoggia le mani su due sedie, scendi piegando le braccia e risali. | 3×5-10 (Rachide) | fuori casa al posto dei Dip alle parallele: stesso movimento, stesso gruppo |
+| Pistol squat assistito | `pistol-squat` gradino 1 «One leg squat assistito tra sedie» (dichiarato) | Squat monopodalico tra due sedie con appoggio. Tutta la pianta a terra, peso fra il centro del piede e il tallone. Tesa in avanti, sollevata quanto basta per non toccare terra. Un po' inclinato in avanti per bilanciare, schiena lunga. | 3×6-10 per lato (Rachide) | fuori casa fra gli esercizi che riempiono le gambe, dopo quelli che c'erano |
+| Curl con la sedia | `curl-sedia-bicipiti` (mostrato) | Seduto, solleva una sedia di legno in curl. | 3×8-12 (Rachide) | fuori casa senza bande fra gli esercizi che riempiono i bicipiti, dopo il Curl isometrico asciugamano |
+| Bear crawl con tocchi alle spalle | `bear-crawl-shoulder-taps` (dichiarato) | In quadrupedia con ginocchia sollevate, tocca alternativamente la spalla opposta. Sotto le spalle, dita aperte. Sotto le anche, sollevate di pochi centimetri. Piatta come un tavolo: il bacino non sale e non ruota. | 3×10-15 (Markour) | fuori casa fra gli esercizi che riempiono il core, dopo quelli che c'erano |
+
 ## Consigli e routine
 
 21 voci da `dati/markour/alimentazione-e-abitudini.md` (metodo-markour.md §9), solo lettura, con il livello di evidenza: affermazione dell'autore 14, messaggi non uniformi nei contenuti 1, affermazione debole e ironica 2, citazione indiretta non verificata 1, esperienza personale dell'autore 1, abitudine mostrata, non prescritta 2.

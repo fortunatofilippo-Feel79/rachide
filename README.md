@@ -27,6 +27,7 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Cruscotto KPI** per l'obiettivo massa: tre risultati (forza sui multiarticolari, peso nel corridoio, serie per gruppo), le cause che li muovono e i controlli che si accendono solo fuori bersaglio; ogni indicatore con definizione, bersaglio, fonte e andamento. Progressi in quattro schede (Settimana, Forza, Revisione, KPI), con un solo giudizio per esercizio; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
 
 - **Libreria Markour e Percorsi** (5.12): 67 esercizi dallo studio del profilo @_markour_, ognuno con la fonte e l'evidenza; percorsi a lungo termine (verticale, HSPU, dragon flag, pistol squat, skill) con prerequisiti, flag di sicurezza e gradini che l'app propone e tu confermi; routine gobba, protocollo bacino e correttivo quotidiano con la spunta del giorno; consigli in sola lettura. Fuori dalle sedute della settimana: il piano non cambia.
+- **Markour nel ripianificatore** (5.13): cinque esercizi Markour a corpo libero (Archer push-up, Dip tra due sedie, Pistol squat assistito, Curl con la sedia, Bear crawl con tocchi alle spalle) danno più scelte quando la settimana si ripianifica fuori casa, con la fonte e il testo della scheda Markour; il sostituto di un esercizio resta nello stesso gruppo muscolare e usa solo l'attrezzo del giorno.
 
 Tutte le definizioni (KPI, schede del foglio, regole del motore, operazioni di patch) sono in [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md), generato dal codice.
 

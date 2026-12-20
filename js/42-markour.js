@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKOUR (5.12) — libreria, percorsi a lungo termine, blocchi di
+   MARKOUR (5.12, 5.13) — libreria, percorsi a lungo termine, blocchi di
    mobilita' e consigli, dallo studio del profilo @_markour_.
    Dati in 41-markour-dati.js, generato da tools/importa-markour.js.
 
@@ -345,6 +345,46 @@ CFG_GRUPPI.markour=function(){ return S.mkStato||{}; };
   };
 })();
 
+/* ---------- 5.13: esercizi Markour nel ripianificatore ----------
+   Approvato il 20/12/2026: gli esercizi Markour entrano nel piano tenendo
+   l'equilibrio dei gruppi e gli attrezzi del giorno. MARKOUR_LIB (generato, con la fonte)
+   li porta nella libreria di Rachide: catalogo, scheda tecnica, note del coach, serie
+   indirette, esercizi per riempire i gruppi fuori casa (RIEMPI), sostituti fuori casa
+   (LIB_ALT) e passo dopo in una catena (VARIANTI). Lo storico e' quello del piano (S.log),
+   non S.mk: contano nelle serie per gruppo. Un nome gia' presente non si tocca, una catena
+   o un sostituto gia' scritti nemmeno. */
+var MK_LIB={};
+function mkLibDi(id){ return Object.keys(MK_LIB).map(function(n){ return MK_LIB[n]; }).filter(function(x){ return x.mk.id===id; }); }
+(function mkLibCarica(){
+  (typeof MARKOUR_LIB!=="undefined"? MARKOUR_LIB : []).forEach(function(x){
+    var n=x.n, l=x.lib;
+    if(LIB[n] || !mkEx(x.mk.id)) return;
+    LIB[n]=Object.assign({mk:x.mk.id}, l);
+    MK_LIB[n]=x;
+    var ex={g:l.g, t:l.t, eq:l.eq, pat:l.pat, lib:true, mk:x.mk.id};
+    if(l.uni) ex.uni=true;
+    if(!EX[n]) EX[n]=ex;
+    var tec={}; ["da","nota","corpo","mov","m","m2","err","no"].forEach(function(k){ if(l[k]!==undefined) tec[k]=l[k]; });
+    if(!TEC[n]) TEC[n]=tec;
+    var td=tecDef(n), e0=((td && td.err)||[])[0]||["",""];
+    if(!G[n]) G[n]={p:l.p, f:l.f, e:e0[0], c:e0[1]};
+    if(x.ind && !IND[n]) IND[n]=x.ind;
+    Object.keys(x.riempi||{}).forEach(function(g){ x.riempi[g].forEach(function(luogo){
+      var r=RIEMPI[g]=RIEMPI[g]||{}; r[luogo]=r[luogo]||[]; if(r[luogo].indexOf(n)<0) r[luogo].push(n); }); });
+    (x.sostituisce||[]).forEach(function(b){ if(!LIB_ALT[b] && !ALT[b]) LIB_ALT[b]={bande:n, corpo:n}; });
+    if(x.dopo && !VARIANTI[x.dopo.da]) VARIANTI[x.dopo.da]={next:n, come:x.dopo.come};
+  });
+})();
+/* sulla scheda tecnica di Rachide: il collegamento alla scheda Markour con la fonte */
+(function(){
+  var orig=tecScheda;
+  tecScheda=function(n){
+    var h=orig.apply(this, arguments), x=MK_LIB[n];
+    if(!h || !x) return h;
+    return '<div class="sm mt8">Dalla libreria Markour · <button class="b7 c-act" data-a="mkapri" data-v="'+esc(x.mk.id)+'">scheda «'+esc(x.mk.nome)+'» ›</button> · <a href="'+esc(x.mk.fonte)+'" target="_blank" rel="noopener">fonte</a></div>'+h;
+  };
+})();
+
 /* ---------- briefing per il coach: solo se c'e' attivita' Markour ---------- */
 function mkBriefing(){
   var righe=(S.mk||[]), stati=S.mkStato||{};
@@ -460,6 +500,10 @@ function mkScheda(id){
   h+=mkFlagHtml(e);
   if(e.rx.rachide.length) h+='<div class="sm mt8">In Rachide è lo stesso movimento di '+e.rx.rachide.map(function(n){
     return '<button class="b7 c-act" data-a="guida" data-n="'+esc(n)+'">'+esc(n)+'</button>'; }).join(", ")+': lo storico del piano resta lì.</div>';
+  var nelPiano=mkLibDi(id);
+  if(nelPiano.length) h+='<div class="sm mt8">Nel ripianificatore di Rachide: '+nelPiano.map(function(x){
+    return '<button class="b7 c-act" data-a="guida" data-n="'+esc(x.n)+'">'+esc(x.n)+'</button>'+(x.mk.grad? ' (gradino '+(x.mk.gi+1)+')' : ''); }).join(", ")+
+    '. Lì si registra come gli esercizi del piano e conta nelle serie per gruppo.</div>';
   /* azioni */
   var att=mkAttivo(id), pa=mkPuoAttivare(id);
   if(e.rx.proponibile){
