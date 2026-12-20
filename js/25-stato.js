@@ -78,6 +78,8 @@ function segnaliOggi(){
     var gi=cibDay(ieri), princ=["col","pra","cen"].filter(function(k){ return (gi[k]||[]).length; }).length;
     if(princ>=2) out.push({k:"cibo", n:"Cibo di ieri", lvl: kc<tg.kcal*STO_KCAL ? 1 : 0, t:kfmt(kc)+" kcal su "+kfmt(tg.kcal)+" · proteine "+Math.round(ci.p)+" g"});
   }
+  /* 5.11 · malanno segnato oggi, o ripresa dopo la febbre */
+  var ms=malSegnale(); if(ms) out.unshift(ms);
   /* 7 · reflusso della sera prima: conta per plank e posizioni a testa in giu' */
   var bi=benOn(ieri), bo=benOn(today());
   if(bo && bo.refln>=2) out.push({k:"reflusso", n:"Bruciore stanotte", lvl:1, t:bo.refln+" su 3"});
@@ -118,6 +120,56 @@ function stoMancaCorpo(){
   var hrv=plaus("hrv", b.hrv), fc=plaus("rhr", b.rhr), hc=b.hc!=null && b.hc!=="" && plaus("hc", +b.hc);
   if((hrv && fc) || hc) return [];
   return [!hrv && "HRV", !fc && "FC a riposo"].filter(Boolean);
+}
+
+/* ---------- 5.11 · Mi sento poco bene (richiesta di Filippo del 20/12/2026) ----------
+   Due risposte, con la regola pratica di medicina dello sport «sopra o sotto il collo»:
+   - "collo": solo naso chiuso o che cola, mal di gola, starnuti. Allenarsi leggero si puo':
+     un allenamento moderato durante un raffreddore da rinovirus non ne ha cambiato durata e
+     gravita' (Weidner 1998). Proposte: seduta piu' corta e carichi dell'ultima volta.
+   - "corpo": febbre, brividi, dolori diffusi, tosse col petto, nausea o diarrea. Proposta: oggi
+     niente seduta. Con la febbre non si riprende prima che sia passata, e poi gradualmente
+     (Dick e Diehl 2014); di solito dopo 24 ore senza febbre e senza antipiretici (Special
+     Olympics 2024).
+   - ripresa: nei 3 giorni dopo l'ultimo "corpo", se oggi stai bene, seduta corta e carichi fermi.
+   Come sempre l'app propone e tu autorizzi. Niente jolly finche' il malanno e' segnato.
+   Dolore al petto, battito irregolare o fiato corto dopo una febbre: medico, non coach. */
+var MAL_TIPI=[["","No"],["collo","Sopra il collo"],["corpo","Febbre o tutto il corpo"]];
+var MAL_RIPRESA=3;
+var MAL_SPIEGA='<b>Sopra il collo</b>: naso chiuso o che cola, mal di gola, starnuti. <b>Febbre o tutto il corpo</b>: febbre, brividi, dolori muscolari diffusi, tosse col petto, nausea o diarrea.';
+function malDi(b){ var v=b && b.mal; return (v==="collo" || v==="corpo")? v : ""; }
+function malOggi(){ return malDi(benOn(today())); }
+/* giorni dall'ultima giornata con febbre o malessere generale (1..MAL_RIPRESA), se oggi stai bene */
+function malRipresa(){
+  if(malOggi()) return 0;
+  for(var i=1;i<=MAL_RIPRESA;i++){ if(malDi(benOn(stoGiorno(i)))==="corpo") return i; }
+  return 0;
+}
+function malSegnale(){
+  var m=malOggi(), r=malRipresa();
+  if(m==="corpo") return {k:"malanno", n:"Malanno", lvl:2, t:"febbre o sintomi in tutto il corpo: oggi riposo"};
+  if(m==="collo") return {k:"malanno", n:"Malanno", lvl:1, t:"sintomi sopra il collo: seduta leggera"};
+  if(r) return {k:"malanno", n:"Ripresa", lvl:1, t:"febbre "+(r===1? "ieri" : r+" giorni fa")+": ripresa graduale"};
+  return null;
+}
+/* per i carichi fermi: vale come il recupero basso (proposta «fermi») */
+function malFermi(){ var s=malSegnale(); return s? {lvl:2, parts:[s.n+": "+s.t], hint:s.n+": "+s.t} : null; }
+/* il tasto in Oggi: segna o togli il malanno di oggi, anche senza il resto del mattino */
+function malApri(){
+  var m=malOggi();
+  sheet('<div class="eyebrow amb">Mi sento poco bene</div><h2 class="my4-8">Come ti senti oggi?</h2>'+
+    '<div class="sm mut">'+MAL_SPIEGA+'</div>'+
+    MAL_TIPI.map(function(t){ return '<button class="btn '+(m===t[0]? 'pri ' : '')+'mt8" data-a="malsegna" data-v="'+t[0]+'">'+(t[0]? t[1] : 'Sto bene')+'</button>'; }).join("")+
+    '<div class="xs mut mt12">Cambia lo stato di oggi e le proposte sulla seduta; decidi sempre tu. Dolore al petto, battito irregolare o fiato corto: medico, non coach.</div>'+
+    '<button class="btn ghost mt12" data-a="x">Chiudi</button>');
+}
+async function malSegna(v){
+  var dt=today(), b=benOn(dt);
+  if(!b){ b={date:dt, w:weekOf(dt)}; S.ben.push(b); }
+  b.mal=(v==="collo" || v==="corpo")? v : "";
+  benTouch(dt);
+  var ok=await save(); closeSheet(); render(); if(SYNC.on()) doPush(false);
+  toast(!ok? "NON salvato: vedi la scheda Coach" : b.mal? "Segnato: lo stato di oggi ne tiene conto" : "Tolto: oggi stai bene");
 }
 
 /* ---------- scendere di carico: quando ha senso proporlo ----------
@@ -169,13 +221,20 @@ function proposteOggi(lista){
   var out=[], oggi=today(), st=statoOggi(), sg={};
   st.segnali.forEach(function(x){ sg[x.k]=x; });
   lista=lista||[];
-  /* 1 · carichi fermi oggi: due segnali di recupero insieme */
-  var rb=recoveryOggi();
+  /* 0 · 5.11: febbre o malessere in tutto il corpo: oggi niente seduta, e nient'altro da decidere */
+  if(malOggi()==="corpo"){
+    out.push({id:"malriposo|"+oggi, tipo:"riposo", t:"Oggi niente seduta: riposo",
+      perche:"Hai segnato febbre o sintomi in tutto il corpo. Allenarsi con la febbre può peggiorare la malattia: si riprende quando è passata da 24 ore senza antipiretici, e gradualmente.",
+      effetto:"Oggi non ti alleni: la seduta la sposti dal Piano a un altro giorno, oppure resta da fare e la settimana si riadatta. Niente jolly e niente camminata svelta finché non passa. Dolore al petto, battito irregolare o fiato corto: medico, non coach."});
+    return out;
+  }
+  /* 1 · carichi fermi oggi: due segnali di recupero insieme, o un malanno (5.11) */
+  var rb=recoveryOggi() || malFermi();
   if(rb) out.push({id:"fermi|"+oggi, tipo:"fermi", t:"Oggi tieni i carichi dell'ultima volta",
     perche:(rb.hint||rb.parts.join(" · ")), effetto:"Le salite di carico restano in coda fino alla prossima seduta. Le ripetizioni le fai come vengono."});
   /* 2 · accorcia: giornata rossa, oppure due segnali fra sonno, testa, carico, cibo, giorni di fila */
-  var deb=["sonno","testa","carico","cibo","fila"].filter(function(k){ return sg[k] && sg[k].lvl>=1; });
-  if(lista.length>1 && (st.lvl>=2 || deb.length>=2)){
+  var deb=["malanno","sonno","testa","carico","cibo","fila"].filter(function(k){ return sg[k] && sg[k].lvl>=1; });
+  if(lista.length>1 && (st.lvl>=2 || deb.length>=2 || (sg.malanno && sg.malanno.lvl>=1))){
     /* 5.3 (proposta 52): la seduta accorciata la sceglie la settimana, non la posizione in lista */
     var cr=stoCorta(lista), s0=serieTot(lista), m0=Math.round(minutiSeduta(lista));
     if(cr.serie<s0) out.push({id:"accorcia|"+oggi, tipo:"accorcia", t:"Seduta più corta: "+cr.serie+" serie invece di "+s0+", circa "+cr.min+"′",
@@ -355,7 +414,7 @@ function stoProposta(p){
    Il titolo, una frase e tre indicatori; tutti i segnali si aprono con «Tutti i segnali».
    Le proposte sulla seduta stanno nella coda delle decisioni (proposta 46). */
 var STO_SIMB={0:"✓", 1:"▲", 2:"✕"};
-var STO_CORTO={recupero:"Recupero", sonno:"Sonno", testa:"Testa", notte:"Notte", dolore:"Dolore", carico:"Carico 7 gg", fila:"Di fila", cibo:"Cibo ieri", reflusso:"Bruciore"};
+var STO_CORTO={malanno:"Malanno", recupero:"Recupero", sonno:"Sonno", testa:"Testa", notte:"Notte", dolore:"Dolore", carico:"Carico 7 gg", fila:"Di fila", cibo:"Cibo ieri", reflusso:"Bruciore"};
 function stoBreve(x){
   if(x.lvl==null) return "da compilare";
   if(x.k==="recupero" && !x.lvl){ var b=benOn(today()); return b && b.hrv? "HRV "+b.hrv+" · nella norma" : "nella norma"; }
@@ -394,6 +453,9 @@ function cardVerdetto(conSeduta){
   var cl=(typeof hrvCaloLento==="function")? hrvCaloLento() : null;
   if(cl && cl.calo) h+='<div class="xs mt8 c-att">▲ '+esc(hrvCaloTesto(cl))+'</div>';
   if(!st.segnali.some(function(x){ return x.k==="recupero" && x.lvl!=null; })) h+='<button class="btn sm w100 mt12" data-a="ben" data-m="mattina">Compila il mattino</button>';
+  /* 5.11: il malanno si segna anche a meta' giornata */
+  var mo=malOggi();
+  h+='<button class="lnk sm mt8" data-a="malapri">'+(mo? 'Malanno segnato: '+MAL_TIPI.filter(function(t){ return t[0]===mo; })[0][1].toLowerCase()+' · cambia' : 'Mi sento poco bene')+'</button>';
   if(!conSeduta){
     var sug=(typeof beneSuggerimentiOggi==="function")? beneSuggerimentiOggi(st) : [];
     sug.forEach(function(s){ h+='<div class="xs mt8"><b>'+esc(s.t)+'</b> <span class="mut">'+esc(s.m)+'</span></div>'; });
@@ -425,7 +487,8 @@ function stoInfo(){
     '<b>Dolore</b>: una zona da '+STO_DOLORE+'/10 stamattina, da '+DOL_CAMBIA+' nell\'ultima seduta se non è rientrata, o tre volte in 14 giorni. '+
     '<b>Carico</b>: serie dure degli ultimi 7 giorni oltre il '+Math.round(STO_CARICO*100)+'% della tua media. '+
     '<b>Cibo</b>: ieri sotto l\''+Math.round(STO_KCAL*100)+'% delle calorie previste. '+
-    '<b>Reflusso</b>: 2 o 3 ieri sera.</div></div>'+
+    '<b>Reflusso</b>: 2 o 3 ieri sera. '+
+    '<b>Malanno</b> (Mi sento poco bene): sopra il collo è giallo, seduta leggera; febbre o tutto il corpo è rosso, oggi riposo; nei 3 giorni dopo la febbre, ripresa graduale.</div></div>'+
     '<div class="gsez"><div class="eyebrow">Il giudizio</div><div class="sm">Un rosso, o tre gialli insieme, fanno una giornata da gestire. Un giallo solo: avanti con giudizio.</div></div>'+
     '<div class="gsez"><div class="eyebrow">Le proposte</div><div class="sm">Niente cambia da solo: ogni modifica alla seduta è una proposta che autorizzi o rifiuti, e puoi cambiare idea finché non inizi. Le tue decisioni vanno nel briefing del coach.</div></div>'+
     '<div class="gsez"><div class="eyebrow">Perché proposte e non blocchi</div><div class="sm">Regolare l\'allenamento sull\'HRV rende più o meno come un piano fisso, con meno giornate a vuoto (<a href="https://pubmed.ncbi.nlm.nih.gov/34489178/" target="_blank" rel="noopener" class="c-act">Düking 2021</a>; <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8507742/" target="_blank" rel="noopener" class="c-act">Manresa-Rocamora 2021</a>): il segnale aiuta, ma non basta a decidere al posto tuo. '+
@@ -458,6 +521,8 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(a==="stoinfo"){ stoInfo(); return; }
+  if(a==="malapri"){ malApri(); return; }
+  if(a==="malsegna"){ malSegna(el.dataset.v); return; }
   if(a==="stotutti"){ stoTutti(); return; }
   if(a==="tec"){
     var d=S.draft, e=d && d.ex[+el.dataset.i]; if(!e) return;

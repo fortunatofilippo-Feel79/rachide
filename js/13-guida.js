@@ -279,7 +279,11 @@ function pianoSettimana(){
 }
 function pianoSedute(){
   var b=pianoBase();
+  /* 5.11: la jolly sempre a portata, anche a settimana chiusa (non con un malanno segnato stamattina) */
+  var mal=(typeof malOggi==="function") && malOggi();
   return '<div class="sm mut mt12">Tocca una seduta per farla adesso, anche se non è quella del giorno.</div>'+
+    (mal? '' : '<div class="card mt8"><button class="item" data-a="jolly"><div class="badge">J</div><div class="t"><b>Jolly · dai gruppi più indietro</b>'+
+      '<span class="xs mut">15-90′ · casa, bande o corpo libero · l\'app sceglie gli esercizi dalla settimana</span></div><div class="ch">›</div></button></div>')+
     '<div class="mt8">'+listaSedute(b.next, b.w)+'</div>'+
     '<button class="btn mt12" data-a="sedlista">✎ Modifica le sedute del piano</button>';
 }

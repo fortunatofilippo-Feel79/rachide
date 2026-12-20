@@ -295,7 +295,12 @@ function revProposte(day){
   /* e · ordine: multiarticolari pesanti prima, poi complementari, isolamenti, core */
   var od=revOrdine(day);
   if(od) add({id:day+"|ordine|"+od.v.join(">"), tipo:"ordine", n:"#ordine", t:"Ordine: "+od.v.join(" → "), why:od.why, ops:[{op:"ordine", d:day, v:od.v}]});
-  return out;
+  return revSenzaSalite(out);
+}
+/* 5.11: con un malanno o in ripresa le serie e gli esercizi in piu' restano in coda, come le salite di carico */
+function revSenzaSalite(out){
+  if(!(typeof malSegnale==="function" && malSegnale())) return out;
+  return out.filter(function(x){ return x.tipo!=="piu" && x.tipo!=="nuovo"; });
 }
 
 /* ---------- 4b · l'ordine degli esercizi nella seduta ----------

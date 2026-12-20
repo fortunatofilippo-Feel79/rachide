@@ -207,6 +207,9 @@ function cardCamminata(){
   var test=ukkDovuto() && !ukkProfilo().manca.length && c && c.tipo!=="intervalli" && !c.dopoForza;
   if(!c && !fatta) return "";
   var h='<div class="card"><div class="between"><div class="eyebrow glow">Camminata di oggi</div><div class="xs mut fw8">'+p.fatti+' di '+p.t+'′</div></div>';
+  /* 5.11: con un malanno la camminata svelta aspetta */
+  var ml=(typeof malOggi==="function")? malOggi() : "";
+  if(ml && !fatta) h+='<div class="flag '+(ml==="corpo"? 'stop' : 'disc')+' mt8">'+(ml==="corpo"? '✕' : '▲')+'<div>'+(ml==="corpo"? '<b>Oggi niente camminata svelta:</b> febbre o malessere. Riprendi quando è passata.' : '<b>Raffreddore:</b> se cammini, a passo tranquillo e senza intervalli.')+'</div></div>';
   if(fatta) return h+'<div class="sm mt4 c-ok"><b>Fatta ✓ · '+fatta+'′</b>'+((camDi(today())||{}).fc? ' · FC media '+camDi(today()).fc : '')+'</div>'+
     '<button class="btn sm ghost w100 mt8" data-a="piucam">Correggi</button></div>';
   h+='<h2 class="my4-8">'+(test? 'Test dei 2 km' : c.tipo==="intervalli"? 'A intervalli · '+c.min+'′' : 'Svelta · '+c.min+'′')+'</h2>'+

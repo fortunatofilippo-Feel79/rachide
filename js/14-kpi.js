@@ -180,6 +180,39 @@ function ultimoPeso(){
   if(p) return p.peso;
   var m=ultimoValido(S.mis); return m && m.peso ? m.peso : null;
 }
+/* 5.11 · vita/torace (richiesta di Filippo del 20/12/2026): in fase di massa conta l'andamento.
+   Non e' un indice di salute validato (la salute la dice vita/altezza, NICE): niente soglia fissa.
+   Rumore: misurandosi da soli si sbaglia da 0,2 a 1,9 cm (Barrios 2016); con un torace di circa
+   100 cm, 1 cm di vita sposta il rapporto di 0,01. Sotto 0,01 e' stabile.
+   Giallo: sale piu' di 0,01 dall'ultima misura. Rosso: sale da tre misure, piu' di 0,01 in tutto,
+   nessun passo in discesa, e il peso non scende: il surplus e' troppo aggressivo. */
+var VT_RUMORE=0.01;
+function vtMisure(){
+  return (S.mis||[]).filter(function(m){ return m.vita>0 && m.torace>0 && dataOk(m.date); })
+    .sort(function(a,b){ return s2d(a.date)-s2d(b.date); })
+    .map(function(m){ return {date:m.date, vita:+m.vita, torace:+m.torace, peso:m.peso>0? +m.peso : null, vt:Math.round(m.vita/m.torace*1000)/1000}; });
+}
+function vtFmt(x){ return dec((+x).toFixed(3)); }
+function vtStato(){
+  var p=vtMisure(), n=p.length;
+  if(!n) return {v:null, txt:"servono vita e torace nella stessa misura", stato:"na", p:p};
+  var u=p[n-1];
+  if(n<2) return {v:u.vt, txt:vtFmt(u.vt)+" · con la prossima misura si vede l'andamento", stato:"na", p:p};
+  var a=p[n-2], z=n>=3? p[n-3] : null, d=Math.round((u.vt-a.vt)*1000)/1000;
+  var ko=!!(z && u.vt-z.vt>VT_RUMORE+1e-9 && u.vt>=a.vt && a.vt>=z.vt && !(z.peso!=null && u.peso!=null && u.peso<z.peso));
+  var att=!ko && d>VT_RUMORE+1e-9;
+  var cm=function(x, y){ var v=Math.round((y-x)*10)/10; return v===0? "uguale" : (v>0?"+":"−")+dec(Math.abs(v))+" cm"; };
+  var txt=vtFmt(u.vt)+" · "+(d===0? "uguale all'ultima misura" : (d>0?"+":"−")+vtFmt(Math.abs(d))+" dall'ultima misura")+
+    (ko? " · sale da tre misure" : att? " · oltre l'errore di misura" : (d<-VT_RUMORE-1e-9? " · in calo" : " · stabile"))+
+    " · vita "+cm(a.vita, u.vita)+", torace "+cm(a.torace, u.torace);
+  return {v:u.vt, d:d, txt:txt, stato:ko? "ko" : att? "att" : "ok", p:p};
+}
+/* le ultime misure in tabella, la piu' recente in alto: si vede quale delle due si e' mossa */
+function vtTabella(p){
+  return '<table class="ctab mt8"><thead><tr><th>Misura</th><th>Vita</th><th>Torace</th><th>V/T</th><th>Peso</th></tr></thead><tbody>'+
+    p.slice(-8).reverse().map(function(m){ return '<tr><td>'+esc(m.date.slice(0,5))+'</td><td>'+dec(m.vita)+'</td><td>'+dec(m.torace)+'</td><td>'+vtFmt(m.vt)+'</td><td>'+(m.peso? dec(m.peso) : '–')+'</td></tr>'; }).join("")+
+    '</tbody></table>';
+}
 function pesoCorridoio(){ return (S.target && S.target.peso) || PESO_TGT; }
 function mediaUltimi(campo, giorni){ var v=benFinestra(campo, today(), giorni||7, true); return v.length? media(v) : null; }
 function statoSoglia(def, v){
@@ -226,6 +259,7 @@ function kpiValori(){
   var m=ultimoValido(S.mis), alt=S.profilo && +S.profilo.altezza;
   var whtr=(m && m.vita && alt) ? Math.round(m.vita/alt*1000)/1000 : null;
   put("vita_altezza", whtr, whtr==null? (alt? "manca la vita" : "inserisci l'altezza") : String(whtr).replace(".",","));
+  var vts=vtStato(); put("vita_torace", vts.v, vts.txt, vts.stato);
   var hs=hrvStato(today());
   put("hrv7", hs&&hs.m7v, hs? (hs.m7v==null? "servono 3 notti in 7 giorni" : hs.m7v+" · fascia "+hs.basso+"-"+hs.alto) : "servono 14 notti in 60 giorni",
       !hs||hs.trend==null ? "na" : hs.trend==="sotto" ? "att" : "ok");
@@ -289,7 +323,7 @@ function kpiBreve(d,v){
   if(d.id==="kcal") return (x>0?"+":"")+x+"%";
   if(d.id==="fc7") return String(v.txt).split(" · ")[0];
   if(d.id==="passi") return kfmt(x);
-  if(d.id==="vita_altezza") return dec(x);
+  if(d.id==="vita_altezza" || d.id==="vita_torace") return dec(x);
   if(u==="%") return x+"%";
   if(u.charAt(0)==="/") return dec(x)+u;
   return dec(x)+(u? " "+u : "");

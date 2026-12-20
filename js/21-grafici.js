@@ -161,6 +161,9 @@ function kpiStoria(id){
     vita_altezza:function(){ var al=S.profilo&&+S.profilo.altezza; if(!al) return {tipo:"vuoto", t:"Inserisci l'altezza dal profilo."};
       var p=S.mis.filter(function(m){ return m.vita && dataOk(m.date); }).sort(function(a,b){ return s2d(a.date)-s2d(b.date); }).map(function(m,i){ return {x:s2d(m.date).getTime()/86400000, y:m.vita/al, l:lblData(m.date)}; });
       return {tipo:"line", pts:p, ref:[{y:0.5,t:"0,5"}], dec:3, nota:"Vita / altezza a ogni misura."}; },
+    vita_torace:function(){ var p=vtMisure(); if(!p.length) return {tipo:"vuoto", t:"Servono vita e torace nella stessa misura."};
+      return {tipo:"line", pts:p.map(function(m){ return {x:s2d(m.date).getTime()/86400000, y:m.vt, l:lblData(m.date)}; }), dec:3, fmt:vtFmt,
+        nota:"Vita / torace a ogni misura. Conta l'andamento: sotto 0,01 di differenza è errore di misura.", tab:vtTabella(p)}; },
     hrv7:function(){ var g=giorniN(60), m=mm7("hrv",g,3), h=hrvStato(today());
       return {tipo:"line", pts:ptsDaily(g,m), band:h? [h.basso,h.alto] : null, dec:0, nota:"Media a 7 giorni; fascia verde = la tua norma (60 giorni, ±½ DS)."}; },
     fc7:function(){ var g=giorniN(60), m=mm7("rhr",g,3), n=rhrNorma(today());
@@ -196,12 +199,12 @@ function kpiSpark(id){
 }
 function kpiGrafico(id){
   var s=kpiStoria(id), h="";
-  if(s.tipo==="line") h=gLine(s.pts,{band:s.band, ref:s.ref, unit:s.unit, dec:s.dec, min:s.min, max:s.max, alt:id});
+  if(s.tipo==="line") h=gLine(s.pts,{band:s.band, ref:s.ref, unit:s.unit, dec:s.dec, fmt:s.fmt, min:s.min, max:s.max, alt:id});
   else if(s.tipo==="bar") h=gBars(s.items,{line:s.line, lineT:s.lineT, band:s.band, dec:s.dec, alt:id});
   else if(s.tipo==="peso"){ var sl=weightSlope(); h= sl.ok? pesoChart(sl) : gvuoto("Servono 6 pesate valide."); }
   else if(s.tipo==="dolore") h=dolStrip();
   else h=gvuoto(s.t);
-  return '<div class="gwrap">'+h+'</div>'+(s.nota?'<div class="xs mut mt4">'+esc(s.nota)+'</div>':'');
+  return '<div class="gwrap">'+h+'</div>'+(s.nota?'<div class="xs mut mt4">'+esc(s.nota)+'</div>':'')+(s.tab||'');
 }
 
 /* ---------- dolore: calendario delle ultime sei settimane ---------- */
