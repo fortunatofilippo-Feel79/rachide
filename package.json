@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "doc": "node tools/genera-doc.js",
-    "controlla": "node --test tests/*.test.js && node tools/genera-doc.js --controlla"
+    "controlla": "node --test tests/*.test.js && node tools/genera-doc.js --controlla && node tools/importa-markour.js --controlla",
+    "markour": "node tools/importa-markour.js"
   },
   "engines": { "node": ">=20" }
 }

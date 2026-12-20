@@ -144,7 +144,8 @@ function deltaDa(d, l, lista){
 }
 /* esercizi per riempire un gruppo, in ordine di preferenza, per attrezzo.
    Solo esercizi gia' nel piano o nelle sue alternative: tecnica e cautele note.
-   Niente spinte sopra la testa in aggiunta (spalla sinistra). */
+   Niente spinte sopra la testa in aggiunta (spalla sinistra). 5.13: in coda, a corpo
+   libero, quelli della libreria Markour (MARKOUR_LIB, aggiunti in 42-markour.js). */
 var RIEMPI={
   Petto:{casa:["Floor Press (volume)","Push-up"], bande:["Push-up piedi rialzati con banda","Push-up"], corpo:["Push-up piedi rialzati","Push-up"]},
   Dorso:{casa:["Rematore manubri (volume)","Pullover manubrio"], bande:["Band row seduto","Band row un braccio"], corpo:["Rematore al telaio della porta"]},

@@ -257,12 +257,15 @@ function libCard(x, azione){
    la settimana, le sedute, la libreria degli esercizi */
 var PIANO_SEZ="sett";
 function viewEsercizi(){
+  /* 5.12: la quarta parte, Percorsi (libreria Markour), separata dalle sedute */
   var sez=[["sett","Settimana"],["sed","Sedute"],["lib","Libreria"]];
+  if(typeof viewPercorsi==="function") sez.push(["perc","Percorsi"]);
   var h=topbar("Piano", "Settimana "+weekOf(today())+" · sedute · esercizi");
-  h+='<div class="wrap"><div class="seg3 mt12" role="tablist">'+sez.map(function(x){
+  h+='<div class="wrap"><div class="'+(sez.length>3? "seg4" : "seg3")+' mt12" role="tablist">'+sez.map(function(x){
     return '<button role="tab" aria-selected="'+(PIANO_SEZ===x[0])+'" class="'+(PIANO_SEZ===x[0]?"on":"")+'" data-a="pianosez" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
   if(PIANO_SEZ==="sett") return h+pianoSettimana()+'<div class="sesfondo"></div></div>';
   if(PIANO_SEZ==="sed") return h+pianoSedute()+'<div class="sesfondo"></div></div>';
+  if(PIANO_SEZ==="perc" && typeof viewPercorsi==="function") return h+viewPercorsi()+'</div>';
   return h+libreria()+'</div>';
 }
 function pianoBase(){
