@@ -98,28 +98,26 @@ function aerobForza(w, sedute){
   return m;
 }
 function domani(d){ var x=s2d(d); x.setDate(x.getDate()+1); return d2s(x); }
-/* il piano delle camminate che restano nella settimana */
-function aerobPiano(w, sedute){
+/* il piano delle camminate che restano nella settimana. Dalla 5.16 solo negli spazi veri
+   (43-spazi.js): tempo segnato meno seduta, mai in un giorno occupato se non lo scegli tu.
+   o = {dispo, tempo} di «Adatta la settimana», prima di salvare. fuori = minuti senza posto;
+   tranquilla = oggi c'e' spazio ma il recupero e' basso: passo lento, non conta come svelta */
+function aerobPiano(w, sedute, o){
+  o=Object.assign({}, o||{}, sedute? {sedute:sedute} : {});
   var t=aerobTarget(w), fatti=aerobSett(w), resto=Math.max(0, t-fatti), dur=aerobDurate(t);
   var fatteN=aerobGiorniCam(w).length, nI=aerobIntervalli(w);
   var fatteI=dateSettimana(w).filter(function(d){ var c=camDi(d); return c && c.tipo==="intervalli"; }).length;
   var forza=aerobForza(w, sedute), oggi=today();
-  var cand=dateSettimana(w).filter(function(d){ return giorniFa(d)<=0 && !(aerobMin(d)>0); });
-  var k=resto>0? Math.max(1, Math.min(dur.length-fatteN, cand.length)) : 0; if(k>cand.length) k=cand.length;
-  /* 0 = senza forza, 1 = dopo una seduta senza gambe, 2 = giorno delle gambe */
-  var rango=function(d){ return forza[d]==null? 0 : forza[d]? 2 : 1; };
-  var scelti=cand.slice().sort(function(a, b){ return (rango(a)-rango(b)) || (s2d(a)-s2d(b)); }).slice(0, k)
-    .sort(function(a, b){ return s2d(a)-s2d(b); });
-  /* i minuti che restano divisi in k camminate (multipli di 5, almeno 20′) */
-  var parti=[], base=k? Math.floor(resto/k/5)*5 : 0, r5=resto-base*k;
-  for(var i=0;i<k;i++){ var x=base; if(r5>0){ x+=5; r5-=5; } parti.push(Math.max(20, x)); }
+  var sp=resto>0? spCammina(w, resto, dur.length-fatteN, forza, o) : {cam:[], fuori:0};
   var iRestano=Math.max(0, nI-fatteI);
-  var cam=scelti.map(function(d, j){
+  var cam=sp.cam.map(function(c){
     var tipo="continua";
-    if(iRestano>0 && rango(d)===0 && !forza[domani(d)]){ tipo="intervalli"; iRestano--; }
-    return {data:d, min:tipo==="intervalli"? Math.max(parti[j], 35) : parti[j], tipo:tipo, dopoForza:rango(d)>0};
+    if(iRestano>0 && c.rango===0 && !forza[domani(c.data)] && c.lib>=35){ tipo="intervalli"; iRestano--; }
+    return {data:c.data, min:tipo==="intervalli"? Math.max(c.min, 35) : c.min, tipo:tipo, dopoForza:c.rango>0, scelta:c.scelta, lib:c.lib};
   });
-  return {w:w, t:t, fatti:fatti, resto:resto, cam:cam, intervalli:nI, oggi:cam.filter(function(c){ return c.data===oggi; })[0]||null};
+  var og=cam.filter(function(c){ return c.data===oggi; })[0]||null, tr=null;
+  if(resto>0 && !og && weekOf(oggi)===w && spScelte(w, oggi).cam!==0 && !(aerobMin(oggi)>0) && spPrudente() && malOggi()!=="corpo" && spGiorno(w, oggi, o).min>=AEROB.minCam) tr={data:oggi, min:20};
+  return {w:w, t:t, fatti:fatti, resto:resto, cam:cam, fuori:sp.fuori, intervalli:nI, oggi:og, tranquilla:tr};
 }
 function camTesto(c){
   return c.tipo==="intervalli"? "intervalli: 5′ tranquilli, poi 5 × (3′ veloce + 3′ lento), anche in salita" :
@@ -204,8 +202,13 @@ function aerobDaForm(rec){
 function cardCamminata(){
   var w=weekOf(today()), p=aerobPiano(w), c=p.oggi, fatta=aerobMin(today());
   /* il test dei 2 km al posto di una camminata continua, in un giorno senza forza */
-  var test=ukkDovuto() && !ukkProfilo().manca.length && c && c.tipo!=="intervalli" && !c.dopoForza;
-  if(!c && !fatta) return "";
+  /* 5.16: e' una prova al massimo, quindi solo con lo stato verde e completo */
+  var so=statoOggi(), test=ukkDovuto() && !ukkProfilo().manca.length && c && c.tipo!=="intervalli" && !c.dopoForza && so.lvl===0 && !so.parziale;
+  if(!c && !fatta){
+    if(p.tranquilla) return '<div class="card"><div class="eyebrow glow">Camminata di oggi</div><h2 class="my4-8">A passo tranquillo · '+p.tranquilla.min+'′</h2>'+
+      '<div class="sm mut">Il recupero è basso: oggi niente ritmo svelto. Le camminate svelte sono negli altri giorni.</div>'+spRiga(w)+'</div>';
+    return p.resto>0? '<div class="card flat">'+spRiga(w)+'</div>' : "";
+  }
   var h='<div class="card"><div class="between"><div class="eyebrow glow">Camminata di oggi</div><div class="xs mut fw8">'+p.fatti+' di '+p.t+'′</div></div>';
   /* 5.11: con un malanno la camminata svelta aspetta */
   var ml=(typeof malOggi==="function")? malOggi() : "";
@@ -214,10 +217,11 @@ function cardCamminata(){
     '<button class="btn sm ghost w100 mt8" data-a="piucam">Correggi</button></div>';
   h+='<h2 class="my4-8">'+(test? 'Test dei 2 km' : c.tipo==="intervalli"? 'A intervalli · '+c.min+'′' : 'Svelta · '+c.min+'′')+'</h2>'+
     '<div class="sm mut">'+(test? 'Sono passate 4 settimane dall\'ultimo test (o non l\'hai ancora fatto): oggi la camminata è il test, così vedi se il cuore migliora.' : esc(camTesto(c))+'.')+
-    ' All\'aperto, almeno 1 h dopo un pasto pieno.'+(c.dopoForza? ' Dopo la seduta di oggi va bene: non lavora le gambe.' : '')+'</div>'+
+    ' All\'aperto, almeno 1 h dopo un pasto pieno.'+(c.scelta? ' L\'hai messa tu in questo giorno.' : ' Oggi c\'è spazio: '+esc(spGiorno(w, today()).testo)+'.')+(consOraSvelta()? ' Verso le '+consOraSvelta()+'.' : '')+'</div>'+
     /* 5.10: in Oggi il solo pulsante pieno e' «Inizia» della seduta; qui pulsanti normali */
     '<div class="grid2 mt12">'+(test? '<button class="btn" data-a="ukk">Fai il test</button>' : '<button class="btn" data-a="piucam">Registra</button>')+
-    '<button class="btn ghost" data-a="aerobinfo">Come sale</button></div></div>';
+    '<button class="btn ghost" data-a="spazi">Spostala</button></div>'+
+    '<button class="lnk xs mt8" data-a="aerobinfo">Come sale il bersaglio</button></div>';
   return h;
 }
 function aerobInfo(){
@@ -227,15 +231,16 @@ function aerobInfo(){
   if(prima.length) h+='<div class="eyebrow mt12">Le settimane prima</div>'+prima.map(function(x){
     return '<div class="sm mt4">Settimana '+x.w+': '+x.fatti+' di '+x.t+'′ · '+(x.ok? '<span class="c-ok">tiene</span>' : '<span class="c-amb">'+esc((x.perche||[]).join(", "))+'</span>')+'</div>'; }).join("");
   if(p.cam.length) h+='<div class="eyebrow mt12">Le prossime</div><div class="sm mt4">'+esc(p.cam.map(function(c){ return GG_NOME[ggDi(c.data)]+' '+(+c.data.slice(0, 2))+' '+(c.tipo==="intervalli"? 'intervalli' : c.min+'′'); }).join(" · "))+'</div>';
-  h+='<div class="xs mut mt12">Nei giorni senza forza o dopo una seduta senza gambe; gli intervalli mai il giorno prima delle gambe. Fonti: OMS 2020; Garber 2011 (progressione graduale); Nemoto 2007 (intervalli); Clark 1989 (la corsa dà più reflusso).</div>'+
+  h+='<div class="xs mut mt12">Solo dove c\'è spazio: il tempo che hai segnato meno la seduta, prima nei giorni senza forza; gli intervalli mai il giorno prima delle gambe. Fonti: OMS 2020; Garber 2011 (progressione graduale); Nemoto 2007 (intervalli); Clark 1989 (la corsa dà più reflusso).</div>'+
     '<button class="btn mt12" data-a="ukk">Test dei 2 km</button><button class="btn ghost mt8" data-a="x">Chiudi</button>';
   sheet(h);
 }
 /* una riga per «Adatta la settimana» */
-function aerobRigaPiano(w, sedute){
-  var p=aerobPiano(w, sedute);
+function aerobRigaPiano(w, sedute, o){
+  var p=aerobPiano(w, sedute, o);
+  if(!p.cam.length && p.fuori>0) return '<div class="xs mt8 c-att"><b>Camminate · '+p.fatti+' di '+p.t+'′:</b> con questi giorni non c\'è spazio.</div>';
   if(!p.cam.length) return p.fatti>=p.t? '<div class="xs mt8 c-ok">Camminate: '+p.fatti+' di '+p.t+'′, fatte ✓</div>' : '';
-  return '<div class="xs mt8 c-act"><b>Camminate · '+p.fatti+' di '+p.t+'′:</b> '+esc(p.cam.map(function(c){ return GG_NOME[ggDi(c.data)]+' '+(+c.data.slice(0, 2))+' '+(c.tipo==="intervalli"? 'intervalli '+c.min+'′' : c.min+'′'); }).join(" · "))+'</div>';
+  return '<div class="xs mt8 c-act"><b>Camminate · '+p.fatti+' di '+p.t+'′:</b> '+esc(p.cam.map(function(c){ return GG_NOME[ggDi(c.data)]+' '+(+c.data.slice(0, 2))+' '+(c.tipo==="intervalli"? 'intervalli '+c.min+'′' : c.min+'′'); }).join(" · "))+(p.fuori>0? ' <span class="c-att">· '+p.fuori+'′ senza posto</span>' : '')+'</div>';
 }
 
 /* ---------- i KPI ---------- */

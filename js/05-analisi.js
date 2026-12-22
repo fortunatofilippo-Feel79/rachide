@@ -277,13 +277,15 @@ function pesoTendenza(endTs, giorni){
 var MOB=[
   {k:"cav", n:"Dorsiflessione caviglia", u:"cm", bi:true, up:true,
    how:"In piedi davanti al muro, piede perpendicolare. Avvicina il ginocchio al muro tenendo il tallone a terra. Misura la distanza alluce-muro alla massima flessione ancora pulita."},
-  {k:"tor", n:"Rotazione toracica", u:"°", bi:true, up:true,
-   how:"Sdraiato sul fianco, anche e ginocchia a 90° bloccate, braccia tese davanti. Apri il braccio alto verso il pavimento opposto senza staccare le ginocchia. Stima i gradi raggiunti dal braccio."},
+  {k:"torc", n:"Rotazione toracica", u:"cm", bi:true, up:false,
+   how:"Sdraiato sul fianco, anche e ginocchia a 90° ferme, braccia tese davanti. Apri il braccio alto verso il pavimento dietro di te senza staccare le ginocchia, tieni 2 secondi. Misura con il metro quanto manca dal dorso della mano al pavimento: 0 se lo tocca. Da solo: appoggia un libro in piedi accanto alla mano e segna l'altezza. Sinistra = si apre il braccio sinistro."},
   {k:"spa", n:"Mani dietro la schiena", u:"cm", bi:true, up:false,
    how:"Una mano sopra la spalla, l'altra dal basso. Misura la distanza fra le punte delle dita. Il lato indicato è quello del braccio ALTO. Meno centimetri = meglio."},
   {k:"cat", n:"Catena posteriore", u:"cm", bi:false, up:true,
    how:"Seduto a terra, gambe tese, ginocchia bloccate. Misura quanto arrivano le dita rispetto alla pianta dei piedi: negativo se non ci arrivi, positivo se le superi."}
 ];
+/* 5.16: i gradi stimati a occhio fino al 29/11/2026 restano nello storico e sul foglio, non si confrontano */
+var MOB_STORICO=[{k:"tor", bi:true}];
 function mobLast(){ return ultimoValido(S.mob); }
 function mobDue(){
   var l=mobLast(); if(!l) return true;
@@ -329,7 +331,7 @@ function statoSettimana(w){
   var passata=w<weekOf(today());
   /* settimana di picco (regola 55): E1 ed E2 fatte valgono come scarico, anche sotto il terzo:
      per una o due settimane basta tenere l'intensita' (Spiering 2021) */
-  var scarico=picco(w) || (sed.length>0 && sed.every(function(e){ return /^E\d/.test(e.d); }));
+  var scarico=picco(w) || (typeof scaricoSett==="function" && scaricoSett(w)) || (sed.length>0 && sed.every(function(e){ return /^E\d/.test(e.d); }));
   var out={w:w, real:real, target:tg, rp:rp, grp:grp, sotto:sotto, sottoMant:sottoMant, piano:sed.length, aperte:aperte, saltate:salt, scarico:scarico, stato:"aperta"};
   if(real>=1 && !sotto.length) out.stato="piena";
   else if(real>=1 && !sottoMant.length && (passata || !aperte)) out.stato="tenuta";

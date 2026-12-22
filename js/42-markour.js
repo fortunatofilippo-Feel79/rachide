@@ -807,7 +807,7 @@ function mkBloccoVoci(b, oggi){
 }
 function mkMobilita(){
   var oggi=today(), w=weekOf(oggi);
-  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. Dalla 5.15 la routine gobba e la retrazione del mento compaiono anche in Oggi, nei giorni scelti dal coach.</div>';
+  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. Dalla 5.15 la routine gobba e la retrazione del mento compaiono anche in Oggi; dalla 5.16 la routine solo nei giorni con spazio.</div>';
   MARKOUR_BLOCCHI.forEach(function(b){
     var gg=mkBloccoGiorno(b.k, oggi), sett=mkBloccoSettimana(b.k, w);
     h+='<div class="eyebrow mt16">'+esc(b.nome)+(gg.completo? ' · <span class="c-ok">fatta oggi ✓</span>' : '')+'</div><div class="card">';
@@ -834,13 +834,15 @@ function mkBloccoSheetAperto(k){
    Giorni scelti dal coach: routine gobba dopo A, C e D (Markour: «almeno 3 volte a
    settimana»), retrazione del mento ogni giorno (dose dichiarata), L-sit dopo B e D
    quando il percorso e' attivo. Fuori dalle sedute: non contano nelle serie per gruppo. */
-var MK_OGGI={gobba:["A","C","D"], lsit:["B","D"]};
+/* 5.16: la routine gobba e' facoltativa e segue gli spazi della settimana (43-spazi.js),
+   non piu' un giorno fisso: niente dopo una seduta lunga o in una giornata gialla */
+var MK_OGGI={lsit:["B","D"]};
 function mkGiorniDi(d){ return d==="T1"? ["A","B"] : d==="T2"? ["C","D"] : [d]; }
 function mkOggiVoci(fase, giorni){
   var gg=[]; (giorni||[]).forEach(function(d){ gg=gg.concat(mkGiorniDi(d)); });
   var su=function(l){ return gg.some(function(d){ return l.indexOf(d)>=0; }); };
   var out=[];
-  if(su(MK_OGGI.gobba)) out.push({k:"gobba", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
+  if(spGobbaOggi()) out.push({k:"gobba", quando:"facoltativa, circa "+SP_GOB_MIN+"′: oggi c'è spazio"});
   out.push({k:"quotidiano", quando:"quando vuoi, anche seduto"});
   if(mkAttivo("l-sit") && su(MK_OGGI.lsit)) out.push({id:"l-sit", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
   return out;
@@ -862,7 +864,7 @@ function mkOggiCard(fase, giorni){
   });
   if(!h) return "";
   return '<div class="card"><div class="eyebrow amb">Markour di oggi</div>'+h+
-    '<div class="xs mut mt8">Fuori dalle sedute: non contano nelle serie della settimana. Giorni scelti dal coach (piano di integrazione del 22/12/2026); esercizi e dosi di Markour, con la fonte nella scheda.</div></div>';
+    '<div class="xs mut mt8">Fuori dalle sedute: non contano nelle serie della settimana. La routine gobba compare nei giorni in cui hai spazio; esercizi e dosi di Markour, con la fonte nella scheda.</div></div>';
 }
 /* i giorni della seduta di oggi: fatta oggi, o quella del piano per oggi */
 function mkGiorniOggi(fase, next){

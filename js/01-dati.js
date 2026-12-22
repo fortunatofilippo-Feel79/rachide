@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.15.0";
+var VERSIONE_APP = "5.16.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -30,7 +30,7 @@ var EX = {
   "Floor Press (volume)":       {g:"Petto",   t:"compl",step:2},
   "Push-up":                    {g:"Petto",   t:"compl"},
   "Curl bicipiti manubri":      {g:"Bicipiti",t:"iso",  step:2},
-  "Alzate laterali":            {g:"Spalle",  t:"iso",  step:1},
+  "Alzate laterali":            {g:"Spalle",  t:"iso",  step:2},
   "Face pull":                  {g:"Spalle",  t:"iso",  step:2},
   "Hip thrust con banda":       {g:"Gambe",   t:"compl",band:true},
   "Split-stance RDL":           {g:"Gambe",   t:"comp", step:2, uni:true},

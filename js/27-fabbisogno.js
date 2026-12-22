@@ -106,7 +106,7 @@ function fabRiga(){
   var q=fabQuadro(); if(q.dispendio==null) return '<div class="xs mut mt8">Fabbisogno: completa il profilo per una stima. <button class="lnk" data-a="profilo">Apri il profilo</button></div>';
   var h;
   if(q.fonte==="dati") h='<div class="xs mut mt8">Fabbisogno stimato dai tuoi dati: <b class="c-bone">'+fabForbice(q.reale)+' kcal</b> · target '+kfmt(q.target.kcal)+'. <button class="lnk" data-a="fabinfo">Dettagli</button></div>';
-  else h='<div class="xs mut mt8">Fabbisogno stimato dalla formula: <b class="c-bone">'+kfmt(q.dispendio)+' kcal</b> · target '+(q.target.kcal-q.dispendio>=0?"+":"")+(q.target.kcal-q.dispendio)+' sopra. <button class="lnk" data-a="fabinfo">Dettagli</button></div>'+
+  else h='<div class="xs mut mt8">Fabbisogno stimato dalla formula: <b class="c-bone">'+kfmt(q.dispendio)+' kcal</b> · target '+kfmt(q.target.kcal)+', '+(q.target.kcal===q.dispendio? 'uguale' : kfmt(Math.abs(q.target.kcal-q.dispendio))+(q.target.kcal>q.dispendio? ' sopra' : ' sotto'))+'. <button class="lnk" data-a="fabinfo">Dettagli</button></div>'+
     (q.incoerente? '<div class="xs mt4 c-att">I tuoi dati non tornano: darebbero '+fabForbice(q.reale)+' kcal, meno di quanto consuma una giornata sedentaria. Probabile cibo non segnato o acqua (alcol, sale, fine settimana).</div>' : '');
   q.proposte.forEach(function(p){ h+=stoProposta(p); });
   return h;

@@ -261,6 +261,7 @@ function buildPlan(){
   CIBX=[]; CIBR=[]; COACH=[];
   COACH=[];
   if(typeof regReset==="function") regReset();
+  OBIETTIVI=null;
   (S.patches||[]).forEach(function(pt,pi){ (pt.ops||[]).forEach(function(op,oi){
     op._ts = pt.ts || String(pi); op._k = pi+"."+oi; applyOp(P, op);
   }); });
@@ -305,6 +306,7 @@ function applyOp(P, op){
     if(op.base || (!conV && av==null)){ delete WARM_X[wk]; delete WARM_AVV[wk]; }
     if(av!=null) WARM_AVV[wk]=(av!==false);
     if(!op.base && conV) WARM_X[wk]=op.v.filter(function(x){ return x && x.n; }); return; }
+  if(op.op==="obiettivi"){ if(!obControllo(op)) OBIETTIVI=op; return; }
   if(op.op==="attivita"){ if(typeof attApplica==="function") attApplica(op); return; }
   /* una seduta intera: nuova (F, G...) o che sostituisce quella che c'e'. Senza "ex" cambia solo nome, durata, sede */
   if(op.op==="seduta"){
@@ -383,6 +385,7 @@ function previewPatch(pt){
     if(o.op==="riscaldamento") return "Riscaldamento "+(!o.d||o.d==="*"? "di tutte le sedute" : "della seduta "+o.d)+": "+
       ((!o.base && (!o.v||!o.v.length) && o.avvicinamento!=null)? "resta com'è" : (o.base||!o.v||!o.v.length)? "torna quello di base" : o.v.filter(function(x){ return x&&x.n; }).map(function(x){ return x.n+(x.sec? " "+x.sec+"″" : ""); }).join(", "))+
       (o.avvicinamento===false? ", senza serie di avvicinamento" : o.avvicinamento===true? ", con le serie di avvicinamento" : "");
+    if(o.op==="obiettivi") return "Traguardi dal "+(o.dal||"?")+" al "+(o.al||"?")+": "+(o.voci||[]).length+" voci, in Progressi";
     if(o.op==="attivita") return (o.giorni&&o.giorni.length? String(o.tipo||"?").replace(/^./,function(c){ return c.toUpperCase(); })+" "+(+o.min||30)+"′ il "+o.giorni.join(", ")+(o.nota? " ("+o.nota+")" : "") : "Togli "+(o.tipo||"?")+" dai giorni");
     var ch=[];
     if(o.s!==undefined) ch.push(o.s+" serie");

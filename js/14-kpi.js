@@ -360,7 +360,7 @@ function simDue(){ var w=weekOf(today()); return w>=31 && (w-31)%4===0 && !(S.si
 function agendaVoci(){
   var oggi=today(), b=benOn(oggi), now=oraMin(), o=orari(), dom=new Date().getDay()===0, w=weekOf(oggi), v=[];
   var pe=pianoDelGiorno(oggi);
-  if(pe && pe.stato==="oggi") v.push({k:"seduta", t:"Seduta "+pe.d+" · "+PLAN[pe.d].name, q:(pe.ora||"")+" · "+({casa:"a casa",bande:"con le bande",corpo:"a corpo libero"}[pe.l]||""), d:PLAN[pe.d].ex.length+" esercizi, "+PLAN[pe.d].min+" minuti",
+  if(pe && pe.stato==="oggi") v.push({k:"seduta", t:"Seduta "+pe.d+" · "+PLAN[pe.d].name, q:(pe.ora||"")+" · "+({casa:"a casa",bande:"con le bande",corpo:"a corpo libero"}[luogoOggi()]||""), d:(function(){ var l=(pe.l===luogoOggi())? listaSeduta(pe) : listaPerOggi(pe.d, luogoOggi()); l=stoApplicaLista(l); return l.length+(l.length===1?" esercizio":" esercizi")+", circa "+Math.round(minutiSeduta(l))+" minuti"; })(),
     fatto:false, dovuto: now>=hm(pe.ora||"07:30")-60, a:"seduta", m:pe.d});
   v.push({k:"mattina", t:"Benessere del mattino", q:"al risveglio · 1 minuto", d:"HRV, FC a riposo, HybridCharge, sonno, peso, bruciore e dolori della notte",
     fatto:mattinaFatta(b), dovuto: now>=hm(o.mattina)-90, a:"benm"});

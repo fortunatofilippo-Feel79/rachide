@@ -182,8 +182,8 @@ function beneSuggerimenti(ix){
 /* nei giorni senza seduta: che cosa fa bene oggi */
 function beneSuggerimentiOggi(st){
   var out=[];
-  if(st && st.lvl>=1) out.push({t:"Oggi recupera.", m:"Venti minuti di camminata a passo tranquillo, il blocco scoliosi del riscaldamento (respirazione costale, cat-cow) e a letto presto."});
-  else out.push({t:"Giorno senza seduta.", m:"Una camminata dopo i pasti e cinque minuti di blocco scoliosi (respirazione costale, cat-cow) tengono viva l'abitudine senza togliere recupero."});
+  if(st && st.lvl>=1) out.push({t:"Oggi recupera.", m:(spPrudente()? "Venti minuti a passo tranquillo" : "I pesi riposano, camminare va bene")+", il blocco schiena del riscaldamento (cat-cow, rotazioni toraciche) e a letto presto."});
+  else out.push({t:"Giorno senza seduta.", m:"Una camminata dopo i pasti e cinque minuti di blocco schiena (cat-cow, rotazioni toraciche) tengono viva l'abitudine senza togliere recupero."});
   return out;
 }
 

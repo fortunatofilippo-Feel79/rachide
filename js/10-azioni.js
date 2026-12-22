@@ -494,21 +494,45 @@ async function commitSession(){
 }
 
 /* ---------- form misure / benessere / simmetria ---------- */
+/* 5.16 (proposta 56): due letture per ogni circonferenza (regola 66) e una domanda prima di
+   salvare un numero strano. Prima il modulo accettava qualunque valore. I limiti sono larghi:
+   servono a fermare un errore di battitura, non a giudicare. Scelte del progetto. */
+var MIS_CAMPI=[["torace","Torace",[60,150]],["bic","Bicipite",[15,60]],["coscia","Coscia",[30,90]],["vita","Vita",[50,150]]];
+var MIS_LETTURE=1, MIS_SALTO=2, MIS_GIORNI=45;
 function formMis(){
   /* il peso di stamattina e' gia' nel benessere: non si riscrive */
-  var bo=benOn(today()), pm=(bo && bo.peso)? bo.peso : "";
+  var bo=benOn(today()), pm=(bo && bo.peso)? bo.peso : "", l=ultimoValido(S.mis);
+  var inp=function(id, ph, val){ return '<input type="number" step="0.1" inputmode="decimal" id="'+id+'" placeholder="'+ph+'" value="'+(val||"")+'">'; };
   sheet('<div class="eyebrow">Misure</div><h2 class="my4-12">'+today()+'</h2>'+
-    ["peso|Peso (kg)","torace|Torace (cm)","bic|Bicipite (cm)","coscia|Coscia (cm)","vita|Vita (cm)"].map(function(f){
-      var a=f.split("|"); return '<label class="fld"><span class="eyebrow">'+a[1]+(a[0]==="peso" && pm? ' · da stamattina' : '')+'</span><input type="number" step="0.1" inputmode="decimal" id="m_'+a[0]+'" value="'+(a[0]==="peso"? pm : "")+'"></label>';
-    }).join("")+
+    '<div class="sm mut mb8">Al mattino a digiuno, stesso metro, vita all\'ombelico. Misura due volte: l\'app fa la media.</div>'+
+    '<label class="fld"><span class="eyebrow">Peso (kg)'+(pm? ' · da stamattina' : '')+'</span>'+inp("m_peso", "", pm)+'</label>'+
+    MIS_CAMPI.map(function(c){ var u=l && l[c[0]]; return '<div class="fld"><span class="eyebrow">'+c[1]+' (cm)'+(u? ' · ultima '+dec(u) : '')+'</span><div class="grid2">'+
+      inp("m_"+c[0], "1ª lettura")+inp("m_"+c[0]+"2", "2ª lettura")+'</div></div>'; }).join("")+
     '<label class="fld"><span class="eyebrow">Note</span><input type="text" id="m_note"></label>'+
     '<button class="btn pri mt16" data-a="savemis">Salva</button>'+
     '<button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
+function misMedia(a, b){ return a==null? b : b==null? a : Math.round((a+b)/2*10)/10; }
+/* cosa non torna: letture distanti, numeri fuori scala, salti dall'ultima misura */
+function controlloMis(r, letture){
+  var a=[], l=ultimoValido(S.mis.filter(function(x){ return x.date!==r.date; })), gg=l? giorniDa(l.date) : 999;
+  if(r.peso!=null) a=a.concat(controlloBen({date:r.date, peso:r.peso}));
+  MIS_CAMPI.forEach(function(c){ var v=r[c[0]], x=letture && letture[c[0]]; if(v==null) return;
+    if(v<c[2][0] || v>c[2][1]) a.push(c[1]+" "+dec(v)+" cm: fuori scala, forse un errore di battitura");
+    else if(x && x[0]!=null && x[1]!=null && Math.abs(x[0]-x[1])>MIS_LETTURE) a.push(c[1]+": le due letture distano "+dec(r1(Math.abs(x[0]-x[1])))+" cm, rifalle");
+    else if(l && l[c[0]] && gg<=MIS_GIORNI && Math.abs(v-l[c[0]])>MIS_SALTO) a.push(c[1]+" "+dec(v)+" cm: "+dec(r1(Math.abs(v-l[c[0]])))+" cm dall'ultima ("+dec(l[c[0]])+", "+gg+" giorni fa)");
+  });
+  return a;
+}
 async function saveMis(){
-  var g=id=>{ var v=document.getElementById(id).value; return v===""?null:+v; };
-  S.mis.push({w:weekOf(today()), date:today(), peso:g("m_peso"), torace:g("m_torace"),
-    bic:g("m_bic"), coscia:g("m_coscia"), vita:g("m_vita"), note:document.getElementById("m_note").value});
+  var g=function(id){ var e=document.getElementById(id), v=e? e.value : ""; return v===""? null : +String(v).replace(",", "."); };
+  var r={w:weekOf(today()), date:today(), peso:g("m_peso")}, lett={};
+  MIS_CAMPI.forEach(function(c){ var x=[g("m_"+c[0]), g("m_"+c[0]+"2")]; lett[c[0]]=x; r[c[0]]=misMedia(x[0], x[1]); });
+  r.note=document.getElementById("m_note").value;
+  if(r.peso==null && MIS_CAMPI.every(function(c){ return r[c[0]]==null; })){ toast("Nessun valore inserito"); return; }
+  var avv=controlloMis(r, lett);
+  if(avv.length && !confirm("Da controllare:\n- "+avv.join("\n- ")+"\n\nSalvo lo stesso?")) return;
+  S.mis=S.mis.filter(function(x){ return x.date!==r.date; }); S.mis.push(r);
   var okS=await save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast(okS?"Misure salvate":"NON salvate: il dispositivo rifiuta la scrittura");
 }
 /* Benessere in due momenti, ognuno con i suoi campi:
@@ -621,7 +645,7 @@ async function saveBen(origDate){
   toast(okS?"Benessere salvato":"NON salvato: vedi la scheda Coach");
 }
 var SIMQ=[["Floor Press","I due manubri arrivano in alto insieme?"],["Box Squat","Il peso è uguale sui due piedi? (5 squat a occhi chiusi)"],
-  ["Split-stance RDL","I due lati scendono alla stessa profondità?"],["Bird-dog","I due lati sono ugualmente stabili?"]];
+  ["RDL","I due lati scendono alla stessa profondità? (senza carico, col test del muro)"],["Bird-dog","I due lati sono ugualmente stabili?"]];
 function purgaSheet(){
   var n=conteggiaRotte();
   sheet('<div class="eyebrow amb">Conferma</div><h2 class="my4-8">Rimuovere '+n+' righe?</h2>'+
@@ -656,13 +680,13 @@ function formMob(){
        '<div class="sm b6">'+esc(t.n)+' <span class="mut xs">'+t.u+'</span></div>'+
        '<div class="ch" style="color:var(--dim);font-size:17px">?</div></button>';
     if(t.bi) h+='<div class="grid2 mt8">'+
-       '<label class="fld m0"><span class="eyebrow c-att">Sinistra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_s" value="'+((l&&l[t.k+"_s"])||"")+'"></label>'+
-       '<label class="fld m0"><span class="eyebrow glow">Destra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_d" value="'+((l&&l[t.k+"_d"])||"")+'"></label></div>';
-    else h+='<label class="fld" style="margin:8px 0 0"><span class="eyebrow">Valore</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'" value="'+((l&&l[t.k])||"")+'"></label>';
+       '<label class="fld m0"><span class="eyebrow c-att">Sinistra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_s" placeholder="'+((l&&l[t.k+"_s"]!=null)? "era "+dec(l[t.k+"_s"]) : "")+'"></label>'+
+       '<label class="fld m0"><span class="eyebrow glow">Destra</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'_d" placeholder="'+((l&&l[t.k+"_d"]!=null)? "era "+dec(l[t.k+"_d"]) : "")+'"></label></div>';
+    else h+='<label class="fld" style="margin:8px 0 0"><span class="eyebrow">Valore</span><input type="number" step="0.5" inputmode="decimal" id="mb_'+t.k+'" placeholder="'+((l&&l[t.k]!=null)? "era "+dec(l[t.k]) : "")+'"></label>';
     h+='</div>';
   });
   h+='<label class="fld"><span class="eyebrow">Note</span><input type="text" id="mbNote"></label>'+
-     (l?'<div class="xs mut mt8">I campi mostrano i valori dell\'ultima rilevazione ('+esc(l.date)+'): sovrascrivili.</div>':"")+
+     (l?'<div class="xs mut mt8">In grigio l\'ultima rilevazione ('+esc(l.date)+'): scrivi quello che misuri oggi.</div>':"")+
      '<button class="btn pri mt16" data-a="savemob">Salva</button>'+
      '<button class="btn ghost mt8" data-a="x">Annulla</button>';
   sheet(h);
@@ -952,6 +976,7 @@ function patchControllo(pt){
       else if(!o.base && o.v && !o.v.every(function(x){ return x && x.n; })) msg="ogni voce del riscaldamento vuole il nome (n)";
       else if(o.avvicinamento!=null && typeof o.avvicinamento!=="boolean") msg="avvicinamento vuole true o false";
     }
+    if(o.op==="obiettivi") msg=obControllo(o);
     if(o.op==="attivita"){
       if(typeof ATT_TIPI!=="undefined" && !ATT_TIPI[String(o.tipo||"").toLowerCase()]) msg="tipo sconosciuto (validi: "+Object.keys(ATT_TIPI).join(", ")+")";
       else if(o.giorni && o.giorni.some(function(g){ return GG.indexOf(g)<0; })) msg="giorni come lun, mar, mer, gio, ven, sab, dom";
@@ -974,7 +999,7 @@ function patchPreview(raw, pid){
   try{
     var p=JSON.parse(raw);
     if(!p.ops || !p.ops.length) throw 0;
-    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta","regole","attivita"].indexOf(o.op)<0 && !(o.op==="riscaldamento" && (!o.d || o.d==="*")) && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
+    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta","regole","attivita","obiettivi"].indexOf(o.op)<0 && !(o.op==="riscaldamento" && (!o.d || o.d==="*")) && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
     if(bad.length) throw 0;
     _pend=p; _pendId=pid||null;
     var ctl=patchControllo(p), nko=ctl.filter(Boolean).length;
