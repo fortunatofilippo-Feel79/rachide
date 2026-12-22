@@ -83,7 +83,8 @@ test('la card della seduta dice cosa prepara il riscaldamento', () => {
   c.S.log = [riga(c, -4, 'Floor Press manubri', 20, [10, 10, 10, 10])];
   const h = c.riscRiga('A');
   assert.match(h, /Riscaldamento \d+′/);
-  assert.match(h, /blocco scoliosi/);
+  assert.match(h, /blocco schiena/);
+  assert.match(h, /spalle da Markour/);
   /* 5.14: l'avvicinamento e' spento di base; il coach lo riaccende */
   assert.doesNotMatch(h, /avvicinamento/);
   const c2 = carica(); c2.S.patches = [{ ts: 'x', ops: [{ op: 'riscaldamento', avvicinamento: true }] }]; c2.PLAN = c2.buildPlan();
@@ -96,14 +97,16 @@ const conPatch = (ops) => { const c = carica(); c.S.patches = [{ ts: 'x', ops }]
 
 test('il coach accende e spegne solo le serie di avvicinamento e tiene il riscaldamento di base', () => {
   /* 5.14: di base niente avvicinamento */
-  const base = nuovo().warmDi('B').length;
-  assert.equal(base, nuovo().WARM.length);
+  const base = nuovo().warmDi('B').length, baseA = nuovo().warmDi('A').length;
+  /* 5.14: B non ha spinte ne' tirate, quindi niente voci per le spalle; A le ha */
+  assert.equal(baseA, nuovo().WARM.length);
+  assert.equal(base, baseA - 2);
   const c = conPatch([{ op: 'riscaldamento', d: 'B', avvicinamento: true }]);
   const w = c.warmDi('B');
   assert.equal(w.length, base + 1);
   assert.ok(w.some(x => x.n === 'Serie di avvicinamento'));
   assert.equal(w[0].n, c.WARM[0].n, 'il blocco scoliosi resta');
-  assert.equal(c.warmDi('A').length, base, 'le altre sedute restano senza');
+  assert.equal(c.warmDi('A').length, baseA, 'le altre sedute restano senza');
   /* base:true insieme a avvicinamento:true: tutto di fabbrica, con l'avvicinamento */
   const c2 = conPatch([{ op: 'riscaldamento', d: 'B', v: [{ n: 'Cyclette', sec: 180 }] }, { op: 'riscaldamento', d: 'B', base: true, avvicinamento: true }]);
   assert.equal(c2.warmDi('B').length, base + 1);
@@ -111,8 +114,8 @@ test('il coach accende e spegne solo le serie di avvicinamento e tiene il riscal
   const c3 = conPatch([{ op: 'riscaldamento', d: 'B', avvicinamento: true }, { op: 'riscaldamento', d: 'B', avvicinamento: false }]);
   assert.equal(c3.warmDi('B').length, base);
   const c4 = conPatch([{ op: 'riscaldamento', avvicinamento: true }, { op: 'riscaldamento', base: true }]);
-  assert.equal(c4.warmDi('A').length, base);
-  assert.equal(conPatch([{ op: 'riscaldamento', avvicinamento: true }]).warmDi('D').length, base + 1, 'per tutte le sedute');
+  assert.equal(c4.warmDi('A').length, baseA);
+  assert.equal(conPatch([{ op: 'riscaldamento', avvicinamento: true }]).warmDi('D').length, nuovo().warmDi('D').length + 1, 'per tutte le sedute');
   assert.equal(String(c.previewPatch({ ops: [{ op: 'riscaldamento', d: 'B', avvicinamento: false }] })[0]),
     'Riscaldamento della seduta B: resta com\'è, senza serie di avvicinamento', 'l\'anteprima dice cosa cambia davvero');
 });

@@ -22,7 +22,9 @@ test('ogni esercizio del catalogo delle figure ha almeno un criterio di tecnica,
   const con = new Set(CRITERI.map(c => c.n));
   const senza = Object.keys(ctx.FIG).filter(n => !con.has(n) && !con.has(ctx.POS_DA[n]) && !['Respirazione costale asimmetrica', 'Rotazioni toraciche', 'Side plank', 'Band row un braccio', 'Curl isometrico asciugamano',
     /* 5.14: voci Markour del riscaldamento: la scheda Markour non dà misure, e non se ne inventano */
-    'Wall slides', 'Rotazioni dei pugni da seduto'].includes(n));
+    'Wall slides', 'Rotazioni dei pugni da seduto',
+    /* 5.14: la marcia del riscaldamento non ha un criterio misurabile da una fonte */
+    'Marcia sul posto'].includes(n));
   assert.deepEqual(senza, []);
 });
 

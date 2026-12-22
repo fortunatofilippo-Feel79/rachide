@@ -125,9 +125,16 @@ function warmDi(day){
     var ia=warmIAtt();
     if(v.n==="Attivazione del giorno") return {n:v.n, d:v.d||warmTesto0(ia, day), sec:+v.sec||WARM_SEC[ia]||75, fig:warmNome0(ia, day)};
     return {n:v.n, d:v.d||"", sec:+v.sec||60, fig:v.n}; });
-  /* bl: a che blocco appartiene la voce (scoliosi, Markour, seduta); mk: la scheda Markour da cui viene */
-  return WARM.map(function(w, i){ var o={n:w.n, d:warmTesto0(i, day), sec:WARM_SEC[i]||60, fig:warmNome0(i, day), bl:i<WARM_SCO? "sco" : w.mk? "mk" : "oggi"};
-    if(w.mk){ o.mk=w.mk; o.mkDose=w.mkDose||""; } return o; });
+  /* bl: a che blocco appartiene la voce; mk: la scheda Markour da cui viene. Le voci solo:"alto" (spalle)
+     entrano solo se la seduta ha spinte o tirate: la lista dipende dal piano, non dal momento */
+  var out=[], alto=warmAlto(day);
+  WARM.forEach(function(w, i){
+    if(w.solo==="alto" && !alto) return;
+    var o={n:w.n, d:warmTesto0(i, day), sec:WARM_SEC[i]||60, fig:warmNome0(i, day), bl:w.bl||"oggi"};
+    if(w.mk){ o.mk=w.mk; o.mkDose=w.mkDose||""; }
+    out.push(o);
+  });
+  return out;
 }
 function warmNome(i, day){ var x=warmDi(day)[i]; return x? x.fig : ""; }
 function warmTesto(i, day){ var x=warmDi(day)[i]; return x? x.d : ""; }
@@ -142,7 +149,7 @@ function warmPasso(){
   var d=S.draft; if(!d || !WG) return;
   var wl=warmDi(d.day), i=WG.i, x=wl[i], nome=x.fig, dur=x.sec||60, testo=x.d;
   var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+wl.length+'</div>'+
-    '<div class="xs mut">'+({sco:"blocco scoliosi", mk:"da Markour"}[x.bl] || "per la seduta di oggi")+'</div></div>'+
+    '<div class="xs mut">'+({gen:"per scaldarti", sch:"blocco schiena", mk:"spalle, da Markour"}[x.bl] || "per la seduta di oggi")+'</div></div>'+
     '<h2 style="margin:4px 0 2px;font-size:20px">'+esc(x.n)+'</h2>'+
     '<div class="sm mut mb8">'+esc(testo)+'</div>'+
     (x.mk && typeof mkRiscRiga==="function"? mkRiscRiga(x.mk, x.mkDose, true) : '')+

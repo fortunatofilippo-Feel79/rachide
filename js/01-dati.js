@@ -94,31 +94,45 @@ function sonnoHM(h){ var t=sonnoMin(h); return t===null? "" : Math.floor(t/60)+"
 function hcTxt(b){ return (b && b.hc!=null && b.hc!=="") ? String(b.hc) : "–"; }
 function sonnoTxt(h){ var t=sonnoMin(h); return t===null? "–" : Math.floor(t/60)+" h "+String(t%60).padStart(2,"0"); }
 
-/* ---------- riscaldamento: 6 minuti, blocco scoliosi ---------- */
+/* ---------- riscaldamento di base ---------- */
+/* Riscaldamento di base, rivisto il 22/12/2026 (5.14) con un confronto fra esperti e studi.
+   Le voci le ha scelte il coach nella 5.0, non un fisioterapista: qui sono rivalutate una per una.
+   Struttura RAMP (Jeffreys): scaldarsi, attivare e mobilizzare, preparare il gesto della seduta.
+   - Marcia sul posto: la fase «Raise», senza saltare (con il reflusso meglio evitare i saltelli: Collings 2003).
+   - Cat-cow, bird-dog e side plank: il riscaldamento della schiena di McGill (cat-camel 5-8 cicli,
+     «movimento, non allungamento»; dei Big 3 resta fuori il curl-up, che comprime l'addome).
+   - Rotazioni toraciche a bacino bloccato sui talloni: mobilita' toracica, presente anche nel programma
+     di riscaldamento per le spalle di Andersson 2017 (BJSM).
+   - La respirazione costale asimmetrica esce: e' un elemento del metodo Schroth, che va impostato da un
+     terapista formato sulla curva della persona. Si rimette con una patch se un terapista la prescrive.
+   - Wall slides e rotazioni dei pugni: routine gobba di Markour, step rinforzo; solo nelle sedute con
+     spinte o tirate (solo:"alto"). Markour non dice nulla sulla scoliosi: la scelta e' del coach.
+     Dose Markour 3 serie; nel riscaldamento 1 (regola Rachide). Testo e fonte: scheda «mk».
+   bl: il blocco della voce (gen = scaldarsi, sch = schiena, mk = spalle da Markour, oggi = attivazione). */
 var WARM = [
-  {n:"Cat-cow", d:"8 ripetizioni lente · muovi lo sterno, non la testa"},
-  {n:"Rotazioni toraciche", d:"6 per lato · bacino fermo, seduto sui talloni"},
-  {n:"Bird-dog con pausa 3s", d:"8 per lato · unico lavoro diretto sugli estensori lombari"},
-  {n:"Respirazione costale asimmetrica", d:"5 respiri · mano sn attiva sulle costole, mano dx passiva sul gibbo"},
-  /* 5.14 (22/12/2026, su richiesta): due voci della routine gobba di Markour, step rinforzo.
-     Markour non dice nulla sulla scoliosi: la scelta di metterle qui e' del coach (regola Rachide),
-     seguendo due principi dichiarati di Markour: «rinforza cio' che sta intorno» e «riscaldamento con
-     mobilita', mai stretching statico prima di allenarti». Gli allungamenti della routine non entrano.
-     Dose Markour 3 serie; nel riscaldamento 1 serie (regola Rachide). Testo e fonte: scheda «mk». */
-  {n:"Wall slides", d:"1 serie da 10, lente · gomiti e avambracci alla parete, mani vicine: sali fin dove non senti nulla e torna", mk:"wall-slides", mkDose:"1 serie da 10: è il riscaldamento (regola Rachide)"},
-  {n:"Rotazioni dei pugni da seduto", d:"1 serie da 20 · gomiti ai fianchi, pugni uniti: ruota i pollici in fuori e apri il petto", mk:"rotazioni-pugni-seduto", mkDose:"1 serie da 20: è il riscaldamento (regola Rachide)"},
-  {n:"Attivazione del giorno", d:"", var:{A:"15 band pull-apart + 10 cerchi braccia", C:"15 band pull-apart + 10 cerchi braccia",
+  {n:"Marcia sul posto", d:"45 s · ginocchia alte e braccia che oscillano, senza saltare", bl:"gen"},
+  {n:"Cat-cow", d:"6 cicli lenti · è movimento, non allungamento: muovi lo sterno, non la testa", bl:"sch"},
+  {n:"Rotazioni toraciche", d:"6 per lato · seduto sui talloni: il bacino resta fermo, gira il torace", bl:"sch"},
+  {n:"Bird-dog con pausa 3s", d:"6 per lato · braccio e gamba opposti in linea, il bacino non ruota", bl:"sch"},
+  {n:"Side plank", d:"2 da 10 s per lato · sull'avambraccio, corpo in linea; ginocchia a terra se serve", bl:"sch"},
+  {n:"Wall slides", d:"1 serie da 10, lente · gomiti e avambracci alla parete, mani vicine: sali fin dove non senti nulla e torna", mk:"wall-slides", mkDose:"1 serie da 10: è il riscaldamento (regola Rachide)", bl:"mk", solo:"alto"},
+  {n:"Rotazioni dei pugni da seduto", d:"1 serie da 20 · gomiti ai fianchi, pugni uniti: ruota i pollici in fuori e apri il petto", mk:"rotazioni-pugni-seduto", mkDose:"1 serie da 20: è il riscaldamento (regola Rachide)", bl:"mk", solo:"alto"},
+  {n:"Attivazione del giorno", d:"", bl:"oggi", var:{A:"15 band pull-apart + 10 cerchi braccia", C:"15 band pull-apart + 10 cerchi braccia",
     B:"10 glute bridge + 10 squat lenti", D:"10 glute bridge + 10 squat lenti",
     T1:"10 glute bridge + 10 squat lenti", T2:"15 band pull-apart + 10 cerchi braccia",
     E1:"10 glute bridge + 10 squat lenti", E2:"15 band pull-apart + 10 cerchi braccia"},
    fig:{A:"Band pull-apart", C:"Band pull-apart", T2:"Band pull-apart", E2:"Band pull-apart",
         B:"Glute bridge", D:"Glute bridge", T1:"Glute bridge", E1:"Glute bridge"}}
 ];
-/* secondi indicativi di ogni blocco del riscaldamento, per la versione guidata (circa 8 minuti) */
-var WARM_SEC = [55, 70, 95, 60, 40, 35, 75];
-/* i primi 4 sono il blocco scoliosi del fisioterapista; l'attivazione si cerca per nome */
-var WARM_SCO = 4;
+/* secondi indicativi di ogni voce, per la versione guidata: circa 7 minuti con spinte o tirate, 6 senza */
+var WARM_SEC = [45, 45, 70, 80, 55, 40, 35, 75];
 function warmIAtt(){ for(var i=0;i<WARM.length;i++) if(WARM[i].n==="Attivazione del giorno") return i; return WARM.length-1; }
+/* le voci per le spalle servono solo se la seduta ha spinte, tirate o lavoro diretto sulle spalle */
+var WARM_ALTO=["spo","spv","dip","tio","tiv","spalle"];
+function warmAlto(day){
+  var ex=(typeof PLAN!=="undefined" && PLAN && PLAN[day] && PLAN[day].ex) || [];
+  return ex.some(function(x){ return x && x.n && typeof libInfo==="function" && WARM_ALTO.indexOf(libInfo(x.n).pat)>=0; });
+}
 
 /* ---------- i 4 giorni + 2 trasferte ---------- */
 /* s = serie · lo/hi = range rep · L = carico di partenza · b = banda · u = unilaterale */

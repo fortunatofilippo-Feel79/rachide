@@ -1,8 +1,9 @@
 /* ============================================================
    RISCALDAMENTO PERSONALIZZATO (5.0)
    Decisione di Filippo del 05/12/2026: circa 8 minuti.
-   - Il blocco scoliosi (cat-cow, rotazioni toraciche, bird-dog,
-     respirazione costale) resta com'e': e' il lavoro del fisioterapista.
+   - Le voci di base (marcia, blocco schiena, spalle da Markour) stanno in
+     WARM (js/01-dati.js): rivalutate il 22/12/2026 (5.14) con fonti esterne.
+     Non vengono da un fisioterapista: le aveva scelte il coach nella 5.0.
    - L'attivazione si sceglie dagli schemi dei primi esercizi pesanti
      della seduta, non piu' solo "parte alta o gambe".
    - Due serie di avvicinamento sul primo esercizio pesante coi pesi:
@@ -108,7 +109,8 @@ warmDi=function(day){
 /* una riga nella card della seduta: cosa prepara il riscaldamento di oggi */
 function riscRiga(day){
   var w=warmDi(day), at=w.filter(function(x){ return x.n==="Attivazione del giorno"; })[0], av=w.filter(function(x){ return x.n==="Serie di avvicinamento"; })[0];
-  var parti=["blocco scoliosi"];
+  var parti=["blocco schiena"];
+  if(w.some(function(x){ return x.mk; })) parti.push("spalle da Markour");
   if(at) parti.push(at.d.split(" · ")[0]);
   if(av && av.kg) parti.push("avvicinamento "+av.es.replace(" manubri","").replace(" manubrio","")+" "+av.kg.map(function(v){ return meta(av.es).tot? dec(v/2) : dec(v); }).join(" e ")+" kg"+(meta(av.es).tot? " per manubrio" : ""));
   return '<div class="xs mut mt8"><b class="c-act">Riscaldamento '+warmMin(day)+'′</b> · '+esc(parti.join(" · "))+'</div>';

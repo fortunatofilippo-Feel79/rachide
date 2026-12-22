@@ -150,7 +150,7 @@ test('riscaldamento del coach: per una seduta o per tutte, e si torna a quello d
   assert.equal(c.S.draft.warm.length, 2);
   c.S.draft = null;
   const c2 = nuovo([{ ts: 'x', ops: [{ op: 'riscaldamento', v }] }, { ts: 'y', ops: [{ op: 'riscaldamento', base: true }] }]);
-  assert.equal(c2.warmDi('B').length, c2.WARM.length);
+  assert.equal(c2.warmDi('B').length, c2.WARM.length - 2, 'quello di base: B senza le voci per le spalle');
   const c3 = nuovo([{ ts: 'x', ops: [{ op: 'riscaldamento', d: 'B', v: [{ n: 'Cyclette', sec: 180 }, { n: 'Attivazione del giorno', avvicinamento: false }] }, { op: 'riscaldamento', d: 'B', avvicinamento: true }] }]);
   assert.equal(c3.warmDi('B').length, 2, 'il coach può togliere l\'avvicinamento');
   assert.match(c2.patchControllo({ ops: [{ op: 'riscaldamento', d: 'Z', v }] })[0], /non esiste/);

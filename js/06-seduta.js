@@ -8,7 +8,7 @@ function warmCard(d){
      '<button class="btn sm ghost" data-a="wall">'+(wdone===wl.length?"Azzera":"Tutti")+'</button></div>';
   if(coach) h+='<div class="xs" style="color:var(--glow);margin-top:4px">Riscaldamento scritto dal coach per questa seduta.</div>';
   if(wdone<wl.length){
-    h+='<div class="xs mut" style="margin:6px 0 2px">'+(coach? 'Il riscaldamento del coach' : 'Blocco scoliosi'+(mk? ', rinforzo di scapole e spalle da Markour' : '')+' e attivazione per gli esercizi di oggi')+(avv? ', con 2 serie di avvicinamento col tuo carico' : '')+'. Se la sessione è corta, taglia un isolamento, non questo.</div>';
+    h+='<div class="xs mut" style="margin:6px 0 2px">'+(coach? 'Il riscaldamento del coach' : 'Marcia, blocco schiena'+(mk? ', rinforzo di scapole e spalle da Markour' : '')+' e attivazione per gli esercizi di oggi')+(avv? ', con 2 serie di avvicinamento col tuo carico' : '')+'. Se la sessione è corta, taglia un isolamento, non questo.</div>';
     h+='<button class="btn pri" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · '+wm+' minuti a tempo</button>';
   }
   wl.forEach(function(x,i){
