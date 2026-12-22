@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.13.0";
+var VERSIONE_APP = "5.14.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -100,6 +100,13 @@ var WARM = [
   {n:"Rotazioni toraciche", d:"6 per lato · bacino fermo, seduto sui talloni"},
   {n:"Bird-dog con pausa 3s", d:"8 per lato · unico lavoro diretto sugli estensori lombari"},
   {n:"Respirazione costale asimmetrica", d:"5 respiri · mano sn attiva sulle costole, mano dx passiva sul gibbo"},
+  /* 5.14 (22/12/2026, su richiesta): due voci della routine gobba di Markour, step rinforzo.
+     Markour non dice nulla sulla scoliosi: la scelta di metterle qui e' del coach (regola Rachide),
+     seguendo due principi dichiarati di Markour: «rinforza cio' che sta intorno» e «riscaldamento con
+     mobilita', mai stretching statico prima di allenarti». Gli allungamenti della routine non entrano.
+     Dose Markour 3 serie; nel riscaldamento 1 serie (regola Rachide). Testo e fonte: scheda «mk». */
+  {n:"Wall slides", d:"1 serie da 10, lente · gomiti e avambracci alla parete, mani vicine: sali fin dove non senti nulla e torna", mk:"wall-slides", mkDose:"1 serie da 10: è il riscaldamento (regola Rachide)"},
+  {n:"Rotazioni dei pugni da seduto", d:"1 serie da 20 · gomiti ai fianchi, pugni uniti: ruota i pollici in fuori e apri il petto", mk:"rotazioni-pugni-seduto", mkDose:"1 serie da 20: è il riscaldamento (regola Rachide)"},
   {n:"Attivazione del giorno", d:"", var:{A:"15 band pull-apart + 10 cerchi braccia", C:"15 band pull-apart + 10 cerchi braccia",
     B:"10 glute bridge + 10 squat lenti", D:"10 glute bridge + 10 squat lenti",
     T1:"10 glute bridge + 10 squat lenti", T2:"15 band pull-apart + 10 cerchi braccia",
@@ -107,8 +114,11 @@ var WARM = [
    fig:{A:"Band pull-apart", C:"Band pull-apart", T2:"Band pull-apart", E2:"Band pull-apart",
         B:"Glute bridge", D:"Glute bridge", T1:"Glute bridge", E1:"Glute bridge"}}
 ];
-/* secondi indicativi di ogni blocco del riscaldamento, per la versione guidata (6 minuti) */
-var WARM_SEC = [55, 70, 95, 60, 75];
+/* secondi indicativi di ogni blocco del riscaldamento, per la versione guidata (circa 8 minuti) */
+var WARM_SEC = [55, 70, 95, 60, 40, 35, 75];
+/* i primi 4 sono il blocco scoliosi del fisioterapista; l'attivazione si cerca per nome */
+var WARM_SCO = 4;
+function warmIAtt(){ for(var i=0;i<WARM.length;i++) if(WARM[i].n==="Attivazione del giorno") return i; return WARM.length-1; }
 
 /* ---------- i 4 giorni + 2 trasferte ---------- */
 /* s = serie · lo/hi = range rep · L = carico di partenza · b = banda · u = unilaterale */

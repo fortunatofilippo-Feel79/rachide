@@ -1,18 +1,21 @@
 /* ---------- 5 · la seduta un esercizio per schermata ---------- */
 function warmCard(d){
-  var wl=warmDi(d.day), wdone=d.warm.filter(Boolean).length, h="", wm=warmMin(d.day), coach=!!(WARM_X[d.day]||WARM_X["*"]);
+  var wl=warmDi(d.day), h="", wm=warmMin(d.day), coach=!!(WARM_X[d.day]||WARM_X["*"]);
+  /* una seduta aperta prima di un aggiornamento che cambia il numero delle voci: le spunte seguono la lista nuova */
+  if(!Array.isArray(d.warm) || d.warm.length!==wl.length) d.warm=wl.map(function(x, i){ return !!(d.warm && d.warm[i]); });
+  var wdone=d.warm.filter(Boolean).length, avv=wl.some(function(x){ return x.n==="Serie di avvicinamento"; }), mk=wl.some(function(x){ return x.mk; });
   h+='<div class="card"><div class="between"><div class="eyebrow '+(wdone===wl.length?"":"amb")+'">Riscaldamento · '+wm+' minuti · '+wdone+"/"+wl.length+'</div>'+
      '<button class="btn sm ghost" data-a="wall">'+(wdone===wl.length?"Azzera":"Tutti")+'</button></div>';
   if(coach) h+='<div class="xs" style="color:var(--glow);margin-top:4px">Riscaldamento scritto dal coach per questa seduta.</div>';
   if(wdone<wl.length){
-    h+='<div class="xs mut" style="margin:6px 0 2px">Blocco scoliosi, attivazione per gli esercizi di oggi e 2 serie di avvicinamento col tuo carico. Se la sessione è corta, taglia un isolamento, non questo.</div>';
+    h+='<div class="xs mut" style="margin:6px 0 2px">'+(coach? 'Il riscaldamento del coach' : 'Blocco scoliosi'+(mk? ', rinforzo di scapole e spalle da Markour' : '')+' e attivazione per gli esercizi di oggi')+(avv? ', con 2 serie di avvicinamento col tuo carico' : '')+'. Se la sessione è corta, taglia un isolamento, non questo.</div>';
     h+='<button class="btn pri" style="margin:10px 0 4px" data-a="wgo">▶ Riscaldamento guidato · '+wm+' minuti a tempo</button>';
   }
   wl.forEach(function(x,i){
     var dd = x.d, fn=x.fig;
     h+='<div class="check '+(d.warm[i]?"on":"")+'"><div class="box" data-a="warm" data-i="'+i+'" style="cursor:pointer" role="checkbox" aria-checked="'+(!!d.warm[i])+'" aria-label="'+esc(x.n)+' fatto">✓</div>'+
        '<div class="t" data-a="warm" data-i="'+i+'" style="flex:1"><div style="font-weight:600;font-size:15px">'+esc(x.n)+'</div>'+
-       '<div class="xs mut">'+esc(dd)+'</div></div>'+
+       '<div class="xs mut">'+esc(dd)+'</div>'+(x.mk? '<div class="xs c-act">da Markour · tocca la figura per scheda e fonte</div>' : '')+'</div>'+
        (figHas(fn)||G[fn]? '<button class="wmini" data-a="gwarm" data-i="'+i+'" aria-label="Come si fa: '+esc(x.n)+'">'+figMini(fn)+'</button>' : "")+'</div>';
   });
   return h+'</div>';

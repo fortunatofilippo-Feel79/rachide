@@ -27,6 +27,11 @@ var POS={
    gl:[{k:"h", at:"hip"}], err:{k:1, f:function(p){ return fgM(p,{ff:[p.ff[0]-2, p.ff[1]-26], sp:-6}); }, t:"Gamba troppo in alto: la lombare si inarca e il bacino ruota"}, no:["lombare","polso_sx","polso_dx"]},
  "Respirazione costale asimmetrica":{a:0, b:1, co:[["head","Spalle basse, collo lungo"],["hn","Mano sinistra sulle costole di sinistra"],["hf","Mano destra passiva sul gibbo"],["chest","Le costole si allargano di lato, non verso l'alto"]],
    err:{k:1, f:function(p){ return fgM(p,{nk:8, hs:1}); }, t:"Le spalle salgono: è respiro alto. Pensa alle costole, non alla pancia"}, no:["collo"]},
+ /* 5.14: voci Markour del riscaldamento. Markour non dichiara errori: niente posa d'errore. Numeri sul corpo: Rachide */
+ "Wall slides":{a:0, b:1, co:[["hn","Gomiti e avambracci alla parete, mani vicine"],["sn","Spalle lontane dalle orecchie mentre sali"],["hip","Busto fermo: la schiena non si inarca"]],
+   no:["spalla_sx","spalla_dx","collo"]},
+ "Rotazioni dei pugni da seduto":{a:0, b:1, co:[["hn","Pugni uniti, poi i pollici ruotano in fuori"],["en","Gomiti fermi ai fianchi"],["chest","Apri il petto mentre ruoti"]],
+   no:["spalla_sx","spalla_dx"]},
  "Glute bridge":{a:0, b:1, co:[["an","Piedi larghi come le anche, talloni vicini ai glutei"],["hip","Bacino alto: linea retta spalle-ginocchia"],["lomb","Lombare neutra, non inarcata"]],
    ang:[[["sh","hip","kn"],"Anca"]], gl:[{k:"l", a:"sh", b:"kn"}], err:{k:1, f:function(p){ return fgM(p,{sp:-7, hip:[p.hip[0],p.hip[1]-6]}); }, t:"La lombare si inarca: stai spingendo con la schiena, non coi glutei"}, no:["lombare"]},
 

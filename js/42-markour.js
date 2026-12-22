@@ -385,6 +385,20 @@ function mkLibDi(id){ return Object.keys(MK_LIB).map(function(n){ return MK_LIB[
   };
 })();
 
+/* 5.14: una voce del riscaldamento presa da Markour. La riga dice da quale scheda viene, la sua dose e la
+   fonte; il testo fra virgolette e' quello della scheda. In guida (corta=true) niente bottone: aprire la
+   scheda chiuderebbe il riscaldamento a tempo, resta il link alla fonte. */
+function mkRiscRiga(id, dose, corta){
+  var e=mkEx(id); if(!e) return "";
+  var es=(e.esecuzione||[]).filter(function(t){ return t && !/non specificato/i.test(t); })[0]||"";
+  es=es.replace(/\s*\((dichiarato|mostrato)[^)]*\)\.?$/i, "").replace(/:\s*con questo[^.]*rinforzi\.?$/i, "");
+  var rx=(e.dosaggio_tipo||"").replace(/\s*\((dichiarato|mostrato)[^)]*\)\.?$/i, "");
+  return '<div class="flag info mb8"><div><b>Da Markour</b> «'+esc(es)+'»'+
+    '<div class="xs mut mt4">Dose Markour: '+esc(rx)+'. Qui: '+esc(dose||"")+'</div>'+
+    '<div class="xs mt4">'+(corta? '' : '<button class="b7 c-act" data-a="mkapri" data-v="'+esc(id)+'">scheda «'+esc(e.nome_it)+'» ›</button> · ')+
+    '<a href="'+esc(e.fonte)+'" target="_blank" rel="noopener">fonte</a> · figura e numeri sul corpo: Rachide</div></div></div>';
+}
+
 /* ---------- briefing per il coach: solo se c'e' attivita' Markour ---------- */
 function mkBriefing(){
   var righe=(S.mk||[]), stati=S.mkStato||{};

@@ -470,3 +470,52 @@ test('la settimana del 21-27/12: due giorni a casa, due fuori con poco tempo, gr
     }
   }
 });
+
+/* ---------- 5.14: riscaldamento senza avvicinamento, due voci della routine gobba di Markour ---------- */
+test('5.14 · riscaldamento: blocco scoliosi intatto, due voci Markour tracciate alla fonte, niente avvicinamento', () => {
+  const c = carica();
+  const json = JSON.parse(fs.readFileSync(path.join(RADICE, 'dati/markour/esercizi.json'), 'utf8'));
+  /* il blocco del fisioterapista non cambia: stessi nomi e stessi testi, in testa */
+  assert.deepEqual([...c.WARM.slice(0, 4).map(w => w.n)], ['Cat-cow', 'Rotazioni toraciche', 'Bird-dog con pausa 3s', 'Respirazione costale asimmetrica']);
+  assert.equal(c.WARM_SCO, 4);
+  assert.equal(c.WARM.length, c.WARM_SEC.length);
+  assert.equal(c.WARM[c.warmIAtt()].n, 'Attivazione del giorno');
+  const mk = c.WARM.filter(w => w.mk);
+  assert.deepEqual([...mk.map(w => w.mk)], ['wall-slides', 'rotazioni-pugni-seduto']);
+  for (const w of mk) {
+    const e = json.find(x => x.id === w.mk);
+    assert.ok(e && /^https:\/\/www\.instagram\.com\//.test(e.fonte), w.n + ': scheda e fonte nel JSON');
+    assert.ok(!/stretching|allung/i.test(e.esecuzione.join(' ')), w.n + ': e\' rinforzo, non allungamento (Markour: niente stretching statico prima)');
+    assert.match(w.mkDose, /regola Rachide/, w.n + ': la dose del riscaldamento e\' etichettata');
+    const r = c.mkRiscRiga(w.mk, w.mkDose, false);
+    assert.ok(r.includes(e.fonte), w.n + ': fonte');
+    assert.ok(r.includes('data-a="mkapri"'), w.n + ': apre la scheda Markour');
+    assert.ok(testo(r).includes(e.esecuzione[0].replace(/\s*\((dichiarato|mostrato)[^)]*\)\.?$/i, '').replace(/:\s*con questo[^.]*rinforzi\.?$/i, '')), w.n + ': il testo e\' quello della scheda');
+    assert.match(testo(r), /Dose Markour: 3 serie/);
+    assert.match(testo(r), /Rachide/);
+    assert.ok(!/non specificato/i.test(r));
+    assert.ok(!c.mkRiscRiga(w.mk, w.mkDose, true).includes('mkapri'), w.n + ': in guida niente bottone che chiude il timer');
+    assert.ok(c.figHas(w.n) && c.posHas(w.n), w.n + ': figura e scheda Posizione');
+    assert.ok(!c.posDef(w.n).err, w.n + ': Markour non dichiara errori, quindi nessuna posa d\'errore inventata');
+  }
+  /* ogni seduta: niente serie di avvicinamento, circa 7 minuti, attivazione del giorno per schema */
+  for (const d of ['A', 'B', 'C', 'D']) {
+    const w = c.warmDi(d);
+    assert.ok(!w.some(x => x.n === 'Serie di avvicinamento'), d);
+    assert.ok(c.warmMin(d) >= 6 && c.warmMin(d) <= 8, d + ': ' + c.warmMin(d) + ' minuti');
+    assert.deepEqual([...w.map(x => x.bl)], ['sco', 'sco', 'sco', 'sco', 'mk', 'mk', 'oggi'], d);
+  }
+  assert.notEqual(c.warmDi('A').find(x => x.n === 'Attivazione del giorno').d, c.warmDi('B').find(x => x.n === 'Attivazione del giorno').d);
+  /* la scheda «Come si fa» della voce porta la riga Markour */
+  c.guideSheet('Wall slides', 'oggi');
+  assert.match(testo(scheda(c)), /Da Markour/);
+  /* una seduta aperta con la lista vecchia (blocco + attivazione + avvicinamento): le spunte si riallineano */
+  c.startSession('A', false, false, 'casa');
+  c.S.draft.warm = [true, true, false, false, false, false];
+  const h = c.warmCard(c.S.draft);
+  assert.equal(c.S.draft.warm.length, c.warmDi('A').length);
+  assert.deepEqual([...c.S.draft.warm.slice(0, 2)], [true, true]);
+  assert.match(testo(h), /rinforzo di scapole e spalle da Markour/);
+  assert.doesNotMatch(testo(h), /serie di avvicinamento/);
+  c.S.draft = null;
+});

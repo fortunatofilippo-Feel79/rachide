@@ -623,7 +623,7 @@ function revTestoCoach(){
   var dec=Object.keys(S.revDec||{}).filter(function(k){ return giorniFa(S.revDec[k].ts)<=14; });
   if(dec.length) L.push("Decisioni dell'utente sulle proposte, ultimi 14 giorni: "+dec.map(function(k){ return k.split("|").slice(1,3).join(" ")+" = "+S.revDec[k].r; }).join("; "));
   L.push("Camminate e corse del coach: "+attTesto());
-  if(typeof riscTestoCoach==="function"){ L.push("Riscaldamento di ogni seduta (blocco scoliosi + attivazione dagli schemi + serie di avvicinamento dal carico di lavoro, 5.0):"); riscTestoCoach().forEach(function(x){ L.push("- "+x); }); }
+  if(typeof riscTestoCoach==="function"){ L.push("Riscaldamento di ogni seduta (blocco scoliosi + wall slides e rotazioni dei pugni dalla routine gobba + attivazione dagli schemi; serie di avvicinamento spente di base dalla 5.14, si accendono con \"avvicinamento\": true):"); riscTestoCoach().forEach(function(x){ L.push("- "+x); }); }
   var wx=Object.keys(WARM_X); L.push("Riscaldamenti del coach: "+(wx.length? wx.map(function(k){ return (k==="*"? "tutte" : k)+" ("+WARM_X[k].map(function(x){ return x.n; }).join(", ")+")"; }).join("; ") : "quello di base in tutte le sedute"));
   return L;
 }

@@ -20,7 +20,9 @@ test('le figure rispettano i criteri di tecnica, uno per uno', () => {
 test('ogni esercizio del catalogo delle figure ha almeno un criterio di tecnica, o e\' una variante di uno che lo ha', () => {
   const ctx = carica();
   const con = new Set(CRITERI.map(c => c.n));
-  const senza = Object.keys(ctx.FIG).filter(n => !con.has(n) && !con.has(ctx.POS_DA[n]) && !['Respirazione costale asimmetrica', 'Rotazioni toraciche', 'Side plank', 'Band row un braccio', 'Curl isometrico asciugamano'].includes(n));
+  const senza = Object.keys(ctx.FIG).filter(n => !con.has(n) && !con.has(ctx.POS_DA[n]) && !['Respirazione costale asimmetrica', 'Rotazioni toraciche', 'Side plank', 'Band row un braccio', 'Curl isometrico asciugamano',
+    /* 5.14: voci Markour del riscaldamento: la scheda Markour non dà misure, e non se ne inventano */
+    'Wall slides', 'Rotazioni dei pugni da seduto'].includes(n));
   assert.deepEqual(senza, []);
 });
 

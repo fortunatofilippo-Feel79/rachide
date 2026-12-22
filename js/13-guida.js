@@ -56,6 +56,9 @@ function guideSheet(n, tip, giorno){
   var fi=figuraDi(n), gDa=(!G[n] && fi.tipo==="simile" && G[fi.da])? fi.da : null, g=G[n] || (gDa? G[gDa] : null);
   var h='<div class="eyebrow amb">Come si fa</div><h2 style="margin:3px 0 6px;font-size:20px">'+esc(n)+'</h2>';
   if(EX[n]) h+=chipsEsercizio(n);
+  /* 5.14: una voce del riscaldamento presa da Markour porta la sua scheda e la fonte */
+  var wmk=WARM.filter(function(w){ return w.n===n && w.mk; })[0];
+  if(wmk && typeof mkRiscRiga==="function") h+=mkRiscRiga(wmk.mk, wmk.mkDose, false);
   /* 5.10: lo schema fermo in tre fotogrammi in cima alla scheda (prototipo approvato il 12/12/2026);
      partenza, arrivo, animazione ed errore tipico restano nella figura grande qui sotto */
   if(figHas(n) && typeof figSchema==="function") h+=figSchema(n, {cls:"lib"});
@@ -105,7 +108,8 @@ function erroreTipico(n){
 var WG=null;
 /* una seduta nuova del coach (F, G...) prende l'attivazione di A (parte alta) o di B (gambe), da cosa allena */
 function attivDi(day){
-  if(WARM[4] && WARM[4].var && WARM[4].var[day]) return day;
+  var A=WARM[warmIAtt()];
+  if(A && A.var && A.var[day]) return day;
   var p=PLAN && PLAN[day], gambe=0, tot=0;
   ((p && p.ex)||[]).forEach(function(x){ var g=meta(x.n).g; if(g==="Core") return; tot++; if(g==="Gambe") gambe++; });
   return (tot && gambe*2>=tot)? "B" : "A";
@@ -118,9 +122,12 @@ var WARM_X={}, WARM_AVV={};   /* WARM_AVV: serie di avvicinamento accese/spente 
 function warmDi(day){
   var x=WARM_X[day] || WARM_X["*"];
   if(x && x.length) return x.map(function(v, i){
-    if(v.n==="Attivazione del giorno") return {n:v.n, d:v.d||warmTesto0(4, day), sec:+v.sec||WARM_SEC[4]||75, fig:warmNome0(4, day)};
+    var ia=warmIAtt();
+    if(v.n==="Attivazione del giorno") return {n:v.n, d:v.d||warmTesto0(ia, day), sec:+v.sec||WARM_SEC[ia]||75, fig:warmNome0(ia, day)};
     return {n:v.n, d:v.d||"", sec:+v.sec||60, fig:v.n}; });
-  return WARM.map(function(w, i){ return {n:w.n, d:warmTesto0(i, day), sec:WARM_SEC[i]||60, fig:warmNome0(i, day)}; });
+  /* bl: a che blocco appartiene la voce (scoliosi, Markour, seduta); mk: la scheda Markour da cui viene */
+  return WARM.map(function(w, i){ var o={n:w.n, d:warmTesto0(i, day), sec:WARM_SEC[i]||60, fig:warmNome0(i, day), bl:i<WARM_SCO? "sco" : w.mk? "mk" : "oggi"};
+    if(w.mk){ o.mk=w.mk; o.mkDose=w.mkDose||""; } return o; });
 }
 function warmNome(i, day){ var x=warmDi(day)[i]; return x? x.fig : ""; }
 function warmTesto(i, day){ var x=warmDi(day)[i]; return x? x.d : ""; }
@@ -135,9 +142,10 @@ function warmPasso(){
   var d=S.draft; if(!d || !WG) return;
   var wl=warmDi(d.day), i=WG.i, x=wl[i], nome=x.fig, dur=x.sec||60, testo=x.d;
   var h='<div class="between"><div class="eyebrow amb">Riscaldamento guidato · '+(i+1)+' di '+wl.length+'</div>'+
-    '<div class="xs mut">'+(i<4? "blocco scoliosi" : "per la seduta di oggi")+'</div></div>'+
+    '<div class="xs mut">'+({sco:"blocco scoliosi", mk:"da Markour"}[x.bl] || "per la seduta di oggi")+'</div></div>'+
     '<h2 style="margin:4px 0 2px;font-size:20px">'+esc(x.n)+'</h2>'+
     '<div class="sm mut mb8">'+esc(testo)+'</div>'+
+    (x.mk && typeof mkRiscRiga==="function"? mkRiscRiga(x.mk, x.mkDose, true) : '')+
     figBox(nome, {cls:"grande"})+
     (posDef(nome)? '<ul class="wgcheck">'+posDef(nome).co.map(function(c){ return '<li>'+esc(c[1])+'</li>'; }).join("")+'</ul>' : '')+
     '<div class="wgtimer"><svg viewBox="0 0 44 44" class="ring"><circle cx="22" cy="22" r="19" class="rb"/><circle cx="22" cy="22" r="19" class="rf" id="wgring" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg>'+
