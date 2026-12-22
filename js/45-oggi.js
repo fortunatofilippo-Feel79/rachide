@@ -134,7 +134,7 @@ function ogRighe(w, fase, giorniMk){
   var mk=(typeof MARKOUR_BLOCCHI!=="undefined")? mkOggiVoci(fase, giorniMk) : [];
   if(mk.length){ var nomi=mk.map(function(x){ return x.k? mkBlocco(x.k).nome : mkEx(x.id).nome_it; });
     var fatti=mk.filter(function(x){ return x.k? mkBloccoGiorno(x.k, today()).completo : mkRighe(x.id).some(function(r){ return r.date===today(); }); }).length;
-    out.push({k:"mk", ico:"mk", t:"Markour di oggi", s:esc(nomi.join(" · ")), st:fatti===mk.length? "fatto" : "dopo", b:"Apri", az:(mk.length===1 && mk[0].k)? {a:"mkbs", k:mk[0].k} : {a:"ogmk"}}); }
+    out.push({k:"mk", ico:"mk", t:"Markour di oggi", s:mk.map(function(x, i){ var f=x.k && !mkBloccoGiorno(x.k, today()).completo? mkBloccoFermo(x.k) : ""; return esc(nomi[i])+(f? ': <span class="c-att">oggi no, '+esc(f)+'</span>' : ''); }).join(" · "), st:fatti===mk.length? "fatto" : "dopo", b:"Apri", az:(mk.length===1 && mk[0].k)? {a:"mkbs", k:mk[0].k} : {a:"ogmk"}}); }
   var co=(typeof consiglioOggi==="function")? consiglioOggi() : null;
   if(co){ var rc=consRisposta(benOn(today())), detto=rc && rc.id===co.id;
     out.push({k:"cons", ico:"cons", t:"Consiglio di oggi", s:esc(co.t)+(detto && !rc.fatto? ' · non oggi' : ''), st:detto && rc.fatto? "fatto" : "dopo", b:"Leggi", az:{a:"ogcons"}}); }

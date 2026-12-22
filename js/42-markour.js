@@ -801,7 +801,7 @@ function mkBloccoVoci(b, oggi){
     }
     h+='</div>';
   });
-  if(!gg.completo && gg.tot) h+='<button class="btn sm mt8" data-a="mktutto" data-k="'+esc(b.k)+'">Segna tutto fatto oggi</button>';
+  if(!gg.completo && gg.tot && !(oggi===today() && mkBloccoFermo(b.k))) h+='<button class="btn sm mt8" data-a="mktutto" data-k="'+esc(b.k)+'">Segna tutto fatto oggi</button>';
   if(gg.spente) h+='<div class="xs mut mt4">'+gg.spente+' voci spente per il flag spalle: non contano nella spunta.</div>';
   return h;
 }
@@ -842,7 +842,7 @@ function mkOggiVoci(fase, giorni){
   var gg=[]; (giorni||[]).forEach(function(d){ gg=gg.concat(mkGiorniDi(d)); });
   var su=function(l){ return gg.some(function(d){ return l.indexOf(d)>=0; }); };
   var out=[];
-  if(spGobbaOggi()) out.push({k:"gobba", quando:"facoltativa, circa "+SP_GOB_MIN+"′: oggi c'è spazio"});
+  if(spGobbaOggi() && !mkBloccoFermo("gobba")) out.push({k:"gobba", quando:"facoltativa, circa "+SP_GOB_MIN+"′: oggi c'è spazio"});
   out.push({k:"quotidiano", quando:"quando vuoi, anche seduto"});
   if(mkAttivo("l-sit") && su(MK_OGGI.lsit)) out.push({id:"l-sit", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
   return out;
@@ -853,7 +853,8 @@ function mkOggiCard(fase, giorni){
   voci.forEach(function(x){
     if(x.k){
       var b=mkBlocco(x.k), gg=mkBloccoGiorno(x.k, oggi); if(!b || !gg.tot) return;
-      h+='<div class="mkvoce"><div class="f1"><b class="sm">'+esc(b.nome)+'</b><div class="xs mut">'+(gg.completo? "fatta ✓" : gg.fatti+" di "+gg.tot+" fatte")+' · '+esc(x.quando)+'</div></div>'+
+      h+='<div class="mkvoce"><div class="f1"><b class="sm">'+esc(b.nome)+'</b><div class="xs mut">'+(gg.completo? "fatta ✓" : gg.fatti+" di "+gg.tot+" fatte")+' · '+esc(x.quando)+'</div>'+
+        (!gg.completo && mkBloccoFermo(x.k)? '<div class="xs c-att">Oggi no: '+esc(mkBloccoFermo(x.k))+'</div>' : '')+'</div>'+
         '<button class="pill'+(gg.completo? " on" : "")+'" data-a="mkbs" data-k="'+esc(x.k)+'">'+(gg.completo? "✓ fatta" : "Apri")+'</button></div>';
     } else {
       var e=mkEx(x.id), gi=mkGi(x.id), ro=mkRegoleOggi(x.id), fatto=mkRighe(x.id).some(function(r){ return r.date===oggi; });
@@ -923,8 +924,9 @@ function mkAzione(a, ds){
   if(a==="mkfatto"){ var el=document.getElementById("mks-"+ds.k+"-"+id+"-"+ds.i), ap=mkBloccoSheetAperto(ds.k);
     mkSegnaBlocco(ds.k, id, +ds.i, el? el.value : ""); render(); if(ap) mkBloccoSheet(ds.k); return true; }
   if(a==="mktutto"){ var b=mkBlocco(ds.k), ap2=mkBloccoSheetAperto(ds.k);
-    b.voci.filter(mkVoceAttiva).forEach(function(x){ if(!mkBloccoRiga(b.k, x.id, x.gi, today())) mkSegnaBlocco(b.k, x.id, x.gi, ""); });
-    toast(b.nome+": fatta"); render(); if(ap2) mkBloccoSheet(ds.k); return true; }
+    var ferme=mkFermiDolore(b.k);   /* 5.19: quelle ferme per dolore non si segnano da sole */
+    b.voci.filter(mkVoceAttiva).forEach(function(x){ if(ferme.indexOf(x)<0 && !mkBloccoRiga(b.k, x.id, x.gi, today())) mkSegnaBlocco(b.k, x.id, x.gi, ""); });
+    toast(b.nome+(ferme.length? ": segnata, tranne "+ferme.length+" per dolore" : ": fatta")); render(); if(ap2) mkBloccoSheet(ds.k); return true; }
   if(a==="mkbs"){ mkBloccoSheet(ds.k); return true; }
   if(a==="mkvia"){ var iv=document.getElementById("mkvia-"+ds.k), dal=mkDaIso(iv && iv.value)||today();
     if(s2d(dal)>s2d(today())){ toast("La data è nel futuro"); return true; }

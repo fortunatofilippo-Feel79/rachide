@@ -397,3 +397,11 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Limiti.** Provata in Chrome a misura di telefono, non su un iPhone. Nessun dato o calcolo cambia.
 - **Fonti.** Tocchi da almeno 44 punti: [Apple](https://developer.apple.com/design/tips/). Informazioni secondarie rimandate: [Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/).
 - **Test.** tests/oggi.test.js (7).
+
+## 30. Markour e lo stato di oggi, proposta 63 · 5.19.0 (approvata il 22/12/2026)
+- **Da dove nasce.** Una domanda: i consigli di Markour seguono i dati dello storico? Gli esercizi in parte (tempo, stato, bruciore, pasti), i consigli su alimentazione e abitudini no; il dolore segnato al mattino non fermava gli esercizi.
+- **Dolore (js/46-markour-stato.js).** Le zone che contano per la seduta (`stoZone`: da 3/10 al mattino, dall'ultima seduta se non rientrate, o tre volte in 14 giorni) fermano per oggi gli esercizi Markour che le usano, con il motivo. Se un blocco è fermo per intero, la routine gobba non si propone e il correttivo quotidiano dice «oggi no». «Segna tutto fatto» salta gli esercizi fermi. Restano registrabili a mano: decide chi si allena.
+- **Consigli.** Ogni voce è «utile per te adesso», «in contrasto con il tuo piano» o «non verificata», con il dato che lo spiega. Il giudizio cambia con i dati. Testi e badge di evidenza restano quelli importati.
+- **Consiglio di oggi.** Le voci di Markour non ci entrano: scelta del 22/12/2026. Un test lo controlla.
+- **Limiti.** La mappa fra zone ed esercizi e le regole di confronto sono scelte del progetto. «Utile» dice che la voce riguarda qualcosa da migliorare, non che sia dimostrata.
+- **Test.** tests/markour-stato.test.js.

@@ -325,7 +325,9 @@ test('10 · consigli: badge di evidenza, nessuna quantità prescrittiva generata
   assert.match(h, /class="mkev m">mostrato</);
   /* ogni numero mostrato viene dal testo di Markour: l'app non ne aggiunge */
   const sorgente = fs.readFileSync(path.join(RADICE, 'dati', 'markour', 'alimentazione-e-abitudini.md'), 'utf8');
-  const numeri = (testo(h).match(/\d+(?:[.,]\d+)?/g) || []);
+  /* 5.19: i numeri dei dati personali stanno a parte, nelle righe .mkio */
+  const voci = h.replace(/<div class="[^"]*mkio[^"]*">[\s\S]*?<\/div>/g, '');
+  const numeri = (testo(voci).match(/\d+(?:[.,]\d+)?/g) || []);
   numeri.forEach(n => assert.ok(sorgente.includes(n), 'numero non nella fonte: ' + n));
   /* «g/kg» e «kcal» compaiono solo dove la fonte dice che non sono specificati */
   const conta = (s, re) => (s.match(re) || []).length;
