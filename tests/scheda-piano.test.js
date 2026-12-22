@@ -35,7 +35,7 @@ test('Sedute: tutte le sedute del piano, la prossima segnata, e la modifica', ()
 test('Oggi porta alle sedute del Piano invece di elencarle', () => {
   const c = carica();
   const h = c.viewOggi();
-  assert.match(h, /class="more1" data-a="pianosez" data-v="sed">Altre sedute · nel Piano/);
+  assert.match(h, /class="card og3" data-a="pianosez" data-v="sett"/);
   assert.ok(!/<summary>Altre sedute<\/summary>/.test(h));
 });
 

@@ -357,6 +357,10 @@ function orari(){ return Object.assign({mattina:"07:30", sera:"21:30", domenica:
 function mattinaFatta(b){ return !!(b && (b.hrv||b.rhr||b.sonno||b.hc!=null&&b.hc!==""||b.peso)); }
 function seraFatta(b){ return !!(b && (b.refl!=null || b.stress!=null || b.mente!=null || b.camm!=null || b.svelta!=null)); }
 function simDue(){ var w=weekOf(today()); return w>=31 && (w-31)%4===0 && !(S.sim||[]).some(function(x){ return x.w===w; }); }
+function simOggi(w){
+  var pe=pianoDelGiorno(today());
+  return (pe && pe.stato==="oggi") || S.sess.some(function(s){ return s.date===today() && !isRest(s); }) || !seduteDelPiano(w).some(function(e){ return e.stato==="futura"; });
+}
 function agendaVoci(){
   var oggi=today(), b=benOn(oggi), now=oraMin(), o=orari(), dom=new Date().getDay()===0, w=weekOf(oggi), v=[];
   var pe=pianoDelGiorno(oggi);
@@ -381,7 +385,8 @@ function agendaVoci(){
   var lm=ultimoValido(S.mis), gm=lm? giorniDa(lm.date) : 99;
   if(gm>=14) v.push({k:"misure", t:"Misure", q:"al mattino, a digiuno · 3 minuti", d:"Peso, vita, torace, braccio, coscia"+(lm?" · ultime "+gm+" giorni fa":""), fatto:false, dovuto:true, a:"mis"});
   if(S.mob && S.mob.length && mobDue()) v.push({k:"mob", t:"Test di mobilità", q:"dopo il riscaldamento · 5 minuti", d:"Quattro test, due lati", fatto:false, dovuto:true, a:"mob"});
-  if(simDue()) v.push({k:"sim", t:"Check simmetria", q:"durante la seduta · 1 minuto", d:"Quattro domande sui due lati", fatto:false, dovuto:true, a:"sim"});
+  /* 5.18: si fa durante la seduta: nei giorni senza seduta aspetta, salvo che non ce ne siano piu' in settimana */
+  if(simDue() && simOggi(w)) v.push({k:"sim", t:"Check simmetria", q:"durante la seduta · 1 minuto", d:"Quattro domande sui due lati", fatto:false, dovuto:true, a:"sim"});
   if(!(S.profilo && S.profilo.altezza)) v.push({k:"altezza", t:"La tua altezza", q:"una volta sola", d:"Serve per il rapporto vita/altezza", fatto:false, dovuto:true, a:"profilo"});
   return v;
 }
