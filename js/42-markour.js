@@ -17,6 +17,17 @@
      spenti finche' non li accendi tu.
    Il piano e la scheda Oggi non cambiano: li cambia il piano di integrazione
    del coach, dopo la tua approvazione (fase 2).
+
+   Fase 2 (5.15, approvata il 22/12/2026):
+   - catene del coach per L-sit, planche, front lever, back lever e trazione a un
+     braccio: ogni gradino dice se viene da Markour o dal coach (tools/importa-markour.js);
+   - prerequisiti letti dallo storico, un test alle parallele e il via libera spalle
+     che segni tu, con la data (S.mkStato._via, S.mkStato._test: gruppo markour);
+   - due regole del coach: reflusso (niente testa in giu' o addome compresso a meno
+     di 2 ore dal pasto pieno o con bruciore >= 2 oggi) e readiness (in una giornata
+     da gestire i percorsi skill si fermano, la mobilita' no);
+   - in Oggi: routine gobba dopo A, C e D, retrazione del mento ogni giorno, L-sit
+     dopo B e D quando il percorso e' attivo.
    ============================================================ */
 
 var MK_IDX={}; MARKOUR.forEach(function(e){ MK_IDX[e.id]=e; });
@@ -66,6 +77,7 @@ function mkRangeOrig(r){
   if(!r) return "";
   if(r.o==="markour") return "dosaggio Markour"+(r.generale? ", generale e non del singolo gradino" : "")+(r.nota? " · "+r.nota : "");
   if(r.o==="misto") return "criterio Markour · "+r.nota;
+  if(r.o==="coach") return "catena del coach · "+r.nota;
   return "range Rachide (non dichiarato da Markour)";
 }
 function mkVoceTxt(v){ return (v.serie? v.serie+" serie da almeno " : "almeno ")+v.min+" "+mkUnita(v.u, v.min)+(v.serie? "" : " in una serie"); }
@@ -175,23 +187,64 @@ function mkRifiuta(id, tipo){
 }
 
 /* ---------- percorsi: prerequisiti e attivazione ---------- */
-/* la miglior serie singola: libreria Markour (gradino indicato) e piano Rachide (nomi equivalenti) */
+/* ---------- 5.15: via libera spalle e test, segnati da te (gruppo markour) ---------- */
+var MK_VIA={spalle:"Via libera spalle", estensione:"Via libera all'estensione della spalla a fine corsa"};
+function mkVia(k){ var v=((S.mkStato||{})._via||{})[k]; return v && v.dal? v : null; }
+function mkSegnaVia(k, dal){
+  if(!MK_VIA[k]) return false;
+  S.mkStato=S.mkStato||{}; var v=S.mkStato._via=S.mkStato._via||{};
+  if(k==="estensione" && !mkVia("spalle")) return false;     /* l'estensione si aggiunge al via libera spalle */
+  v[k]={dal:dal||today(), segnato:today()};
+  mkSalva(); return true;
+}
+function mkTogliVia(k){
+  var v=(S.mkStato||{})._via; if(!v || !v[k]) return false;
+  delete v[k]; if(k==="spalle") delete v.estensione;
+  mkSalva(); return true;
+}
+function mkTest(k){ var t=((S.mkStato||{})._test||{})[k]; return t && +t.v>0? t : null; }
+function mkSegnaTest(k, v, dol){
+  v=mkNum(v); if(v==null || v<=0 || v>600) return false;
+  S.mkStato=S.mkStato||{}; var t=S.mkStato._test=S.mkStato._test||{};
+  var old=t[k];
+  /* vale il meglio senza dolore: una prova con dolore non lo sostituisce */
+  if(!(+dol>0) && (!old || v>=+old.v || +old.dol>0)) t[k]={v:v, data:today(), dol:0};
+  else if(!old) t[k]={v:v, data:today(), dol:+dol||0};
+  mkSalva(); return true;
+}
+
+/* la miglior serie: libreria Markour (gradino indicato), piano Rachide (nomi equivalenti),
+   test segnati. Con v.serie conta la serie numero v.serie della seduta (3 × 45 s: la terza migliore). */
+function mkSerieMigliore(vals, n){ var a=vals.slice().sort(function(x,y){ return y-x; }); return n? (a.length>=n? a[n-1] : 0) : (a[0]||0); }
 function mkMigliore(v){
   var best=0, da="";
-  (S.mk||[]).forEach(function(r){
+  if(v.test){ var t=mkTest(v.test); if(t && !(+t.dol>0)){ best=+t.v; da=t.data+" · test"; } }
+  if(v.id) (S.mk||[]).forEach(function(r){
     if(r.mk!==v.id || r.blocco || r.mis!==v.u) return;
     var gi=+r.gi; if(v.gi!=null && gi!==v.gi) return; if(v.gidal!=null && gi<v.gidal) return;
-    var m=Math.max.apply(null, [0].concat(mkVals(r))); if(m>best){ best=m; da=r.date+" · "+r.grad; }
+    var m=mkSerieMigliore(mkVals(r), v.serie); if(m>best){ best=m; da=r.date+" · "+r.grad; }
   });
-  if(v.u==="reps") (v.rachide||[]).forEach(function(n){
-    S.log.forEach(function(r){ if(r.ex!==n) return;
-      var m=Math.max.apply(null, [0].concat((r.reps||[]).map(Number).filter(isFinite))); if(m>best){ best=m; da=r.date+" · "+n+" (piano)"; } });
+  (v.rachide||[]).forEach(function(n){
+    var per={};     /* la misura (ripetizioni o secondi) la dice la voce: i nomi sono scelti per quella */
+    S.log.forEach(function(r){ if(r.ex!==n) return; (per[r.date]=per[r.date]||[]).push.apply(per[r.date], (r.reps||[]).map(Number).filter(function(x){ return isFinite(x) && x>0; })); });
+    Object.keys(per).forEach(function(d){ var m=mkSerieMigliore(per[d], v.serie); if(m>best){ best=m; da=d+" · "+n+" (piano)"; } });
   });
   return {v:best, da:da};
 }
+function mkReflMedia(){ return (typeof mediaUltimi==="function")? mediaUltimi("reflmax", 7) : null; }
+function mkVoceOk(v){
+  if(v.via){ var x=mkVia(v.via); return Object.assign({}, v, {ok:!!x, dal:x? x.dal : ""}); }
+  if(v.reflusso!=null){ var m=mkReflMedia(); return Object.assign({}, v, {ok:m!=null && m<=v.reflusso, media:m}); }
+  var b=mkMigliore(v); return Object.assign({}, v, {migliore:b.v, da:b.da, ok:b.v>=v.min});
+}
+function mkVoceStato(v){
+  if(v.via) return v.ok? "segnato, dal "+v.dal : "non ancora segnato";
+  if(v.reflusso!=null) return v.media==null? "media dei 7 giorni: mancano i dati" : "media dei 7 giorni: "+dec(r1(v.media));
+  return "il tuo meglio: "+(v.migliore? v.migliore+" "+mkUnita(v.u, v.migliore) : "nessuna registrazione");
+}
 function mkPrereq(id){
   var e=mkEx(id), p=e && e.rx.prereq; if(!p) return null;
-  var voci=p.voci.map(function(v){ var b=mkMigliore(v); return Object.assign({}, v, {migliore:b.v, da:b.da, ok:b.v>=v.min}); });
+  var voci=p.voci.map(mkVoceOk);
   return {ok:voci.every(function(v){ return v.ok; }), voci:voci, parte:p.parte};
 }
 function mkAvvisoDi(e){
@@ -204,11 +257,14 @@ function mkPuoAttivare(id){
   var e=mkEx(id); if(!e) return {ok:false, perche:"Esercizio sconosciuto."};
   if(!e.rx.proponibile) return {ok:false, perche:e.rx.perche};
   if(e.rx.catena==="da-definire") return {ok:false, catena:true,
-    perche:"Prerequisiti e varianti per livello: "+MK_NS+". Qui c'è lo schema dichiarato; la catena del coach arriva col piano di integrazione e si attiva dopo la tua approvazione."};
+    perche:"Prerequisiti e varianti per livello: "+MK_NS+". Qui c'è lo schema dichiarato. "+(e.rx.catenaNota || "La catena del coach arriva col piano di integrazione e si attiva dopo la tua approvazione.")};
   var p=mkPrereq(id);
-  if(p && !p.ok) return {ok:false, prereq:p,
-    perche:"Prerequisiti dichiarati non ancora raggiunti: "+p.voci.filter(function(v){ return !v.ok; }).map(function(v){
-      return v.testo+" (il tuo meglio: "+(v.migliore? v.migliore+" "+mkUnita(v.u, v.migliore) : "nessuna registrazione")+")"; }).join("; ")+"."};
+  if(p && !p.ok){
+    var manca=p.voci.filter(function(v){ return !v.ok; });
+    return {ok:false, prereq:p,
+      perche:(manca.some(function(v){ return v.o!=="coach"; })? "Prerequisiti dichiarati non ancora raggiunti: " : "Prerequisiti del coach non ancora raggiunti: ")+
+        manca.map(function(v){ return v.testo+" ("+mkVoceStato(v)+")"; }).join("; ")+"."};
+  }
   return {ok:true, avviso:mkAvvisoDi(e), prereq:p};
 }
 function mkAttiva(id, confermato){
@@ -223,6 +279,39 @@ function mkAttiva(id, confermato){
 function mkDisattiva(id){
   var st=mkStW(id); st.on=false; st.storia.push({tipo:"disattiva", data:today()});
   mkSalva(); return true;
+}
+
+/* ---------- 5.15: due regole del coach sui percorsi ----------
+   Reflusso (base: regola 52 e l'avviso sul reflusso di Rachide): gli esercizi col flag
+   reflusso (testa in giu' o addome compresso) non si propongono a meno di 2 ore dalla
+   fine del pasto pieno, ne' con bruciore >= 2 oggi.
+   Readiness: in una giornata da gestire i percorsi skill non si propongono; la mobilita' si'.
+   Non bloccano la registrazione: la decisione resta tua. */
+var MK_PASTO_ORE=2, MK_BRUCIORE=2;
+function mkOraOra(){ var d=new Date(); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
+function mkMinuti(t){ var a=String(t||"").split(":"); return a.length===2? (+a[0])*60+(+a[1]) : null; }
+function mkPastoVicino(){
+  if(typeof cibOraPasto!=="function") return null;
+  var ora=mkOraOra(), p=null; try{ p=cibOraPasto(today(), ora); }catch(e){ p=null; }
+  if(!p) return null;
+  var dm=mkMinuti(ora)-mkMinuti(p); if(dm<0 || dm>=MK_PASTO_ORE*60) return null;
+  var fine=mkMinuti(p)+MK_PASTO_ORE*60;
+  return {pasto:p, dopo:("0"+Math.floor(fine/60)%24).slice(-2)+":"+("0"+fine%60).slice(-2)};
+}
+function mkBrucioreOggi(){ var b=(typeof benOn==="function")? benOn(today()) : null; return (b && typeof reflDi==="function")? reflDi(b) : null; }
+function mkRegoleOggi(id){
+  var e=mkEx(id), out=[]; if(!e) return {ok:true, motivi:out};
+  if(e.rx.percorso && e.categoria!=="mobilità" && typeof statoOggi==="function"){
+    var st=null; try{ st=statoOggi(); }catch(x){ st=null; }
+    if(st && st.lvl>=2) out.push({k:"readiness", t:"giornata da gestire: oggi i percorsi skill si fermano, la mobilità no (regola del coach)"});
+  }
+  if(mkFlagHa(e, "reflusso")){
+    var br=mkBrucioreOggi();
+    if(br!=null && br>=MK_BRUCIORE) out.push({k:"bruciore", t:"bruciore di oggi "+br+": niente testa in giù o addome compresso (regola del coach)"});
+    var pv=mkPastoVicino();
+    if(pv) out.push({k:"pasto", t:"pasto pieno alle "+pv.pasto+": aspetta fino alle "+pv.dopo+" (regola 52)"});
+  }
+  return {ok:!out.length, motivi:out};
 }
 
 /* ---------- registrazione ---------- */
@@ -401,7 +490,8 @@ function mkRiscRiga(id, dose, corta){
 
 /* ---------- briefing per il coach: solo se c'e' attivita' Markour ---------- */
 function mkBriefing(){
-  var righe=(S.mk||[]), stati=S.mkStato||{};
+  var righe=(S.mk||[]), stati={};
+  Object.keys(S.mkStato||{}).forEach(function(k){ if(k.charAt(0)!=="_") stati[k]=S.mkStato[k]; });
   var ids=Object.keys(MK_IDX).filter(function(id){
     var r=mkRighe(id); return mkSt(id).on===true || (r.length && s2d(today())-s2d(r[r.length-1].date)<=28*864e5); });
   var blocchi=MARKOUR_BLOCCHI.filter(function(b){ return righe.some(function(r){ return r.blocco===b.k; }); });
@@ -418,6 +508,9 @@ function mkBriefing(){
   blocchi.forEach(function(b){
     L.push("- "+b.nome+": "+mkBloccoSettimana(b.k)+" giorni completi questa settimana (frequenza dichiarata: "+b.freq+")");
   });
+  var sp=mkVia("spalle"), es=mkVia("estensione");
+  if(sp) L.push("- Via libera spalle segnato dal "+sp.dal+(es? "; estensione a fine corsa dal "+es.dal : "; estensione a fine corsa non segnata"));
+  var t=mkTest("parallele"); if(t) L.push("- Test tenuta alle parallele: "+t.v+" s il "+t.data);
   return L;
 }
 (function(){
@@ -432,7 +525,9 @@ function mkBriefing(){
 /* ============================================================
    INTERFACCIA
    ============================================================ */
-function mkBadgeEv(ev){ return '<span class="mkev '+(ev==="mostrato"? "m" : "d")+'">'+(ev==="mostrato"? "mostrato" : "dichiarato")+'</span>'; }
+function mkBadgeEv(ev){
+  if(ev==="catena del coach") return '<span class="mkev r">catena del coach</span>';
+  return '<span class="mkev '+(ev==="mostrato"? "m" : "d")+'">'+(ev==="mostrato"? "mostrato" : "dichiarato")+'</span>'; }
 function mkStatoTxt(id){
   var e=mkEx(id);
   if(!e.rx.proponibile) return "non proponibile";
@@ -532,11 +627,20 @@ function mkScheda(id){
   }
   var pv=e.rx.prereq? mkPrereq(id) : null;
   if(pv){
-    h+='<div class="eyebrow mt16">Prerequisiti dichiarati</div><div class="card">'+pv.voci.map(function(v){
-      return '<div class="flag '+(v.ok? "up" : "info")+'">'+(v.ok? "✓" : "•")+'<div><b>'+esc(v.testo)+'</b> · il tuo meglio: '+(v.migliore? v.migliore+" "+mkUnita(v.u, v.migliore)+(v.da? " ("+esc(v.da)+")" : "") : "nessuna registrazione")+
-        '<div class="xs">Come lo conto (lettura Rachide): '+esc(v.lettura)+'</div></div></div>'; }).join("")+
+    h+='<div class="eyebrow mt16">Prerequisiti</div><div class="card">'+pv.voci.map(function(v){
+      var chi=v.o==="coach"? '<span class="mkev r">regola del coach</span>' : '<span class="mkev d">dichiarato</span>';
+      var az="";
+      if(v.via && !v.ok) az='<div class="row mt8"><input type="date" id="mkvia-'+esc(v.via)+'" value="'+mkIso(today())+'" aria-label="Data del via libera">'+
+        '<button class="btn sm" data-a="mkvia" data-k="'+esc(v.via)+'" data-v="'+esc(id)+'">Segna il via libera</button></div>';
+      if(v.via && v.ok) az='<button class="xs b7 c-act mt4" data-a="mkviano" data-k="'+esc(v.via)+'" data-v="'+esc(id)+'">Togli il via libera</button>';
+      if(v.test) az='<div class="row mt8"><input type="number" inputmode="numeric" class="mksec" id="mktest-'+esc(v.test)+'" placeholder="s" aria-label="Secondi del test">'+
+        '<button class="btn sm" data-a="mktest" data-k="'+esc(v.test)+'" data-v="'+esc(id)+'">Segna il test</button></div><div class="xs mut mt4">Con dolore a polsi o spalle non vale: fermati e non segnarlo.</div>';
+      return '<div class="flag '+(v.ok? "up" : "info")+'">'+(v.ok? "✓" : "•")+'<div><b>'+esc(v.testo)+'</b> '+chi+' · '+esc(mkVoceStato(v))+(v.da? " ("+esc(v.da)+")" : "")+
+        '<div class="xs">Come lo conto: '+esc(v.lettura)+'</div>'+az+'</div></div>'; }).join("")+
       '<div class="xs mut">Raggiunti i prerequisiti, il percorso parte dal gradino '+(pv.parte+1)+'.</div></div>';
   }
+  var ro=mkRegoleOggi(id);
+  if(!ro.ok && (att || e.rx.percorso)) h+='<div class="flag disc">•<div><b>Oggi non te lo propongo</b> · '+esc(ro.motivi.map(function(m){ return m.t; }).join("; "))+'. Se lo fai comunque, la decisione è tua.</div></div>';
   h+=mkProposteHtml(id);
   /* contenuto */
   h+='<div class="eyebrow mt16">Esecuzione</div>'+mkLista2(e.esecuzione, true);
@@ -547,7 +651,12 @@ function mkScheda(id){
   h+='<div class="eyebrow mt12">Note di sicurezza</div><div class="sm">'+esc(e.note_sicurezza)+'</div>';
   h+='<div class="xs mut mt4">Muscoli: '+esc(e.muscoli_principali.join(", "))+' · attrezzi: '+esc(e.attrezzatura.join(", ")||"nessuno")+'</div>';
   /* gradini */
-  h+='<div class="eyebrow mt16">Gradini'+(e.progressioni_dichiarate? "" : " · progressioni "+MK_NS)+'</div>';
+  if(e.rx.catena==="coach"){
+    h+='<div class="eyebrow mt16">Gradini · catena del coach</div>';
+    h+='<div class="xs mut">Markour dichiara i livelli e la dose, non le varianti né i criteri'+(e.rx.schema? ' (schema dichiarato: «'+esc(e.rx.schema.map(function(x){ return x.nome; }).join("; "))+'»)' : '')+
+      '. I gradini sono le progressioni standard a corpo libero: ogni gradino dice se viene da Markour («dichiarato») o dal coach. Fonti divulgative, non studi: '+
+      e.rx.fontiCatena.map(function(f){ return '<a href="'+esc(f.u)+'" target="_blank" rel="noopener">'+esc(f.t)+'</a>'; }).join(", ")+'.</div>';
+  } else h+='<div class="eyebrow mt16">Gradini'+(e.progressioni_dichiarate? "" : " · progressioni "+MK_NS)+'</div>';
   e.progressioni.forEach(function(p, i){
     var g=e.rx.gr[i], reg=mkRegola(id, i), r=g.range, mis=mkMis(id, i);
     h+='<div class="mkgr'+(i===gi? " on" : "")+'"><div class="between"><b>'+(i+1)+'. '+esc(p.nome.replace(/^\d+\.\s*/, ""))+'</b>'+mkBadgeEv(p.evidenza)+'</div>'+
@@ -654,6 +763,7 @@ function viewPercorsi(){
 }
 function mkPercorsi(){
   var h='<div class="xs mut mt8">Percorsi a lungo termine dalla libreria Markour. Sono separati dalle sedute: non contano nella settimana, non toccano le àncora. Ogni gradino si apre col suo criterio e il passaggio lo confermi tu.</div>';
+  h+=mkViaCard();
   var per=MARKOUR.filter(function(e){ return e.rx.percorso; });
   h+='<div class="card mt8">'+per.map(function(e){
     var gi=mkGi(e.id), att=mkAttivo(e.id), pa=mkPuoAttivare(e.id), v=att? mkValuta(e.id) : null;
@@ -661,6 +771,8 @@ function mkPercorsi(){
       pa.catena? "schema dichiarato · catena da definire" : pa.ok? "da attivare" : "bloccato: prerequisiti";
     var segni=e.rx.flag.filter(function(f){ return f.k!=="reflusso"; }).map(function(f){ return MK_FLAG[f.k]; }).join(", ");
     var pro=v && (v.avanza? " · proposta di gradino" : v.dolore? " · fermo per dolore" : v.regredisci? " · proposta di regressione" : "");
+    if(att && !mkRegoleOggi(e.id).ok) pro=(pro||"")+" · oggi fermo";
+    if(!att && e.rx.catena==="coach") stato+=" · catena del coach";
     return '<button class="item" data-a="mkapri" data-v="'+esc(e.id)+'"><div class="badge">'+(att? gi+1 : pa.ok? "+" : "–")+'</div>'+
       '<div class="t"><b>'+esc(e.nome_it)+'</b><span class="xs mut">'+esc(stato+(pro||"")+(segni? " · cautela: "+segni : ""))+'</span></div><div class="ch">›</div></button>'; }).join("")+'</div>';
   MARKOUR_TRAGUARDI.forEach(function(t){
@@ -671,31 +783,104 @@ function mkPercorsi(){
   });
   return h+'<div class="sesfondo"></div>';
 }
+function mkIso(d){ var a=String(d||"").split("/"); return a.length===3? a[2]+"-"+a[1]+"-"+a[0] : ""; }
+function mkDaIso(v){ var a=String(v||"").split("-"); return a.length===3 && a[0].length===4? a[2]+"/"+a[1]+"/"+a[0] : ""; }
+/* le voci di un blocco con la spunta di oggi: in Piano › Percorsi › Mobilità e nel foglio di Oggi */
+function mkBloccoVoci(b, oggi){
+  var gg=mkBloccoGiorno(b.k, oggi), h="";
+  b.voci.forEach(function(v){
+    var e=mkEx(v.id), on=mkVoceAttiva(v), fatto=mkBloccoRiga(b.k, v.id, v.gi, oggi), g=e.rx.gr[v.gi], mis=mkMis(v.id, v.gi);
+    var nome=e.nome_it+(e.progressioni.length>1? " · "+e.progressioni[v.gi].nome : ""), ro=oggi===today()? mkRegoleOggi(v.id) : {ok:true, motivi:[]};
+    h+='<div class="mkvoce"><div class="f1"><button class="sm b7 c-act" data-a="mkapri" data-v="'+esc(v.id)+'">'+esc(nome)+'</button>'+
+      '<div class="xs mut">'+esc(v.ruolo)+(g.range? ' · '+mkRangeTxt(g.range)+' ('+esc(mkRangeOrig(g.range))+')' : '')+'</div>'+
+      (!ro.ok && !fatto? '<div class="xs c-att">Oggi no: '+esc(ro.motivi.map(function(m){ return m.t; }).join("; "))+'</div>' : '')+'</div>';
+    if(!on) h+='<span class="xs mut">spento (spalle)</span>';
+    else{
+      if(!fatto && mis==="secondi") h+='<input type="number" inputmode="numeric" id="mks-'+esc(b.k)+'-'+esc(v.id)+'-'+v.gi+'" class="mksec" placeholder="s" aria-label="Secondi">';
+      h+='<button class="pill'+(fatto? " on" : "")+'" data-a="mkfatto" data-k="'+esc(b.k)+'" data-v="'+esc(v.id)+'" data-i="'+v.gi+'" aria-pressed="'+!!fatto+'">'+(fatto? "✓ fatto"+(fatto.reps.length? " "+fatto.reps[0]+" s" : "") : "fatto")+'</button>';
+    }
+    h+='</div>';
+  });
+  if(!gg.completo && gg.tot) h+='<button class="btn sm mt8" data-a="mktutto" data-k="'+esc(b.k)+'">Segna tutto fatto oggi</button>';
+  if(gg.spente) h+='<div class="xs mut mt4">'+gg.spente+' voci spente per il flag spalle: non contano nella spunta.</div>';
+  return h;
+}
 function mkMobilita(){
   var oggi=today(), w=weekOf(oggi);
-  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. Non entrano nella scheda Oggi finché non approvi il piano del coach.</div>';
+  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. Dalla 5.15 la routine gobba e la retrazione del mento compaiono anche in Oggi, nei giorni scelti dal coach.</div>';
   MARKOUR_BLOCCHI.forEach(function(b){
     var gg=mkBloccoGiorno(b.k, oggi), sett=mkBloccoSettimana(b.k, w);
     h+='<div class="eyebrow mt16">'+esc(b.nome)+(gg.completo? ' · <span class="c-ok">fatta oggi ✓</span>' : '')+'</div><div class="card">';
     h+='<div class="xs mut">Frequenza: '+esc(b.freq)+' ('+esc(b.freqFonte)+'). Questa settimana: '+sett+(sett===1? " giorno completo" : " giorni completi")+'.</div>';
     if(b.nota) h+='<div class="xs mut mt4">'+esc(b.nota)+'</div>';
-    b.voci.forEach(function(v){
-      var e=mkEx(v.id), on=mkVoceAttiva(v), fatto=mkBloccoRiga(b.k, v.id, v.gi, oggi), g=e.rx.gr[v.gi], mis=mkMis(v.id, v.gi);
-      var nome=e.nome_it+(e.progressioni.length>1? " · "+e.progressioni[v.gi].nome : "");
-      h+='<div class="mkvoce"><div class="f1"><button class="sm b7 c-act" data-a="mkapri" data-v="'+esc(v.id)+'">'+esc(nome)+'</button>'+
-        '<div class="xs mut">'+esc(v.ruolo)+(g.range? ' · '+mkRangeTxt(g.range)+' ('+esc(mkRangeOrig(g.range))+')' : '')+'</div></div>';
-      if(!on) h+='<span class="xs mut">spento (spalle)</span>';
-      else{
-        if(!fatto && mis==="secondi") h+='<input type="number" inputmode="numeric" id="mks-'+esc(b.k)+'-'+esc(v.id)+'-'+v.gi+'" class="mksec" placeholder="s" aria-label="Secondi">';
-        h+='<button class="pill'+(fatto? " on" : "")+'" data-a="mkfatto" data-k="'+esc(b.k)+'" data-v="'+esc(v.id)+'" data-i="'+v.gi+'" aria-pressed="'+!!fatto+'">'+(fatto? "✓ fatto"+(fatto.reps.length? " "+fatto.reps[0]+" s" : "") : "fatto")+'</button>';
-      }
-      h+='</div>';
-    });
-    if(!gg.completo && gg.tot) h+='<button class="btn sm mt8" data-a="mktutto" data-k="'+esc(b.k)+'">Segna tutto fatto oggi</button>';
-    if(gg.spente) h+='<div class="xs mut mt4">'+gg.spente+' voci spente per il flag spalle: non contano nella spunta.</div>';
-    h+='</div>';
+    h+=mkBloccoVoci(b, oggi)+'</div>';
   });
   return h+'<div class="sesfondo"></div>';
+}
+function mkBloccoSheet(k){
+  var b=mkBlocco(k); if(!b) return;
+  var gg=mkBloccoGiorno(k, today());
+  sheet('<div class="eyebrow amb" data-mkbs="'+esc(k)+'">Markour · '+esc(b.nome)+'</div><h2 class="mkh">'+esc(b.nome)+(gg.completo? ' ✓' : '')+'</h2>'+
+    '<div class="xs mut">Frequenza: '+esc(b.freq)+' ('+esc(b.freqFonte)+'). Tocca il nome per la scheda e la fonte.</div>'+
+    (b.nota? '<div class="xs mut mt4">'+esc(b.nota)+'</div>' : '')+
+    '<div class="card mt8">'+mkBloccoVoci(b, today())+'</div><button class="btn ghost mt16" data-a="x">Chiudi</button>');
+}
+function mkBloccoSheetAperto(k){
+  var sh=typeof document!=="undefined" && document.getElementById("sheet"), si=sh && document.getElementById("sheetIn");
+  return !!(sh && si && sh.classList.contains("on") && si.querySelector('[data-mkbs="'+k+'"]'));
+}
+
+/* ---------- 5.15: Markour in Oggi (piano di integrazione approvato il 22/12/2026) ----------
+   Giorni scelti dal coach: routine gobba dopo A, C e D (Markour: «almeno 3 volte a
+   settimana»), retrazione del mento ogni giorno (dose dichiarata), L-sit dopo B e D
+   quando il percorso e' attivo. Fuori dalle sedute: non contano nelle serie per gruppo. */
+var MK_OGGI={gobba:["A","C","D"], lsit:["B","D"]};
+function mkGiorniDi(d){ return d==="T1"? ["A","B"] : d==="T2"? ["C","D"] : [d]; }
+function mkOggiVoci(fase, giorni){
+  var gg=[]; (giorni||[]).forEach(function(d){ gg=gg.concat(mkGiorniDi(d)); });
+  var su=function(l){ return gg.some(function(d){ return l.indexOf(d)>=0; }); };
+  var out=[];
+  if(su(MK_OGGI.gobba)) out.push({k:"gobba", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
+  out.push({k:"quotidiano", quando:"quando vuoi, anche seduto"});
+  if(mkAttivo("l-sit") && su(MK_OGGI.lsit)) out.push({id:"l-sit", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
+  return out;
+}
+function mkOggiCard(fase, giorni){
+  if(typeof MARKOUR_BLOCCHI==="undefined") return "";
+  var voci=mkOggiVoci(fase, giorni), oggi=today(), h="";
+  voci.forEach(function(x){
+    if(x.k){
+      var b=mkBlocco(x.k), gg=mkBloccoGiorno(x.k, oggi); if(!b || !gg.tot) return;
+      h+='<div class="mkvoce"><div class="f1"><b class="sm">'+esc(b.nome)+'</b><div class="xs mut">'+(gg.completo? "fatta ✓" : gg.fatti+" di "+gg.tot+" fatte")+' · '+esc(x.quando)+'</div></div>'+
+        '<button class="pill'+(gg.completo? " on" : "")+'" data-a="mkbs" data-k="'+esc(x.k)+'">'+(gg.completo? "✓ fatta" : "Apri")+'</button></div>';
+    } else {
+      var e=mkEx(x.id), gi=mkGi(x.id), ro=mkRegoleOggi(x.id), fatto=mkRighe(x.id).some(function(r){ return r.date===oggi; });
+      h+='<div class="mkvoce"><div class="f1"><b class="sm">'+esc(e.nome_it)+' · percorso</b><div class="xs mut">gradino '+(gi+1)+' di '+e.progressioni.length+' · '+esc(e.progressioni[gi].nome)+' · '+esc(x.quando)+'</div>'+
+        (!ro.ok && !fatto? '<div class="xs c-att">Oggi no: '+esc(ro.motivi.map(function(m){ return m.t; }).join("; "))+'</div>' : '')+'</div>'+
+        (fatto? '<span class="pill on">✓ fatto</span>' : '<button class="pill" data-a="'+(ro.ok? "mkreg" : "mkapri")+'" data-v="'+esc(x.id)+'">'+(ro.ok? "Registra" : "Scheda")+'</button>')+'</div>';
+    }
+  });
+  if(!h) return "";
+  return '<div class="card"><div class="eyebrow amb">Markour di oggi</div>'+h+
+    '<div class="xs mut mt8">Fuori dalle sedute: non contano nelle serie della settimana. Giorni scelti dal coach (piano di integrazione del 22/12/2026); esercizi e dosi di Markour, con la fonte nella scheda.</div></div>';
+}
+/* i giorni della seduta di oggi: fatta oggi, o quella del piano per oggi */
+function mkGiorniOggi(fase, next){
+  if(fase==="fatta") return S.sess.filter(function(x){ return x.date===today() && !isRest(x); }).map(function(x){ return x.day; });
+  if(fase==="prima" && next){ var vp=(typeof voceDelPiano==="function")? voceDelPiano(next) : null; return (!vp || !vp.data || vp.data===today())? [next] : []; }
+  return [];
+}
+function mkViaCard(){
+  var sp=mkVia("spalle"), es=mkVia("estensione");
+  var h='<div class="card mt8"><div class="between"><b class="sm">Via libera spalle</b>'+(sp? '<span class="xs c-ok">dal '+esc(sp.dal)+'</span>' : '<span class="xs mut">non segnato</span>')+'</div>'+
+    '<div class="xs mut mt4">Regola del coach: i percorsi col flag spalle si attivano solo dopo il via libera di un professionista, con la data. Lo segni tu; nel repository non resta nulla.</div>';
+  if(!sp) h+='<div class="row mt8"><input type="date" id="mkvia-spalle" value="'+mkIso(today())+'" aria-label="Data del via libera"><button class="btn sm" data-a="mkvia" data-k="spalle">Segna il via libera</button></div>';
+  else{
+    h+='<div class="between mt8"><span class="xs">Estensione della spalla a fine corsa (German hang, back lever)</span>'+(es? '<span class="xs c-ok">dal '+esc(es.dal)+'</span>' : '<span class="xs mut">non segnato</span>')+'</div>';
+    if(!es) h+='<div class="row mt8"><input type="date" id="mkvia-estensione" value="'+mkIso(today())+'" aria-label="Data del via libera all\'estensione"><button class="btn sm" data-a="mkvia" data-k="estensione">Segna solo se il via libera la nomina</button></div>';
+    h+='<button class="xs b7 c-act mt8" data-a="mkviano" data-k="spalle">Togli il via libera</button>';
+  }
+  return h+'</div>';
 }
 function mkMd(t){ return esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
 function mkConsigli(){
@@ -733,11 +918,21 @@ function mkAzione(a, ds){
   if(a==="mkgrad"){ var e=mkEx(id), i=+ds.i;
     if(typeof confirm==="function" && !confirm("Parti dal gradino «"+e.progressioni[i].nome+"»? È una scelta tua: resta nella storia dei passaggi.")) return true;
     mkCambiaGradino(id, i, "scelta", "scelta tua"); mkScheda(id); render(); return true; }
-  if(a==="mkfatto"){ var el=document.getElementById("mks-"+ds.k+"-"+id+"-"+ds.i);
-    mkSegnaBlocco(ds.k, id, +ds.i, el? el.value : ""); render(); return true; }
-  if(a==="mktutto"){ var b=mkBlocco(ds.k);
+  if(a==="mkfatto"){ var el=document.getElementById("mks-"+ds.k+"-"+id+"-"+ds.i), ap=mkBloccoSheetAperto(ds.k);
+    mkSegnaBlocco(ds.k, id, +ds.i, el? el.value : ""); render(); if(ap) mkBloccoSheet(ds.k); return true; }
+  if(a==="mktutto"){ var b=mkBlocco(ds.k), ap2=mkBloccoSheetAperto(ds.k);
     b.voci.filter(mkVoceAttiva).forEach(function(x){ if(!mkBloccoRiga(b.k, x.id, x.gi, today())) mkSegnaBlocco(b.k, x.id, x.gi, ""); });
-    toast(b.nome+": fatta"); render(); return true; }
+    toast(b.nome+": fatta"); render(); if(ap2) mkBloccoSheet(ds.k); return true; }
+  if(a==="mkbs"){ mkBloccoSheet(ds.k); return true; }
+  if(a==="mkvia"){ var iv=document.getElementById("mkvia-"+ds.k), dal=mkDaIso(iv && iv.value)||today();
+    if(s2d(dal)>s2d(today())){ toast("La data è nel futuro"); return true; }
+    if(mkSegnaVia(ds.k, dal)) toast("Segnato: "+MK_VIA[ds.k].toLowerCase()+" dal "+dal); else toast("Prima il via libera spalle");
+    if(id) mkScheda(id); render(); return true; }
+  if(a==="mkviano"){ if(typeof confirm==="function" && !confirm("Togli il via libera? I percorsi col flag spalle tornano bloccati; lo storico resta.")) return true;
+    mkTogliVia(ds.k); toast("Via libera tolto"); if(id) mkScheda(id); render(); return true; }
+  if(a==="mktest"){ var it=document.getElementById("mktest-"+ds.k);
+    if(!mkSegnaTest(ds.k, it && it.value)){ toast("Scrivi i secondi del test"); return true; }
+    toast("Test segnato"); mkScheda(id); render(); return true; }
   return false;
 }
 document.addEventListener("click", function(ev){

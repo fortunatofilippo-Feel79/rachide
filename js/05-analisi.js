@@ -579,6 +579,8 @@ function livelloTesto(n){ var sc=SCALE[n]; if(!sc) return ""; var l=Math.min(liv
 function passaLivello(n, l){ S.livelli=S.livelli||{}; S.livelli[n]={l:l, dal:today()}; cfgTocca("impostazioni"); }
 function comeSi(e, r){
   var lato = e.u? " per lato" : "";
+  if(e.b && r.next && meta(e.n).aiuta) return "Banda "+r.next+", più leggera (aiuta circa "+String(BANDKG[r.next]).replace(".",",")+" kg), al posto della "+lastBand(e.n,e.b)+
+    ": stessa esecuzione, la banda ti aiuta meno. Riparti da "+e.lo+" ripetizioni"+lato+" e risali.";
   if(e.b && r.next) return "Banda "+r.next+" ("+String(BANDKG[r.next]).replace(".",",")+" kg) al posto della "+lastBand(e.n,e.b)+
     ": stessa esecuzione. Riparti da "+e.lo+" ripetizioni"+lato+" e risali.";
   if(r.next && e.lo===e.hi) return "Stessa tecnica con "+r.next+" kg. L'obiettivo resta "+e.s+"×"+e.hi+lato+
@@ -749,7 +751,9 @@ function bip(n){
 }
 
 /* ---------- 9 · record ---------- */
-function caricoChiave(r){ return r.band ? BANDS.indexOf(r.band)+1 : (r.load||0); }
+/* con la banda che aiuta (5.15) il carico sale quando la banda e' piu' leggera */
+function bandaChiave(n, band){ var i=BANDS.indexOf(band); return meta(n).aiuta? BANDS.length-i : i+1; }
+function caricoChiave(r){ return r.band ? bandaChiave(r.ex, r.band) : (r.load||0); }
 function caricoTxt(load, band){ return band ? "banda "+band : (load? load+" kg" : "corpo libero"); }
 /* la bacheca si ricava dallo storico: niente da salvare, niente da sincronizzare */
 function prBoard(){
@@ -776,7 +780,7 @@ function prBoard(){
 function recordLive(e, def){
   if(e.prDone || meta(e.n).sec) return null;
   var val = def.u? Math.min(e.cur.S, e.cur.D) : e.cur.v; if(!val) return null;
-  var L = def.b? BANDS.indexOf(e.band)+1 : (e.load||0);
+  var L = def.b? bandaChiave(e.n, e.band) : (e.load||0);
   var h=histAll(e.n).filter(function(r){ return r.reps && r.reps.length; }); if(!h.length) return null;
   var maxL=Math.max.apply(null, h.map(caricoChiave));
   var best=0; h.forEach(function(r){ if(caricoChiave(r)===L) best=Math.max(best, Math.max.apply(null, r.reps)); });
