@@ -223,7 +223,7 @@ test('5.15 · patch del piano B1 e B2: trazioni con banda in A, rematore inverso
   const iA = c.PLAN.A.ex.findIndex(e => e.n === 'Trazioni negative'), D0 = c.PLAN.D.ex.map(e => e.n);
   assert.ok(iA > 0);
   const ctl = c.patchControllo(pt);
-  assert.ok(ctl.every(x => !x || !x.msg), JSON.stringify(ctl));
+  assert.ok(ctl.every(x => !x), JSON.stringify(ctl));
   c.S.patches.push(Object.assign({ ts: c.today() }, pt));
   c.PLAN = c.buildPlan();
   const tA = c.PLAN.A.ex.find(e => e.n === 'Trazioni con banda'), rD = c.PLAN.D.ex.find(e => e.n === 'Rematore inverso alla torre');
