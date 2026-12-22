@@ -340,7 +340,8 @@ var MU={
   "Split-stance RDL":["femorali","glutei"], "Hip hinge una gamba":["femorali","glutei"],
   "Kick back tricipiti":["tricipiti"], "Incline Press manubri":["petto","deltoidi","tricipiti"], "RDL (Romanian Deadlift)":["femorali","glutei"],
   "Plank":["addome"], "Dead bug":["addome"], "Side plank":["obliqui"], "Bird-dog con pausa 3s":["glutei","addome"],
-  "Rotazioni toraciche":["dorso"], "Cat-cow":["lombari"]
+  "Rotazioni toraciche":["dorso"], "Cat-cow":["lombari"],
+  "Wall slides":["deltoidi","dorso"], "Marcia sul posto":["quadricipiti","glutei"], "Rotazioni dei pugni da seduto":["deltoidi","dorso"]
 };
 var MU_NOME={petto:"petto", dorso:"dorso", deltoidi:"spalle", bicipiti:"bicipiti", tricipiti:"tricipiti", addome:"addome", obliqui:"obliqui",
   lombari:"lombari", glutei:"glutei", quadricipiti:"quadricipiti", femorali:"femorali", polpacci:"polpacci"};
@@ -481,6 +482,18 @@ var FIG={
  "Respirazione costale asimmetrica":{fx:"", props:[SGABELLO], k:[
    {p:pSeduto({hn:[3,18], hf:[-9,12], eb:{n:1,f:-1}, br:0}), h:0.3, d:4, c:"Inspira 4 secondi: le costole di sinistra spingono contro la mano"},
    {p:pSeduto({hn:[3,18], hf:[-9,12], eb:{n:1,f:-1}, br:1}), h:0.3, d:6.5, c:"Espira 6-7 secondi, lento: a destra il torace si sgonfia verso il centro"}]},
+ /* 5.14: la fase «Raise» del riscaldamento, senza saltare */
+ "Marcia sul posto":{fx:"leg", k:[
+   {p:pIn({fn:[119,111], tn:70, hn:[-9,34.5], hf:[11,33.5]}), h:0.1, d:0.6, c:"Un ginocchio sale, il braccio opposto va avanti"},
+   {p:pIn({ff:[112,111], tf:70, hn:[11,33.5], hf:[-9,34.5]}), h:0.1, d:0.6, c:"Cambia: l'altro ginocchio e l'altro braccio. Niente saltelli"}]},
+ /* 5.14: le due voci Markour del riscaldamento (routine gobba, step rinforzo). Le figure sono un'interpretazione
+    di Rachide del testo della scheda; il video e' nella fonte della scheda Markour. */
+ "Wall slides":{fx:"arm", tr:"hn", props:[{k:"muro", x:131}], k:[
+   {p:pIn({abs:"nf", hn:[129,33], hf:[128,34]}), h:0.4, d:2.5, c:"Di fronte alla parete, gomiti e avambracci appoggiati, mani vicine"},
+   {p:pIn({abs:"nf", hn:[124,14], hf:[123,15]}), h:0.5, d:2.5, c:"Scivola in alto fin dove non senti nulla, poi torna lento"}]},
+ "Rotazioni dei pugni da seduto":{fx:"arm", props:[SEDIA_F], k:[
+   {p:pSedutoF({an:[8,-80], af:[-8,80], fb:0.5}), h:0.4, d:1.5, c:"Seduto, gomiti ai fianchi: pugni uniti davanti alla pancia"},
+   {p:pSedutoF({an:[8,85], af:[-8,-85]}), h:0.6, d:1.5, c:"Ruota i pollici verso l'esterno e apri il petto, poi ritorna"}]},
  "Glute bridge":{fx:"leg", tr:"hip", k:[
    {p:pSupino({hip:[97,127], hn:[22,5], hf:[20,5]}), h:0.3, d:1.2, c:"Piedi a terra, ginocchia piegate"},
    {p:pSupino({hip:[95.3,116.9], t:-73.8, hn:[22,7], hf:[20,7]}), h:1, d:1.6, c:"Spingi coi talloni e stringi i glutei: linea spalle-ginocchia"}]},

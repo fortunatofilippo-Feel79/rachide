@@ -22,12 +22,13 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Benessere**: un indice da 0 a 100 su sei aree (recupero, testa, corpo, movimento, nutrizione, digestione e respiro), al massimo tre cose da fare nella settimana e le letture incrociate dei tuoi dati (per esempio notti corte e HRV, stress e reflusso).
 - **Salute**: HRV e FC a riposo con fascia personale, HybridCharge di Zepp (letto insieme a HRV, FC e sonno, non come segnale in più), sonno, stress, reflusso, dolore 0-10 in qualsiasi zona (mattino, seduta, singolo esercizio), misure, mobilità, simmetria. I numeri del mattino si scrivono a mano da Zepp.
 - **Briefing sul foglio**: il riassunto per il coach (KPI, stato, progressioni, revisione delle sedute, diagnosi, benessere) va da solo nella scheda `App_Coach` del foglio quando cambia, così il coach lo legge senza copia e incolla (script del foglio 3.3).
-- **Riscaldamento personalizzato** (circa 8′): blocco scoliosi, attivazione per lo schema del primo multiarticolare della seduta e due serie di avvicinamento (40% e 80% del carico di oggi) che salgono con la progressione.
+- **Riscaldamento personalizzato** (6-7′, schema RAMP): marcia sul posto, blocco schiena (cat-cow, rotazioni toraciche, bird-dog, side plank), due voci di rinforzo dalla routine gobba di Markour nelle sedute con spinte, tirate o spalle (wall slides e rotazioni dei pugni, con scheda e fonte) e attivazione per lo schema del primo multiarticolare della seduta. Dalla 5.14 le serie di avvicinamento sono spente di base e il coach le riaccende con una patch.
 - **Oggi per momento**: prima della seduta stato, seduta preparata e riscaldamento; dopo, cibo e sera; la settimana in una riga che si apre.
 - **Cruscotto KPI** per l'obiettivo massa: tre risultati (forza sui multiarticolari, peso nel corridoio, serie per gruppo), le cause che li muovono e i controlli che si accendono solo fuori bersaglio; ogni indicatore con definizione, bersaglio, fonte e andamento. Progressi in quattro schede (Settimana, Forza, Revisione, KPI), con un solo giudizio per esercizio; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
 
 - **Libreria Markour e Percorsi** (5.12): 67 esercizi dallo studio del profilo @_markour_, ognuno con la fonte e l'evidenza; percorsi a lungo termine (verticale, HSPU, dragon flag, pistol squat, skill) con prerequisiti, flag di sicurezza e gradini che l'app propone e tu confermi; routine gobba, protocollo bacino e correttivo quotidiano con la spunta del giorno; consigli in sola lettura. Fuori dalle sedute della settimana: il piano non cambia.
 - **Markour nel ripianificatore** (5.13): cinque esercizi Markour a corpo libero (Archer push-up, Dip tra due sedie, Pistol squat assistito, Curl con la sedia, Bear crawl con tocchi alle spalle) danno più scelte quando la settimana si ripianifica fuori casa, con la fonte e il testo della scheda Markour; il sostituto di un esercizio resta nello stesso gruppo muscolare e usa solo l'attrezzo del giorno.
+- **Riscaldamento 5.14**: rivisto con un confronto fra esperti e studi (RAMP, McGill, Andersson 2017). Entrano marcia sul posto e side plank; esce la respirazione costale asimmetrica, che va impostata da un terapista Schroth; niente serie di avvicinamento di base. *Wall slides* e *Rotazioni dei pugni da seduto* dalla routine gobba di Markour, solo nelle sedute con spinte, tirate o spalle (1 serie nel riscaldamento, regola Rachide; 3 serie nella dose di Markour). Markour non dice nulla sulla scoliosi: la scelta è del coach ed è etichettata così.
 
 Tutte le definizioni (KPI, schede del foglio, regole del motore, operazioni di patch) sono in [`docs/DATI_E_KPI.md`](docs/DATI_E_KPI.md), generato dal codice.
 
@@ -67,7 +68,7 @@ js/29-consiglio.js      il consiglio del giorno, con le cause gia' escluse
 js/30-aggiungi.js       aggiungere un pasto: frequenti, componi, catalogo, scrivi
 js/31-libreria.js       libreria degli esercizi di casa (torre, manubri, bande, corpo libero) e Modifica seduta
 js/32-revisione.js      revisione delle sedute: stato delle progressioni, equilibrio dei gruppi, proposte, meno tempo, camminate
-js/33-riscaldamento.js  riscaldamento personalizzato: attivazione per schema e serie di avvicinamento
+js/33-riscaldamento.js  riscaldamento personalizzato: attivazione per schema e serie di avvicinamento (spente di base dalla 5.14)
 js/34-cruscotto.js      cruscotto in tre livelli, KPI forza, Forza e Revisione dal piano, schede di Progressi
 js/41-markour-dati.js   libreria Markour (generato da tools/importa-markour.js, non modificarlo a mano)
 js/42-markour.js        libreria Markour, Percorsi a lungo termine, blocchi di mobilita', consigli

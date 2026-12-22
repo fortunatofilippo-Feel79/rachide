@@ -18,8 +18,9 @@ test('ogni esercizio del piano, delle alternative e del riscaldamento ha figura 
     if (!ctx.G[n]) manca.push('scheda: ' + n);
     if (!ctx.EX[n]) manca.push('catalogo: ' + n);
   }
-  ctx.WARM.forEach((w, i) => {
-    ['A', 'B', 'C', 'D', 'T1', 'T2', 'E1', 'E2'].forEach(d => {
+  /* 5.14: la lista dipende dalla seduta (le voci per le spalle solo con spinte o tirate) */
+  ['A', 'B', 'C', 'D', 'T1', 'T2', 'E1', 'E2'].forEach(d => {
+    ctx.warmDi(d).forEach((w, i) => {
       const n = ctx.warmNome(i, d);
       if (!ctx.figHas(n)) manca.push('figura riscaldamento: ' + n);
     });

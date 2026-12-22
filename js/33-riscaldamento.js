@@ -1,8 +1,9 @@
 /* ============================================================
    RISCALDAMENTO PERSONALIZZATO (5.0)
    Decisione di Filippo del 05/12/2026: circa 8 minuti.
-   - Il blocco scoliosi (cat-cow, rotazioni toraciche, bird-dog,
-     respirazione costale) resta com'e': e' il lavoro del fisioterapista.
+   - Le voci di base (marcia, blocco schiena, spalle da Markour) stanno in
+     WARM (js/01-dati.js): rivalutate il 22/12/2026 (5.14) con fonti esterne.
+     Non vengono da un fisioterapista: le aveva scelte il coach nella 5.0.
    - L'attivazione si sceglie dagli schemi dei primi esercizi pesanti
      della seduta, non piu' solo "parte alta o gambe".
    - Due serie di avvicinamento sul primo esercizio pesante coi pesi:
@@ -13,15 +14,19 @@
    criteri studiati (Fradkin 2010, JSCR 24:140); per la parte alta i
    riscaldamenti dinamici con carico aiutano forza e potenza (McCrary 2015,
    BJSM 49:935). Le attivazioni per schema sono scelte del progetto.
-   Il coach resta libero di riscrivere tutto con {"op":"riscaldamento"}:
-   le serie di avvicinamento si aggiungono anche al suo, a meno che non
-   scriva "avvicinamento": false (in cima alla patch, anche da solo o con
-   "base": true; vale anche dentro una voce, come nella 5.0).
+   Il coach resta libero di riscrivere tutto con {"op":"riscaldamento"}.
+   Dalla 5.14 le serie di avvicinamento sono spente di base (AVV_BASE):
+   "avvicinamento": true in cima alla patch le accende (anche al riscaldamento
+   del coach), false le rispegne; dentro una voce, false le toglie come nella 5.0.
    «Attivazione del giorno» senza un testo suo prende quella per schema anche
    nel riscaldamento del coach (5.0.1).
    ============================================================ */
 
 var AVV_PCT=[0.4, 0.8], AVV_REP=6, AVV_SEC=120;
+/* 5.14 (22/12/2026): le serie di avvicinamento sono spente di base, su richiesta («non mi servono»).
+   Dal 9 al 18/12 il riscaldamento risultava incompleto in tutte le sedute: e' compatibile con queste
+   serie lasciate senza spunta. Il coach le riaccende con {"op":"riscaldamento","avvicinamento":true}. */
+var AVV_BASE=false;
 /* attivazione per schema del primo esercizio pesante */
 var ATTIV_SCHEMA={
   hinge: {d:"6 hinge col manico di scopa lungo la schiena (nuca, dorso, sacro) + 10 glute bridge", fig:"Hip hinge una gamba"},
@@ -57,7 +62,7 @@ function riscAttivazione(day){
   var a=ATTIV_SCHEMA[pat];
   var sede=PLAN && PLAN[day] && PLAN[day].sede;
   if(a && pat==="tiv" && sede && sede!=="Casa") a={d:"15 band pull-apart + 10 cerchi braccia", fig:"Band pull-apart"};
-  return a? {n:"Attivazione del giorno", d:a.d+(p? " · prepara "+p.n : ""), sec:WARM_SEC[4]||75, fig:a.fig} : null;
+  return a? {n:"Attivazione del giorno", d:a.d+(p? " · prepara "+p.n : ""), sec:WARM_SEC[warmIAtt()]||75, fig:a.fig, bl:"oggi"} : null;
 }
 /* le due serie di avvicinamento: carichi arrotondati al passo dei dischi.
    Con 20 minuti o meno ne resta una sola, all'80%: e' quella che conta di piu' nello squat
@@ -93,8 +98,9 @@ warmDi=function(day){
     if(v && v.d) return w;
     return Object.assign({}, at, v && +v.sec? {sec:+v.sec} : {});
   });
-  var acceso=(day in WARM_AVV)? WARM_AVV[day] : WARM_AVV["*"];
-  var noAvv=acceso===false || (x && x.some(function(v){ return v && v.avvicinamento===false; }));
+  /* 5.14: di base l'avvicinamento e' spento (AVV_BASE); il coach lo accende con "avvicinamento": true */
+  var acceso=(day in WARM_AVV)? WARM_AVV[day] : ("*" in WARM_AVV)? WARM_AVV["*"] : AVV_BASE;
+  var noAvv=acceso!==true || (x && x.some(function(v){ return v && v.avvicinamento===false; }));
   var haPesi=riscPesante((PLAN && PLAN[day] && PLAN[day].ex) || []);
   if(noAvv || !haPesi) return base;
   var av=riscAvvicinamento(day) || {n:"Serie di avvicinamento", d:"Oggi niente pesi in testa: fai la prima serie del primo esercizio a metà sforzo, poi parti.", sec:60, fig:""};
@@ -103,7 +109,8 @@ warmDi=function(day){
 /* una riga nella card della seduta: cosa prepara il riscaldamento di oggi */
 function riscRiga(day){
   var w=warmDi(day), at=w.filter(function(x){ return x.n==="Attivazione del giorno"; })[0], av=w.filter(function(x){ return x.n==="Serie di avvicinamento"; })[0];
-  var parti=["blocco scoliosi"];
+  var parti=["blocco schiena"];
+  if(w.some(function(x){ return x.mk; })) parti.push("spalle da Markour");
   if(at) parti.push(at.d.split(" · ")[0]);
   if(av && av.kg) parti.push("avvicinamento "+av.es.replace(" manubri","").replace(" manubrio","")+" "+av.kg.map(function(v){ return meta(av.es).tot? dec(v/2) : dec(v); }).join(" e ")+" kg"+(meta(av.es).tot? " per manubrio" : ""));
   return '<div class="xs mut mt8"><b class="c-act">Riscaldamento '+warmMin(day)+'′</b> · '+esc(parti.join(" · "))+'</div>';
