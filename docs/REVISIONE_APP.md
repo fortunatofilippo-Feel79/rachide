@@ -386,3 +386,14 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Cosa cambia (js/43-spazi.js).** Un giorno difficile nello storico va in fondo alla fila, senza essere vietato. Durata massima 30′ se il recupero degli ultimi 7 giorni è basso o se si cammina poco da 4 settimane. Ora proposta dagli allenamenti e dai pasti tipici. Se manca posto, i due giorni migliori in cui liberare mezz'ora, con un tocco.
 - **Limiti.** Sono frequenze nei dati personali, non cause. Le soglie sono scelte del progetto. L'effetto della singola camminata su HRV e bruciore non entra: servono più camminate registrate.
 - **Test.** tests/spazi.test.js (4 in più).
+
+## 29. Oggi corto, proposta 60 · 5.18.0 (approvata il 22/12/2026)
+- **Da dove nasce.** Una revisione della grafica e delle informazioni: Oggi era lunga circa 3 schermate con 14-16 riquadri, «Inizia» restava coperto dalla barra in basso, seduta e mattino comparivano due volte.
+- **Cosa cambia (js/45-oggi.js).** Tre blocchi: cosa fare adesso, la giornata in ordine, una riga sulla settimana. «Perché e dettagli» tiene indicatori, esercizi, riscaldamento, modifiche, progressione e serie per gruppo. Il cibo si apre sotto la sua riga; camminata, consiglio e Markour in una scheda. Bilancio, sedute e chiusura si leggono nel Piano, il benessere in Corpo.
+- **Restano sempre in vista.** Dolore di notte, carichi congelati, stato della giornata, malanno, decisioni aperte, seduta jolly, settimana riadattata.
+- **Correzione.** Con dolore di notte segnato le progressioni si fermavano, ma l'avviso della regola 19 non compariva: ora sta in testa a Oggi (js/05-analisi.js `cardProg`).
+- **Check simmetria.** Si fa durante la seduta: nei giorni senza seduta aspetta, salvo che non ce ne siano più in settimana.
+- **Misure (390 px, stessi dati).** Prima della seduta da 3,2 a 1,3 schermate; dopo la seduta da 2,7 a 1,2; giorno di recupero da 3,0 a 1,3. Nessun tasto sotto i 44 px a dettagli chiusi (erano 22-23).
+- **Limiti.** Provata in Chrome a misura di telefono, non su un iPhone. Nessun dato o calcolo cambia.
+- **Fonti.** Tocchi da almeno 44 punti: [Apple](https://developer.apple.com/design/tips/). Informazioni secondarie rimandate: [Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/).
+- **Test.** tests/oggi.test.js (7).

@@ -635,7 +635,7 @@ function cardProg(){
        (pg.coda.length?'<div class="xs mut mt8">Pronte, in attesa: '+esc(pg.coda.map(function(u){ return u.n; }).join(", "))+'.</div>':'')+'</div>';
     return h;
   }
-  if(!pg.scelta) return "";
+  if(!pg.scelta) return h;   /* 5.18: con dolore di notte resta l'avviso (prima si perdeva) */
   var s=pg.scelta;
   h+='<div class="card prog"><div class="between"><div class="eyebrow c-ok">Prossima progressione</div>'+
      '<div class="xs mut">giorno '+esc(s.day)+'</div></div>'+
