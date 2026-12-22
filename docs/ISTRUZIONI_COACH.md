@@ -28,7 +28,6 @@ Procedura completa della revisione delle sedute. Il coach la legge dal `main` su
 
 **I miei vincoli.**
 - Attrezzatura di casa: manubri con dischi da 1, 2 e 5 kg, bande, torre JOROTO (trazioni, dip, knee raise), corpo libero. Niente panca, niente macchine, niente esercizi da palestra. Usa i nomi esatti della libreria che il briefing elenca per attrezzo.
-- Spalla sinistra: niente posizioni estreme di spalla in fondo al movimento; nei dip e nelle croci scendo solo fin dove non sento nulla.
 - Scoliosi: carichi lombari moderati, schiena neutra.
 - Bande ad anello con il gancio: trazioni e dip con banda progrediscono con la banda più leggera (aiuta meno), poi senza banda.
 - Percorsi Markour (5.15): le skill sono percorsi lunghi, fuori dalle sedute, con le catene del coach e i prerequisiti. Quelli col flag spalle si attivano solo col via libera spalle che segno io nell'app, con la data; il back lever vuole anche quello all'estensione della spalla a fine corsa. In una giornata da gestire i percorsi si fermano; gli esercizi a testa in giù o con l'addome compresso aspettano 2 ore dal pasto pieno e saltano con bruciore ≥ 2. In Oggi: routine gobba dopo A, C e D, retrazione del mento ogni giorno, L-sit dopo B e D quando è attiva.

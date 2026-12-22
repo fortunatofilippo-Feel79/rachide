@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const { carica: base, giorno } = require('./carica');
 
 const carica = () => { const c = base(); c.S.patches = []; c.PLAN = c.buildPlan(); return c; };
+const eq3 = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
 const scheda = (c) => c.document.getElementById('sheetIn').innerHTML;
 const riga = (c, ex, gg, reps, extra) => Object.assign({ id: 'l-' + ex + gg + Math.random(), w: c.weekOf(giorno(c, gg)), date: giorno(c, gg), day: 'A',
   ex, side: '', band: '', load: 0, reps, rir: 2, rirs: reps.map(() => 2), top: false, note: '' }, extra || {});
@@ -32,6 +33,8 @@ test('5.15 · catene del coach: ogni gradino dice se viene da Markour o dal coac
   /* dose di Markour per le skill: isometriche 8-15 s x 4, dinamiche 3-5 x 4 */
   const pl = c.mkEx('planche').rx.gr[1].range;
   assert.deepEqual([pl.u, pl.lo, pl.hi, pl.s, pl.o], ['secondi', 8, 15, 4, 'markour']);
+  /* la trazione a un braccio segue la catena di trazione ricostruita dai contenuti Markour */
+  eq3(c.mkEx('one-arm-pull-up').progressioni.slice(0, 2).map(p => p.nome + ':' + p.origine), ['Pull-up esplosivo con fermo:markour', 'Australian a un braccio alla torre:markour']);
   const oap = c.mkEx('one-arm-pull-up').rx.gr[0].range;
   assert.deepEqual([oap.u, oap.lo, oap.hi, oap.s], ['reps', 3, 5, 4]);
   /* i gradini di preparazione dicono il loro range */
@@ -57,6 +60,9 @@ test('5.15 · L-sit: test alle parallele e plank 3×45 s dal piano, poi si attiv
   c.S.log.push(riga(c, 'Plank braccia avanzate', -5, [50, 45, 40]));
   assert.match(c.mkAttiva('l-sit', true).perche, /il tuo meglio: 40 secondi/);
   c.S.log.push(riga(c, 'Plank braccia avanzate', -2, [45, 45, 46]));
+  /* la flessibilità dichiarata da Markour, misurata col suo Pike hold */
+  assert.match(c.mkAttiva('l-sit', true).perche, /Pike hold con le ginocchia distese: 15 s/);
+  assert.ok(c.mkSegnaTest('pike', 20, 0));
   /* un test con dolore non vale */
   assert.ok(c.mkSegnaTest('parallele', 35, 2));
   assert.match(c.mkAttiva('l-sit', true).perche, /Tenuta alle parallele/);
@@ -77,7 +83,9 @@ test('5.15 · L-sit: test alle parallele e plank 3×45 s dal piano, poi si attiv
 test('5.15 · via libera spalle: lo segni tu con la data, il back lever vuole anche l\'estensione', () => {
   const c = carica();
   /* trazioni e rematore inverso dal piano */
-  c.S.log.push(riga(c, 'Trazioni alla sbarra', -4, [8, 7, 6]));
+  c.S.log.push(riga(c, 'Trazioni alla sbarra', -5, [9, 7, 6]));
+  assert.match(c.mkAttiva('front-lever', true).perche, /10 trazioni alla sbarra in una serie \(il tuo meglio: 9 ripetizioni\)/);
+  c.S.log.push(riga(c, 'Trazioni alla sbarra', -4, [10, 8, 6]));
   c.S.log.push(riga(c, 'Rematore inverso alla torre', -3, [15, 14, 12]));
   assert.match(c.mkAttiva('front-lever', true).perche, /^Prerequisiti del coach non ancora raggiunti: Via libera spalle/);
   assert.equal(c.mkSegnaVia('estensione', giorno(c, -1)), false, 'l\'estensione si aggiunge al via libera spalle');
@@ -132,7 +140,7 @@ test('5.15 · regole del coach: giornata da gestire ferma le skill, non la mobil
   assert.ok(c.mkRegoleOggi('planche').ok);
   /* non bloccano la registrazione: lo dicono nella scheda */
   c.cibOraPasto = () => '09:30';
-  c.mkSegnaTest('parallele', 30, 0);
+  c.mkSegnaTest('parallele', 30, 0); c.mkSegnaTest('pike', 15, 0);
   c.S.log.push(riga(c, 'Plank braccia avanzate', -2, [45, 45, 45]));
   assert.ok(c.mkAttiva('l-sit').ok);
   c.mkScheda('l-sit');
@@ -146,7 +154,7 @@ test('5.15 · Oggi: routine gobba dopo A, C e D, mento ogni giorno, L-sit dopo B
   assert.deepEqual([...voci('prima', ['A'])], ['gobba', 'quotidiano']);
   assert.deepEqual([...voci('prima', ['B'])], ['quotidiano'], 'L-sit non attiva: non compare');
   assert.deepEqual([...voci('riposo', [])], ['quotidiano']);
-  c.mkSegnaTest('parallele', 30, 0);
+  c.mkSegnaTest('parallele', 30, 0); c.mkSegnaTest('pike', 15, 0);
   c.S.log.push(riga(c, 'Plank braccia avanzate', -2, [45, 45, 45]));
   assert.ok(c.mkAttiva('l-sit').ok);
   assert.deepEqual([...voci('prima', ['B'])], ['quotidiano', 'l-sit']);

@@ -112,7 +112,8 @@ const CATENE_COACH = {
     ['Back lever completo', 'dichiarato', ['Corpo orizzontale a pancia in giù, gambe unite.', 'Scapole depresse, niente anteposizione eccessiva delle spalle (cue dichiarato).'], 'Il back lever di Markour.']
   ],
   'one-arm-pull-up': [
-    ['Australian a un braccio alla torre', 'dichiarato', ['Rematore inverso alla torre con un braccio solo, corpo rigido; l\'altra mano sul petto.', 'Dichiarato da Markour come regressione (One Arm Ring Australian Pull Ups); alla torre al posto degli anelli (scelta del coach).'], 'Primo gradino: orizzontale, a un braccio.'],
+    ['Pull-up esplosivo con fermo', 'dichiarato', ['Trazione esplosiva con fermo di 2 secondi (gradino 2 della scheda Pull-up di Markour).', 'Dopo le 10 trazioni, prima dell\'australian a un braccio: è l\'ordine della catena di trazione ricostruita dai contenuti (metodo §11.3).'], 'Primo gradino: la trazione diventa veloce, con il fermo.'],
+    ['Australian a un braccio alla torre', 'dichiarato', ['Rematore inverso alla torre con un braccio solo, corpo rigido; l\'altra mano sul petto.', 'Dichiarato da Markour come regressione (One Arm Ring Australian Pull Ups); alla torre al posto degli anelli (scelta del coach).'], 'Orizzontale, a un braccio.'],
     ['Archer pull-up', CC, ['Trazione con presa larga: sali verso una mano, l\'altro braccio resta quasi teso sulla sbarra.', 'Alterna il lato a ogni ripetizione.'], 'Un braccio lavora, l\'altro aiuta poco.'],
     ['Trazione a un braccio assistita', CC, ['Una mano sulla sbarra, l\'altra su un asciugamano o una banda appesa più in basso: aiuta il meno possibile.'], 'L\'aiuto passa a una presa più bassa.'],
     ['Negativa a un braccio', CC, ['Parti in alto con un braccio (sali con due) e scendi in almeno 5 secondi.'], 'Solo la discesa, senza aiuto.'],
@@ -129,8 +130,12 @@ const VIA_ESTENSIONE = { via: 'estensione', o: 'coach', testo: 'Via libera che n
   lettura: 'il German hang e il back lever la caricano: serve un via libera che la nomini, oltre a quello per le spalle (regola del coach)' };
 const TEST_PARALLELE = { test: 'parallele', u: 'secondi', min: 30, o: 'coach', rachide: ['Tenuta alle parallele'], testo: 'Tenuta alle parallele: 30 s in una serie, senza dolore a polsi e spalle',
   lettura: 'braccia tese alle parallele della torre, scapole basse: vale la Tenuta alle parallele del piano o un test che segni nella scheda (catena del coach)' };
+/* la L-sit chiede mobilita' in flessione e flessibilita' dietro le cosce (dichiarato, senza numero):
+   la misura e' il Pike hold di Markour, il minimo del range Rachide */
+const TEST_PIKE = { test: 'pike', id: 'tuck-sit-l-sit', gi: 2, u: 'secondi', min: 15, o: 'coach', testo: 'Pike hold con le ginocchia distese: 15 s',
+  lettura: 'Markour dichiara per la L-sit la mobilità in flessione e la flessibilità dietro le cosce, senza un numero: la misuro col suo Pike hold (piedi su un rialzo, ginocchia distese), 15 s, il minimo del range Rachide; vale il test nella scheda o il gradino Pike Hold registrato (regola del coach)' };
 const PREREQ_COACH = {
-  'l-sit': [TEST_PARALLELE,
+  'l-sit': [TEST_PARALLELE, TEST_PIKE,
     { u: 'secondi', min: 45, serie: 3, o: 'coach', rachide: ['Plank braccia avanzate'], testo: 'Plank braccia avanzate 3 × 45 s',
       lettura: 'tre serie da almeno 45 s nella stessa seduta del piano (catena del coach)' }],
   'planche': [
@@ -138,14 +143,14 @@ const PREREQ_COACH = {
     { id: 'dip', u: 'reps', min: 15, o: 'coach', rachide: ['Dip alle parallele'], testo: '15 dip in una serie', lettura: 'il traguardo Markour del full body intermedio, usato come base (catena del coach)' },
     TEST_PARALLELE, VIA_SPALLE],
   'front-lever': [
-    { id: 'pull-up', u: 'reps', min: 8, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '8 trazioni alla sbarra in una serie', lettura: 'le fonti vanno da 8 a 10: il minimo, da alzare se la tuck non regge (catena del coach)' },
+    { id: 'pull-up', u: 'reps', min: 10, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '10 trazioni alla sbarra in una serie', lettura: 'il numero dichiarato da Markour per le trazioni (prerequisito del full body intermedio), dentro il range delle fonti sul front lever, 8-10 (catena del coach)' },
     { id: 'australian-pull-up', u: 'reps', min: 15, o: 'coach', rachide: ['Rematore inverso alla torre'], testo: '15 rematori inversi alla torre in una serie', lettura: 'il traguardo Markour dell\'australian (catena del coach)' },
     VIA_SPALLE],
   'back-lever': [
-    { id: 'pull-up', u: 'reps', min: 8, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '8 trazioni alla sbarra in una serie', lettura: 'come per il front lever (catena del coach)' },
+    { id: 'pull-up', u: 'reps', min: 10, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '10 trazioni alla sbarra in una serie', lettura: 'come per il front lever: il numero dichiarato da Markour (catena del coach)' },
     VIA_SPALLE, VIA_ESTENSIONE],
   'one-arm-pull-up': [
-    { id: 'pull-up', u: 'reps', min: 12, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '12 trazioni alla sbarra in una serie', lettura: 'le fonti vanno da 12 a 15: il minimo (catena del coach)' },
+    { id: 'pull-up', u: 'reps', min: 10, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '10 trazioni alla sbarra in una serie', lettura: 'nella catena di trazione ricostruita dai contenuti le 10 trazioni vengono prima del pull-up esplosivo, primo gradino (metodo §11.3; catena del coach)' },
     { id: 'australian-pull-up', u: 'reps', min: 15, o: 'coach', rachide: ['Rematore inverso alla torre'], testo: '15 rematori inversi alla torre in una serie', lettura: 'il traguardo Markour dell\'australian (catena del coach)' },
     VIA_SPALLE],
   'handstand-verticale': [VIA_SPALLE],
