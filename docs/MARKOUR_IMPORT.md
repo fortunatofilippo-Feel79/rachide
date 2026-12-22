@@ -5,10 +5,10 @@
 ## Validazione
 
 - 67 esercizi, id unici in kebab-case, categoria e livello negli elenchi, fonte su instagram.com per tutti.
-- 129 gradini, ognuno con l'esecuzione passo passo.
+- 150 gradini, ognuno con l'esecuzione passo passo.
 - Per categoria: spinta 5, trazione 8, gambe 12, core 15, mobilità 19, skill 8.
 - Per livello: base 37, intermedio 21, avanzato 9. Evidenza: dichiarato 48, mostrato 19.
-- Criteri di passaggio: 26 dichiarati, 103 «non specificato nei contenuti». Misurabili dall'app (un numero con la sua unità): 20; per tutti gli altri vale la regola Rachide.
+- Criteri di passaggio: 26 dichiarati, 124 «non specificato nei contenuti». Misurabili dall'app (un numero con la sua unità): 20; per tutti gli altri vale la regola Rachide.
 - Osservazioni personali dello studio (rivolte a chi usa l'app, non contenuti di Markour) tolte dalle note di sicurezza prima della copia pubblica: il repository è pubblico; la cautela resta nei flag che l'app applica.
 
 ## Esercizi senza progressioni dichiarate (`progressioni_dichiarate: false`)
@@ -41,12 +41,12 @@ La scheda mostra «non specificato nei contenuti»; per registrare si usa il ran
 |---|---|---|---|---|---|---|---|---|
 | `handstand-verticale` | skill | secondi | 4 × 8-15 s (Markour) | 0/7 | spalle, polsi, reflusso | sì | – | percorso |
 | `handstand-push-up` | skill | misto | per voce del criterio | 5/5 | spalle, polsi, reflusso | sì | – | percorso |
-| `planche` | skill | secondi | 4 × 8-15 s (Markour) | 0/1 | spalle, polsi, gomiti, reflusso | sì | – | percorso, catena da definire |
+| `planche` | skill | secondi | 4 × 8-15 s (Markour) | 0/5 | spalle, polsi, gomiti, reflusso | sì | – | percorso, catena del coach |
 | `reverse-planche` | skill | secondi | 4 × 8-15 s (Markour) | 0/1 | spalle, polsi, gomiti | sì | – | percorso, catena da definire |
-| `front-lever` | skill | secondi | 4 × 8-15 s (Markour) | 0/1 | spalle, polsi, gomiti | sì | – | percorso, catena da definire |
-| `back-lever` | skill | secondi | 4 × 8-15 s (Markour) | 0/1 | spalle, polsi, gomiti | sì | – | percorso, catena da definire |
-| `l-sit` | skill | secondi | 4 × 8-15 s (Markour) | 0/1 | reflusso | sì | – | percorso, catena da definire |
-| `one-arm-pull-up` | skill | reps | 4 × 3-5 (Markour) | 0/1 | spalle, gomiti | sì | – | percorso, catena da definire |
+| `front-lever` | skill | misto | 3 × 8-12 (catena del coach) | 0/6 | spalle, polsi, gomiti | sì | – | percorso, catena del coach |
+| `back-lever` | skill | secondi | 3 × 10-20 s (catena del coach) | 0/6 | spalle, polsi, gomiti | sì | – | percorso, catena del coach |
+| `l-sit` | skill | secondi | 4 × 8-15 s (Markour) | 0/4 | reflusso | sì | – | percorso, catena del coach |
+| `one-arm-pull-up` | skill | reps | 4 × 3-5 (Markour) | 0/5 | spalle, gomiti | sì | – | percorso, catena del coach |
 | `dragon-flag` | core | misto | 3 × 10 (Markour) | 4/4 | lombare, reflusso | sì | – | percorso |
 | `push-up` | spinta | reps | 3 × 8-15 (Markour) | 0/3 | reflusso | sì | Push-up | attivo |
 | `v-push-up` | spinta | reps | 3 × 5-15 (Markour) | 1/3 | spalle, reflusso | sì | Pike push-up | non attivo (spalle) |
@@ -87,7 +87,7 @@ La scheda mostra «non specificato nei contenuti»; per registrare si usa il ran
 | `apertura-petto-mani-dietro` | mobilità | secondi | 3 × 30 s (Markour) | 0/1 | – | sì | – | attivo |
 | `stretch-petto-porta` | mobilità | secondi | 3 × 30 s (Markour) | 0/1 | – | sì | – | attivo |
 | `rotazioni-pugni-seduto` | mobilità | reps | 3 × 20 (Markour) | 0/1 | – | sì | – | attivo |
-| `child-pose-avambracci` | mobilità | secondi | 3 × 30 s (Markour) | 0/1 | – | sì | – | attivo |
+| `child-pose-avambracci` | mobilità | secondi | 3 × 30 s (Markour) | 0/1 | reflusso | sì | – | attivo |
 | `reverse-tabletop` | mobilità | reps | 3 × 10-15 (Markour) | 1/2 | – | sì | – | attivo |
 | `side-lying-leg-lifts` | mobilità | reps | 3 × 10-15 (Markour) | 0/1 | – | sì | – | attivo |
 | `test-bacino-rigido` | mobilità | reps | 1 × 8-12 (Rachide) | 0/1 | – | sì | – | non proponibile |
@@ -106,6 +106,20 @@ La scheda mostra «non specificato nei contenuti»; per registrare si usa il ran
 | `circuito-brucia-grassi` | gambe | reps | 3 × 8-12 (Rachide) | 0/1 | impatto | sì | – | attivo |
 | `curl-sedia-bicipiti` | trazione | reps | 3 × 5-15 (Markour) | 0/1 | – | sì | – | attivo |
 | `pike-spalle-sedia` | spinta | reps | 3 × 5-15 (Markour) | 0/1 | spalle, reflusso | sì | – | non attivo (spalle) |
+
+## Catene del coach (5.15, fase 2 approvata il 22/12/2026)
+
+Markour dichiara i livelli delle skill (Beginner → Final), la dose e un cue per skill, non le varianti né i criteri: lo schema dichiarato resta nella scheda. I gradini sotto sono le progressioni standard a corpo libero, da fonti divulgative (non studi). Ogni gradino dice l'origine: «dichiarato» dove il nome o il testo vengono da Markour, «catena del coach» dove li ho scelti io. Dose: quella dichiarata da Markour per le skill (si parte da 4 serie), tranne i gradini di preparazione, che dicono il loro range. Passaggio: doppia progressione di Rachide. I prerequisiti dicono chi li ha decisi.
+
+- **Planche**: 1. Planche lean · 2. Tuck planche · 3. Advanced tuck planche · 4. Straddle planche · 5. Planche completa (dichiarato). Prerequisiti: 15 push-up in una serie; 15 dip in una serie; Tenuta alle parallele: 30 s in una serie, senza dolore a polsi e spalle; Via libera spalle di un professionista, con la data. Fonti: [CrossFit, planche progressions](https://www.crossfit.com/essentials/planche-progressions), [Antranik, static holds](https://antranik.org/progression-exercises-for-static-holds/), [Fitness Volt, planche](https://fitnessvolt.com/calisthenics/planche/).
+- **Front lever**: 1. Scapular pull-up alla sbarra [3 × 8-12] · 2. Tuck front lever · 3. Advanced tuck front lever · 4. Front lever a una gamba · 5. Straddle front lever · 6. Front lever completo (dichiarato). Prerequisiti: 8 trazioni alla sbarra in una serie; 15 rematori inversi alla torre in una serie; Via libera spalle di un professionista, con la data. Fonti: [Breaking Muscle, front lever](https://breakingmuscle.com/fitness/how-to-build-up-to-the-front-lever), [Fitness Volt, front lever](https://fitnessvolt.com/front-lever-guide/).
+- **Back lever**: 1. German hang [3 × 10-20 s] · 2. Tuck back lever · 3. Advanced tuck back lever · 4. Back lever a una gamba · 5. Straddle back lever · 6. Back lever completo (dichiarato). Prerequisiti: 8 trazioni alla sbarra in una serie; Via libera spalle di un professionista, con la data; Via libera che nomina l'estensione della spalla a fine corsa. Fonti: [Breaking Muscle, back lever](https://breakingmuscle.com/how-to-build-up-to-the-back-lever/), [Fitness Volt, back lever](https://fitnessvolt.com/calisthenics/back-lever/).
+- **L-sit**: 1. L-sit con i talloni a terra · 2. Tuck sit (dichiarato) · 3. L-sit a una gamba · 4. L-sit completa (dichiarato). Prerequisiti: Tenuta alle parallele: 30 s in una serie, senza dolore a polsi e spalle; Plank braccia avanzate 3 × 45 s. Fonti: [GMB, L-sit](https://gmb.io/l-sit/), [Antranik, static holds](https://antranik.org/progression-exercises-for-static-holds/).
+- **Trazione a un braccio**: 1. Australian a un braccio alla torre (dichiarato) · 2. Archer pull-up · 3. Trazione a un braccio assistita · 4. Negativa a un braccio · 5. Trazione a un braccio (dichiarato). Prerequisiti: 12 trazioni alla sbarra in una serie; 15 rematori inversi alla torre in una serie; Via libera spalle di un professionista, con la data. Fonti: [Fitness Volt, one arm pull-up](https://fitnessvolt.com/calisthenics/one-arm-pull-up/), [Antranik, one arm pull-up](https://antranik.org/one-arm-pullup/).
+- **Reverse planche**: catena da definire. Le fonti consultate non danno una progressione condivisa e Markour la mostra senza varianti: la catena del coach si scrive quando arrivi al Back lever, gradino «Advanced tuck», a 4 × 15 s.
+- **Verticale sulle braccia (handstand)**, prerequisiti: Via libera spalle di un professionista, con la data (regola del coach).
+- **Piegamenti in verticale**, prerequisiti: 20 V-push ups (dichiarato); 15-30 secondi in verticale (dichiarato); Via libera spalle di un professionista, con la data (regola del coach).
+- **Dragon flag**, prerequisiti: Hollow hold 3 × 30 s (regola del coach); Reflusso in bersaglio: media dei 7 giorni ≤ 0,5 (regola del coach).
 
 ## Blocchi di mobilità e postura
 

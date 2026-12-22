@@ -306,6 +306,13 @@ function readiness(exDef){
   var cur = exDef.b ? lastBand(n, exDef.b) : suggestLoad(exDef);
   if(exDef.b){
     var i=BANDS.indexOf(cur);
+    /* 5.15 · banda che aiuta (trazioni e dip con banda): la banda toglie peso, quindi
+       si sale togliendo aiuto, con la banda piu' leggera; chiusa la gialla, l'esercizio libero */
+    if(m.aiuta){
+      var libero=(typeof TEC!=="undefined" && TEC[n] && TEC[n].da) || "l'esercizio";
+      if(i<=0) return {ready:true, cap:true, libero:true, why:"range chiuso con la banda più leggera: prova "+libero+" senza banda"};
+      return {ready:true, why:"banda "+cur+" → "+BANDS[i-1]+", più leggera: ti aiuta meno", next:BANDS[i-1]};
+    }
     /* oltre la rossa si sommano due bande; finite anche quelle serve una banda piu' dura */
     if(i>=BANDS.length-1){ return {ready:true, cap:true, attrezzo:true, why:"servono bande piu' dure: oltre "+cur+" non ne hai. Intanto ritorno in 3 s e 2 s di tenuta"}; }
     return {ready:true, why:"banda "+cur+" → "+BANDS[i+1], next:BANDS[i+1]};

@@ -50,11 +50,11 @@ var LIB={
  f:"Gran dorsale e bicipiti insieme.",
  corpo:[["Mani","Presa supina, palmi verso di te, larghe come le spalle."]], m:["dorsali","bicipiti"], m2:["scapole","avambracci"],
  err:[["Senti tirare all'interno del gomito","Allarga di qualche centimetro la presa e non bloccare di scatto le braccia in basso."]]},
-"Trazioni con banda":{da:"Trazioni alla sbarra", eq:"torre", g:"Dorso", t:"compl", pat:"tiv", liv:2, rx:[3,5,10], av:["torre"], no:SPALLE.concat(GOMITI),
- nota:"La banda annodata alla sbarra e sotto un ginocchio (o un piede) toglie peso in basso, dove la trazione è più dura. Usa la banda più leggera che ti lascia ripetizioni complete; quando arrivi in alto al range, passa a quella più leggera.",
- p:"Annoda la banda alla sbarra con un cappio, infila un ginocchio o un piede nell'anello, poi prendi la sbarra. Trazione completa, discesa lenta: la banda aiuta, il movimento resta lo stesso.",
+"Trazioni con banda":{da:"Trazioni alla sbarra", eq:"torre", g:"Dorso", t:"compl", pat:"tiv", liv:2, band:true, aiuta:true, rx:[3,5,10], av:["torre"], no:SPALLE.concat(GOMITI),
+ nota:"La banda agganciata o annodata alla sbarra e sotto un ginocchio (o un piede) toglie peso in basso, dove la trazione è più dura. Usa la banda più leggera che ti lascia ripetizioni complete; quando arrivi in alto al range, passa a quella più leggera.",
+ p:"Aggancia la banda alla sbarra (o annodala con un cappio), infila un ginocchio o un piede nell'anello, poi prendi la sbarra. Trazione completa, discesa lenta: la banda aiuta, il movimento resta lo stesso.",
  f:"Gran dorsale sotto le ascelle, come nella trazione libera.",
- corpo:[["Banda","Annodata stretta al centro della sbarra; dentro l'anello un ginocchio piegato o la pianta di un piede."],["Gambe","Ferme: la banda non deve farti oscillare in avanti."]],
+ corpo:[["Banda","Agganciata o annodata al centro della sbarra; dentro l'anello un ginocchio piegato o la pianta di un piede."],["Gambe","Ferme: la banda non deve farti oscillare in avanti."]],
  err:[["La banda ti spara in alto e in basso lasci andare","Scendi in 3 secondi: la banda non deve fare il lavoro della discesa."],["Il piede scivola dall'anello","Meglio il ginocchio: entra e esci dall'anello con calma, una mano sempre sulla sbarra."]]},
 "Trazioni negative":{da:"Trazioni alla sbarra", eq:"torre", g:"Dorso", t:"compl", pat:"tiv", liv:2, rx:[3,3,6], av:["torre"], no:SPALLE.concat(GOMITI),
  nota:"Parti già in alto (salendo da una sedia o dal gradino della torre) e fai solo la discesa, lenta. È il modo più diretto per arrivare alla prima trazione.",
@@ -92,7 +92,7 @@ var LIB={
  corpo:[["Partenza","In alto a braccia distese, piedi appena staccati dal gradino."]],
  mov:[["Discesa","4 s","espira piano","Gomiti indietro, spalle basse, fino al braccio parallelo a terra."],["Risali","","inspira","Con i piedi sul gradino, non con le braccia."]],
  err:[["In fondo cadi di colpo","Fermati prima: la discesa deve essere uguale dall'inizio alla fine."]]},
-"Dip con banda":{da:"Dip alle parallele", eq:"torre", g:"Tricipiti", t:"compl", pat:"dip", liv:2, rx:[3,6,10], av:["torre","spalla"], no:SPALLE.concat(GOMITI,POLSI),
+"Dip con banda":{da:"Dip alle parallele", eq:"torre", g:"Tricipiti", t:"compl", pat:"dip", liv:2, band:true, aiuta:true, rx:[3,6,10], av:["torre","spalla"], no:SPALLE.concat(GOMITI,POLSI),
  nota:"Una banda tesa tra le due maniglie, sotto le ginocchia: ti spinge su nel punto più difficile. Banda più leggera quando arrivi in alto al range.",
  p:"Banda tesa tra le due maniglie dei dip, ginocchia appoggiate sulla banda. Dip completo e controllato: la banda aiuta in basso.",
  f:"Tricipiti e parte bassa del petto.",
@@ -461,7 +461,7 @@ var LIB_ESCLUSI=["Incline Press manubri"];
 (function libCarica(){
   Object.keys(LIB).forEach(function(n){
     var x=LIB[n], ex={g:x.g, t:x.t, eq:x.eq, pat:x.pat, lib:true};
-    ["step","band","uni","sec","tot"].forEach(function(k){ if(x[k]) ex[k]=x[k]; });
+    ["step","band","aiuta","uni","sec","tot"].forEach(function(k){ if(x[k]) ex[k]=x[k]; });
     if(!EX[n]) EX[n]=ex;
     var tec={}; ["da","nota","corpo","mov","m","m2","err","no"].forEach(function(k){ if(x[k]!==undefined) tec[k]=x[k]; });
     if(!TEC[n]) TEC[n]=tec;

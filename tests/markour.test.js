@@ -97,6 +97,10 @@ test('2 · schede: handstand, dragon flag, push-up, side plank con passi, gradin
 
 /* --- 3 e 6 --- */
 function attivaHspu(c) {
+  /* 5.15: verticale e HSPU chiedono anche il via libera spalle (regola del coach) */
+  assert.equal(c.mkAttiva('handstand-verticale', true).ok, false);
+  assert.match(c.mkAttiva('handstand-verticale', true).perche, /Via libera spalle/);
+  assert.ok(c.mkSegnaVia('spalle', giorno(c, -1)));
   c.S.log.push({ id: 'l-pike', w: c.weekOf(giorno(c, -10)), date: giorno(c, -10), day: 'B', ex: 'Pike push-up', side: '', band: '', load: 0, reps: [20, 15, 12], rir: 1, rirs: [1, 1, 1], top: false, note: '' });
   assert.ok(c.mkAttiva('handstand-verticale', true).ok);
   c.S.mk.push({ id: 'm-hs', w: c.weekOf(giorno(c, -9)), date: giorno(c, -9), day: 'MK', ex: 'Markour · verticale', mk: 'handstand-verticale',
@@ -203,11 +207,17 @@ test('6 · prerequisiti: HSPU senza 20 V-push up resta bloccato, con il messaggi
   /* 19 non bastano */
   c.S.log.push({ id: 'l-pike', w: 40, date: giorno(c, -2), day: 'B', ex: 'Pike push-up', side: '', band: '', load: 0, reps: [19, 15], rir: 1, rirs: [1, 1], top: false, note: '' });
   assert.match(c.mkAttiva('handstand-push-up', true).perche, /il tuo meglio: 19 ripetizioni/);
-  /* catene non dichiarate: schema visibile, attivazione rimandata alla catena del coach */
+  /* 5.15: la planche ha la catena del coach ed e' bloccata dai suoi prerequisiti */
   const pl = c.mkAttiva('planche', true);
-  assert.equal(pl.ok, false); assert.match(pl.perche, /catena del coach/);
+  assert.equal(pl.ok, false); assert.match(pl.perche, /Prerequisiti del coach non ancora raggiunti: 15 push-up/);
+  assert.match(pl.perche, /Via libera spalle di un professionista, con la data \(non ancora segnato\)/);
+  /* la reverse planche resta senza catena: si scrive quando arrivi al back lever */
+  const rp = c.mkAttiva('reverse-planche', true);
+  assert.equal(rp.ok, false); assert.equal(rp.catena, true); assert.match(rp.perche, /Back lever, gradino «Advanced tuck»/);
+  /* il dragon flag ha i prerequisiti del coach (hollow hold e reflusso) */
+  assert.match(c.mkAttiva('dragon-flag', false).perche, /Hollow hold 3 × 30 s/);
   /* senza flag spalle e senza prerequisiti: si attiva subito */
-  assert.ok(c.mkAttiva('dragon-flag', false).ok);
+  assert.ok(c.mkAttiva('pistol-squat', false).ok);
   /* i percorsi sono tutti visibili, separati dalle sedute */
   const h = c.viewPercorsi();
   c.MARKOUR.filter(e => e.rx.percorso).forEach(e => assert.ok(h.includes(c.esc(e.nome_it)), e.id));
@@ -262,7 +272,8 @@ test('8 · àncora: piano e sedute identici prima e dopo l\'import, lo storico n
   const w = c1.weekOf(c1.today());
   const prima = JSON.stringify([c1.S.log, c1.S.sess, c1.statoSettimana(w), c1.serieGruppo(c1.S.log)]);
   assert.ok(c1.mkRegistra({ id: 'push-up', vals: [12, 12, 12], rirs: [1, 1, 1] }).ok);
-  assert.ok(c1.mkAttiva('dragon-flag').ok);
+  assert.ok(c1.mkAttiva('pistol-squat').ok);
+  c1.mkSegnaVia('spalle');
   c1.mkSegnaBlocco('gobba', 'wall-slides', 0, '');
   assert.equal(JSON.stringify([c1.S.log, c1.S.sess, c1.statoSettimana(w), c1.serieGruppo(c1.S.log)]), prima);
   assert.equal(JSON.stringify(c1.buildPlan()), JSON.stringify(c0.buildPlan()));
@@ -331,6 +342,14 @@ test('nessun valore inventato: ogni range e criterio viene da Markour o porta l\
       const r = g.range, dove = e.id + ' gradino ' + (i + 1);
       if (g.crit.o === 'markour') g.crit.voci.forEach(v => assert.ok(e.progressioni[i].criterio_passaggio.includes(String(v.min)), dove + ' criterio ' + v.min));
       if (!r) return;
+      /* 5.15: i gradini di preparazione delle catene del coach dicono il loro range */
+      if (r.o === 'coach') {
+        assert.equal(e.rx.catena, 'coach', dove);
+        assert.equal(e.progressioni[i].origine, 'coach', dove);
+        assert.deepEqual([r.lo, r.hi, r.s], [e.progressioni[i].r.lo, e.progressioni[i].r.hi, e.progressioni[i].r.s], dove);
+        assert.match(c.mkRangeOrig(r), /^catena del coach/);
+        return;
+      }
       if (r.o === 'rachide') {
         assert.deepEqual([r.lo, r.hi], [R[r.u].lo, R[r.u].hi], dove);
         assert.ok(r.s === R[r.u].s || (e.categoria === 'mobilità' && r.s === 1), dove + ' serie');

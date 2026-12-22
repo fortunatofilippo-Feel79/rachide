@@ -57,8 +57,104 @@ const SERIE_MOBILITA = 1;
 /* percorsi a lungo termine (prompt §4): le skill + dragon flag e pistol squat */
 const PERCORSI = ['handstand-verticale', 'handstand-push-up', 'planche', 'reverse-planche', 'front-lever', 'back-lever', 'l-sit', 'one-arm-pull-up', 'dragon-flag', 'pistol-squat'];
 /* catene non dichiarate nei contenuti: il percorso si vede ma non si attiva finche'
-   il coach non propone una catena e Filippo la approva (fase 2) */
-const CATENA_DA_DEFINIRE = ['planche', 'reverse-planche', 'front-lever', 'back-lever', 'l-sit', 'one-arm-pull-up'];
+   il coach non scrive una catena. Dalla 5.15 (fase 2, approvata il 22/12/2026) resta
+   solo la reverse planche: le fonti non danno una progressione condivisa. */
+const CATENA_DA_DEFINIRE = ['reverse-planche'];
+const CATENA_NOTA = {
+  'reverse-planche': 'Le fonti consultate non danno una progressione condivisa e Markour la mostra senza varianti: la catena del coach si scrive quando arrivi al Back lever, gradino «Advanced tuck», a 4 × 15 s.'
+};
+
+/* ---------- catene del coach (5.15, fase 2 approvata il 22/12/2026) ----------
+   Markour dichiara i livelli delle skill (Beginner → Final) con la dose (isometriche
+   8-15 s x 4-5, dinamiche 3-5 x 4-5) e un cue per skill, ma non le varianti ne' i
+   criteri. I gradini qui sotto sono le progressioni standard a corpo libero (fonti
+   divulgative, non studi): ogni gradino porta l'origine, «catena del coach» o Markour
+   dove lui lo dichiara. Dose: quella di Markour (si parte da 4 serie); un range diverso
+   lo dice il gradino (r). Passaggio: doppia progressione di Rachide (criterio non dichiarato). */
+const CC = 'catena del coach';
+const CRIT_COACH = 'non specificato nei contenuti: vale la doppia progressione di Rachide';
+const FONTI_CATENA = {
+  'l-sit': [['GMB, L-sit', 'https://gmb.io/l-sit/'], ['Antranik, static holds', 'https://antranik.org/progression-exercises-for-static-holds/']],
+  'planche': [['CrossFit, planche progressions', 'https://www.crossfit.com/essentials/planche-progressions'], ['Antranik, static holds', 'https://antranik.org/progression-exercises-for-static-holds/'], ['Fitness Volt, planche', 'https://fitnessvolt.com/calisthenics/planche/']],
+  'front-lever': [['Breaking Muscle, front lever', 'https://breakingmuscle.com/fitness/how-to-build-up-to-the-front-lever'], ['Fitness Volt, front lever', 'https://fitnessvolt.com/front-lever-guide/']],
+  'back-lever': [['Breaking Muscle, back lever', 'https://breakingmuscle.com/how-to-build-up-to-the-back-lever/'], ['Fitness Volt, back lever', 'https://fitnessvolt.com/calisthenics/back-lever/']],
+  'one-arm-pull-up': [['Fitness Volt, one arm pull-up', 'https://fitnessvolt.com/calisthenics/one-arm-pull-up/'], ['Antranik, one arm pull-up', 'https://antranik.org/one-arm-pullup/']]
+};
+/* [nome, origine, esecuzione, cosa cambia, range diverso dalla dose di Markour] */
+const CATENE_COACH = {
+  'l-sit': [
+    ['L-sit con i talloni a terra', CC, ['Alle parallele della torre, braccia tese e scapole basse (cue di Markour: scapole depresse).', 'Gambe tese in avanti, talloni a terra: sposta sulle mani tutto il peso che riesci.', 'Mantieni la posizione e respira.'], 'Primo gradino: le gambe restano appoggiate.'],
+    ['Tuck sit', 'dichiarato', ['Alle parallele della torre (scelta del coach), braccia tese vicino al corpo.', 'Ginocchia raccolte al petto e piedi staccati: avvicina la schiena quanto più possibile e mantieni la posizione (dichiarato nel Tuck Sit).'], 'Dichiarato da Markour come regressione della L-sit: i piedi si staccano.'],
+    ['L-sit a una gamba', CC, ['Come nel tuck sit, poi distendi una gamba in avanti; l\'altra resta raccolta.', 'Cambia gamba a ogni serie. Mantieni la posizione.'], 'Una gamba tesa.'],
+    ['L-sit completa', 'dichiarato', ['Gambe tese e unite in avanti, all\'altezza delle anche.', 'Scapole depresse per tutta la tenuta (cue dichiarato).'], 'Due gambe tese: la L-sit di Markour.']
+  ],
+  'planche': [
+    ['Planche lean', CC, ['In posizione di piegamento, braccia tese, mani girate in fuori o all\'indietro.', 'Porta le spalle oltre le mani, quanto ti permettono i polsi, e mantieni.', 'Scapole protratte e depresse (cue di Markour); glutei contratti (dichiarato da Markour nel planche lean).'], 'Primo gradino: i piedi restano a terra.'],
+    ['Tuck planche', CC, ['Alle parallele o a terra, braccia tese: ginocchia al petto e piedi staccati.', 'Bacino all\'altezza delle spalle; scapole protratte e depresse. Mantieni.'], 'Tutto il peso sulle mani.'],
+    ['Advanced tuck planche', CC, ['Come la tuck, ma la schiena è piatta e le anche si aprono: ginocchia sotto il bacino.', 'Mantieni.'], 'Schiena piatta: la leva si allunga.'],
+    ['Straddle planche', CC, ['Gambe tese e divaricate, corpo orizzontale.', 'Mantieni.'], 'Gambe tese, aperte.'],
+    ['Planche completa', 'dichiarato', ['Gambe tese e unite, corpo orizzontale.', 'Scapole protratte e depresse (cue dichiarato in tutti i post skills).'], 'La planche di Markour.']
+  ],
+  'front-lever': [
+    ['Scapular pull-up alla sbarra', CC, ['Appeso a braccia tese, tira le spalle in basso e indietro senza piegare i gomiti; torna giù controllato.'], 'Preparazione: scapole forti prima delle tenute.', { u: 'reps', lo: 8, hi: 12, s: 3 }],
+    ['Tuck front lever', CC, ['Appeso, braccia tese: spalle in basso, ginocchia al petto, schiena orizzontale.', 'Gomiti tesi (cue di Markour). Mantieni.'], 'Prima tenuta orizzontale.'],
+    ['Advanced tuck front lever', CC, ['Come la tuck, con la schiena piatta e le anche aperte.', 'Mantieni.'], 'Schiena piatta.'],
+    ['Front lever a una gamba', CC, ['Una gamba tesa, l\'altra raccolta; cambia gamba a ogni serie.', 'Mantieni.'], 'Una gamba tesa.'],
+    ['Straddle front lever', CC, ['Gambe tese e divaricate, corpo orizzontale.', 'Mantieni.'], 'Gambe tese, aperte.'],
+    ['Front lever completo', 'dichiarato', ['Corpo orizzontale, gambe unite.', 'Gomiti tesi per tutta la tenuta (cue dichiarato).'], 'Il front lever di Markour.']
+  ],
+  'back-lever': [
+    ['German hang', CC, ['Alla sbarra, passa le gambe tra le braccia e scendi dietro finché senti allungare davanti le spalle; piedi a terra se serve.', 'Mantieni senza dolore, poi risali dallo stesso giro.'], 'Preparazione: l\'estensione della spalla sotto carico.', { u: 'secondi', lo: 10, hi: 20, s: 3 }],
+    ['Tuck back lever', CC, ['Dal german hang, porta il corpo orizzontale a pancia in giù con le ginocchia al petto.', 'Scapole depresse, niente anteposizione eccessiva delle spalle (cue di Markour). Mantieni.'], 'Prima tenuta orizzontale.'],
+    ['Advanced tuck back lever', CC, ['Come la tuck, con la schiena piatta e le anche aperte.', 'Mantieni.'], 'Schiena piatta.'],
+    ['Back lever a una gamba', CC, ['Una gamba tesa, l\'altra raccolta; cambia gamba a ogni serie.', 'Mantieni.'], 'Una gamba tesa.'],
+    ['Straddle back lever', CC, ['Gambe tese e divaricate, corpo orizzontale.', 'Mantieni.'], 'Gambe tese, aperte.'],
+    ['Back lever completo', 'dichiarato', ['Corpo orizzontale a pancia in giù, gambe unite.', 'Scapole depresse, niente anteposizione eccessiva delle spalle (cue dichiarato).'], 'Il back lever di Markour.']
+  ],
+  'one-arm-pull-up': [
+    ['Australian a un braccio alla torre', 'dichiarato', ['Rematore inverso alla torre con un braccio solo, corpo rigido; l\'altra mano sul petto.', 'Dichiarato da Markour come regressione (One Arm Ring Australian Pull Ups); alla torre al posto degli anelli (scelta del coach).'], 'Primo gradino: orizzontale, a un braccio.'],
+    ['Archer pull-up', CC, ['Trazione con presa larga: sali verso una mano, l\'altro braccio resta quasi teso sulla sbarra.', 'Alterna il lato a ogni ripetizione.'], 'Un braccio lavora, l\'altro aiuta poco.'],
+    ['Trazione a un braccio assistita', CC, ['Una mano sulla sbarra, l\'altra su un asciugamano o una banda appesa più in basso: aiuta il meno possibile.'], 'L\'aiuto passa a una presa più bassa.'],
+    ['Negativa a un braccio', CC, ['Parti in alto con un braccio (sali con due) e scendi in almeno 5 secondi.'], 'Solo la discesa, senza aiuto.'],
+    ['Trazione a un braccio', 'dichiarato', ['Trazione completa con un solo braccio.', 'Scapole depresse (cue dichiarato: «OAP: scapole depresse»).'], 'La OAP di Markour.']
+  ]
+};
+
+/* prerequisiti dei percorsi del coach (5.15). Le voci con id leggono la libreria Markour e
+   il piano (rachide); test: una prova che segni nella scheda; via: il via libera che segni
+   tu; reflusso: la media dei 7 giorni dell'app. o: chi ha deciso la voce. */
+const VIA_SPALLE = { via: 'spalle', o: 'coach', testo: 'Via libera spalle di un professionista, con la data',
+  lettura: 'lo segni tu nella scheda, una volta per tutti i percorsi col flag spalle (regola del coach)' };
+const VIA_ESTENSIONE = { via: 'estensione', o: 'coach', testo: 'Via libera che nomina l\'estensione della spalla a fine corsa',
+  lettura: 'il German hang e il back lever la caricano: serve un via libera che la nomini, oltre a quello per le spalle (regola del coach)' };
+const TEST_PARALLELE = { test: 'parallele', u: 'secondi', min: 30, o: 'coach', rachide: ['Tenuta alle parallele'], testo: 'Tenuta alle parallele: 30 s in una serie, senza dolore a polsi e spalle',
+  lettura: 'braccia tese alle parallele della torre, scapole basse: vale la Tenuta alle parallele del piano o un test che segni nella scheda (catena del coach)' };
+const PREREQ_COACH = {
+  'l-sit': [TEST_PARALLELE,
+    { u: 'secondi', min: 45, serie: 3, o: 'coach', rachide: ['Plank braccia avanzate'], testo: 'Plank braccia avanzate 3 × 45 s',
+      lettura: 'tre serie da almeno 45 s nella stessa seduta del piano (catena del coach)' }],
+  'planche': [
+    { id: 'push-up', u: 'reps', min: 15, o: 'coach', rachide: ['Push-up'], testo: '15 push-up in una serie', lettura: 'il traguardo Markour del full body intermedio, usato come base (catena del coach)' },
+    { id: 'dip', u: 'reps', min: 15, o: 'coach', rachide: ['Dip alle parallele'], testo: '15 dip in una serie', lettura: 'il traguardo Markour del full body intermedio, usato come base (catena del coach)' },
+    TEST_PARALLELE, VIA_SPALLE],
+  'front-lever': [
+    { id: 'pull-up', u: 'reps', min: 8, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '8 trazioni alla sbarra in una serie', lettura: 'le fonti vanno da 8 a 10: il minimo, da alzare se la tuck non regge (catena del coach)' },
+    { id: 'australian-pull-up', u: 'reps', min: 15, o: 'coach', rachide: ['Rematore inverso alla torre'], testo: '15 rematori inversi alla torre in una serie', lettura: 'il traguardo Markour dell\'australian (catena del coach)' },
+    VIA_SPALLE],
+  'back-lever': [
+    { id: 'pull-up', u: 'reps', min: 8, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '8 trazioni alla sbarra in una serie', lettura: 'come per il front lever (catena del coach)' },
+    VIA_SPALLE, VIA_ESTENSIONE],
+  'one-arm-pull-up': [
+    { id: 'pull-up', u: 'reps', min: 12, o: 'coach', rachide: ['Trazioni alla sbarra'], testo: '12 trazioni alla sbarra in una serie', lettura: 'le fonti vanno da 12 a 15: il minimo (catena del coach)' },
+    { id: 'australian-pull-up', u: 'reps', min: 15, o: 'coach', rachide: ['Rematore inverso alla torre'], testo: '15 rematori inversi alla torre in una serie', lettura: 'il traguardo Markour dell\'australian (catena del coach)' },
+    VIA_SPALLE],
+  'handstand-verticale': [VIA_SPALLE],
+  'dragon-flag': [
+    { u: 'secondi', min: 30, serie: 3, o: 'coach', rachide: ['Hollow hold'], testo: 'Hollow hold 3 × 30 s',
+      lettura: 'tre serie da almeno 30 s nella stessa seduta del piano: il dragon flag carica la zona lombare, e con la scoliosi i carichi lombari restano moderati (regola del coach)' },
+    { reflusso: 0.5, o: 'coach', testo: 'Reflusso in bersaglio: media dei 7 giorni ≤ 0,5',
+      lettura: 'il dragon flag comprime l\'addome: entra quando il bruciore è in bersaglio (regola del coach)' }]
+};
 
 /* esercizi in cui il dosaggio generale non vale per ogni gradino: valgono i dosaggi dei gradini */
 const SOLO_GRADINI = {
@@ -78,7 +174,8 @@ const PREREQUISITI = {
         lettura: 'vale una serie da 20 al V-push up a terra (libreria Markour) o al Pike push-up del piano, che è lo stesso esercizio (equivalenza Rachide)' },
       { id: 'handstand-verticale', gidal: 4, u: 'secondi', min: 15,
         testo: '15-30 secondi in verticale',
-        lettura: 'vale una tenuta da 15 secondi in verticale completa: gradino 5 o successivo del percorso Verticale (lettura Rachide del requisito)' }
+        lettura: 'vale una tenuta da 15 secondi in verticale completa: gradino 5 o successivo del percorso Verticale (lettura Rachide del requisito)' },
+      VIA_SPALLE
     ]
   }
 };
@@ -164,7 +261,9 @@ const FLAG_AGGIUNGI = {
 const REFLUSSO = {
   testa: ['handstand-verticale', 'handstand-push-up', 'v-push-up', 'pike-spalle-sedia', 'push-up', 'superman-push-up', 'planche', 'tuck-sit-l-sit'],
   addome: ['dragon-flag', 'hollow-body', 'compressioni', 'leg-raises', 'plank', 'side-plank', 'tuck-sit-l-sit', 'l-sit', 'ground-crunch',
-    'victorian-abs', 'breakdance-abs', 'mountain-climbers', 'bird-dog', 'sit-up-crunch', 'hip-hinge-monopodalico', 'bear-crawl-shoulder-taps', 'quadrupedia']
+    'victorian-abs', 'breakdance-abs', 'mountain-climbers', 'bird-dog', 'sit-up-crunch', 'hip-hinge-monopodalico', 'bear-crawl-shoulder-taps', 'quadrupedia',
+    /* 5.15: la posizione del bambino comprime l'addome (piano di integrazione approvato il 22/12/2026) */
+    'child-pose-avambracci']
 };
 
 /* blocchi di mobilita' e postura (prompt §7): esercizi e dosaggi dalla libreria, frequenze
@@ -487,9 +586,27 @@ function gradinoRx(e, p, j, dose) {
   return { tipo, tipoO, range, crit: cr };
 }
 
+/* la catena del coach prende il posto dello schema dichiarato (che resta in rx.schema) */
+function conCatena(e) {
+  const C = CATENE_COACH[e.id];
+  if (!C) return e;
+  const progressioni = C.map(([nome, ev, esecuzione, cambia, r]) => {
+    const p = { nome, esecuzione, cosa_cambia_rispetto_al_precedente: cambia, criterio_passaggio: CRIT_COACH,
+      evidenza: ev === 'dichiarato' ? 'dichiarato' : CC, origine: ev === 'dichiarato' ? 'markour' : 'coach' };
+    if (r) p.r = r;
+    return p;
+  });
+  return Object.assign({}, e, { progressioni, schema_markour: e.progressioni });
+}
+
 function deriva(e) {
   const dose = SOLO_GRADINI[e.id] ? null : frammentoDose(e.dosaggio_tipo);
-  const gr = e.progressioni.map((p, j) => gradinoRx(e, p, j, dose));
+  const gr = e.progressioni.map((p, j) => {
+    const g = gradinoRx(e, p, j, dose);
+    /* un range diverso dalla dose dichiarata lo decide la catena del coach, e lo dice */
+    if (p.r) { g.tipo = p.r.u; g.tipoO = 'catena del coach'; g.range = Object.assign({}, p.r, { o: 'coach', testo: '', nota: 'gradino di preparazione: range della catena del coach' }); }
+    return g;
+  });
   const tipi = [...new Set(gr.map(g => g.tipo))];
   const flag = flagDi(e);
   const percorso = PERCORSI.indexOf(e.id) >= 0;
@@ -501,8 +618,11 @@ function deriva(e) {
     casa: CASA[e.id] || { ok: true },
     rachide: EQUIVALENTI[e.id] || [],
     percorso,
-    catena: percorso ? (CATENA_DA_DEFINIRE.indexOf(e.id) >= 0 ? 'da-definire' : 'dichiarata') : null,
-    prereq: PREREQUISITI[e.id] || null,
+    catena: percorso ? (CATENA_DA_DEFINIRE.indexOf(e.id) >= 0 ? 'da-definire' : CATENE_COACH[e.id] ? 'coach' : 'dichiarata') : null,
+    catenaNota: CATENA_NOTA[e.id] || '',
+    fontiCatena: (FONTI_CATENA[e.id] || []).map(([t, u]) => ({ t, u })),
+    schema: e.schema_markour ? e.schema_markour.map(p => ({ nome: p.nome, esecuzione: p.esecuzione, criterio: p.criterio_passaggio })) : null,
+    prereq: PREREQUISITI[e.id] || (PREREQ_COACH[e.id] ? { da: 0, parte: 0, voci: PREREQ_COACH[e.id] } : null),
     proponibile: !NON_PROPONIBILI[e.id] && (CASA[e.id] || { ok: true }).ok !== false,
     perche: NON_PROPONIBILI[e.id] || ((CASA[e.id] || {}).ok === false ? 'Serve un attrezzo che a casa non c\'è: ' + CASA[e.id].manca + '.' : ''),
     /* prompt §5: con un flag spalle l'esercizio parte non attivo, finche' non lo attivi tu */
@@ -542,7 +662,7 @@ function costruisci(testoPubblico, testoMetodo) {
   const L = JSON.parse(testoPubblico);
   const v = valida(L);
   if (v.errori.length) return { errori: v.errori };
-  const ex = L.map(e => Object.assign({}, e, { rx: deriva(e) }));
+  const ex = L.map(conCatena).map(e => { const x = Object.assign({}, e, { rx: deriva(e) }); delete x.schema_markour; return x; });
   const blocchi = BLOCCHI.map(b => Object.assign({}, b, { voci: b.voci.map(([id, gi, ruolo]) => {
     const e = L.find(x => x.id === id);
     if (!e || !e.progressioni[gi]) throw new Error('blocco ' + b.k + ': manca ' + id + ' gradino ' + gi);
@@ -581,7 +701,7 @@ function conta(L, k) { const c = {}; L.forEach(e => { c[e[k]] = (c[e[k]] || 0) +
 function rangeTesto(g) {
   if (!g.range) return g.tipo === 'misto' ? 'per voce del criterio' : '–';
   const r = g.range, u = r.u === 'secondi' ? ' s' : '';
-  return r.s + ' × ' + (r.lo === r.hi ? r.lo : r.lo + '-' + r.hi) + u + ' (' + (r.o === 'markour' ? 'Markour' : r.o === 'misto' ? 'Markour + Rachide' : 'Rachide') + ')';
+  return r.s + ' × ' + (r.lo === r.hi ? r.lo : r.lo + '-' + r.hi) + u + ' (' + (r.o === 'markour' ? 'Markour' : r.o === 'misto' ? 'Markour + Rachide' : r.o === 'coach' ? 'catena del coach' : 'Rachide') + ')';
 }
 function report(L, ex, blocchi, cons, impronta, pian) {
   const R2 = [];
@@ -632,11 +752,22 @@ function report(L, ex, blocchi, cons, impronta, pian) {
   R2.push('|---|---|---|---|---|---|---|---|---|');
   ex.forEach(e => {
     const r = e.rx;
-    const stato = !r.proponibile ? 'non proponibile' : r.percorso ? (r.catena === 'da-definire' ? 'percorso, catena da definire' : 'percorso') : (r.attivo ? 'attivo' : 'non attivo (spalle)');
+    const stato = !r.proponibile ? 'non proponibile' : r.percorso ? (r.catena === 'da-definire' ? 'percorso, catena da definire' : r.catena === 'coach' ? 'percorso, catena del coach' : 'percorso') : (r.attivo ? 'attivo' : 'non attivo (spalle)');
     R2.push('| `' + e.id + '` | ' + e.categoria + ' | ' + r.tipo + ' | ' + rangeTesto(r.gr[0]) + ' | ' + r.gr.filter(g => g.crit.o === 'markour').length + '/' + r.gr.length + ' | ' +
       (r.flag.map(f => f.k).join(', ') || '–') + ' | ' + (r.casa.ok === false ? 'manca ' + r.casa.manca : r.casa.ok === null ? 'da verificare: ' + r.casa.manca : 'sì') + ' | ' +
       (r.rachide.join(', ') || '–') + ' | ' + stato + ' |');
   });
+  R2.push('');
+  R2.push('## Catene del coach (5.15, fase 2 approvata il 22/12/2026)');
+  R2.push('');
+  R2.push('Markour dichiara i livelli delle skill (Beginner → Final), la dose e un cue per skill, non le varianti né i criteri: lo schema dichiarato resta nella scheda. I gradini sotto sono le progressioni standard a corpo libero, da fonti divulgative (non studi). Ogni gradino dice l\'origine: «dichiarato» dove il nome o il testo vengono da Markour, «catena del coach» dove li ho scelti io. Dose: quella dichiarata da Markour per le skill (si parte da 4 serie), tranne i gradini di preparazione, che dicono il loro range. Passaggio: doppia progressione di Rachide. I prerequisiti dicono chi li ha decisi.');
+  R2.push('');
+  ex.filter(e => e.rx.catena === 'coach').forEach(e => {
+    R2.push('- **' + e.nome_it + '**: ' + e.progressioni.map((p, i) => (i + 1) + '. ' + p.nome + (p.origine === 'markour' ? ' (dichiarato)' : '') + (p.r ? ' [' + p.r.s + ' × ' + p.r.lo + '-' + p.r.hi + (p.r.u === 'secondi' ? ' s' : '') + ']' : '')).join(' · ') +
+      '. Prerequisiti: ' + (e.rx.prereq ? e.rx.prereq.voci.map(v => v.testo).join('; ') : 'nessuno') + '. Fonti: ' + e.rx.fontiCatena.map(f => '[' + f.t + '](' + f.u + ')').join(', ') + '.');
+  });
+  ex.filter(e => e.rx.catena === 'da-definire').forEach(e => R2.push('- **' + e.nome_it + '**: catena da definire. ' + e.rx.catenaNota));
+  ex.filter(e => e.rx.prereq && e.rx.catena !== 'coach').forEach(e => R2.push('- **' + e.nome_it + '**, prerequisiti: ' + e.rx.prereq.voci.map(v => v.testo + (v.o === 'coach' ? ' (regola del coach)' : ' (dichiarato)')).join('; ') + '.'));
   R2.push('');
   R2.push('## Blocchi di mobilità e postura');
   R2.push('');

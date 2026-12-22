@@ -171,13 +171,15 @@ function viewOggi(){
     '<div class="grid2 mt12"><button class="btn" data-a="jolly">Quanto tempo hai?</button><button class="btn ghost" data-a="piano">Un altro giorno</button></div></div>';
   /* 5.9: a inizio settimana, prima di tutto quante sedute e quanti minuti */
   var pPianifica=(typeof cardPianificaSettimana==="function")? cardPianificaSettimana(w) : "";
+  /* 5.15: blocchi Markour del giorno (routine gobba, mento, L-sit), fuori dalle sedute */
+  var pMk=(typeof mkOggiCard==="function")? mkOggiCard(fase, mkGiorniOggi(fase, next)) : "";
   if(fase==="prima"){
-    h+=pPianifica+pStato+pSed+pProg+pAtt+pAgenda+pCons;
+    h+=pPianifica+pStato+pSed+pProg+pAtt+pMk+pAgenda+pCons;
     h+=rigaSett(pSett+pChius)+pBen;
     h+='<details class="more"><summary>Cibo di oggi</summary>'+pCibo+'</details>';
     h+=pAltre;
   } else if(fase==="fatta"){
-    h+=pCompleta+pAgenda+pCons+pCibo+pAtt+pUltima.replace(">Ultima sessione<", ">Seduta di oggi fatta ✓<");
+    h+=pCompleta+pMk+pAgenda+pCons+pCibo+pAtt+pUltima.replace(">Ultima sessione<", ">Seduta di oggi fatta ✓<");
     h+=rigaSett(pSed+pProg+pSett+pChius)+pBen+pAltre;
   } else {
     /* giorno senza seduta: se una seduta del piano e' saltata o un gruppo rischia di restare
@@ -195,7 +197,7 @@ function viewOggi(){
         '<h2 style="margin:5px 0 6px">'+(saltR.length? 'Saltata: '+esc(saltR.map(function(e){ return e.d+" ("+GG_NOME[ggDi(e.data)].toLowerCase()+")"; }).join(", ")) : 'Un gruppo resta indietro')+'</h2>'+
         '<div class="sm mut">'+(rskR.serve? 'A fine settimana '+esc(rskR.gruppi.join(", "))+' '+(rskR.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento. ' : '')+'Se oggi hai un po\' di tempo, l\'app costruisce la seduta dai gruppi più indietro. Facoltativa.</div>'+
         '<button class="btn mt12" data-a="jolly">Quanto tempo hai?</button></div>';
-    h+=pPianifica+pAgenda+pCons+pStato+pAtt+pCibo;
+    h+=pPianifica+pAgenda+pCons+pStato+pAtt+pMk+pCibo;
     h+=rigaSett((chiusaVista? '' : pSed)+pProg+pSett+pChius)+pBen+pAltre;
   }
   h+='<div style="height:24px"></div></div>';
