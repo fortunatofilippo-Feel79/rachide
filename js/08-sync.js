@@ -185,7 +185,7 @@ var SYNC = {
     /* mobilità: se il foglio non ha ancora la scheda, resta il locale. */
     if(d.mob) S.mob = this.fuse(d.mob.map(function(r){
       var out={date:r.date, w:+r.w||weekOf(r.date), note:r.note||""};
-      MOB.forEach(function(t){
+      MOB.concat(MOB_STORICO).forEach(function(t){
         if(t.bi){ out[t.k+"_s"]=num(r[t.k+"_s"]); out[t.k+"_d"]=num(r[t.k+"_d"]); }
         else out[t.k]=num(r[t.k]);
       });
@@ -211,7 +211,7 @@ var SYNC = {
       sim: (S.sim||[]).map(r=>({date:r.date,w:r.w,ex:r.ex,q:r.q,a:r.a,side:r.side})),
       mob: (S.mob||[]).map(function(r){
         var o={date:r.date,w:r.w};
-        MOB.forEach(function(t){
+        MOB.concat(MOB_STORICO).forEach(function(t){
           if(t.bi){ o[t.k+"_s"]=r[t.k+"_s"]; o[t.k+"_d"]=r[t.k+"_d"]; } else o[t.k]=r[t.k];
         });
         o.note=r.note; return o;

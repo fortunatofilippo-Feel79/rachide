@@ -105,7 +105,7 @@ test('il modulo della camminata: minuti, FC media, tipo e percorso; Oggi la most
   const h = c.campoSvelta({}, '03/11/2026');
   ['bSv', 'bSvMin', 'bSvFc', 'bSvTipo', 'bSvPerc'].forEach(id => assert.match(h, new RegExp('id="' + id + '"')));
   const k = c.cardCamminata();
-  assert.match(k, /Camminata di oggi|^$/);
+  assert.match(k, /Camminata di oggi|Camminate · 0 di 90′|^$/);
   c.S.aerob.cam = { '03/11/2026': { min: 32, fc: 112, tipo: 'continua', perc: true } };
   assert.match(c.cardCamminata(), /Fatta ✓ · 32′/);
 });

@@ -117,7 +117,9 @@ function revEsercizio(n){
   /* 5.0: se nelle 4 settimane la forza e' salita di almeno REV_SALE%, le ultime sedute ferme sono
      consolidamento dopo un salto di carico, non stallo (doppia progressione) */
   var sale = delta!=null && delta>=REV_SALE;
-  if(ss.length>=K && stessoCarico && !sale && !ultimiK.some(function(o){ return o.top; }) && (!prima.length || maxK<=maxPrima*1.01)) stato="stallo";
+  /* 5.16 (54c): se l'ultima seduta batte la prima delle K le ripetizioni salgono: non e' stallo */
+  var cresce=ultimiK.length>1 && ult.v>ultimiK[0].v*1.005;
+  if(ss.length>=K && stessoCarico && !sale && !cresce && !ultimiK.some(function(o){ return o.top; }) && (!prima.length || maxK<=maxPrima*1.01)) stato="stallo";
   else if(ss.length>=3 && ult.v<0.9*Math.max.apply(null, ss.slice(-4,-1).map(function(o){ return o.v; }))) stato="calo";
   else if(ss.length>=2 && (ult.v>ss[Math.max(0, ss.length-1-K)].v*1.005 || ult.load>ss[Math.max(0, ss.length-1-K)].load || ultimiK.some(function(o){ return o.top; }))) stato="salita";
   var cap=false; try{ var rd=readiness(def); cap=!!rd.cap; }catch(e){}
@@ -221,6 +223,18 @@ function revNuovoPer(g, day, pat){
   c.sort(function(a,b){ return (T[meta(a).t]||1)-(T[meta(b).t]||1) || a.localeCompare(b); });
   return c[0]||null;
 }
+/* 5.16 (proposta 54a): un range appena cambiato, dall'app o dal coach, resta fermo per 3 sedute.
+   Prima ogni si' creava una proposta col nome nuovo e il giro ripartiva (Alzate laterali il
+   18/12, sei range in un giorno; Floor Press il 21/12, quattro). */
+var REV_RANGE_FERMO=3;
+function revRangeFermo(day, n){
+  var da=null;
+  (S.patches||[]).forEach(function(p){ (p.ops||[]).forEach(function(o){ var d=o._ts||p.ts;
+    if(o.op==="set" && o.d===day && o.n===n && (o.lo!==undefined || o.hi!==undefined) && dataOk(d) && (!da || s2d(d)>s2d(da))) da=d; }); });
+  if(!da) return false;
+  var dd={}; histAll(n).forEach(function(r){ if(dataOk(r.date) && s2d(r.date)>=s2d(da)) dd[r.date]=1; });
+  return Object.keys(dd).length<REV_RANGE_FERMO;
+}
 function revDecisa(id){ var x=(S.revDec||{})[id]; if(!x) return null; if(x.r==="no" && giorniFa(x.ts)>14) return null; return x.r; }
 function revProposte(day){
   var p=PLAN && PLAN[day]; if(!p || p.via || /^[TE]\d/.test(day)) return [];
@@ -241,7 +255,9 @@ function revProposte(day){
     var va=revVariante(x.n, day), rg=revRange(x);
     if(va && (va.buono || !rg)){ var con=va.n; cambi++;
       add({id:day+"|sost|"+x.n+"|"+con, tipo:"sost", n:x.n, t:x.n+" → "+con, why:motivo, ops:[{op:"sostituisci", d:day, n:x.n, con:con}]}); return; }
-    if(!rg) return;
+    if(!rg || revRangeFermo(day, x.n)) return;
+    /* al limite dei dischi un range piu' basso vorrebbe un carico che non c'e' */
+    if(r.stato==="tetto" && rg.hi<+x.hi) return;
     cambi++;
     add({id:day+"|range|"+x.n+"|"+rg.lo+"-"+rg.hi, tipo:"range", n:x.n, t:x.n+": range "+x.lo+"-"+x.hi+" → "+rg.lo+"-"+rg.hi,
       why:motivo+". In casa non c'è un esercizio dello stesso tipo e con lo stesso attrezzo: si cambia il range di ripetizioni"+(rg.hi>x.hi? ", con un carico un po' più basso" : ", con un carico più alto")+" (Schoenfeld 2021)",

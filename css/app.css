@@ -967,3 +967,8 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .mkcons{padding:8px 0;border-bottom:1px solid var(--line)}
 .mkcons:last-child{border-bottom:0}
 .mkpie{margin:12px 0 24px}
+
+/* ---------- 5.16: spazi della settimana e traguardi ---------- */
+.spg{padding:10px 0;border-bottom:1px solid var(--line)}
+.spg:last-child{border-bottom:0}
+.spg .pills{flex-wrap:wrap}

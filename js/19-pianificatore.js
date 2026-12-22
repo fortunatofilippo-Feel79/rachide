@@ -429,11 +429,11 @@ function pianoSheet(){
   h+='<div class="eyebrow" style="margin:16px 0 6px">Bilancio a fine settimana · serie dure per gruppo</div>'+barreBilancio(bil);
   var sp=statoPrevisto(w, PS.sedute, bil), SP=STATO_SETT[sp];
   h+='<div class="stprev" style="border-color:'+SP.c+'"><span>Se fai queste sedute la settimana è</span><b style="color:'+SP.c+'">'+SP.t+'</b></div>';
-  if(typeof aerobRigaPiano==="function" && w===weekOf(today())) h+=aerobRigaPiano(w, PS.sedute);
+  if(typeof aerobRigaPiano==="function" && w===weekOf(today())) h+=aerobRigaPiano(w, PS.sedute, {dispo:PS.dispo, tempo:PS.tempo});
   if(sp==="rotta"){
     var c30=giorniRestano(w).filter(function(d){ return PS.dispo[d]==="no"; }), sm=Object.keys(bil.gruppi).filter(function(g){ return bil.gruppi[g].tot<minMant(g)-0.01; });
     h+='<div class="flag disc mt8">⚠<div><b>'+esc(sm.join(", "))+' '+(sm.length>1?'restano':'resta')+' sotto il mantenimento.</b> '+(c30.length? 'Mezz\'ora a corpo libero in un giorno che hai segnato occupato può bastare.<button class="btn sm w100 mt8" data-a="p30">Aggiungi 30′ a corpo libero</button>' : 'Non restano giorni: la catena riparte la prossima settimana.')+'</div></div>';
-  } else if(bil.buchi.length && PS.sedute.length) h+='<div class="flag info mt8"><b>!</b><div>'+esc(bil.buchi.join(", "))+' '+(bil.buchi.length>1?'restano':'resta')+' sotto il minimo: la settimana è in mantenimento, non piena. Più tempo in un giorno o un giorno in più li chiude.</div></div>';
+  } else if(bil.buchi.length && PS.sedute.length && !scaricoSett(w)) h+='<div class="flag info mt8"><b>!</b><div>'+esc(bil.buchi.join(", "))+' '+(bil.buchi.length>1?'restano':'resta')+' sotto il minimo: la settimana è in mantenimento, non piena. Più tempo in un giorno o un giorno in più li chiude.</div></div>';
   var gs=giorniSenzaPesi();
   if(gs!=null && gs>=10 && PS.sedute.length && PS.sedute.every(function(e){ return e.l!=="casa"; }))
     h+='<div class="flag disc mt8">⚠<div>Sono '+gs+' giorni senza carichi pesanti e nessuna seduta con i pesi in programma. Per la forza massima servono: se puoi, tieni almeno una seduta a casa con i pesi.</div></div>';
@@ -759,7 +759,8 @@ function briefingPiano(){
   if(typeof aerobPiano==="function"){ var ap=aerobPiano(w), ut=ukkTest().slice(-2);
     L.push("- camminate (5.9, solo camminata svelta all'aperto: niente corsa per il reflusso): bersaglio "+ap.t+"′, fatti "+ap.fatti+"′"+(ap.intervalli? ", "+ap.intervalli+" a intervalli" : "")+
       (ap.cam.length? " · prossime: "+ap.cam.map(function(c){ return ggDi(c.data)+" "+c.min+"′"+(c.tipo==="intervalli"? " intervalli" : ""); }).join(", ") : "")+
-      " · test 2 km: "+(ut.length? ut.map(function(t){ return t.data+" VO2max "+t.vo2; }).join(" → ") : "mai fatto")+(ukkDovuto()? " (da fare)" : "")); }
+      " · test 2 km: "+(ut.length? ut.map(function(t){ return t.data+" VO2max "+t.vo2; }).join(" → ") : "mai fatto")+(ukkDovuto()? " (da fare)" : "")); L.push(spTestoCoach(w));
+    var sc=scaricoProposta(); if(scaricoSett(w) || scaricoSett(w+1)) L.push("- settimana di scarico scelta (regola 9): "+(scaricoSett(w)? w : w+1)); else if(sc) L.push("- scarico proposto dall'app (regola 9) per la settimana "+sc.w+": "+sc.perche); }
   var w1=w+1, dsp=(S.dispo||{})[w1];
   if(dsp && Object.keys(dsp).length){
     L.push("DISPONIBILITA' SETTIMANA "+w1+" (dalla chiusura): "+dateSettimana(w1).map(function(d){ return giornoTesto(w1,d); }).join(" · ")+(ch.mom?" · momento: "+ch.mom:""));

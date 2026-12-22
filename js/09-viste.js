@@ -137,6 +137,8 @@ function viewOggi(){
   var pAtt=(typeof cardAttivita==="function")? cardAttivita() : "";
   /* 5.9: la camminata del giorno, dal piano delle camminate */
   if(typeof aerobAvvia==="function"){ aerobAvvia(); pAtt+=cardCamminata(); }
+  /* 5.16: lo scarico si propone da venerdi' (o quando e' gia' scelto), prima di pianificare */
+  if([5,6,0].indexOf(new Date().getDay())>=0 || scaricoSett(w) || scaricoSett(w+1)) pAtt+=cardScarico();
   var pBen=(typeof rigaBenessereSett==="function")? rigaBenessereSett() : "";
   var pProg=cardProg();
   if(pProg && !/flag stop|Carichi congelati/.test(pProg)){ var tp=/<h2[^>]*>([^<]*)</.exec(pProg);
@@ -228,6 +230,7 @@ function cardSettimana(w, fatte, giorni, completa, stw){
   var extra=fatte.filter(function(s){ return giorni.indexOf(s.day)<0; });
   if(extra.length) h+='<div class="xs mut mt8">Anche: '+
     extra.map(function(s){ return s.day+" il "+s.date.slice(0,5); }).join(" · ")+'</div>';
+  if(w===weekOf(today())) h+=spRiga(w)+cardScarico();
   h+=pianoDeciso(w);
   var chw=(S.chiusure||{})[w];
   if(chw) h+='<div class="xs mt8 c-ok">Settimana chiusa ✓'+(chw.giorni&&chw.giorni.length?' · prossima: '+esc(chw.giorni.join(" · ")):'')+'</div>';
@@ -502,6 +505,7 @@ function viewProg(){
        ((last.duro&&(last.duro.S||last.duro.D))?"var(--amb)":"inherit")+'">'+(duroTxt(last.duro)||"–")+'</div></div>'+
      '</div></div>';
 
+  h+=cardTraguardi();
   /* serie dure per gruppo: corpo, barre e dove stai andando; carico per tipo; costanza */
   h+=cardGruppi();
   h+=cardCarico(ks);
