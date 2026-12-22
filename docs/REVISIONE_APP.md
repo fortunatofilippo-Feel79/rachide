@@ -380,3 +380,9 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Limiti.** L'app non vede il calendario: conosce solo giorni e minuti segnati. I 15′ della routine gobba sono una stima. Soglie delle misure e dello scarico: scelte del progetto.
 - **Fonti.** Ogni durata di attività conta: OMS 2020. Scarico: [Bell 2023](https://doi.org/10.1186/s40798-023-00633-0), [indagine sugli atleti, PMC10948666](https://pmc.ncbi.nlm.nih.gov/articles/PMC10948666).
 - **Test.** tests/spazi.test.js (14).
+
+## 28. Spazi proposti anche dallo storico · 5.17.0 (chiesta il 22/12/2026)
+- **Da dove nasce.** La 5.16 guardava il piano e lo stato di oggi, non le abitudini: poteva mettere l'unica camminata in un giorno della settimana in cui il recupero è quasi sempre basso, e quel giorno poi toglierla.
+- **Cosa cambia (js/43-spazi.js).** Un giorno difficile nello storico va in fondo alla fila, senza essere vietato. Durata massima 30′ se il recupero degli ultimi 7 giorni è basso o se si cammina poco da 4 settimane. Ora proposta dagli allenamenti e dai pasti tipici. Se manca posto, i due giorni migliori in cui liberare mezz'ora, con un tocco.
+- **Limiti.** Sono frequenze nei dati personali, non cause. Le soglie sono scelte del progetto. L'effetto della singola camminata su HRV e bruciore non entra: servono più camminate registrate.
+- **Test.** tests/spazi.test.js (4 in più).
