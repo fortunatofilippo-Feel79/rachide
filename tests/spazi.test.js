@@ -160,3 +160,36 @@ test('57: scarico dopo 8 settimane; serie ridotte, carichi uguali, niente jolly'
   assert.equal(c.scaricoProposta(), null);
   assert.deepEqual([...c.jollyDaProporre(w + 1)], []);
 });
+
+/* 5.17: lo storico entra nella scelta. giorno i (0 = lunedi') con recupero basso nelle 6 settimane prima */
+function storico(c, basso) {
+  for (let k = 1; k <= 6; k++) for (let i = 0; i < 7; i++) c.S.ben.push({ date: D(c, i, W - k), w: W - k, sonno: i === basso ? 5 : 7.5 });
+}
+test('5.17: un giorno di solito difficile va in fondo, ma non e\' vietato', () => {
+  const c = nuovo(); settimana(c); storico(c, 6);
+  assert.ok(c.spStorico(D(c, 6)).difficile); assert.ok(!c.spStorico(D(c, 2)).difficile);
+  assert.deepEqual(date(c.aerobPiano(W)), [D(c, 6)], 'se c\'e\' solo quello, resta');
+  assert.match(c.spRiga(W), /di solito recupero basso, 6 su 6/);
+  c.S.dispo[W][D(c, 2)] = 'casa'; c.S.dispo[W][D(c, 4)] = 'casa'; c.S.tempo[W][D(c, 2)] = 60; c.S.tempo[W][D(c, 4)] = 60;
+  c.aerobTarget = () => 60; c.aerobDurate = () => [30, 30];
+  assert.deepEqual(date(c.aerobPiano(W)), [D(c, 2), D(c, 4)]);
+});
+test('5.17: senza posto dice quali giorni liberare, mai quelli difficili o con le gambe', () => {
+  const c = nuovo(); settimana(c); storico(c, 4);
+  const l = [...c.spLibera(W, c.aerobPiano(W))];
+  assert.ok(l.includes(D(c, 2)) && !l.includes(D(c, 4)) && l.length <= 2);
+  const f = c.aerobForza(W); l.forEach(d => assert.notEqual(f[d], true));
+  assert.ok(!/undefined|NaN/.test(c.spTestoCoach(W) + c.spRiga(W)));
+});
+test('5.17: con pochi dati niente giudizi sui giorni', () => {
+  const c = nuovo(); settimana(c);
+  c.S.ben = [1, 2, 3].map(k => ({ date: D(c, 6, W - k), w: W - k, sonno: 5 }));
+  assert.equal(c.spStorico(D(c, 6)).difficile, false);
+});
+test('5.17: durata fino a 30′ se si cammina poco; l\'ora evita pasti e seduta', () => {
+  const c = nuovo(); assert.equal(c.spCamMax(W), 30);
+  c.aerobSett = () => 90; assert.equal(c.spCamMax(W), 45);
+  c.S.sess = [1, 3, 5, 8, 10].map(g => ({ id: 's' + g, w: W - 1, date: giorno(c, -g), day: 'A', mod: 'Pesi', min: 60, ora: '10:05' }));
+  assert.equal(c.spOra(D(c, 3), null), '10:15');
+  assert.equal(c.spOra(D(c, 3), { ora: '10:00' }), '13:30');
+});
