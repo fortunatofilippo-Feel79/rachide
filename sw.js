@@ -8,7 +8,7 @@
    Quando cambi un file dell'app, aumenta VERSIONE (e VERSIONE_APP
    in js/01-dati.js: un test controlla che coincidano).
    ============================================================ */
-var VERSIONE = "rachide-5.23.0";
+var VERSIONE = "rachide-5.23.1";
 var GUSCIO = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
   "js/01-dati.js", "js/02-motore.js", "js/03-cibo.js", "js/04-extra-coach.js", "js/05-analisi.js",
@@ -18,9 +18,30 @@ var GUSCIO = [
   "icone/icona-192.png", "icone/icona-512.png", "icone/icona-maskable-512.png", "icone/apple-touch-icon.png", "icone/favicon-64.png"
 ];
 
+/* 5.23.1: prima bastava un file non arrivato su sessanta per buttare tutto lo scaricamento.
+   Ora sei file per volta, tre tentativi ciascuno; se il telefono interrompe, si riparte da quelli che mancano */
+var DA_SBLOCCARE = ["rachide-5.19.0", "rachide-5.23.0"];
+function scaricaGuscio(){
+  return caches.open(VERSIONE).then(function(c){
+    var i=0;
+    var uno=function(u, n){
+      return fetch(new Request(u, {cache:"reload"})).then(function(r){ if(!r.ok) throw new Error(u+" "+r.status); return c.put(u, r); })
+        .catch(function(x){ if(n>=3) throw x; return new Promise(function(ok){ setTimeout(ok, 400*n); }).then(function(){ return uno(u, n+1); }); });
+    };
+    var fila=function(){
+      if(i>=GUSCIO.length) return Promise.resolve();
+      var u=GUSCIO[i++];
+      return c.match(u).then(function(gia){ return gia? null : uno(u, 1); }).then(fila);
+    };
+    return Promise.all([0,1,2,3,4,5].map(fila));
+  });
+}
 self.addEventListener("install", function(e){
-  e.waitUntil(caches.open(VERSIONE).then(function(c){
-    return c.addAll(GUSCIO.map(function(u){ return new Request(u, {cache:"reload"}); }));
+  e.waitUntil(caches.keys().then(function(chiavi){
+    return scaricaGuscio().then(function(){
+      /* 5.23.1: chi arriva da una versione che aspettava un tocco passa subito alla nuova, una volta sola */
+      if(chiavi.some(function(k){ return DA_SBLOCCARE.indexOf(k)>=0; })) return self.skipWaiting();
+    });
   }));
 });
 

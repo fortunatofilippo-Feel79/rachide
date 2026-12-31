@@ -94,6 +94,11 @@ function registraSW(){
       var n=reg.installing; if(n) n.addEventListener("statechange", function(){ if(n.state==="installed") pronta(); });
     });
     setInterval(function(){ reg.update().catch(function(){}); }, 3600000);
+    /* 5.23.1: sul telefono l'app torna dallo sfondo senza ricaricarsi: si controlla anche allora, al massimo ogni 10 minuti */
+    var ultimo=Date.now();
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState!=="visible" || Date.now()-ultimo<600000) return;
+      ultimo=Date.now(); reg.update().catch(function(){}); });
   }).catch(function(){});
   /* si ricarica solo quando una versione NUOVA prende il posto di una vecchia, non alla prima installazione */
   var ricaricata=false, aveva=!!navigator.serviceWorker.controller;

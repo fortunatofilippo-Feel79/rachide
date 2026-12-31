@@ -443,3 +443,11 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Figure.** Due funzioni avevano lo stesso nome: nelle figure di lato il bacino non veniva disegnato. Corretto.
 - **Scelte del progetto, senza fonte:** soglia di 7 giorni per il consiglio, scala della luce, 45 secondi (Markour dichiara 30-60).
 - **Test.** tests/tempo-e-corpo.test.js (9).
+
+## 35. «Aggiorna app» aspetta lo scaricamento · 5.23.1 (31/12/2026)
+- **Difetto.** Il pulsante guardava dopo 1,5 secondi se la versione nuova era pronta. Con la rete lenta rispondeva «Hai già l'ultima versione» mentre stava ancora scaricando.
+- **Correzione.** Aspetta la fine, poi aggiorna da solo; se lo scaricamento si interrompe lo dice. L'app cerca una versione nuova anche quando torna dallo sfondo, al massimo ogni 10 minuti.
+- **Installazione più robusta.** Bastava un file non arrivato su sessanta per buttare via tutto lo scaricamento, e l'app rispondeva di avere già l'ultima versione. Ora sei file per volta, tre tentativi ciascuno, e se si interrompe si riparte da quelli che mancano.
+- **Sblocco delle versioni ferme.** Chi arriva dalla 5.19.0 o dalla 5.23.0 passa alla nuova senza toccare nulla. Dalle altre versioni resta l'avviso «Nuova versione pronta». I dati salvati non vengono toccati.
+- **Prova.** Passaggio dalla 5.19.0 riprodotto con WebKitGTK 2.52, lo stesso motore di Safari ma su Linux: con il 3% di richieste cadute la 5.23.0 non si installa, la 5.23.1 sì. Resta un'ipotesi che sul telefono la causa sia questa.
+- **Test.** tests/aggiorna.test.js (7).
