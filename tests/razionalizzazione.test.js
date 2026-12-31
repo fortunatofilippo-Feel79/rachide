@@ -6,7 +6,7 @@ const OGGI = new Date(2026, 10, 24, 13, 0, 0).getTime();
 
 test('A · in Corpo il benessere di oggi si legge, non si compila: niente pulsanti mattino e sera', () => {
   const ctx = carica({ now: OGGI }); ctx.PLAN = ctx.buildPlan();
-  const h = ctx.viewCorpo();
+  const h = ctx.corpoPannello();
   assert.ok(!/data-a="ben" data-m="mattina"/.test(h));
   assert.ok(!/data-a="ben" data-m="sera"/.test(h));
   /* 5.7: il riquadro del benessere di oggi si apre dal pannello (riga in fondo) */

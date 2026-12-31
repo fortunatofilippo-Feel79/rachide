@@ -34,6 +34,8 @@ var POS={
    no:["spalla_sx","spalla_dx","collo"]},
  "Rotazioni dei pugni da seduto":{a:0, b:1, co:[["hn","Pugni uniti, poi i pollici ruotano in fuori"],["en","Gomiti fermi ai fianchi"],["chest","Apri il petto mentre ruoti"]],
    no:["spalla_sx","spalla_dx"]},
+ "Retrazione del mento":{a:0, b:1, co:[["hc","Mento indietro, non in basso"],["sh","Spalle ferme e rilassate"],["chest","Busto alto: si muove solo la testa"]],
+   no:["collo"]},
  "Glute bridge":{a:0, b:1, co:[["an","Piedi larghi come le anche, talloni vicini ai glutei"],["hip","Bacino alto: linea retta spalle-ginocchia"],["lomb","Lombare neutra, non inarcata"]],
    ang:[[["sh","hip","kn"],"Anca"]], gl:[{k:"l", a:"sh", b:"kn"}], err:{k:1, f:function(p){ return fgM(p,{sp:-7, hip:[p.hip[0],p.hip[1]-6]}); }, t:"La lombare si inarca: stai spingendo con la schiena, non coi glutei"}, no:["lombare"]},
 
@@ -132,6 +134,7 @@ function posDef(n){
   if(!POS[base] && POS_DA[base]) base=POS_DA[base];
   var pos=POS[base]; if(!pos) return null;
   var out=Object.assign({}, pos);
+  if(pos.no) out.no=zoneLati(pos.no);
   if(nome==="Push-up stretti") out.co=[["hn","Mani sotto le spalle (poco meno)"],["en","Gomiti lungo i fianchi, non aperti a T"],["hip","Corpo in linea, glutei contratti"],["head","Collo neutro"]];
   if(nome==="Push-up piedi rialzati") out.co=[["hn","Mani sotto le spalle"],["hip","Corpo in linea: glutei e addome stretti"],["tn","Piedi sul bordo del letto o su una sedia bassa"]];
   if(nome==="Hammer Curl"||nome==="Hammer curl con banda") out.co=out.co.map(function(c){ return c[0]==="hn"? ["hn","Presa neutra: i palmi si guardano, il polso non ruota"] : c; });

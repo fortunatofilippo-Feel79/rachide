@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.19.0";
+var VERSIONE_APP = "5.23.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -115,6 +115,7 @@ var WARM = [
   {n:"Rotazioni toraciche", d:"6 per lato · seduto sui talloni: il bacino resta fermo, gira il torace", bl:"sch"},
   {n:"Bird-dog con pausa 3s", d:"6 per lato · braccio e gamba opposti in linea, il bacino non ruota", bl:"sch"},
   {n:"Side plank", d:"2 da 10 s per lato · sull'avambraccio, corpo in linea; ginocchia a terra se serve", bl:"sch"},
+  {n:"Retrazione del mento", d:"45 s, lenta · porta il mento indietro, lo sguardo resta dritto; tieni 3 secondi e lascia", mk:"retrazione-mento", mkDose:"una volta, 45 secondi: è il riscaldamento (regola Rachide)", bl:"sch"},
   {n:"Wall slides", d:"1 serie da 10, lente · gomiti e avambracci alla parete, mani vicine: sali fin dove non senti nulla e torna", mk:"wall-slides", mkDose:"1 serie da 10: è il riscaldamento (regola Rachide)", bl:"mk", solo:"alto"},
   {n:"Rotazioni dei pugni da seduto", d:"1 serie da 20 · gomiti ai fianchi, pugni uniti: ruota i pollici in fuori e apri il petto", mk:"rotazioni-pugni-seduto", mkDose:"1 serie da 20: è il riscaldamento (regola Rachide)", bl:"mk", solo:"alto"},
   {n:"Attivazione del giorno", d:"", bl:"oggi", var:{A:"15 band pull-apart + 10 cerchi braccia", C:"15 band pull-apart + 10 cerchi braccia",
@@ -125,7 +126,7 @@ var WARM = [
         B:"Glute bridge", D:"Glute bridge", T1:"Glute bridge", E1:"Glute bridge"}}
 ];
 /* secondi indicativi di ogni voce, per la versione guidata: circa 7 minuti con spinte o tirate, 6 senza */
-var WARM_SEC = [45, 45, 70, 80, 55, 40, 35, 75];
+var WARM_SEC = [45, 45, 70, 80, 55, 45, 40, 35, 75];
 function warmIAtt(){ for(var i=0;i<WARM.length;i++) if(WARM[i].n==="Attivazione del giorno") return i; return WARM.length-1; }
 /* le voci per le spalle servono solo se la seduta ha spinte, tirate o lavoro diretto sulle spalle */
 var WARM_ALTO=["spo","spv","dip","tio","tiv","spalle"];

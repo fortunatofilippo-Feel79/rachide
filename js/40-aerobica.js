@@ -153,7 +153,7 @@ function ukkSheet(){
       '<li>Avvia l\'allenamento «Camminata» sull\'Amazfit e cammina i 2 km più veloce che puoi, a ritmo costante. Niente corsa.</li>'+
       '<li>Appena arrivi, guarda la frequenza cardiaca sull\'orologio: è quella che serve, non la media.</li>'+
     '</ol>';
-  if(pr.manca.length) h+='<div class="flag disc mt8">⚠<div>Per il calcolo servono '+esc(pr.manca.join(", "))+': aggiungi'+(pr.manca.length>1?'li':'lo')+' nel profilo (Corpo) o nel benessere del mattino.</div></div>';
+  if(pr.manca.length) h+='<div class="flag disc mt8">⚠<div>Per il calcolo servono '+esc(pr.manca.join(", "))+': aggiungi'+(pr.manca.length>1?'li':'lo')+' nel profilo (Progressi → Corpo) o nel benessere del mattino.</div></div>';
   h+='<div class="grid2 mt12"><label class="fld"><span class="eyebrow">Tempo · min:sec</span><input type="text" inputmode="decimal" id="ukkT" placeholder="18:30"></label>'+
     '<label class="fld"><span class="eyebrow">FC all\'arrivo · bpm</span><input type="number" inputmode="numeric" id="ukkF" placeholder="130"></label></div>'+
     '<div class="xs mut mt4">Età '+(pr.eta||"–")+' · BMI '+(pr.bmi!=null? dec(pr.bmi) : "–")+(u? ' · ultimo test '+u.data.slice(0, 5)+': '+dec(u.vo2)+' ml/kg/min' : '')+'. Con i betabloccanti la FC non è affidabile e il test non vale.</div>'+

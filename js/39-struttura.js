@@ -17,7 +17,7 @@
 var TB_TIPI={comp:0, compl:0, iso:1, core:2};
 /* le chiavi: 2A-2B per due sedute, 3A-3C per tre. Cominciano con una cifra: il coach
    non puo' usarle per una seduta nuova (sedKeyOk vuole una lettera) */
-var TB_CHIAVI={2:["2A","2B"], 3:["3A","3B","3C"]};
+var TB_CHIAVI={2:["2A","2B"], 3:["3A","3B","3C"], 5:["5A","5B","5C","5D","5E"], 6:["6A","6B","6C","6D","6E","6F"]};
 /* le sedute di casa del piano, come giorniBase ma sul piano in costruzione */
 function tbSorgenti(P){
   var g=Object.keys(P).filter(function(d){ var p=P[d]; return !/^[TE]\d/.test(d) && !p.via && !p.extra && !p.jolly && !p.tb && (p.ex||[]).length; });
@@ -31,7 +31,8 @@ function tbSorgenti(P){
 function tbFamiglia(n){ return String(n).replace(/ \(volume\)$/, "").replace(/ manubri[o]?$/, ""); }
 function tbDistribuisci(P, n){
   var src=tbSorgenti(P), voci=[], k=0;
-  src.forEach(function(d, si){ (P[d].ex||[]).forEach(function(x, i){ voci.push({x:x, da:d, ord:si*100+i, k:k++}); }); });
+  src.forEach(function(d, si){ (P[d].ex||[]).forEach(function(x, i){ if(gruppoFermo(meta(x.n).g)) return;   /* a riposo: niente serie da ridistribuire */
+    voci.push({x:x, da:d, ord:si*100+i, k:k++}); }); });
   var rango=function(v){ var t=TB_TIPI[meta(v.x.n).t]; return t==null? 1 : t; };
   var coda=voci.slice().sort(function(a, b){ return (rango(a)-rango(b)) || ((b.x.s||3)-(a.x.s||3)) || (a.ord-b.ord); });
   var sed=[]; for(var i=0;i<n;i++) sed.push({ex:[], gr:{}, tot:0});
@@ -57,9 +58,10 @@ function tbDistribuisci(P, n){
   return sed.map(function(q){ return q.ex.sort(function(a, b){ return (a.r-b.r) || (a.ord-b.ord); }); });
 }
 function tbAggiungi(P){
-  [2, 3].forEach(function(n){
+  Object.keys(TB_CHIAVI).map(Number).forEach(function(n){
     var parti=tbDistribuisci(P, n);
     TB_CHIAVI[n].forEach(function(key, i){
+      if(!parti[i].length) return;
       var ex=parti[i].map(function(e){ return Object.assign(e.x, {da:e.da}); });
       var da=[]; ex.forEach(function(x){ if(da.indexOf(x.da)<0) da.push(x.da); });
       var kg=ex.filter(function(x){ return x.L && !x.b; }).map(function(x){ return x.L; });
@@ -71,11 +73,11 @@ function tbChiave(d){ return !!(PLAN && PLAN[d] && PLAN[d].tb); }
 
 /* ---------- la struttura della settimana ---------- */
 /* S.struttura[w] = 2 o 3 (total body); senza valore la settimana usa le sedute del piano */
-function strutturaDi(w){ var v=+((S.struttura||{})[w]); return (v===2 || v===3)? v : 0; }
+function strutturaDi(w){ var v=+((S.struttura||{})[w]); return TB_CHIAVI[v]? v : 0; }
 function sedutePerStruttura(w){ var n=strutturaDi(w); return n? TB_CHIAVI[n].filter(function(d){ return PLAN && PLAN[d]; }) : null; }
 function strutturaImposta(w, n){
   S.struttura=S.struttura||{};
-  if(n===2 || n===3) S.struttura[w]=n; else delete S.struttura[w];
+  if(TB_CHIAVI[n]) S.struttura[w]=n; else delete S.struttura[w];
   cfgTocca("settimane");
 }
 /* quante sedute di forza fai di solito: la moda delle ultime 8 settimane chiuse (4 se mancano dati) */
@@ -97,9 +99,15 @@ function minutiSoliti(){
    quelli in cui ti alleni di solito), costruisce le sedute e mostra il bilancio dei 7 gruppi.
    Se la settimana non arriva al minimo, dice con quanti minuti ci arriverebbe. Dopo la prima
    seduta la struttura resta quella: la settimana si adatta a quello che hai fatto. */
-var STRUT_MIN=[45, 60, 75, 90];
-function strutturaScelte(){ var n=giorniBase().length; return [2, 3].filter(function(k){ return k<n; }).concat([n]); }
-function strutturaChiavi(n){ return (n===2 || n===3)? TB_CHIAVI[n].filter(function(d){ return PLAN && PLAN[d]; }) : giorniBase(); }
+var STRUT_MIN=[30, 45, 60, 75, 90];
+/* 5.21 · sedute corte: 5 o 6 da 30′ con piu' tempo nei giorni liberi (di base sabato e domenica).
+   Con sei sedute resta sempre un giorno di riposo. */
+var CORTE_T=30, CORTE_LIBERO=45, CORTE_GG=["sab","dom"];
+function strutturaScelte(){ var n=giorniBase().length; return [2, 3].filter(function(k){ return k<n; }).concat([n], [5, 6].filter(function(k){ return k>n; })); }
+function strutturaLibero(d){ return CORTE_GG.indexOf(ggDi(d))>=0; }
+/* chi ha scelto le sedute corte la settimana prima riparte da li' */
+function strutturaUltima(w){ var n=strutturaDi(w-1); return n>=5? n : 0; }
+function strutturaChiavi(n){ return TB_CHIAVI[n]? TB_CHIAVI[n].filter(function(d){ return PLAN && PLAN[d]; }) : giorniBase(); }
 function strutturaLibera(w){ return !picco(w) && !S.sess.some(function(s){ return s.w===w && !isRest(s); }); }
 function strutturaGiorni(w, n, dispo){
   dispo=dispo||{};
@@ -112,30 +120,45 @@ function strutturaGiorni(w, n, dispo){
     var gap=7; for(var i=1;i<c.length;i++) gap=Math.min(gap, Math.round((s2d(c[i])-s2d(c[i-1]))/86400000));
     var lib=c.filter(function(d){ return (dispo[d]||"casa")!=="no"; }).length, fr=c.reduce(function(a, d){ return a+(freq[ggDi(d)]||0); }, 0);
     /* prima i giorni liberi, poi la distanza (oltre 3 giorni non serve), poi l'abitudine */
-    var p=lib*1000+Math.min(gap, 3)*100+fr;
+    var p=lib*1000+Math.min(gap, 3)*100+fr+(n>=5? c.filter(strutturaLibero).length*50 : 0);
     if(!best || p>best.p) best={c:c, p:p};
   });
   return best.c;
 }
 function pianoStrutturaApplica(n){
+  if(n>=5 && (PS.n||0)<5) PS.tmin="misto"; else if(n<5 && PS.tmin==="misto") PS.tmin=minutiSoliti();
   PS.n=n;
   var giorni=strutturaGiorni(PS.w, n, PS.dispo0);
   dateSettimana(PS.w).forEach(function(d){
     if(giorniFa(d)>0) return;
-    if(giorni.indexOf(d)>=0){ if(PS.dispo[d]==="no") PS.dispo[d]=(PS.dispo0[d] && PS.dispo0[d]!=="no")? PS.dispo0[d] : "casa"; if(PS.tmin) PS.tempo[d]=PS.tmin; }
+    if(giorni.indexOf(d)>=0){ if(PS.dispo[d]==="no") PS.dispo[d]=(PS.dispo0[d] && PS.dispo0[d]!=="no")? PS.dispo0[d] : "casa"; if(PS.tmin) PS.tempo[d]=pianoTempo(PS.tmin, d); }
     else PS.dispo[d]="no";
   });
   PS.fissa={}; PS.forza={}; PS.pref=[];
 }
 function pianoStruttura(n){ pianoStrutturaApplica(n); pianoCalcola(); pianoSheet(); }
-function pianoMinuti(t){
+function pianoTempo(t, d){ return t==="misto"? (strutturaLibero(d)? CORTE_LIBERO : CORTE_T) : t; }
+/* data: solo quel giorno (il consiglio per le sedute corte) */
+function pianoMinuti(t, data){
+  if(data){ PS.tempo[data]=t; pianoCalcola(); pianoSheet(); return; }
   PS.tmin=t;
-  dateSettimana(PS.w).forEach(function(d){ if(giorniFa(d)<=0 && PS.dispo[d]!=="no") PS.tempo[d]=t; });
+  dateSettimana(PS.w).forEach(function(d){ if(giorniFa(d)<=0 && PS.dispo[d]!=="no") PS.tempo[d]=pianoTempo(t, d); });
   pianoCalcola(); pianoSheet();
 }
 /* la settimana non arriva al minimo: con quanti minuti ci arriverebbe (al massimo due prove) */
 function pianoConsiglio(){
   if(!PS.n || !PS.sedute.length || statoPrevisto(PS.w, PS.sedute, bilancioDa(PS.g))==="piena") return null;
+  /* sedute corte: basta allungarne una, prima nei giorni liberi */
+  if(PS.n>=5){
+    var ord=PS.sedute.slice().sort(function(a, b){ return (strutturaLibero(b.data)-strutturaLibero(a.data)) || (a.t-b.t); }), pv=[];
+    [45, 60].forEach(function(t){ ord.slice(0, 2).forEach(function(e){ if(e.t<t) pv.push({t:t, data:e.data}); }); });
+    for(var j=0;j<Math.min(3, pv.length);j++){
+      var tc=Object.assign({}, PS.tempo); tc[pv[j].data]=pv[j].t;
+      var gc=generaSettimana(PS.w, {dispo:PS.dispo, tempo:tc, forza:PS.forza, giorni:strutturaChiavi(PS.n)});
+      if(gc.sedute.length && statoPrevisto(PS.w, gc.sedute, bilancioDa(gc))==="piena") return pv[j];
+    }
+    return null;
+  }
   var t0=PS.tmin || Math.max.apply(null, PS.sedute.map(function(e){ return e.t||TEMPO_STD; }));
   var prove=STRUT_MIN.filter(function(t){ return t>t0; }).slice(0, 2);
   for(var i=0;i<prove.length;i++){
@@ -148,15 +171,18 @@ function pianoConsiglio(){
 }
 function pianoStrutturaHtml(){
   if(!PS || !PS.n) return "";
-  var N=giorniBase().length, tb=(PS.n===2 || PS.n===3);
+  var N=giorniBase().length, tb=!!TB_CHIAVI[PS.n];
   var h='<div class="eyebrow mt12">Le sedute di questa settimana</div><div class="card flat mt4">'+
     '<div class="sm fw8">Quante sedute di forza riesci a fare?</div>'+
-    '<div class="seg mt8">'+strutturaScelte().map(function(k){ return '<button class="'+(PS.n===k?"on":"")+'" data-a="pstrut" data-v="'+k+'"><b>'+k+'</b><span>'+(k===N? giorniBase().join("") : 'total body')+'</span></button>'; }).join("")+'</div>'+
+    '<div class="seg c'+strutturaScelte().length+' mt8">'+strutturaScelte().map(function(k){ return '<button class="'+(PS.n===k?"on":"")+'" data-a="pstrut" data-v="'+k+'"><b>'+k+'</b><span>'+(k===N? giorniBase().join("") : 'total body')+'</span></button>'; }).join("")+'</div>'+
     '<div class="xs mut mt4">'+(tb? 'Total body: gli esercizi di '+giorniBase().join(", ")+' divisi in '+PS.n+' sedute, ogni gruppo in più sedute. Carichi, progressioni e blocchi continuano.' : 'Le sedute '+giorniBase().join(", ")+' del piano.')+'</div>'+
     '<div class="sm fw8 mt12">Quanto tempo per seduta?</div>'+
-    '<div class="seg c4 mt8">'+STRUT_MIN.map(function(t){ return '<button class="'+(PS.tmin===t?"on":"")+'" data-a="pmin" data-v="'+t+'"><b>'+t+'′</b></button>'; }).join("")+'</div>'+
+    (PS.n>=5? '<button class="btn sm w100 mt8'+(PS.tmin==="misto"? " pri" : "")+'" data-a="pmin" data-v="misto">'+CORTE_T+'′, sabato e domenica '+CORTE_LIBERO+'′</button>' : '')+
+    '<div class="seg c5 mt8">'+STRUT_MIN.map(function(t){ return '<button class="'+(PS.tmin===t?"on":"")+'" data-a="pmin" data-v="'+t+'"><b>'+t+'′</b></button>'; }).join("")+'</div>'+
     '<div class="xs mut mt4">Di solito '+seduteSolite()+' sedute da '+minutiSoliti()+'′ (ultime 8 settimane). I giorni qui sotto sono una proposta: cambiali come vuoi.</div>';
-  if(PS.consiglio) h+='<div class="flag info mt8"><b>!</b><div>Con '+PS.consiglio.t+'′ a seduta tutti i gruppi arriverebbero al minimo. <button class="lnk" data-a="pmin" data-v="'+PS.consiglio.t+'">Usa '+PS.consiglio.t+'′</button></div></div>';
+  if(gruppiFermi().length && PS.n>=4) h+='<div class="flag disc mt8">⏸<div><b>'+esc(gruppiFermi().join(", "))+' a riposo.</b> Le loro serie non si recuperano: con gli altri gruppi bastano 2 o 3 sedute.</div></div>';
+  if(PS.consiglio && PS.consiglio.data) h+='<div class="flag info mt8"><b>!</b><div>Con '+PS.consiglio.t+'′ '+GG_NOME[ggDi(PS.consiglio.data)].toLowerCase()+' '+(+PS.consiglio.data.slice(0,2))+' tutti i gruppi arriverebbero al minimo. <button class="lnk" data-a="pmin" data-v="'+PS.consiglio.t+'" data-date="'+PS.consiglio.data+'">Usa '+PS.consiglio.t+'′</button></div></div>';
+  else if(PS.consiglio) h+='<div class="flag info mt8"><b>!</b><div>Con '+PS.consiglio.t+'′ a seduta tutti i gruppi arriverebbero al minimo. <button class="lnk" data-a="pmin" data-v="'+PS.consiglio.t+'">Usa '+PS.consiglio.t+'′</button></div></div>';
   return h+'</div>';
 }
 /* in Oggi, a inizio settimana: nessuna seduta fatta e nessun piano salvato */

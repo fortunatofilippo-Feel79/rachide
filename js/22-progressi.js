@@ -2,7 +2,7 @@
    PROGRESSI — le schede: serie per gruppo, forza, recupero, costanza
    ============================================================ */
 var PAL_M={sh:"fg-mapb", sk:"fg-mapb", pt:"fg-mapb", so:"fg-mapb"};
-var PROG_OFF=0;   /* 0 = settimana in corso, 1 = la scorsa */
+var PROG_OFF=1;   /* 1 = la scorsa, 2 = due fa. Quella in corso sta in Settimana (5.23) */
 
 /* dirette e indirette separate, stesso conteggio di serieGruppo (RIR 4+ vale mezza) */
 function serieGruppoSplit(righe){
@@ -26,14 +26,17 @@ function statoGruppo(g, fatte, proj, inCorso){
   return fatte>=r[0]? "ok" : "rotta";
 }
 var STATO_G={ok:{c:"var(--ok)", t:"nel range"}, rotta:{c:"var(--glow)", t:"in rotta"}, buco:{c:"var(--amb)", t:"serve altro"},
-  sopra:{c:"var(--amb)", t:"sopra"}, sotto:{c:"var(--alert)", t:"sotto"}};
+  sopra:{c:"var(--amb)", t:"sopra"}, sotto:{c:"var(--alert)", t:"sotto"}, fermo:{c:"var(--dim)", t:"a riposo"}};
 
 /* ---------- il corpo, davanti e dietro, con i gruppi colorati ---------- */
-function mappaCorpo(st){
+/* o (5.23): tocca = i gruppi si toccano; acc = quelli da accendere adesso; scelto = il gruppo aperto.
+   st[g].luce = quanto e' acceso (senza: pieno) */
+function mappaCorpo(st, o_){
+  var O=o_||{};
   var p=pFronte({hn:[12,33], hf:[-12,33], tn:75, tf:105}), P=fgPosa(p);
   var dx=72, s='<svg viewBox="70 14 152 128" class="mappa" role="img" aria-label="Serie dure per gruppo muscolare, davanti e dietro">';
   var Z=function(g, vista){
-    var c=(st[g]&&STATO_G[st[g].stato])? STATO_G[st[g].stato].c : "var(--dim)", o='', add=function(cx,cy,rx,ry,ang){ o+='<ellipse cx="'+fgR(cx)+'" cy="'+fgR(cy)+'" rx="'+fgR(rx)+'" ry="'+fgR(ry)+'" transform="rotate('+fgR(ang||0)+' '+fgR(cx)+' '+fgR(cy)+')" fill="'+c+'" opacity=".92"/>'; };
+    var c=(st[g]&&STATO_G[st[g].stato])? STATO_G[st[g].stato].c : "var(--dim)", o='', add=function(cx,cy,rx,ry,ang){ o+='<ellipse cx="'+fgR(cx)+'" cy="'+fgR(cy)+'" rx="'+fgR(rx)+'" ry="'+fgR(ry)+'" transform="rotate('+fgR(ang||0)+' '+fgR(cx)+' '+fgR(cy)+')" fill="'+c+'" opacity="'+((st[g] && st[g].luce)||.92)+'"/>'; };
     var B=P.braccia, G=P.gambe, seg=function(a,b){ return Math.atan2(b[1]-a[1], b[0]-a[0])*180/Math.PI; }, mid=function(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; };
     ["n","f"].forEach(function(l){
       if(g==="Spalle") add(B[l].s[0], B[l].s[1]+1, 5.4, 5.6, 0);
@@ -51,9 +54,10 @@ function mappaCorpo(st){
   };
   var disegna=function(vista, ox){
     var q='<g transform="translate('+ox+' 0)">'+fgCorpo(P, p, null, PAL_M);
-    ["Petto","Core","Bicipiti","Spalle","Dorso","Tricipiti","Gambe"].forEach(function(g){ q+=Z(g, vista); });
+    ["Petto","Core","Bicipiti","Spalle","Dorso","Tricipiti","Gambe"].forEach(function(g){ var z=Z(g, vista); if(!z) return;
+      q+=(O.tocca || O.acc)? '<g'+(O.tocca? ' data-a="corpog" data-v="'+g+'"' : '')+' class="mz'+(O.acc && O.acc[g]? " acc" : "")+(O.scelto===g? " on" : "")+'">'+z+'</g>' : z; });
     /* il numero sul gruppo principale */
-    var num=function(g,x,y){ if(!st[g]) return ""; return '<text x="'+fgR(x)+'" y="'+fgR(y+3.1)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#0A0F14" pointer-events="none">'+gfmt(st[g].v,1)+'</text>'; };
+    var num=function(g,x,y){ if(!st[g]) return ""; return '<text x="'+fgR(x)+'" y="'+fgR(y+3.1)+'" text-anchor="middle" font-size="9" font-weight="800" fill="'+(O.tocca? "var(--bone)" : "#0A0F14")+'" pointer-events="none">'+gfmt(st[g].v,1)+'</text>'; };
     /* il numero solo sulle zone grandi: i piccoli (spalle, braccia) si leggono nelle barre */
     if(vista==="f"){ var cc=fgSpina(P,0.8).q; q+=num("Petto",cc[0],cc[1]); var cd=fgSpina(P,0.33).q; q+=num("Core",cd[0],cd[1]+1);
       q+=num("Gambe",(P.gambe.n.h[0]+P.gambe.n.k[0])/2+1,(P.gambe.n.h[1]+P.gambe.n.k[1])/2); }
@@ -80,23 +84,25 @@ function cardGruppi(){
     st[g]={v:v, proj:proj, stato:s}; if(s==="ok"||s==="rotta") nOk++; if(s==="buco"||s==="sotto") buchi.push(g);
   });
   var h='<div class="card"><div class="between"><div class="eyebrow">Serie dure per gruppo</div>'+
-    '<div class="pills mini" style="padding:0"><button class="pill'+(PROG_OFF===0?" on":"")+'" data-a="progoff" data-v="0">Questa</button><button class="pill'+(PROG_OFF===1?" on":"")+'" data-a="progoff" data-v="1">Scorsa</button></div></div>'+
+    '<div class="pills mini" style="padding:0"><button class="pill'+(PROG_OFF===1?" on":"")+'" data-a="progoff" data-v="1">Scorsa</button><button class="pill'+(PROG_OFF===2?" on":"")+'" data-a="progoff" data-v="2">Due fa</button></div></div>'+
     '<div class="xs mut mt4">Settimana '+w+(inCorso? ' · in corso: il colore dice dove stai andando' : (PROG_OFF===0? ' · '+STATO_SETT[weekDone(w).stato].t : ' · conclusa'))+'</div>'+
     mappaCorpo(st);
+  if(!righe.length) return h+'<div class="sm mut mt8">Nessuna serie registrata in quella settimana.</div></div>';
   h+='<div class="gruppi">';
   Object.keys(TGT).forEach(function(g){
-    var r=TGT[g], x=st[g], sg=sp[g], max=Math.max(r[1]*1.25, x.v, x.proj||0, 1), S_=STATO_G[x.stato];
+    var r=TGT[g], x=st[g], sg=sp[g], max=Math.max(r[1]*1.25, x.v, x.proj||0, 1), S_=gruppoFermo(g)? {c:"var(--dim)", t:"a riposo"} : STATO_G[x.stato];
     var pct=function(n){ return r1(Math.min(100,n/max*100)); };
-    h+='<div class="gru"><div class="gh"><b>'+g+'</b><span style="color:'+S_.c+'">'+S_.t+'</span></div>'+
+    h+='<div class="gru"><div class="gh"><b>'+g+'</b><span style="color:'+S_.c+'">'+(gruppoFermo(g)? 'a riposo' : S_.t)+'</span></div>'+
       '<div class="gb"><div class="zn" style="left:'+pct(r[0])+'%;width:'+r1(pct(r[1])-pct(r[0]))+'%"></div>'+
       '<i class="d" style="width:'+pct(sg.dir)+'%;background:'+S_.c+'"></i>'+
       '<i class="n" style="left:'+pct(sg.dir)+'%;width:'+r1(pct(sg.dir+sg.ind)-pct(sg.dir))+'%;background:'+S_.c+'"></i>'+
       (inCorso && x.proj>x.v? '<i class="p" style="left:'+pct(x.v)+'%;width:'+r1(pct(x.proj)-pct(x.v))+'%;border-color:'+S_.c+'"></i>' : '')+
-      '</div><div class="gv2"><b style="color:'+S_.c+'">'+gfmt(x.v,1)+'</b><span>/'+r[0]+'–'+r[1]+'</span></div></div>';
+      '</div><div class="gv2"><b style="color:'+S_.c+'">'+gfmt(x.v,1)+'</b><span>'+(gruppoFermo(g)? ' · nessun minimo' : '/'+r[0]+'–'+r[1])+'</span></div></div>';
   });
   h+='</div>';
+  h+=fermiNota();
   h+='<div class="mmleg mt8"><span><i style="background:var(--ok)"></i>nel range</span>'+(inCorso?'<span><i style="background:var(--glow)"></i>in rotta</span><span><i style="background:var(--amb)"></i>serve altro</span>':'<span><i style="background:var(--alert)"></i>sotto</span><span><i style="background:var(--amb)"></i>sopra</span>')+'</div>';
-  h+='<div class="xs mut mt8">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div>';
+  h+='<details class="altro"><summary>Come si legge</summary><div class="xs mut">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div></details>';
   if(inCorso){
     h+= buchi.length? '<div class="flag info mt8"><b>'+buchi.length+'</b><div>'+buchi.map(function(g){ return g; }).join(", ")+' rischiano di restare sotto. <button data-a="piano" style="color:inherit;text-decoration:underline;font-weight:700;padding:0">Adatta la settimana</button> per vedere come recuperarle.</div></div>'
        : '<div class="xs" style="margin-top:8px;color:var(--ok);font-weight:700">Con il piano attuale tutti i gruppi chiudono nel range.</div>';
@@ -150,17 +156,13 @@ function cardDolore(){
   return '<div class="card"><div class="between"><div class="eyebrow">Dolore · ultime 6 settimane</div><button class="btn sm ghost" data-a="kpi" data-v="dolore">Dettagli</button></div><div class="gwrap mt8">'+dolStrip()+'</div></div>';
 }
 
-/* ---------- Progressi in cinque schede: prima quello che serve ogni settimana ---------- */
-var PROG_TAB="sett";
-try{ PROG_TAB=localStorage.getItem("rachide:progtab")||"sett"; }catch(e){}
-function progTabs(dg){
-  var gravi=(dg||[]).filter(function(x){ return DIAG_GRAVE.indexOf(x.k)>=0; }).length;
-  var T=[["sett","Settimana"],["forza","Forza"],["salute","Salute"],["diag","Diagnosi"],["kpi","KPI"]];
-  return '<div class="ptabs" role="tablist" aria-label="Sezioni di Progressi">'+T.map(function(t){
-    return '<button role="tab" aria-selected="'+(PROG_TAB===t[0])+'" class="'+(PROG_TAB===t[0]?"on":"")+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+
-      (t[0]==="diag" && dg && dg.length? '<i class="'+(gravi?"g":"")+'" aria-label="'+dg.length+' da leggere"></i>' : '')+'</button>'; }).join("")+'</div>';
+/* ---------- Progressi: si apre sempre dalla sintesi, poi il dettaglio (5.22) ---------- */
+var PROG_TAB="sett", PROG_ALL="mus";
+/* le quattro parti stanno in 34-cruscotto.js, con la revisione; qui il passaggio da una all'altra */
+function progTab(v){
+  if(["mus","forza","diag","sed"].indexOf(v)>=0){ PROG_ALL=v; v="all"; }
+  PROG_TAB=v; V="prog"; window._sy=0; render(); window.scrollTo(0,0);
 }
-function progTab(v){ PROG_TAB=v; try{ localStorage.setItem("rachide:progtab", v); }catch(e){} window._sy=0; render(); window.scrollTo(0,0); }
 
 /* ---------- diagnosi raggruppata: prima i segnali che chiedono di fermarsi ---------- */
 var DIAG_GRAVE=["segnale","stallo","crollo","dolore"];

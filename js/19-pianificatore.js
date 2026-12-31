@@ -145,7 +145,7 @@ function fineEtichetta(f){ return (f.ultima || f.futuro)? "Fine settimana" : "Do
 function barreOggi(lista, w){
   w=w||weekOf(today());
   var fatte=serieGiaFatte(w), oggi=contributi(lista||[]), f=fineSettimana(lista, w), et=fineEtichetta(f), fine=et==="Fine settimana";
-  var zz=Object.keys(TGT).map(function(g){ return TGT[g].join("–"); }), zona=zz.filter(function(z, i){ return zz.indexOf(z)===i; });
+  var zz=Object.keys(TGT).filter(function(g){ return !(TGT_PIANO && TGT[g][0]<TGT_PIANO[g][0]); }).map(function(g){ return TGT[g].join("–"); }), zona=zz.filter(function(z, i){ return zz.indexOf(z)===i; });
   var nOk=0, righe=Object.keys(TGT).map(function(g){
     var r=TGT[g], a=fatte[g]||0, o=oggi[g]||0, t=f.tot[g]||0, d=Math.max(0, t-a-o), mm=minMant(g), max=Math.max(r[1]*1.15, t, 1);
     /* rosso solo se la previsione copre la settimana: con giorni liberi e nessuna seduta dopo resta ambra */
@@ -166,7 +166,8 @@ function barreOggi(lista, w){
     '<div class="between"><div class="eyebrow">Serie per gruppo · '+et.toLowerCase()+'</div>'+
     '<div class="sm b7 '+(nOk<f.n? "c-att" : "c-ok")+'">'+(nOk<f.n? "▲ " : "✓ ")+nOk+' su '+f.n+' nella zona</div></div>'+righe+
     '<div class="bleg"><span><i class="l1"></i>fatte</span><span><i class="l2"></i>con la seduta di oggi</span>'+(f.futuro? '<span><i class="l3"></i>giorni dopo</span>' : '')+
-    '<span><i class="lz"></i>zona '+zona[0]+(zona[1]? ' (core '+TGT.Core.join("–")+')' : '')+'</span></div>'+
+    '<span><i class="lz"></i>zona '+(zona[0]||"")+(zona[1]? ' (core '+TGT.Core.join("–")+')' : '')+'</span></div>'+
+    fermiNota()+
     (f.ultima? '<div class="xs mut mt4">È l\'ultima seduta della settimana.</div>' : '')+'</div>';
 }
 
@@ -370,7 +371,7 @@ function pianoApri(){
   PS.dispo0=Object.assign({}, dispo); PS.n=null; PS.tmin=null;
   if(typeof strutturaLibera==="function" && strutturaLibera(w)){
     PS.n=strutturaDi(w) || giorniBase().length;
-    if(!pianoSett(w) && !(S.dispo||{})[w]){ var so=seduteSolite(); PS.n=strutturaDi(w) || ((so===2 || so===3)? so : giorniBase().length); if(!(S.tempo||{})[w]) PS.tmin=minutiSoliti(); pianoStrutturaApplica(PS.n); }
+    if(!pianoSett(w) && !(S.dispo||{})[w]){ var so=seduteSolite(); PS.n=strutturaDi(w) || strutturaUltima(w) || ((so===2 || so===3)? so : giorniBase().length); if(!(S.tempo||{})[w]) PS.tmin=strutturaUltima(w)? "misto" : minutiSoliti(); pianoStrutturaApplica(PS.n); }
   }
   pianoCalcola(); pianoSheet();
 }
@@ -462,12 +463,12 @@ var STATO_SETT={piena:{t:"piena", c:"var(--ok)"}, tenuta:{t:"mantenimento", c:"v
 /* le sette barre dei gruppi: pieno = fatto, chiaro = previsto, tacca = mantenimento */
 function barreBilancio(bil){
   return '<div class="card" style="padding:10px 12px">'+
-    Object.keys(bil.gruppi).map(function(g){ var r=bil.gruppi[g], max=Math.max(r.max*1.15, r.tot, 1), col=r.stato==="ok"?"var(--ok)":r.stato==="sotto"?(r.tot<minMant(g)-0.01?"var(--alert)":"var(--amb)"):"var(--amb)";
+    Object.keys(bil.gruppi).map(function(g){ var r=bil.gruppi[g], max=Math.max(r.max*1.15, r.tot, 1), ferma=gruppoFermo(g), col=ferma?"var(--dim)":r.stato==="ok"?"var(--ok)":r.stato==="sotto"?(r.tot<minMant(g)-0.01?"var(--alert)":"var(--amb)"):"var(--amb)";
       return '<div class="gr"><div class="nm">'+g+'</div><div class="tr"><div class="zn" style="left:'+r1(r.min/max*100)+'%;width:'+r1((r.max-r.min)/max*100)+'%"></div>'+
         '<div class="fl" style="width:'+r1(Math.min(100,r.fatte/max*100))+'%;background:'+col+'"></div>'+
         '<div class="fl pv" style="left:'+r1(Math.min(100,r.fatte/max*100))+'%;width:'+r1(Math.min(100-r.fatte/max*100, r.prev/max*100))+'%;background:'+col+'"></div>'+
         '<div class="zn" style="left:'+r1(minMant(g)/max*100)+'%;width:2px;background:var(--dim)"></div></div>'+
-        '<div class="vl" style="color:'+col+'">'+dec(Math.round(r.tot*2)/2)+' <span>/'+r.min+'–'+r.max+'</span></div></div>'; }).join("")+
+        '<div class="vl" style="color:'+col+'">'+dec(Math.round(r.tot*2)/2)+' <span>'+(ferma? 'riposo' : '/'+r.min+'–'+r.max)+'</span></div></div>'; }).join("")+fermiNota()+
     '<div class="xs mut mt8">Pieno = già fatto · chiaro = previsto · tacca = mantenimento (un terzo del minimo). Fascia verde = 10-20 serie (core 6-12), serie dure, indirette a metà.</div></div>';
 }
 /* la seduta jolly del piano: oggi, nel tempo e nel luogo scelti, dai gruppi piu' indietro (regola 81).
@@ -517,7 +518,7 @@ function avvia30(){ var sd=seduta30(); if(sd) return avviaJolly(sd); JS={t:30, i
    Non copre una seduta del piano: si salva come seduta J e le sedute che restano si riadattano. */
 var JOLLY_SERIE=[2, 4], JOLLY_TIPI={comp:0, compl:1, iso:2, core:3};
 function jollyValore(t, g){
-  var r=TGT[g]; if(!r) return 0;
+  var r=TGT[g]; if(!r || gruppoFermo(g)) return 0;
   if(t<minMant(g)-0.01) return 5;
   if(t<r[0]-0.01) return 3;
   if(t<(r[0]+r[1])/2-0.01) return 1-0.6*(t-r[0])/(r[1]-r[0]);

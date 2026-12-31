@@ -62,10 +62,11 @@ test('diagnosi: un segnale articolare vecchio non e\' piu\' "da guardare subito"
   assert.ok(c.diagnose().some(x => x.k === 'segnale'));
 });
 
-test('Progressi: quattro schede, Salute torna in Corpo', () => {
+test('Progressi: Sintesi, Allenamento, Corpo, Tutti i dati (5.22)', () => {
   const c = nuovo();
   const t = c.progTabs([]);
-  assert.match(t, /Settimana/); assert.match(t, /Forza/); assert.match(t, /Revisione/); assert.match(t, /KPI/);
+  assert.match(t, /Sintesi.*Allenamento.*Corpo.*Tutti i dati/);
+  assert.match(c.progSotto([]), /Muscoli.*Forza.*Revisione.*Sedute/);
   assert.doesNotMatch(t, /Salute/);
 });
 

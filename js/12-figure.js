@@ -263,12 +263,12 @@ function fgPantFronte(P){
   return 'M'+q(hw+4.6, 2)+'L'+q(hw+4.2, -8)+'L'+q(1, -9)+'L'+q(0, -5)+'L'+q(-1, -9)+'L'+q(-hw-4.2, -8)+'L'+q(-hw-4.6, 2)+'Z';
 }
 /* di lato: bacino e glutei, cosi' si legge la cerniera dell'anca */
-function fgBacino(P, cl){
+function fgFianchi(P, cl){
   var c=fgSom(fgSom(P.hip, P.back, 1.4), P.u, 0.6), ang=Math.atan2(P.u[1], P.u[0])*180/Math.PI;
   return '<ellipse cx="'+fgR(c[0])+'" cy="'+fgR(c[1])+'" rx="6.2" ry="6.6" transform="rotate('+fgR(ang)+' '+fgR(c[0])+' '+fgR(c[1])+')" class="'+cl+'"/>';
 }
 function fgTesta(P, p, cl, ghost){
-  var r=FL.hd*(p.hs||1), d=fgDir(P.t+(p.nk||0)), o='', c=P.hc;
+  var r=FL.hd*(p.hs||1), d=fgDir(P.t+(p.gz==null? (p.nk||0) : p.gz)), o='', c=P.hc;   /* gz: dove guarda, se il collo si sposta e lo sguardo no */
   o+=fgPath(fgCaps(P.sh, fgSom(P.hc, d, -r*0.55), 2.7, 2.5), cl);
   o+='<circle cx="'+fgR(c[0])+'" cy="'+fgR(c[1])+'" r="'+fgR(r)+'" class="'+cl+'"/>';
   var ang=function(v){ return Math.atan2(v[1], v[0])*180/Math.PI; }, su=ang(d), capC=ghost? cl : "fg-hair";
@@ -312,7 +312,7 @@ function fgCorpo(P, p, def, ghost){
   }
   if(!ghost && db.indexOf("f")>=0) o+=fgManubrio(P.braccia.f.h);
   o+=fgGamba(P.gambe.f, cf, false)+fgBraccio(P.braccia.f, cfB);
-  o+=fgBacino(P, cn.pt);
+  o+=fgFianchi(P, cn.pt);
   o+=fgPath(fgBusto(P), cn.sh);
   o+=fgTesta(P, p, cn.sk, ghost);
   o+=fgGamba(P.gambe.n, cn, false);
@@ -341,7 +341,7 @@ var MU={
   "Kick back tricipiti":["tricipiti"], "Incline Press manubri":["petto","deltoidi","tricipiti"], "RDL (Romanian Deadlift)":["femorali","glutei"],
   "Plank":["addome"], "Dead bug":["addome"], "Side plank":["obliqui"], "Bird-dog con pausa 3s":["glutei","addome"],
   "Rotazioni toraciche":["dorso"], "Cat-cow":["lombari"],
-  "Wall slides":["deltoidi","dorso"], "Marcia sul posto":["quadricipiti","glutei"], "Rotazioni dei pugni da seduto":["deltoidi","dorso"]
+  "Wall slides":["deltoidi","dorso"], "Marcia sul posto":["quadricipiti","glutei"], "Rotazioni dei pugni da seduto":["deltoidi","dorso"], "Retrazione del mento":["dorso"]
 };
 var MU_NOME={petto:"petto", dorso:"dorso", deltoidi:"spalle", bicipiti:"bicipiti", tricipiti:"tricipiti", addome:"addome", obliqui:"obliqui",
   lombari:"lombari", glutei:"glutei", quadricipiti:"quadricipiti", femorali:"femorali", polpacci:"polpacci"};
@@ -494,6 +494,9 @@ var FIG={
  "Rotazioni dei pugni da seduto":{fx:"arm", props:[SEDIA_F], k:[
    {p:pSedutoF({an:[8,-80], af:[-8,80], fb:0.5}), h:0.4, d:1.5, c:"Seduto, gomiti ai fianchi: pugni uniti davanti alla pancia"},
    {p:pSedutoF({an:[8,85], af:[-8,-85]}), h:0.6, d:1.5, c:"Ruota i pollici verso l'esterno e apri il petto, poi ritorna"}]},
+ "Retrazione del mento":{fx:"trunk", props:[SEDIA], k:[
+   {p:pSeduto({nk:-26, gz:0}), h:0.5, d:2, c:"Seduto alto, sguardo dritto davanti a te"},
+   {p:pSeduto({nk:4, gz:0}), h:3, d:2, c:"Porta il mento indietro senza abbassarlo: tieni 3 secondi, poi lascia"}]},
  "Glute bridge":{fx:"leg", tr:"hip", k:[
    {p:pSupino({hip:[97,127], hn:[22,5], hf:[20,5]}), h:0.3, d:1.2, c:"Piedi a terra, ginocchia piegate"},
    {p:pSupino({hip:[95.3,116.9], t:-73.8, hn:[22,7], hf:[20,7]}), h:1, d:1.6, c:"Spingi coi talloni e stringi i glutei: linea spalle-ginocchia"}]},

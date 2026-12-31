@@ -173,7 +173,7 @@ saveProfilo=async function(){
   var s=document.querySelector("#pSesso .pill.on"), l=document.querySelector("#pLav .pill.on");
   S.profilo=Object.assign({}, S.profilo||{}, {altezza:a, anno:an, sesso:s? s.dataset.pv : (S.profilo||{}).sesso||"", lavoro:l? l.dataset.pv : (S.profilo||{}).lavoro||""}); cfgTocca("profilo");
   var ok=await save(); closeSheet(); render(); if(SYNC.on()) doPush(false);
-  toast(ok? "Profilo salvato" : "NON salvato: vedi la scheda Coach");
+  toast(ok? "Profilo salvato" : "NON salvato: apri la rotella ⚙");
 };
 document.addEventListener("click", function(ev){
   var pv=ev.target.closest("[data-pv]");

@@ -322,7 +322,7 @@ function tecScheda(n){
   /* le zone: quelle della figura se c'e', altrimenti quelle della scheda (esercizi della libreria) */
   var no=(pd && pd.no && pd.no.length)? pd.no : (t.no||[]);
   if(no.length) h+='<div class="sm mt8"><b class="c-stop">Qui non devi sentire fastidio:</b></div><div class="chips mt4">'+
-    no.map(function(z){ return '<span class="no">'+esc(zonaNome(z))+'</span>'; }).join("")+'</div>'+
+    zoneNomi(no).map(function(z){ return '<span class="no">'+esc(z)+'</span>'; }).join("")+'</div>'+
     '<div class="xs mut mt4">Se lo senti: ferma la serie e tocca ⚠ Dolore, con zona e intensità.</div>';
   h+='</div>';
   h+='<div class="gsez"><div class="eyebrow c-stop">4 · Stai sbagliando se</div>'+

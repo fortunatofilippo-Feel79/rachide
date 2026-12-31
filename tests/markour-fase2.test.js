@@ -111,7 +111,7 @@ test('5.15 · via libera spalle: lo segni tu con la data, il back lever vuole an
   assert.match(c.mkBriefing().join('\n'), /Via libera spalle segnato dal/);
   assert.ok(!/\[_via\]/.test(c.mkBriefing().join('\n')));
   /* Percorsi: il riquadro del via libera */
-  assert.match(c.viewPercorsi(), /Via libera spalle/);
+  assert.match(c.mkPercorsi(), /Via libera spalle/);
 });
 
 test('5.15 · regole del coach: giornata da gestire ferma le skill, non la mobilità; reflusso e pasto fermano testa in giù e addome compresso', () => {
@@ -148,24 +148,25 @@ test('5.15 · regole del coach: giornata da gestire ferma le skill, non la mobil
   assert.ok(c.mkPuoRegistrare('l-sit', 0).ok);
 });
 
-test('5.15 · Oggi: routine gobba quando c\'è spazio (5.16), mento ogni giorno, L-sit dopo B e D se attiva', () => {
+test('5.15 · Oggi: routine gobba quando c\'è spazio (5.16), niente righe fisse (5.23), L-sit dopo B e D se attiva', () => {
   const c = carica();
   const voci = (f, g) => c.mkOggiVoci(f, g).map(x => x.k || x.id);
   c.spScegli(c.today(), 'gob', 0);
-  assert.deepEqual([...voci('prima', ['A'])], ['quotidiano'], 'senza spazio non compare');
-  assert.deepEqual([...voci('prima', ['B'])], ['quotidiano'], 'L-sit non attiva: non compare');
-  assert.deepEqual([...voci('riposo', [])], ['quotidiano']);
+  assert.deepEqual([...voci('prima', ['A'])], [], 'senza spazio non compare');
+  assert.deepEqual([...voci('prima', ['B'])], [], 'L-sit non attiva: non compare');
+  assert.deepEqual([...voci('riposo', [])], []);
   c.mkSegnaTest('parallele', 30, 0); c.mkSegnaTest('pike', 15, 0);
   c.S.log.push(riga(c, 'Plank braccia avanzate', -2, [45, 45, 45]));
   assert.ok(c.mkAttiva('l-sit').ok);
-  assert.deepEqual([...voci('prima', ['B'])], ['quotidiano', 'l-sit']);
+  assert.deepEqual([...voci('prima', ['B'])], ['l-sit']);
   c.spScegli(c.today(), 'gob', 1);
-  assert.deepEqual([...voci('fatta', ['D'])], ['gobba', 'quotidiano', 'l-sit']);
-  assert.deepEqual([...voci('prima', ['T1'])], ['gobba', 'quotidiano', 'l-sit'], 'T1 copre A e B');
+  assert.deepEqual([...voci('fatta', ['D'])], ['gobba', 'l-sit']);
+  assert.deepEqual([...voci('prima', ['T1'])], ['gobba', 'l-sit'], 'T1 copre A e B');
   let h = c.mkOggiCard('fatta', ['A']);
   assert.match(h, /Markour di oggi/);
   assert.match(h, /Routine gobba/); assert.match(h, /facoltativa/);
-  assert.match(h, /Correttivo quotidiano/);
+  assert.doesNotMatch(h, /Correttivo quotidiano/);
+  c.spScegli(c.today(), 'gob', 0); assert.equal(c.mkOggiCard('riposo', []), '', 'niente da fare: niente scheda'); c.spScegli(c.today(), 'gob', 1);
   assert.match(h, /non contano nelle serie della settimana/);
   /* il foglio del blocco si spunta da Oggi */
   c.mkBloccoSheet('gobba');

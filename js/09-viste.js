@@ -13,8 +13,15 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;",
 function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 
 /* ---------- top bar ---------- */
+/* 5.22: Coach e impostazioni stanno dietro la rotella, in alto a destra in ogni pagina.
+   Durante la seduta a schermo intero resta solo l'orologio. */
+function rotella(){
+  var n=propAttiva() || backupState().due || Store.ok===false;
+  return '<button class="ingr rot" data-a="nav" data-v="coach" aria-label="Coach e impostazioni'+(n? ": da guardare" : "")+'">⚙'+(n? '<i></i>' : '')+'</button>';
+}
 function topbar(title, sub, destra){
   var d=S.draft, clock="";
+  if(destra===undefined && !sesAttiva()) destra=rotella();
   if(d){ clock='<div class="clock'+(sessEta().late?" warn":"")+'" id="sclock">'+clockTxt()+'</div>'; }
   return '<header class="top"><div class="wrap"><div class="toprow"><div>'+
     '<div class="eyebrow">'+esc(sub)+'</div><h1>'+esc(title)+'</h1></div>'+clock+(destra||"")+'</div></div></header>';
@@ -47,8 +54,8 @@ function cardSettimana(w, fatte, giorni, completa, stw){
      fatte.length+(fatte.length===1?' seduta':' sedute')+
      ' <span class="stchip" style="color:'+SW.c+';border-color:'+SW.c+'">'+SW.t+(stw.ok?' ✓':'')+'</span></div></div>';
   h+=cardSettimanaRail(w, sedPiano);
-  h+='<div class="eyebrow" style="margin:12px 0 6px">Serie dure per gruppo · fatte e previste</div>'+barreBilancio(bilancio(w, restanoP));
-  h+='<div class="xs mut mt8">Tocca un giorno per segnarlo a casa, fuori con le bande, fuori senza niente o occupato. Il tempo di ogni giorno si sceglie in «Adatta la settimana».</div>';
+  h+=corpoCard(w)+'<details class="altro"><summary>Serie per gruppo, in barre</summary>'+barreBilancio(bilancio(w, restanoP))+
+     '<div class="xs mut mt8">Nel calendario tocca un giorno per segnarlo a casa, fuori con le bande, fuori senza niente o occupato.</div></details>';
   if(salt.length) h+='<div class="flag disc mt12">↻<div><b>'+(salt.length>1?'Sedute del piano non fatte: ':'Seduta del piano non fatta: ')+esc(salt.map(function(e){ return e.d+" ("+ggDi(e.data)+")"; }).join(", "))+'.</b> Nessun problema: una seduta jolly oggi, o adatta la settimana ai giorni che restano.<button class="btn sm w100 mt8" data-a="jolly">Quanto tempo hai?</button></div></div>';
   var pp=pianoSett(w);
   if(pp){ var pr=sedPiano.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; });
@@ -184,7 +191,7 @@ function exCard(e,i,def){
   var r=readiness(def), pg=progressioni(), scelta=!!(pg.scelta && pg.scelta.n===e.n);
   if(r.ready && !full){
     if(r.cap) h+='<div class="flag info mt8"><b>'+(r.dischi? "Dischi" : r.fine? "Scala" : "Attrezzo")+'</b><div>'+esc(r.why.charAt(0).toUpperCase()+r.why.slice(1))+'.'+
-      (r.dischi? ' <span class="mut">Quando li hai, aggiorna «Dischi di casa» in Coach → ⚙ Impostazioni: la salita riparte da sola.</span>' : '')+'</div></div>';
+      (r.dischi? ' <span class="mut">Quando li hai, aggiorna «Dischi di casa» in ⚙ → Impostazioni: la salita riparte da sola.</span>' : '')+'</div></div>';
     else if(scelta) h+='<div class="flag up mt8"><b>↑</b><div><b>'+esc(pg.scelta.why)+'</b><br>'+esc(pg.scelta.come)+
       (pg.scelta.livello? '<button class="btn sm w100 mt8" data-a="livello" data-n="'+esc(e.n)+'" data-l="'+pg.scelta.livello+'">Passo al livello '+pg.scelta.livello+'</button>' : '')+'</div></div>';
     else if(pg.recupero) h+='<div class="xs mut mt8">Pronto per salire, ma oggi hai scelto di tenere i carichi: il recupero è basso.</div>';
@@ -274,13 +281,13 @@ function stat(l,v,u,c){
 }
 function viewProg(){
   var ws=weeks().slice(-8), ks=ws.map(kpi), last=ks[ks.length-1];
-  var prev=null; for(var i=ks.length-2;i>=0;i--){ if(ks[i].sdure){ prev=ks[i]; break; } }
-  var d = (prev&&prev.sdure) ? Math.round((last.sdure-prev.sdure)/prev.sdure*100) : null;
-  var h=topbar("Progressi","Storico dalla settimana 24");
+  var h=topbar("Progressi","Prima la sintesi, poi il dettaglio");
   h+='<div class="wrap">';
   /* stato vuoto: senza nemmeno una sessione non c'e' niente da riassumere,
      e ogni riga sotto darebbe errore. Prima si importa, poi si guarda. */
+  if(PROG_TAB==="corpo") return h+progTabs(ks.length? diagnose() : [])+corpoPannello()+'<div class="sesfondo"></div></div>';
   if(!ks.length || !last){
+    h+=progTabs([]);
     h+='<div class="card" style="border-color:var(--glow)"><div class="eyebrow glow">Ancora niente da mostrare</div>'+
        '<h2 style="margin:5px 0 6px">Nessuna sessione registrata</h2>'+
        '<div class="sm mut">I progressi compaiono da soli dopo il primo allenamento chiuso. '+
@@ -298,47 +305,26 @@ function viewProg(){
     return h;
   }
 
-  /* --- intestazione: la settimana in quattro celle leggibili a colpo d'occhio --- */
-  var stk=streak(), slp=weightSlope();
-  var cell=function(k,v,u,sub,col){
-    return '<div class="cel"><div class="k">'+k+'</div>'+
-      '<div class="v"'+(col?' style="color:'+col+'"':'')+'>'+v+(u?'<small>'+u+'</small>':'')+'</div>'+
-      (sub?'<div class="s">'+sub+'</div>':'')+'</div>';
-  };
+  var stk=streak();
   var dg=diagnose();
   h+=progTabs(dg);
   if(PROG_TAB==="sett"){
   h+='<div class="between" style="margin:14px 0 0"><div class="eyebrow glow">Settimana '+last.w+'</div>'+
      '<div class="xs mut">'+(stk.n>0? stk.n+' settimane di fila'+(stk.tenute? ' · '+stk.tenute+' in mantenimento' : '') : 'catena da riavviare')+'</div></div>';
-  var stl=statoSettimana(last.w);
-  h+='<div class="hero">'+
-     /* regola 7: la settimana si conta a muscoli, quindi la prima cella sono i gruppi al minimo */
-     cell("Gruppi al minimo", (7-stl.sotto.length)+"/7", "", last.n+(last.n===1?" seduta":" sedute")+" · "+STATO_SETT[stl.stato].t,
-          stl.stato==="piena"?"var(--ok)":stl.stato==="tenuta"?"var(--glow)":"var(--amb)")+
-     cell("Serie dure", dec(last.sdure), "",
-          (d!==null? (d>=0?"\u25b2 +":"\u25bc ")+d+"% vs "+prev.w : "pesi, bande e corpo libero"),
-          d!==null? (d>=0?"var(--ok)":"var(--amb)") : null)+
-     cell("Top del range", (last.top!==null?last.top:"\u2013"), last.top!==null?"%":"",
-          "bersaglio 70%", (last.top!==null&&last.top>=70)?"var(--ok)":null)+
-     (function(){ var fz=(typeof forzaStato==="function")? forzaStato() : null;
-       return cell("Forza", fz&&fz.pct!=null? fz.su.length+"/"+fz.val.length : "\u2013", "",
-          fz&&fz.pct!=null? "multiarticolari in salita" : "servono 2 sedute",
-          fz&&fz.pct!=null? (fz.giu.length>=2? "var(--alert)" : fz.pct>=50? "var(--ok)" : "var(--amb)") : null); })()+
-     '</div>';
-  h+='<div class="card" style="padding:12px"><div class="grid3">'+
-     '<div><div class="eyebrow">Durata media</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
-       (last.dur>75?"var(--alert)":"inherit")+'">'+(last.dur||"\u2013")+' min</div></div>'+
-     '<div><div class="eyebrow">Energia</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
-       ((last.en&&last.en<4)?"var(--amb)":"inherit")+'">'+dec(last.en)+' / 5</div></div>'+
-     '<div><div class="eyebrow">Lato più duro</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
-       ((last.duro&&(last.duro.S||last.duro.D))?"var(--amb)":"inherit")+'">'+(duroTxt(last.duro)||"–")+'</div></div>'+
-     '</div></div>';
-
+  /* 5.20: tre risultati, quattro leve, e il resto solo se esce dal bersaglio (js/49) */
+  h+=cardVista();
   h+=cardTraguardi();
+  h+='<button class="btn ghost w100 mt12" data-a="ptab" data-v="all">Il dettaglio dell\'allenamento ›</button>';
+  }
+  else if(PROG_TAB==="all"){
+  h+=progSotto(dg);
+  if(PROG_ALL==="mus"){
+  h+='<button class="lnk sm mt12" data-a="nav" data-v="es">La settimana in corso sta in Settimana ›</button>';
   /* serie dure per gruppo: corpo, barre e dove stai andando; carico per tipo; costanza */
   h+=cardGruppi();
-  h+=cardCarico(ks);
-  h+=cardCostanza();
+  h+='<details class="vpiu"><summary>Carico e costanza</summary>'+cardCarico(ks)+cardCostanza()+'</details>';
+  }
+  else if(PROG_ALL==="sed"){
   /* sessioni recenti — tocca per correggere data, durata, energia, note o cancellare */
   var recent=S.sess.slice().sort(function(a,b){ return s2d(b.date)-s2d(a.date); }).slice(0,8);
   if(recent.length){
@@ -353,7 +339,7 @@ function viewProg(){
   }
 
   }
-  else if(PROG_TAB==="forza"){
+  else if(PROG_ALL==="forza"){
   h+=cardForza();
   h+=cardCarichiChiave();
   h+=cardRecord();
@@ -371,25 +357,22 @@ function viewProg(){
      '</table></div>';
 
   }
-  else if(PROG_TAB==="diag"){
+  else {
   h+='<div class="xs mut mt12">Gli esercizi con lo stesso giudizio della seduta preparata, poi quello che i numeri vedono fuori dagli esercizi. Va anche nel briefing del coach.</div>';
   h+=cardEsercizi();
   h+=cardDiagnosi(dg);
   }
+  }
   else {
-  h+='<div class="xs mut mt12">Obiettivo massa: tre risultati, le cause che li muovono, i controlli che si accendono solo fuori bersaglio. Ogni riga ha definizione, bersaglio e fonte.</div>';
+  h+='<div class="xs mut mt12">Tutti gli indicatori. In Sintesi restano in vista i sette che servono a decidere, più quelli fuori bersaglio. Tocca una riga per definizione, bersaglio e fonte.</div>';
   h+=cardCruscotto();
   }
   h+='<div style="height:24px"></div></div>';
   return h;
 }
-/* ---------- CORPO ---------- */
-/* 5.7 (proposta 49): Corpo e' un pannello di parametri (js/38-corpo.js); i riquadri
-   di prima si aprono dal pannello, uno per volta */
-function viewCorpo(){
-  var h=topbar("Corpo","Media di 7 giorni contro la tua norma");
-  return h+'<div class="wrap">'+corpoPannello()+'<div class="sesfondo"></div></div>';
-}
+/* ---------- CORPO ----------
+   5.7 (proposta 49): un pannello di parametri (js/38-corpo.js); i riquadri si aprono dal
+   pannello, uno per volta. 5.22: e' la terza parte di Progressi */
 /* misure ogni 14 giorni */
 function cardMisure(){
   var h="";
@@ -546,7 +529,7 @@ function fallbackSheet(){
 function storageAlarm(){
   return '<div class="flag stop mt12"><b>⚠</b><div>'+
     '<b>I dati non si stanno salvando.</b> Quello che inserisci resta solo finché non chiudi. '+
-    'Scarica subito il backup e apri la scheda Coach per capire perché.'+
+    'Scarica subito il backup e apri la rotella ⚙ per capire perché.'+
     ' <button data-a="dlj" style="color:inherit;text-decoration:underline;font-weight:700;padding:0">Scarica ora</button></div></div>';
 }
 function mini(l,v){ return '<div><div class="eyebrow">'+l+'</div><div class="num" style="font-size:17px;margin-top:2px">'+v+'</div></div>'; }
@@ -580,7 +563,7 @@ var COACH_IMP=false, COACH_STO=false;
 function viewCoach(){
   if(COACH_IMP) return viewCoachImp();
   var h=topbar("Coach","Il ponte verso la chat \u00b7 v"+VERSIONE_APP,
-    '<button class="ingr" data-a="cimp" aria-label="Impostazioni">⚙</button>');
+    '<button class="ingr" data-a="cimp" aria-label="Impostazioni">Impostazioni</button>');
   h+='<div class="wrap">';
   h+=bannerVersione();
   h+=cardProposta(false);
@@ -661,7 +644,7 @@ function viewCoach(){
     psv.forEach(function(p){
       h+='<div style="margin-top:11px;padding-top:11px;border-top:1px solid var(--line)">'+
          '<div class="sm b6">'+esc(p.nota||"senza nota")+'</div>'+
-         '<div class="xs mut">'+esc(p.ts)+' · '+(p.ops||[]).length+' modifiche</div></div>';
+         '<div class="xs mut">'+esc(p.ts)+' · '+(p.ops||[]).length+' modifiche'+(p.sosp? ' · <span class="c-att">sospesa dal via libera del '+esc(p.sosp.slice(0,5))+'</span>' : '')+'</div></div>';
     });
     if(ps.length>3) h+='<button class="lnk sm mt12" data-a="csto">'+(COACH_STO?"Mostra solo le ultime 3":"Mostra tutte ("+ps.length+")")+'</button>';
     h+='</div>';
@@ -752,19 +735,19 @@ function nav(){
   var ICO={
     /* piastra da carico: il disco con il foro al centro */
     oggi:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.4"/>',
-    /* 5.7 Piano: un calendario, la settimana e le sedute */
+    /* Settimana: un calendario */
     es:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14.5h3M8 17h6"/>',
     /* andamento nel tempo */
     prog:'<path d="M3.5 19.5V4.5"/><path d="M3.5 19.5h17"/><path d="M6.5 16l4-4.5 3.2 2.6L20 7.5"/>',
-    /* il rachide: linea a S con le vertebre. E' il soggetto dell'app */
-    corpo:'<path d="M12 3.5c-2.6 2.2-2.6 4.6 0 7s2.6 4.8 0 10"/><path d="M9.6 5.6h4.8M9.2 9h5.6M9.6 12.4h4.8M10 15.8h4.4M10.6 19.2h3.2"/>',
-    /* scambio con il coach */
-    coach:'<path d="M20 13.2c0 2.2-1.9 4-4.3 4H9.3L4 20.5l1.3-3.7C4.5 16 4 14.7 4 13.2 4 11 5.9 9.2 8.3 9.2h7.4c2.4 0 4.3 1.8 4.3 4z"/><path d="M8.4 4.2h7.2"/>'
+    /* Libreria: un libro aperto */
+    lib:'<path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.4c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5v13.4"/>'
   };
-  var items=[["oggi","Oggi"],["es","Piano"],["prog","Progressi"],["corpo","Corpo"],["coach","Coach"]];
+  /* 5.22: quattro pagine, una domanda ciascuna: cosa faccio adesso, cosa resta da fare,
+     sto migliorando, come si fa. Coach e impostazioni stanno nella rotella */
+  var items=[["oggi","Oggi"],["es","Settimana"],["prog","Progressi"],["lib","Libreria"]];
   var daFare = (typeof agendaConta==="function") ? agendaConta() : 0;
   document.getElementById("nav").innerHTML = items.map(function(i){
-    var badge = ((i[0]==="coach" && backupState().due) || (i[0]==="oggi" && daFare>0 && V!=="oggi")) ? '<span class="badge"></span>' : "";
+    var badge = (i[0]==="oggi" && daFare>0 && V!=="oggi") ? '<span class="badge"></span>' : "";
     return '<button data-a="nav" data-v="'+i[0]+'" class="'+(V===i[0]?"on":"")+'"'+
       ' aria-label="'+i[1]+'" aria-current="'+(V===i[0]?"page":"false")+'">'+
       '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[i[0]]+'</svg>'+badge+
@@ -772,10 +755,19 @@ function nav(){
   }).join("")+'<button class="plus" data-a="piu" aria-label="Registra: pasto, mattino, sera, dolore, peso e misure, camminata">+</button>';
 }
 
+/* si apre una pagina sempre dalla sintesi; «corpo» e le vecchie sezioni portano al posto nuovo */
+function vaiA(v){
+  if(CORPO.acc) CORPO.acc=null;
+  COACH_IMP=false; window._sy=0;
+  if(v==="corpo"){ V="prog"; PROG_TAB="corpo"; return; }
+  if(v==="prog") PROG_TAB="sett";
+  if(v==="lib") LIB_SEZ="es";
+  V=v;
+}
 function render(){
   _PGC=null; if(typeof kpiCacheReset==="function") kpiCacheReset();
   if(!PLAN) PLAN=buildPlan();
-  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="corpo"?viewCorpo() : viewCoach())+sesBarra();
+  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="lib"?viewLibreria() : viewCoach())+sesBarra();
   /* 5.6: la seduta a schermo intero nasconde le schede; ridotta, resta in una barra sopra */
   document.body.classList.toggle("inseduta", sesAttiva());
   document.body.classList.toggle("consbar", !!(S.draft && !S.sedutaClassica && !sesAttiva()));

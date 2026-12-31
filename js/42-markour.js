@@ -38,7 +38,7 @@ var MK_FLAG={spalle:"spalle", polsi:"polsi", gomiti:"gomiti", lombare:"zona lomb
 var MK_AVVISO="Carico elevato su spalle e polsi. Attiva solo con prerequisiti completi e senza dolore.";
 var MK_AVVISO_SPALLE="Carico elevato sulle spalle. Attiva solo senza dolore.";
 var MK_NS="non specificato nei contenuti";
-var MK_UI={lib:"rachide", cat:"tutte", q:"", sez:"perc"};
+var MK_UI={lib:"rachide", cat:"tutte", q:""};
 var MK_REG=null, MK_CRONO={t0:0, iv:0};
 
 /* ---------- stato: gradino, attivazione, storia dei passaggi ---------- */
@@ -348,7 +348,7 @@ async function mkCancellaRiga(id){
   var r=(S.mk||[]).filter(function(x){ return x.id===id; })[0]; if(!r) return false;
   S.mk=S.mk.filter(function(x){ return x.id!==id; });
   save();
-  if(SYNC.on() && SYNC.pushDelete){ try{ await SYNC.pushDelete({log:[id]}); }catch(e){ toast("Sul foglio resta: "+(e.message||e)); } }
+  if(SYNC.on()) await togliDalFoglio({log:[id]});   /* senza rete resta in coda (48-in-attesa.js) */
   return true;
 }
 
@@ -754,13 +754,6 @@ function mkAttivaUI(id, conferma){
 }
 
 /* ---------- Piano › Percorsi ---------- */
-function viewPercorsi(){
-  var sez=[["perc","Percorsi"],["mob","Mobilità"],["cons","Consigli"]];
-  var h='<div class="pills mt12">'+sez.map(function(x){ return '<button class="pill'+(MK_UI.sez===x[0]? " on" : "")+'" data-a="mksez" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
-  if(MK_UI.sez==="mob") return h+mkMobilita();
-  if(MK_UI.sez==="cons") return h+mkConsigli();
-  return h+mkPercorsi();
-}
 function mkPercorsi(){
   var h='<div class="xs mut mt8">Percorsi a lungo termine dalla libreria Markour. Sono separati dalle sedute: non contano nella settimana, non toccano le àncora. Ogni gradino si apre col suo criterio e il passaggio lo confermi tu.</div>';
   h+=mkViaCard();
@@ -785,7 +778,7 @@ function mkPercorsi(){
 }
 function mkIso(d){ var a=String(d||"").split("/"); return a.length===3? a[2]+"-"+a[1]+"-"+a[0] : ""; }
 function mkDaIso(v){ var a=String(v||"").split("-"); return a.length===3 && a[0].length===4? a[2]+"/"+a[1]+"/"+a[0] : ""; }
-/* le voci di un blocco con la spunta di oggi: in Piano › Percorsi › Mobilità e nel foglio di Oggi */
+/* le voci di un blocco con la spunta di oggi: in Libreria › Mobilità e nel foglio di Oggi */
 function mkBloccoVoci(b, oggi){
   var gg=mkBloccoGiorno(b.k, oggi), h="";
   b.voci.forEach(function(v){
@@ -807,7 +800,7 @@ function mkBloccoVoci(b, oggi){
 }
 function mkMobilita(){
   var oggi=today(), w=weekOf(oggi);
-  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. Dalla 5.15 la routine gobba e la retrazione del mento compaiono anche in Oggi; dalla 5.16 la routine solo nei giorni con spazio.</div>';
+  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. In Oggi compare la routine gobba, solo nei giorni con spazio. La retrazione del mento sta nel riscaldamento delle sedute; Markour la indica ogni giorno: negli altri la trovi qui.</div>';
   MARKOUR_BLOCCHI.forEach(function(b){
     var gg=mkBloccoGiorno(b.k, oggi), sett=mkBloccoSettimana(b.k, w);
     h+='<div class="eyebrow mt16">'+esc(b.nome)+(gg.completo? ' · <span class="c-ok">fatta oggi ✓</span>' : '')+'</div><div class="card">';
@@ -843,7 +836,6 @@ function mkOggiVoci(fase, giorni){
   var su=function(l){ return gg.some(function(d){ return l.indexOf(d)>=0; }); };
   var out=[];
   if(spGobbaOggi() && !mkBloccoFermo("gobba")) out.push({k:"gobba", quando:"facoltativa, circa "+SP_GOB_MIN+"′: oggi c'è spazio"});
-  out.push({k:"quotidiano", quando:"quando vuoi, anche seduto"});
   if(mkAttivo("l-sit") && su(MK_OGGI.lsit)) out.push({id:"l-sit", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
   return out;
 }
@@ -905,7 +897,6 @@ function mkAzione(a, ds){
   var id=ds.v;
   if(a==="mklib"){ MK_UI.lib=id==="markour"? "markour" : "rachide"; render(); return true; }
   if(a==="mkcat"){ MK_UI.cat=id; render(); return true; }
-  if(a==="mksez"){ MK_UI.sez=id; render(); return true; }
   if(a==="mkapri"){ MK_REG=null; mkScheda(id); return true; }
   if(a==="mkreg"){ mkRegApri(id); return true; }
   if(a==="mkserie"){ mkRegLeggi(); MK_REG.n=Math.max(1, Math.min(6, MK_REG.n+(+ds.d||0))); mkRegSheet(); return true; }

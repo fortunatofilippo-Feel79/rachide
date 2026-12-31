@@ -274,10 +274,10 @@ var CONS_KPI={
   reflusso7:  {fonti:["acg","montreal"], f:function(){ var ce=consCena(), r=reflCause(stoGiorno(1), true);
     if(ce.tardi) return {t:"Bruciore in settimana: anticipa la cena",
       m:"Cena finita entro le "+ce.ora+" (di solito finisci alle "+ce.tipica+"); i grassi nella prima parte della giornata.",
-      tec:"In Corpo, la lettura «Ora della cena e bruciore» ti dice se funziona."};
+      tec:"In Progressi → Corpo, la lettura «Ora della cena e bruciore» ti dice se funziona."};
     return {t:"Bruciore in settimana: l'ora della cena va già bene",
       m:"Le tue cene finiscono "+(ce.tipica? "di solito alle "+ce.tipica : "in tempo")+", 3 ore o più prima di dormire. Guarda le altre leve: cena più piccola con una parte dei carboidrati al pomeriggio, grassi a pranzo, 10′ a piedi dopo cena"+(r.cause.length? "; ieri: "+r.cause.map(function(y){ return y.t; }).join(", ") : "")+".",
-      tec:"In Corpo, «I tuoi dati letti insieme» ti dice quale leva conta per te."}; }},
+      tec:"In Progressi → Corpo, «I tuoi dati letti insieme» ti dice quale leva conta per te."}; }},
   dolore:     {fonti:["piano","silbernagel"], f:function(){ return {t:"Dolore ricorrente: al fisioterapista con le date",
     m:"Porta al fisioterapista le date del dolore (sono nel foglio). In seduta usa le alternative che l'app propone.", tec:"Prepara l'elenco delle date oggi."}; }},
   passi:      {fonti:["paluch","buffey"], f:function(){ return {t:"Più passi: dopo i pasti",
@@ -310,7 +310,7 @@ var CONS_KPI={
     return {t:"Forza ferma: prima le cause",
     m:(sl.ok && sl.stato==="sotto"? "Il peso è sotto il corridoio: è la causa più probabile, si sistema col cibo (regola 10). " : "")+
       (g? g.n+" è "+REV_STATO[g.stato]+": accetta o rifiuta la proposta nella seduta preparata prima della sua seduta." : "Chiudi il top del range con RIR 1-2: è quello che fa salire il carico."),
-    tec:"Guarda Progressi → Revisione prima della seduta."}; }},
+    tec:"Guarda Progressi → Allenamento → Revisione prima della seduta."}; }},
   aderenza:   {fonti:["gollwitzer"], f:function(){ var pe=consSeduta(); return {t:"La prossima seduta con l'ora",
     m:(pe? "Oggi seduta "+pe.d+(pe.ora? " alle "+pe.ora : "")+"." : "Fissa adesso giorno e ora della prossima seduta.")+" Se manca tempo, la versione da 15′ vale.", tec:"Se-allora con l'ora della seduta."}; }},
   serie_gruppo:{fonti:["schoenfeld"], f:function(){ return {t:"Gruppi fuori range",
@@ -388,6 +388,19 @@ function consiglioOggi(){
     t:"Tutto in verde: tieni", m:"Per tenere "+deb.n.toLowerCase()+": "+gesto+".", tec:"Stesso momento della giornata, ogni giorno."});
 }
 
+/* 5.23: in Oggi il consiglio compare se nasce da un segnale di stamattina, o se non l'hai gia'
+   visto negli ultimi 7 giorni. Lo stesso consiglio non torna ogni mattina. Il briefing lo ha sempre. */
+var CONS_PAUSA=7;
+function consInVista(){
+  var c=consiglioOggi(); if(!c || c.tipo==="oggi") return c;
+  var v={}; try{ v=JSON.parse(localStorage.getItem("rachide:consvisti")||"{}")||{}; }catch(e){ return c; }
+  var da=v[c.id], g=da? Math.round((s2d(today())-s2d(da))/86400000) : null;
+  if(g===0) return c;
+  if(g!=null && g>0 && g<CONS_PAUSA) return null;
+  v[c.id]=today(); try{ localStorage.setItem("rachide:consvisti", JSON.stringify(v)); }catch(e){}
+  return c;
+}
+
 /* ---------- risposta: Fatto / Non oggi ---------- */
 function consRisposta(b){
   var v=b && b.cons ? String(b.cons).split(":") : null;
@@ -397,7 +410,7 @@ async function consSegna(id, fatto){
   var dt=today(), b=benOn(dt); if(!b) return;
   b.cons=id+":"+(fatto?1:0); benTouch(dt);
   var ok=await save(); if(SYNC.on()) doPush(false);
-  render(); toast(!ok? "NON salvato: vedi la scheda Coach" : fatto? "Segnato come fatto" : "Va bene, domani un altro");
+  render(); toast(!ok? "NON salvato: apri la rotella ⚙" : fatto? "Segnato come fatto" : "Va bene, domani un altro");
 }
 /* per il briefing: il consiglio di oggi e le risposte dei 7 giorni */
 function consTestoCoach(){

@@ -99,7 +99,7 @@ function briefing(){
   if(typeof stoTestoCoach==="function"){
     L.push("");
     L.push("Stato e proposte dell'app (l'app propone, l'utente autorizza)");
-    stoTestoCoach().forEach(function(x){ L.push("- "+x); });
+    stoTestoCoach().concat(riposoTestoCoach()).forEach(function(x){ L.push("- "+x); });
     var sporche={}; S.log.forEach(function(r){ if(r.tec>=1 && dataOk(r.date) && giorniDa(r.date)<=14){ var o=sporche[r.ex]||(sporche[r.ex]={n:0, max:0, load:r.load}); if(r.side!=="D") o.n++; if(r.tec>o.max) o.max=r.tec; o.load=r.load; } });
     var ks=Object.keys(sporche);
     L.push("- Esecuzione segnata non pulita, ultimi 14 giorni: "+(ks.length? ks.map(function(n){ return n+" ("+(sporche[n].max>=2?"sporca":"sbavature")+", "+sporche[n].n+" volt"+(sporche[n].n===1?"a":"e")+(sporche[n].load? ", "+sporche[n].load+" kg" : "")+")"; }).join("; ") : "nessuna"));
@@ -263,7 +263,8 @@ function buildPlan(){
   if(typeof regReset==="function") regReset();
   OBIETTIVI=null;
   (S.patches||[]).forEach(function(pt,pi){ (pt.ops||[]).forEach(function(op,oi){
-    op._ts = pt.ts || String(pi); op._k = pi+"."+oi; applyOp(P, op);
+    op._ts = pt.ts || String(pi); op._k = pi+"."+oi;
+    var o=opAttiva(pt, op); if(o) applyOp(P, o);   /* sospese dal via libera: js/47 */
   }); });
   /* 5.8: la jolly a bisogni. Non e' una seduta del piano: gli esercizi li sceglie la jolly
      ogni volta (ognuno porta la sua prescrizione) e non copre nessuna seduta A-D. */
@@ -294,6 +295,7 @@ function applyOp(P, op){
   if(op.op==="stima"){ cibRisolvi(op.n, +op.p||0, +op.c||0, +op.g||0); return; }
   /* calorie: si applica una volta sola, quando approvi la patch (patchApply), non a ogni ricostruzione */
   if(op.op==="kcal") return;
+  if(op.op==="riposo") return;   /* zona a riposo: si applica una volta, in patchApply */
   if(op.op==="target") return;   /* corridoio del peso: si applica una volta, in patchApply */
   if(op.op==="settimana") return;   /* piano della settimana: si applica una volta, in patchApply */
   if(op.op==="esercizio"){ esCoachApplica(op); return; }
@@ -367,6 +369,7 @@ function previewPatch(pt){
         (gd? " · giorni: "+Object.keys(pd.dispo).map(function(d){ return ggDi(d)+" "+pd.dispo[d]+(pd.tempo[d]?" "+pd.tempo[d]+"′":""); }).join(", ") : "")+
         " · gli esercizi si adattano al tempo di ogni giorno"+
         (o.picco===true || (o.picco!==false && pd.sedute && pd.sedute.length && pd.sedute.every(function(e){ return /^E\d/.test(e.d); }))? " · settimana di picco" : (picco(pd.w) && (o.picco===false || (pd.sedute&&pd.sedute.length))? " · toglie la settimana di picco" : ""))+(pd.err&&pd.err.length? " · ATTENZIONE: "+pd.err.join("; ") : ""); }
+    if(o.op==="riposo") return riposoTestoOp(o);
     if(o.op==="target") return "Corridoio del peso: "+(o.peso? o.peso[0]+"-"+o.peso[1]+" g a settimana" : "invariato");
     if(o.op==="kcal") return "Calorie: target "+(2550+(+o.off||0))+" kcal al giorno ("+((+o.off||0)>0?"+":"")+(+o.off||0)+" sulla base, tutto sui carboidrati)";
     if(o.op==="del") return "Togli "+o.n+" dal giorno "+o.d;

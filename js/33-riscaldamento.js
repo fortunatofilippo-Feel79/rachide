@@ -80,17 +80,25 @@ function riscAvvicinamento(day, T){
              : n+": "+AVV_REP+" a "+fmt(kg[0])+", poi "+AVV_REP+" a "+fmt(kg[1])+" · 60 s fra le due · lente e pulite, non contano come serie (lavoro a "+fmt(r.kg)+")",
     sec: corta? 60 : AVV_SEC, fig:n};
 }
+/* 5.23: la retrazione del mento sta nel riscaldamento. Salta nelle sedute da 20 minuti o meno;
+   con il collo dolente resta in lista ma dice di passare oltre */
+var RISC_MENTO="retrazione-mento";
+function riscMento(base, day){
+  var ro=mkRegoleOggi(RISC_MENTO);
+  return base.filter(function(w){ return w.mk!==RISC_MENTO || !riscCorta(day); }).map(function(w){
+    return (w.mk===RISC_MENTO && !ro.ok)? Object.assign({}, w, {d:"Oggi no: "+ro.motivi.map(function(m){ return m.t; }).join("; ")+". Passa oltre"}) : w; });
+}
 /* minuti di riscaldamento per una seduta di T minuti (Meno tempo) */
 function riscMinuti(day, T){
   var w=warmDi(day), tot=w.reduce(function(a,x){ return a+x.sec; }, 0);
-  if(riscCorta(day, T) && w.some(function(x){ return x.n==="Serie di avvicinamento"; })) tot-=AVV_SEC-60;
+  if(riscCorta(day, T)) w.forEach(function(x){ if(x.n==="Serie di avvicinamento") tot-=AVV_SEC-60; else if(x.mk===RISC_MENTO) tot-=x.sec; });
   return Math.max(1, Math.round(tot/60));
 }
 /* il riscaldamento di una seduta: base o del coach, piu' l'avvicinamento.
    La lunghezza dipende solo dal piano, cosi' le spunte della seduta restano allineate. */
 var _warmDi0=warmDi;
 warmDi=function(day){
-  var x=WARM_X[day] || WARM_X["*"], base=_warmDi0(day), at=riscAttivazione(day);
+  var x=WARM_X[day] || WARM_X["*"], base=riscMento(_warmDi0(day), day), at=riscAttivazione(day);
   /* l'attivazione per schema vale anche nel riscaldamento del coach, se la voce non ha un testo suo (5.0.1) */
   if(at) base=base.map(function(w, i){
     if(w.n!=="Attivazione del giorno") return w;

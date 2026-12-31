@@ -405,3 +405,41 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Consiglio di oggi.** Le voci di Markour non ci entrano: scelta del 22/12/2026. Un test lo controlla.
 - **Limiti.** La mappa fra zone ed esercizi e le regole di confronto sono scelte del progetto. «Utile» dice che la voce riguarda qualcosa da migliorare, non che sia dimostrata.
 - **Test.** tests/markour-stato.test.js.
+
+## 31. Sicurezza, indicatori in vista e grafica · 5.20.0 (chiesta il 31/12/2026)
+- **Da dove nasce.** Una revisione di tutta l'app. Filippo ha scelto il pacchetto «Sicurezza e coerenza» e ha affidato la scelta degli indicatori in vista e la grafica.
+- **Zona a riposo (js/47-zona-riposo.js).** Una zona ferma fino a una data: escono gli esercizi che la caricano, da entrambi i lati, da settimana, seduta, jolly, riscaldamento e revisione. I minimi dei gruppi scendono in proporzione, le sedute rimaste vuote non vanno in calendario. Rientro dopo 14 giorni o più: serie al 50% e poi al 70%, carichi all'80% e al 90%; dopo 7-13 giorni una settimana al 70% e 90%.
+- **Dolore che non si perde.** Un campo non toccato resta vuoto e non diventa zero. Il dolore resta aperto finché non si risponde 0 a «è passato?». Sopra 5/10 la proposta è togliere l'esercizio, salvo un «no».
+- **Pause lette come pause.** Dopo un riposo la revisione riparte dal rientro: niente falso stallo o falso calo.
+- **Senza rete (js/48-in-attesa.js).** Correzioni e cancellazioni restano in coda sul telefono e partono quando torna la rete; una lettura del foglio non le sovrascrive.
+- **Indicatori (js/49-in-vista.js).** Da 31 a 7 in vista. Il criterio: la massa sta arrivando? se no, cosa cambio questa settimana? Tre risultati (forza, gruppi nel range, peso) e quattro leve (sedute fatte, proteine, calorie, sonno), con una frase che dice da dove cominciare. Gli altri compaiono in Settimana solo fuori bersaglio, al massimo tre; tutti restano in «Tutti i KPI», nel foglio e nel briefing. Usciti dalla prima vista: serie dure totali, top del range, durata, energia, lato più duro.
+- **Grafica.** Oggi: tasto acceso solo per ciò che tocca adesso, il resto è un rimando; i gruppi della settimana in sette barrette. Progressi: tre numeri grandi e quattro righe; carico e costanza si aprono con un tocco. Corpo: caselle allineate, niente grafico vuoto quando manca il dato.
+- **Limiti.** Il consenso CSCCa/NSCA riguarda atleti fermi, non infortuni: quando riprendere lo dice il fisioterapista. Carichi del rientro, regola dei 7-13 giorni, mappa fra zone ed esercizi e scelta dei sette indicatori sono scelte del progetto. Provata in Chrome a misura di telefono, non su un iPhone.
+- **Fonti.** Rientro dopo una pausa: [consenso CSCCa/NSCA, Caterisano 2019](https://dxpprod.nsca.com/contentassets/202023e9d6c440dab582d9d87c0f3729/cscca_and_nsca_joint_consensus_guidelines_for.1.pdf). Informazioni secondarie rimandate: [Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/). Colore mai da solo: [WCAG 2.2, criterio 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html).
+- **Test.** tests/zona-riposo.test.js (11), tests/in-attesa.test.js (5), tests/in-vista.test.js (6).
+
+## 32. Sblocca e sedute corte · 5.21.0 (chieste il 31/12/2026)
+- **Da dove nasce.** Con una zona ferma i minimi comparivano come «0–20», senza spiegazione e senza scadenza. In più Filippo vuole sedute da 30 minuti, con più tempo nei giorni liberi.
+- **Sblocca (js/47-zona-riposo.js).** Il riposo messo dal coach (sedute riscritte o tolte con «a riposo» nella nota, minimi a 0) si legge come zona a riposo. «Sblocca» sospende quelle modifiche senza cancellarle, chiude il dolore di prima e avvia il rientro. Nessuna seconda domanda: chi sblocca ha già il via libera. «Rimetti a riposo» annulla un tocco per sbaglio. Accanto alle barre c'è scritto «riposo», con il motivo.
+- **Sedute corte (js/39-struttura.js).** In «Adatta la settimana» anche 5 o 6 sedute, di base 30′ e 45′ nel fine settimana. Simulazione sul piano di fabbrica, a casa: 3 da 30′ e 2 da 45′ portano 7 gruppi su 7 al minimo; 4 da 30′ e 1 da 45′ anche; 3 da 30′ e 1 da 60′ 6 su 7; 5 da 30′ 4 su 7.
+- **Limiti.** La zona si riconosce dalle parole della nota. La settimana ridotta dopo un riposo corto e i 45′ del fine settimana sono scelte del progetto.
+- **Fonti.** A parità di serie a settimana la frequenza conta poco: [meta-analisi di 25 studi, PMID 30558493](https://pubmed.ncbi.nlm.nih.gov/30558493/).
+- **Test.** tests/sblocca.test.js (6), tests/sedute-corte.test.js (4).
+
+## 33. Quattro pagine · 5.22.0 (approvata da Filippo il 31/12/2026)
+- **Perché.** «Settimana» era il nome di tre cose, «Percorsi» conteneva «Percorsi» e il Coach, quasi solo impostazioni, occupava un posto fisso in basso. Richiesta: partire dal generale e scendere nei dettagli.
+- **Primo passo di tre: la struttura.** Oggi, Settimana, Progressi, Libreria. Il contenuto si sposta così com'è; calcoli, dati e foglio non cambiano. Progressi si apre sempre dalla Sintesi. Corpo è una parte di Progressi, il Coach sta nella rotella ⚙.
+- **Avvisi.** Il backup resta in Oggi solo quando lo storico non è al sicuro sul foglio; altrimenti basta il segno sulla rotella. Un riquadro, una volta sola, dice dove sono finite le cose.
+- **Prossimi passi.** Doppioni (serie per gruppo, righe fisse di Oggi, correttivo nel riscaldamento) con il cursore del tempo e il corpo che si accende; poi i dettagli, una pagina per volta.
+- **Fonti.** [Apple, barre in basso](https://developer.apple.com/design/human-interface-guidelines/tab-bars): meno pagine sono in genere più facili da percorrere. [Oura](https://ouraring.com/blog/new-oura-app-experience/): da cinque pagine a tre. La divisione in quattro è una scelta del progetto.
+- **Test.** tests/struttura-app.test.js (6).
+
+## 34. Il tempo, il corpo e i doppioni · 5.23.0 (approvata da Filippo il 31/12/2026)
+- **Quanto tempo hai?** In Oggi un cursore al posto di «Ho meno tempo». Ogni tacca è una seduta vera, con i suoi minuti veri: i multiarticolari restano, quindi il minimo può essere più lungo di 15′. Sotto si legge quanti gruppi arrivano al minimo e se con più tempo cambia qualcosa. Più lunga del piano si propone solo se porta un gruppo in più al minimo. «Su misura» apre la jolly di sempre.
+- **Il corpo si accende.** In Settimana la figura prende il posto delle barre, che restano in un riquadro da aprire. La luce segue le serie fatte rispetto al minimo; il colore dice se il minimo è raggiunto, in arrivo col piano o fuori portata. Un gruppo a riposo resta spento e non conta. Salvata una seduta si apre Settimana e si accendono i gruppi appena allenati, una volta sola; con «riduci movimento» niente animazione.
+- **Doppioni tolti.** Le serie della settimana in corso si leggono in Settimana; in Oggi resta una riga; in Progressi › Muscoli ci sono le settimane concluse.
+- **Righe fisse di Oggi.** Markour compare solo con la routine gobba (giorni con spazio) o la L-sit. Il consiglio compare se nasce da un segnale di stamattina, o se non è già uscito negli ultimi 7 giorni. Il briefing lo riceve sempre.
+- **Retrazione del mento** nel riscaldamento, 45 s, quindi solo nei giorni di seduta (scelta di Filippo). Markour la indica ogni giorno: negli altri resta in Libreria. Salta nelle sedute da 20 minuti o meno e con il collo a riposo; con il collo dolente la voce dice di passare oltre.
+- **Figure.** Due funzioni avevano lo stesso nome: nelle figure di lato il bacino non veniva disegnato. Corretto.
+- **Scelte del progetto, senza fonte:** soglia di 7 giorni per il consiglio, scala della luce, 45 secondi (Markour dichiara 30-60).
+- **Test.** tests/tempo-e-corpo.test.js (9).

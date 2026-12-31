@@ -13,7 +13,7 @@ function piuVoci(){
   return [
     {a:"benm", t:"Mattino", d:mattinaFatta(b)? "fatto ✓" : "HRV, sonno, peso", ok:mattinaFatta(b)},
     {a:"bens", t:"Sera", d:seraFatta(b)? "fatta ✓" : "bruciore, stress, testa", ok:seraFatta(b)},
-    {a:"piudol", t:"Dolore", d:Object.keys(dm).length? dolTesto(dm) : "dove e quanto", ok:false},
+    {a:"piudol", t:"Dolore", d:dolTesto(dm) ? dolTesto(dm) : "dove e quanto", ok:false},
     {a:"mis", t:"Peso e misure", d:lm? (gm===0? "oggi ✓" : "ultime "+gm+" giorni fa") : "vita, torace, braccio", ok:gm===0},
     {a:"piucam", t:"Camminata", d:(function(){ var m=(typeof aerobMin==="function")? aerobMin(today()) : 0, sv=m? "svelta "+m+"′ ✓" : (b && b.svelta)? "svelta ✓" : "";
       return (b && b.camm)? b.camm+" dopo i pasti"+(sv? " · "+sv : "") : sv || "dopo i pasti o svelta"; })(), ok:!!(b && b.svelta)}
@@ -38,7 +38,7 @@ function piuDolore(){
   sheet('<div class="eyebrow">Registra · '+piuOra()+'</div><h2 class="my4-8">Dolore di oggi</h2>'+
     '<div class="sm mut">È lo stesso dolore del benessere del mattino: se c\'è già, lo vedi qui e lo correggi. Conta per le proposte della seduta di oggi. In seduta si segna sull\'esercizio, con ⚠.</div>'+
     '<input type="hidden" id="bDate" value="'+isoDay(today())+'">'+
-    dolEditor("m", dolDi(b, "dolmz", "dolm"), "Dove e quanto")+
+    dolEditorMattino(b, today(), "Dove e quanto")+
     '<button class="btn pri mt16" data-a="saveben">Salva</button><button class="btn ghost mt8" data-a="x">Annulla</button>');
 }
 /* le camminate di oggi: gli stessi due campi del benessere della sera */

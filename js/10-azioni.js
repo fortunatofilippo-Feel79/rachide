@@ -7,12 +7,15 @@ document.addEventListener("click", function(ev){
   var def = d ? ((e && e.def) ? e.def : PLAN[d.day].ex[i]) : null;
   window._sy = window.scrollY;
 
-  if(a==="nav"){ V=v; window._sy=0; COACH_IMP=false; render(); return; }
+  if(a==="nav"){ vaiA(v); render(); return; }
+  if(a==="corpog"){ CORPO.g=v; CORPO.acc=null; render(); return; }
+  if(a==="mappaok"){ mappaVista(); render(); return; }
   if(a==="cimp"){ COACH_IMP=!COACH_IMP; window._sy=0; render(); return; }
   if(a==="csto"){ COACH_STO=!COACH_STO; render(); return; }
-  if(a==="pianosez"){ PIANO_SEZ=v; V="es"; window._sy=0; render(); return; }
+  if(a==="pianosez"){ vaiA("es"); render(); return; }
+  if(a==="libsez"){ LIB_SEZ=v; V="lib"; window._sy=0; render(); return; }
   /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
-  if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
+  if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined, el.id==="ogtb"? ogtScelta(el.dataset.d, el.dataset.l) : null); if(el.id==="ogtb") ogtSegna(); return; }
   if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }
   if(a==="riprendi"){ SES.ridotta=false; V="oggi"; window._sy=0; render(); return; }
   if(a==="sesclassica"){ S.sedutaClassica=!S.sedutaClassica; SES.ed=null; window._sy=0; save(); render();
@@ -67,7 +70,7 @@ document.addEventListener("click", function(ev){
   if(a==="aerobinfo"){ aerobInfo(); return; }
   if(a==="ukksalva"){ var ur=ukkSalva((document.getElementById("ukkT")||{}).value, (document.getElementById("ukkF")||{}).value);
     if(ur.err){ toast(ur.err); return; } save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast("VO₂max stimato "+dec(ur.vo2)+" ml/kg/min"); return; }
-  if(a==="pmin"){ pianoMinuti(+v); return; }
+  if(a==="pmin"){ pianoMinuti(v==="misto"? v : +v, el.dataset.date); return; }
   if(a==="pdispo1"){ var d1=el.dataset.date, w1=weekOf(d1); if(giorniFa(d1)>0) return; S.dispo=S.dispo||{}; var cc=["casa","fuori","fuori0","no"], cur=dispoGiorno(w1,d1);
     S.dispo[w1]=S.dispo[w1]||{}; S.dispo[w1][d1]=cc[(cc.indexOf(cur)+1)%4]; cfgTocca("settimane"); save(); render(); toast(GG_NOME[ggDi(d1)]+" "+d1.slice(0,5)+": "+({casa:"a casa",fuori:"fuori con le bande",fuori0:"fuori senza attrezzi",no:"occupato"}[S.dispo[w1][d1]])+". Adatta la settimana per ricalcolare"); return; }
   if(a==="psl"){ pianoFissaTutto(); PS.forza[PS.sedute[i].data]=v; pianoCalcola(); pianoSheet(); return; }
@@ -112,7 +115,7 @@ document.addEventListener("click", function(ev){
     var st=stepOf(e.n), nv=e.load+(a==="load+"?st:-st);
     e.load=Math.max(0,nv);
     save(); render();
-    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» in Coach → ⚙ Impostazioni");
+    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» in ⚙ → Impostazioni");
     return;
   }
   if(a==="v+"||a==="v-"){ e.cur.v=Math.max(0,e.cur.v+(a==="v+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
@@ -286,7 +289,7 @@ async function saveRest(){
   var okS=await save(); closeSheet(); window._sy=0; render();
   if(SYNC.on()){
     var sent=await doPush(false);
-    toast(sent? "Riposo registrato sul foglio" : "Riposo salvato: usa Coach → Invia tutto");
+    toast(sent? "Riposo registrato sul foglio" : "Riposo salvato: usa ⚙ → Invia tutto");
   } else toast(okS?"Riposo registrato":"Riposo NON salvato");
 }
 
@@ -336,9 +339,10 @@ async function saveSessEdit(id){
     s.min=mn===""?0:+mn; s.en=en===""?0:+en; s.sig= sg? sg.dataset.sig==="1":false;
   }
   s.note=document.getElementById("eNote").value;
+  segnaRiga("sess", s.id);
   /* se ho spostato la data, riallineo anche le righe di log di quella sessione */
   if(nd!==oldDate){
-    S.log.forEach(function(r){ if(r.date===oldDate && r.day===s.day){ r.date=nd; r.w=weekOf(nd); } });
+    S.log.forEach(function(r){ if(r.date===oldDate && r.day===s.day){ r.date=nd; r.w=weekOf(nd); segnaRiga("log", r.id); } });
   }
   var okS=await save(); closeSheet(); render();
   if(SYNC.on()) doPush(false);
@@ -352,8 +356,7 @@ async function delSess(id){
   S.log =S.log.filter(function(r){ return !(r.date===s.date && r.day===s.day); });
   await save(); closeSheet(); render();
   if(SYNC.on()){
-    try{ await SYNC.pushDelete({sess:[id], log:logIds}); toast("Sessione cancellata dal foglio"); }
-    catch(e){ toast("Cancellata qui. Sul foglio serve lo script aggiornato."); }
+    toast(await togliDalFoglio({sess:[id], log:logIds})? "Sessione cancellata dal foglio" : "Cancellata qui: dal foglio appena torna la rete");
   } else toast("Sessione cancellata");
 }
 async function delBen(date){
@@ -362,8 +365,7 @@ async function delBen(date){
   if(S.dirtyBen) delete S.dirtyBen[date];
   await save(); closeSheet(); render();
   if(SYNC.on()){
-    try{ await SYNC.pushDelete({ben:[date]}); toast("Giorno cancellato dal foglio"); }
-    catch(e){ toast("Cancellato qui. Sul foglio serve lo script aggiornato."); }
+    toast(await togliDalFoglio({ben:[date]})? "Giorno cancellato dal foglio" : "Cancellato qui: dal foglio appena torna la rete");
   } else toast("Giorno cancellato");
 }
 /* La sessione minima non e' un ripiego: e' il modo di non rompere
@@ -391,14 +393,18 @@ function startSession(day, mini, rid, luogo, lista0){
   /* le proposte dello stato di oggi che hai autorizzato: esercizi cambiati, serie in meno, carico sceso */
   /* 5.8: la jolly a bisogni (J) e' gia' fatta su misura: le proposte di oggi riguardano l'altra seduta */
   if(!mini && day!=="J" && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
+  /* 5.20: la zona a riposo vale anche per la seduta minima, la jolly e la trasferta */
+  lista=riposoLista(lista, today());
+  if(!lista.length){ toast("Oggi questa seduta è tutta sulla zona ferma: apri la jolly, in Settimana, per il resto del corpo"); return; }
   S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:warmDi(day).map(()=>false),
     ex:lista.map(function(x){
       var m=meta(x.n), load=x.b?0:suggestLoad(x);
       /* regola 78: progressione per serie in corso, o appena scelta come salita del giorno */
-      var ps=(!x.b && !m.sec && load>0)? pianoSerie(x) : null;
-      if(!ps && !x.b && !m.sec && load>0 && !mini){ var pg0=progressioni(); if(pg0.scelta && pg0.scelta.n===x.n){ var rr0=readiness(x); if(rr0.serie) ps=rr0.serie; } }
+      var kgR=x.rientroZ? riposoCarico(x) : null; if(kgR!=null) load=kgR;
+      var ps=(!x.b && !m.sec && load>0 && !x.rientroZ)? pianoSerie(x) : null;
+      if(!ps && !x.rientroZ && !x.b && !m.sec && load>0 && !mini){ var pg0=progressioni(); if(pg0.scelta && pg0.scelta.n===x.n){ var rr0=readiness(x); if(rr0.serie) ps=rr0.serie; } }
       if(ps) load=ps.alto;
-      var rt=(!x.b && !m.sec && load>0)? rientro(x.n) : null;
+      var rt=(!x.b && !m.sec && load>0 && kgR==null)? rientro(x.n) : null;
       if(rt && rt.taglio) load=Math.max(0, load-stepOf(x.n));
       var scesoDa=null;
       if(typeof stoCarico==="function"){ var giu=stoCarico(x, load); if(giu<load){ scesoDa=load; load=giu; } }
@@ -471,13 +477,13 @@ async function commitSession(){
     note:document.getElementById("fNote").value});
   /* 5.3: dopo ogni seduta (jolly compresa) i giorni dopo si riadattano, con le regole di stabilita' */
   if(typeof settimanaRiadatta==="function") settimanaRiadatta("seduta");
-  S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); V="prog"; window._sy=0; render(); suono("salvata");
+  S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); vaiA("es"); corpoAccendi(d.date); render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);
   if(dol!=null && dol>=DOL_CAMBIA) setTimeout(function(){ toast(dolTesto(dm)+": annotato. Alla prossima seduta cambi esercizio su quella zona; domattina segna com'è"); }, 2600);
   if(SYNC.on()){
     var sent=await doPush(false);
-    toast(sent? "Sessione salvata sul foglio" : "Foglio non raggiunto: usa Coach → Invia tutto");
+    toast(sent? "Sessione salvata sul foglio" : "Foglio non raggiunto: usa ⚙ → Invia tutto");
     if(!sent) setTimeout(fallbackSheet, 700);
   } else {
     toast(okS?"Sessione salvata":"Sessione NON salvata");
@@ -532,7 +538,7 @@ async function saveMis(){
   if(r.peso==null && MIS_CAMPI.every(function(c){ return r[c[0]]==null; })){ toast("Nessun valore inserito"); return; }
   var avv=controlloMis(r, lett);
   if(avv.length && !confirm("Da controllare:\n- "+avv.join("\n- ")+"\n\nSalvo lo stesso?")) return;
-  S.mis=S.mis.filter(function(x){ return x.date!==r.date; }); S.mis.push(r);
+  S.mis=S.mis.filter(function(x){ return x.date!==r.date; }); S.mis.push(r); segnaRiga("mis", r.date);
   var okS=await save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast(okS?"Misure salvate":"NON salvate: il dispositivo rifiuta la scrittura");
 }
 /* Benessere in due momenti, ognuno con i suoi campi:
@@ -577,7 +583,7 @@ function formBen(date, isAdd, momento){
     '<label class="fld"><span class="eyebrow">Bruciore di stomaco stanotte · 0 nessuno · 3 forte'+hi(ie.refln)+'</span><div class="pills" id="bRefN">'+
       [0,1,2,3].map(v=>'<button class="pill '+(b.refln===v?"on":"")+'" data-rn="'+v+'">'+v+'</button>').join("")+'</div></label>'+
     '<div class="scala">Solo la notte appena passata, da quando sei andato a letto: bruciore, acido in gola, tosse o risvegli per il reflusso. <b>0</b> niente · <b>1</b> lieve, non ti ha svegliato · <b>2</b> ti ha disturbato o svegliato una volta · <b>3</b> forte: più risvegli, ti sei dovuto alzare o prendere qualcosa. Quello del giorno lo segni stasera.</div>'+
-    dolEditor("m", dolDi(b,"dolmz","dolm"), "Dolore stamattina · dove e quanto"+(ie.dolm? " (ieri "+dolTesto(dolDi(ie,"dolmz","dolm"))+")" : ""))+
+    dolEditorMattino(b, isAdd? null : dt, "Dolore stamattina · dove e quanto"+(ie.dolm? " (ieri "+dolTesto(dolDi(ie,"dolmz","dolm"))+")" : ""))+
     '<label class="fld"><span class="eyebrow">Dolore di notte · ti ha svegliato o non passava da sdraiato</span><div class="pills" id="bNotte">'+
       '<button class="pill '+(b.dolnotte?"":"on")+'" data-nt="0">No</button><button class="pill '+(b.dolnotte?"on":"")+'" data-nt="1">Sì</button></div></label>'+
     /* 5.11 · Mi sento poco bene */
@@ -624,8 +630,8 @@ async function saveBen(origDate){
     hrv:g("bHrv",prev.hrv==null?null:prev.hrv), rhr:g("bRhr",prev.rhr==null?null:prev.rhr), hc:g("bHc",prev.hc==null?null:prev.hc),
     sonno:(function(){ var el=document.getElementById("bSonno"); if(!el) return prev.sonno==null?null:prev.sonno; return el.value===""? null : sonnoOre(el.value); })(), peso:g("bPeso",prev.peso==null?null:prev.peso),
     stress:pick("#bStr","st",prev.stress==null?null:prev.stress), mente:pick("#bMen","me",prev.mente==null?null:prev.mente),
-    dolm: c("#ded-m")? dolMax(DOLED.m||{}) : (prev.dolm==null?null:prev.dolm),
-    dolmz: c("#ded-m")? dolStr(DOLED.m||{}) : (prev.dolmz||""),
+    dolm: c("#ded-m")? dolMattinoCampi().dolm : (prev.dolm==null?null:prev.dolm),
+    dolmz: c("#ded-m")? dolMattinoCampi().dolmz : (prev.dolmz||""),
     passi:(prev.passi===undefined?null:prev.passi), ipo:(prev.ipo===undefined?null:prev.ipo),
     mal: c("#bMal")? (function(){ var e=document.querySelector("#bMal .pill.on"); return e? e.dataset.ml : ""; })() : (prev.mal||""),
     sede: c("#bSede")? (sedeEl? sedeEl.dataset.sd : (prev.sede||"")) : (prev.sede||""),
@@ -641,8 +647,8 @@ async function saveBen(origDate){
   benTouch(dt); if(delDate && S.dirtyBen) delete S.dirtyBen[delDate];
   if(alcN) alcSegna(dt, alcN);
   var okS=await save(); closeSheet(); render();
-  if(SYNC.on()){ doPush(false); if(delDate){ try{ await SYNC.pushDelete({ben:[delDate]}); }catch(e){} } }
-  toast(okS?"Benessere salvato":"NON salvato: vedi la scheda Coach");
+  if(SYNC.on()){ doPush(false); if(delDate) await togliDalFoglio({ben:[delDate]}); }
+  toast(okS?"Benessere salvato":"NON salvato: apri la rotella ⚙");
 }
 var SIMQ=[["Floor Press","I due manubri arrivano in alto insieme?"],["Box Squat","Il peso è uguale sui due piedi? (5 squat a occhi chiusi)"],
   ["RDL","I due lati scendono alla stessa profondità? (senza carico, col test del muro)"],["Bird-dog","I due lati sono ugualmente stabili?"]];
@@ -667,7 +673,7 @@ async function purgaVai(){
   });
   var okS=await save();
   closeSheet(); render();
-  toast(okS? tolte+" righe rimosse" : "NON salvato: vedi la scheda Coach");
+  toast(okS? tolte+" righe rimosse" : "NON salvato: apri la rotella ⚙");
 }
 /* --- modulo B: test di mobilità, ogni 28 giorni --- */
 function formMob(){
@@ -706,7 +712,7 @@ async function saveMob(){
   S.mob.push(rec);
   S.mob.sort(function(a,b){ return s2d(a.date)-s2d(b.date); });
   var okS=await save(); if(SYNC.on()) doPush(false);
-  closeSheet(); render(); toast(okS?"Mobilità salvata":"NON salvata: vedi la scheda Coach");
+  closeSheet(); render(); toast(okS?"Mobilità salvata":"NON salvata: apri la rotella ⚙");
 }
 function mobHow(k){
   var t=MOB.filter(function(x){ return x.k===k; })[0]; if(!t) return;
@@ -732,7 +738,7 @@ async function saveSim(){
     var a=document.querySelector("#q"+i+" .pill.on"), s=document.querySelector("#s"+i+" .pill.on");
     S.sim.push({date:today(), w:weekOf(today()), ex:q[0], q:q[1], a:a?a.dataset.q:"", side:s?s.dataset.s:""});
   });
-  var okS=await save(); closeSheet(); render(); toast(okS?"Check salvato":"NON salvato: vedi la scheda Coach");
+  var okS=await save(); closeSheet(); render(); toast(okS?"Check salvato":"NON salvato: apri la rotella ⚙");
 }
 async function storageTest(){
   var n=S.log.length, canary="rachide:test:"+Date.now();
@@ -781,7 +787,7 @@ function syncForm(){
   var c=S.sync||{};
   sheet('<div class="eyebrow glow">Collegamento al foglio</div><h2 class="my4-12">Collega questo telefono</h2>'+
     '<div class="sm mut">Li ottieni installando lo script nel foglio: Estensioni → Apps Script, incolli il codice, esegui installa e poi il deployment come app web.</div>'+
-    '<div class="flag info mt8">•<div><b>Telefono nuovo?</b> Incolla nel primo campo il <b>codice di collegamento</b> (inizia con RACHIDE1:) preso dal vecchio telefono in Coach → Telefono nuovo: basta quello. Va bene anche il link di prova con <b>?k=</b> stampato da <i>verifica</i>.</div></div>'+
+    '<div class="flag info mt8">•<div><b>Telefono nuovo?</b> Incolla nel primo campo il <b>codice di collegamento</b> (inizia con RACHIDE1:) preso dal vecchio telefono in ⚙ → Telefono nuovo: basta quello. Va bene anche il link di prova con <b>?k=</b> stampato da <i>verifica</i>.</div></div>'+
     '<label class="fld"><span class="eyebrow">Codice di collegamento, oppure indirizzo del deployment (finisce con /exec)</span>'+
     '<input type="text" id="syU" value="'+esc(c.url||"")+'" placeholder="https://script.google.com/macros/s/…/exec"></label>'+
     '<label class="fld"><span class="eyebrow">Frase segreta (la stessa dello script)</span>'+
@@ -862,7 +868,7 @@ async function _pullNow(loud){
     }
     SYNC.adopt(d, t0); PLAN=buildPlan(); await save(); render();
     if(SYNC.repaired>0 && loud) toast(SYNC.repaired+" righe nel foglio sono da riscrivere: vedi Coach");
-    if(SYNC.pending>0 || Object.keys(S.dirtyBen||{}).length){ var np=SYNC.pending; await _pushNow(false); if(loud && np) toast("Allineato: "+np+" righe locali mandate al foglio"); }
+    if(SYNC.pending>0 || attesaTutte()){ var np=SYNC.pending; await _pushNow(false); if(loud && np) toast("Allineato: "+np+" righe locali mandate al foglio"); }
     else if(loud) toast("Letto dal foglio: "+S.log.length+" righe, "+S.sess.length+" sessioni");
   }catch(e){ SYNC.state="errore"; SYNC.err=String(e.message||e); render();
     if(loud){ toast("Lettura fallita"); setTimeout(syncDiag, 500); } }
@@ -977,6 +983,7 @@ function patchControllo(pt){
       else if(o.avvicinamento!=null && typeof o.avvicinamento!=="boolean") msg="avvicinamento vuole true o false";
     }
     if(o.op==="obiettivi") msg=obControllo(o);
+    if(o.op==="riposo") msg=riposoControllo(o);
     if(o.op==="attivita"){
       if(typeof ATT_TIPI!=="undefined" && !ATT_TIPI[String(o.tipo||"").toLowerCase()]) msg="tipo sconosciuto (validi: "+Object.keys(ATT_TIPI).join(", ")+")";
       else if(o.giorni && o.giorni.some(function(g){ return GG.indexOf(g)<0; })) msg="giorni come lun, mar, mer, gio, ven, sab, dom";
@@ -999,7 +1006,7 @@ function patchPreview(raw, pid){
   try{
     var p=JSON.parse(raw);
     if(!p.ops || !p.ops.length) throw 0;
-    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta","regole","attivita","obiettivi"].indexOf(o.op)<0 && !(o.op==="riscaldamento" && (!o.d || o.d==="*")) && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
+    var bad=p.ops.filter(o=>["cibo","ricetta","stima","nota","kcal","target","settimana","esercizio","seduta","regole","attivita","obiettivi","riposo"].indexOf(o.op)<0 && !(o.op==="riscaldamento" && (!o.d || o.d==="*")) && !PLAN[o.d] && !p.ops.some(q=>q.op==="seduta" && q.d===o.d));
     if(bad.length) throw 0;
     _pend=p; _pendId=pid||null;
     var ctl=patchControllo(p), nko=ctl.filter(Boolean).length;
@@ -1021,6 +1028,7 @@ function patchApply(){
   (_pend.ops||[]).forEach(function(o){
     if(o.op==="kcal"){ S.cibOff=+o.off||0; S.cibOffTs=today(); cfgTocca("cibo"); }
     /* il coach puo' spostare il corridoio del peso: {"op":"target","peso":[150,250]} */
+    if(o.op==="riposo") riposoOp(o);
     if(o.op==="settimana") pianoApplica(o);
     if(o.op==="target" && Array.isArray(o.peso) && o.peso.length===2){ S.target=Object.assign({}, S.target||{}, {peso:[+o.peso[0], +o.peso[1]]}); cfgTocca("target"); }
   });
