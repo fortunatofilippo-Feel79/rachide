@@ -1042,15 +1042,15 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .vk{font-size:13px;font-weight:600;color:var(--mut)}
 .vn{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
 .vs{font-size:13px;line-height:1.3;color:var(--mut)}
-.vl{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;text-align:left;border-top:1px solid var(--line)}
-.eyebrow+.vl{border-top:0}
-.vl .f1{min-width:0}
-.vl .f1>b,.vl .f1>span{display:block;line-height:1.3}
-.vl .f1>b{font-size:15px;font-weight:650}
-.vl .f1>span{font-size:13px;color:var(--mut)}
+.vlv{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;text-align:left;border-top:1px solid var(--line)}
+.eyebrow+.vlv{border-top:0}
+.vlv .f1{min-width:0}
+.vlv .f1>b,.vlv .f1>span{display:block;line-height:1.3}
+.vlv .f1>b{font-size:15px;font-weight:650}
+.vlv .f1>span{font-size:13px;color:var(--mut)}
 .vi{flex:none;width:16px;text-align:center;font-size:15px}
 .vv{flex:none;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.vl .gsp{flex:none;width:52px;height:20px}
+.vlv .gsp{flex:none;width:52px;height:20px}
 .vpiu{margin:10px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--surf)}
 .vpiu>summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 14px;cursor:pointer;list-style:none;font-size:15px;font-weight:600}
 .vpiu>summary::-webkit-details-marker{display:none}
@@ -1060,3 +1060,7 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .par:not(.largo) .parh{flex-direction:column;align-items:flex-start;gap:0}
 .par:not(.largo) .parsp{margin-top:auto;padding-top:6px}
 .csp:empty{display:none}
+.fermi{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surf2);font-size:13px;line-height:1.4;color:var(--mut)}
+.fermi b{color:var(--bone)}
+.ripm{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;text-align:left}
+.rip>.btn,.rip>.lnk{flex:none;min-height:44px}

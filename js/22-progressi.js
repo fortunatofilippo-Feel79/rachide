@@ -85,16 +85,17 @@ function cardGruppi(){
     mappaCorpo(st);
   h+='<div class="gruppi">';
   Object.keys(TGT).forEach(function(g){
-    var r=TGT[g], x=st[g], sg=sp[g], max=Math.max(r[1]*1.25, x.v, x.proj||0, 1), S_=STATO_G[x.stato];
+    var r=TGT[g], x=st[g], sg=sp[g], max=Math.max(r[1]*1.25, x.v, x.proj||0, 1), S_=gruppoFermo(g)? {c:"var(--dim)", t:"a riposo"} : STATO_G[x.stato];
     var pct=function(n){ return r1(Math.min(100,n/max*100)); };
-    h+='<div class="gru"><div class="gh"><b>'+g+'</b><span style="color:'+S_.c+'">'+S_.t+'</span></div>'+
+    h+='<div class="gru"><div class="gh"><b>'+g+'</b><span style="color:'+S_.c+'">'+(gruppoFermo(g)? 'a riposo' : S_.t)+'</span></div>'+
       '<div class="gb"><div class="zn" style="left:'+pct(r[0])+'%;width:'+r1(pct(r[1])-pct(r[0]))+'%"></div>'+
       '<i class="d" style="width:'+pct(sg.dir)+'%;background:'+S_.c+'"></i>'+
       '<i class="n" style="left:'+pct(sg.dir)+'%;width:'+r1(pct(sg.dir+sg.ind)-pct(sg.dir))+'%;background:'+S_.c+'"></i>'+
       (inCorso && x.proj>x.v? '<i class="p" style="left:'+pct(x.v)+'%;width:'+r1(pct(x.proj)-pct(x.v))+'%;border-color:'+S_.c+'"></i>' : '')+
-      '</div><div class="gv2"><b style="color:'+S_.c+'">'+gfmt(x.v,1)+'</b><span>/'+r[0]+'–'+r[1]+'</span></div></div>';
+      '</div><div class="gv2"><b style="color:'+S_.c+'">'+gfmt(x.v,1)+'</b><span>'+(gruppoFermo(g)? ' · nessun minimo' : '/'+r[0]+'–'+r[1])+'</span></div></div>';
   });
   h+='</div>';
+  h+=fermiNota();
   h+='<div class="mmleg mt8"><span><i style="background:var(--ok)"></i>nel range</span>'+(inCorso?'<span><i style="background:var(--glow)"></i>in rotta</span><span><i style="background:var(--amb)"></i>serve altro</span>':'<span><i style="background:var(--alert)"></i>sotto</span><span><i style="background:var(--amb)"></i>sopra</span>')+'</div>';
   h+='<details class="altro"><summary>Come si legge</summary><div class="xs mut">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div></details>';
   if(inCorso){

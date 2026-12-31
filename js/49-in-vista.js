@@ -46,7 +46,7 @@ function vistaRis(id, v){
     '<span class="vs">'+VISTA_SI[v.stato]+' '+esc(vistaSotto(id, v))+'</span></button>';
 }
 function vistaRiga(d, v, nome, meta_){
-  return '<button class="vl" data-a="kpi" data-v="'+d.id+'"><b class="vi '+VISTA_CL[v.stato]+'">'+VISTA_SI[v.stato]+'</b><span class="f1"><b>'+esc(nome)+'</b>'+
+  return '<button class="vlv" data-a="kpi" data-v="'+d.id+'"><b class="vi '+VISTA_CL[v.stato]+'">'+VISTA_SI[v.stato]+'</b><span class="f1"><b>'+esc(nome)+'</b>'+
     '<span>'+esc(v.v==null? "manca il dato" : meta_)+'</span></span>'+kpiSpark(d.id)+'<b class="vv">'+esc(kpiBreve(d, v))+'</b></button>';
 }
 function cardVista(){

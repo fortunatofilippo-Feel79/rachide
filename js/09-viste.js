@@ -630,7 +630,7 @@ function viewCoach(){
     psv.forEach(function(p){
       h+='<div style="margin-top:11px;padding-top:11px;border-top:1px solid var(--line)">'+
          '<div class="sm b6">'+esc(p.nota||"senza nota")+'</div>'+
-         '<div class="xs mut">'+esc(p.ts)+' · '+(p.ops||[]).length+' modifiche</div></div>';
+         '<div class="xs mut">'+esc(p.ts)+' · '+(p.ops||[]).length+' modifiche'+(p.sosp? ' · <span class="c-att">sospesa dal via libera del '+esc(p.sosp.slice(0,5))+'</span>' : '')+'</div></div>';
     });
     if(ps.length>3) h+='<button class="lnk sm mt12" data-a="csto">'+(COACH_STO?"Mostra solo le ultime 3":"Mostra tutte ("+ps.length+")")+'</button>';
     h+='</div>';

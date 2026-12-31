@@ -75,6 +75,9 @@ function dolAperte(alGiorno){
   ev.forEach(function(e){ Object.keys(e.m).forEach(function(z){ var v=e.m[z];
     if(v>=3) st[z]={v:v, d:e.d, sed:!!e.o, da:e.o? "seduta del "+e.d.slice(0,5) : e.d===today()? "stamattina" : "mattino del "+e.d.slice(0,5)};
     else if(!e.o) delete st[z]; }); });
+  /* il via libera chiude il dolore di prima: solo uno segnato da quel giorno in poi riapre la zona */
+  if(typeof mieiRiposi==="function") mieiRiposi().forEach(function(r){ if(!r.via) return;
+    Object.keys(st).forEach(function(z){ if(zonaBase(z)===zonaBase(r.z) && s2d(st[z].d)<s2d(r.via)) delete st[z]; }); });
   return st;
 }
 /* le zone aperte su cui oggi non hai ancora detto niente al mattino */

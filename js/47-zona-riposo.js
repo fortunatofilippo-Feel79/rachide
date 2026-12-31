@@ -48,9 +48,14 @@ function zoneDiEs(n){
 function esCarica(n, zona, largo){ var z=zoneDiEs(n); return !!(largo? z.l : z.s)[zonaBase(zona)]; }
 
 /* ---------- i riposi: [{z, dal, al, fine, da}] ----------
-   al = ultimo giorno previsto ("" = finche' non lo togli); fine = ultimo giorno vero, se l'hai chiuso prima */
+   al = ultimo giorno previsto ("" = finche' non la sblocchi); fine = ultimo giorno vero, se l'hai chiuso prima */
 var RIENTRO_LUNGO=14, RIENTRO_CORTO=7;
-function riposi(){ return Array.isArray(S.riposi)? S.riposi : []; }
+function mieiRiposi(){ return Array.isArray(S.riposi)? S.riposi : []; }
+/* i tuoi, piu' quello che il coach ha messo con le patch (se la zona non e' gia' ferma) */
+function riposi(){
+  var m=mieiRiposi(), c=riposoCoach(); if(!c || m.some(function(r){ return zonaBase(r.z)===zonaBase(c.z) && ripAttivo(r, today()); })) return m;
+  return m.concat([c]);
+}
 function ripGiorni(a, b){ return Math.round((s2d(b)-s2d(a))/86400000); }
 function ripPiu(d, n){ var x=s2d(d); x.setDate(x.getDate()+n); return d2s(x); }
 function ripUltimo(r){ return r.fine || r.al || ""; }
@@ -59,7 +64,9 @@ function riposiAttivi(d){ d=d||today(); return riposi().filter(function(r){ retu
 /* a che punto e' il rientro: {sett 1|2, serie, carico} oppure null */
 function ripRientro(r, d){
   var u=ripUltimo(r); if(!u) return null;
-  var g=ripGiorni(u, d), durata=ripGiorni(r.dal, u)+1; if(g<1 || durata<RIENTRO_CORTO) return null;
+  var g=ripGiorni(u, d), durata=ripGiorni(r.dal, u)+1; if(g<1) return null;
+  /* dopo un via libera almeno una settimana ridotta, anche se il riposo e' stato corto */
+  if(durata<RIENTRO_CORTO && !r.via) return null;
   if(durata>=RIENTRO_LUNGO) return g<=7? {sett:1, di:2, serie:0.5, carico:0.8, r:r} : g<=14? {sett:2, di:2, serie:0.7, carico:0.9, r:r} : null;
   return g<=7? {sett:1, di:1, serie:0.7, carico:0.9, r:r} : null;
 }
@@ -133,7 +140,77 @@ function riposoTgt(w){
 /* esegue un conto con i minimi di quella settimana, poi rimette quelli di oggi */
 function conSettimana(w, fn){ if(!riposi().length || !TGT_PIANO) return fn(); riposoTgt(w); try{ return fn(); } finally { riposoTgt(); } }
 /* gruppi fermi questa settimana, per le scritte */
-function gruppiFermi(){ var p=riposoPesi(weekOf(today())); return Object.keys(p).filter(function(g){ return TGT[g] && TGT[g][0]===0; }); }
+/* i gruppi senza minimo, per una zona a riposo o perche' il coach l'ha messo a 0: nessuno ne recupera le serie */
+function gruppoFermo(g){ return !!(TGT[g] && TGT[g][0]===0 && TGT_BASE[g] && TGT_BASE[g][0]>0); }
+function gruppiFermi(){ return Object.keys(TGT).filter(gruppoFermo); }
+/* ---------- il riposo messo dal coach con le patch, e il via libera ----------
+   Il coach puo' fermare una zona a mano: sedute riscritte o tolte, minimi a 0. Quelle modifiche non
+   scadono. L'app le riconosce dalla nota («spalla a riposo …») o dai minimi a 0, tratta la zona come a
+   riposo e le sospende tutte insieme quando dai il via libera: il piano torna quello di prima.
+   Non le cancella: dallo storico, o da «Rimetti a riposo», tornano. */
+var OPS_RIPOSO=["seduta","togliseduta","rimettiseduta","riscaldamento","settimana","nota","add","del","set","sostituisci","ordine"];
+function tgtZero(o){ return o.op==="regole" && o.tgt? Object.keys(o.tgt).filter(function(g){ return TGT_BASE[g] && TGT_BASE[g][0]>0 && Array.isArray(o.tgt[g]) && +o.tgt[g][0]===0; }) : []; }
+function zonaDaNota(s){
+  var m=/\b(spalla|gomito|polso|anca|ginocchio|caviglia)\b(?:\s+(destr|dx|sinistr|sx))?/i.exec(s||"");
+  if(!m) return /\b(schiena|lombare)\b/i.test(s||"")? "lombare" : /\bcollo\b/i.test(s||"")? "collo" : "";
+  var b=m[1].toLowerCase(), l=(m[2]||"").toLowerCase();
+  if(!l){ var ap=Object.keys(dolAperte()).filter(function(z){ return zonaBase(z)===b; })[0]; if(ap) return ap; }
+  return b+(/^s/.test(l)? "_sx" : "_dx");
+}
+/* una seduta riscritta o tolta «a riposo», oppure i minimi a 0 */
+function patchRiposo(p){
+  if(!p || p.app) return false; var ops=p.ops||[];
+  if(ops.some(function(o){ return tgtZero(o).length; })) return true;
+  return /\ba riposo\b/i.test(p.nota||"") && !!zonaDaNota(p.nota) && ops.some(function(o){ return ["seduta","togliseduta","del","sostituisci"].indexOf(o.op)>=0; });
+}
+function opSospesa(p, o){ return !!(p.sosp && patchRiposo(p) && OPS_RIPOSO.indexOf(o.op)>=0); }
+/* l'operazione come va applicata: null se sospesa, senza i minimi a 0 se e' una regola */
+function opAttiva(p, o){
+  if(!p.sosp) return o; if(opSospesa(p, o)) return null;
+  var z=tgtZero(o); if(!z.length) return o;
+  var t=Object.assign({}, o.tgt); z.forEach(function(g){ delete t[g]; }); return Object.assign({}, o, {tgt:t});
+}
+function patchFerme(){ return (S.patches||[]).filter(function(p){ return !p.sosp && patchRiposo(p); }); }
+/* il riposo del coach come zona ferma, senza data: finisce con il via libera */
+var _RC={k:null, v:null};
+function riposoCoach(){
+  var ps=S.patches||[], k=ps.length+"|"+ps.filter(function(p){ return p.sosp; }).length+"|"+(ps.length? ps[ps.length-1].ts+(ps[ps.length-1].nota||"") : "")+"|"+S.sess.length+"|"+S.ben.length;
+  if(_RC.k===k) return _RC.v;
+  var f=patchFerme(), z=""; f.forEach(function(p){ z=z||zonaDaNota(p.nota); });
+  if(f.length && !z) z=Object.keys(dolAperte())[0]||"";
+  _RC={k:k, v:(f.length && z)? {z:z, dal:dataOk(f[0].ts)? f[0].ts : today(), al:"", da:"coach", patch:true} : null};
+  return _RC.v;
+}
+/* finisce il riposo della zona, anche quello del coach: il piano torna quello di prima, con il rientro graduale.
+   Lo da' chi si allena quando l'ha ottenuto: nessuna seconda domanda. Un dolore a 0 al mattino non basta. */
+function viaLibera(z){
+  var ieri=ripPiu(today(), -1), f=patchFerme(), rc=riposoCoach(), b=zonaBase(z||(rc? rc.z : "")), fatto=false;
+  var l=mieiRiposi().map(function(r){ if(zonaBase(r.z)!==b || !ripAttivo(r, today())) return r; fatto=true;
+    return ripGiorni(r.dal, ieri)<0? null : Object.assign({}, r, {fine:ieri, via:today()}); }).filter(Boolean);
+  if(f.length && (!rc || zonaBase(rc.z)===b)){
+    if(rc && !fatto && ripGiorni(rc.dal, ieri)>=0) l.push({z:rc.z, dal:rc.dal, al:"", fine:ieri, da:"coach", via:today()});
+    f.forEach(function(p){ p.sosp=today(); }); S.patches=S.patches.slice(); cfgTocca("patches"); fatto=true;
+  }
+  if(!fatto) return false;
+  S.riposi=l; PLAN=buildPlan(); riposoCambia(); return true;
+}
+/* un tocco per sbaglio: la zona torna ferma e le modifiche del coach tornano in vigore */
+function viaAnnulla(z){
+  var r=mieiRiposi().filter(function(x){ return x.z===z && x.via; }).slice(-1)[0]; if(!r) return false;
+  var mie=(S.patches||[]).filter(function(p){ return p.sosp===r.via; });
+  mie.forEach(function(p){ delete p.sosp; });
+  if(mie.length){ S.patches=S.patches.slice(); cfgTocca("patches"); }
+  S.riposi=mieiRiposi().filter(function(x){ return x!==r; });
+  if(r.da!=="coach" || !mie.length){ var q=Object.assign({}, r); delete q.fine; delete q.via; S.riposi.push(q); }
+  PLAN=buildPlan(); riposoCambia(); return true;
+}
+/* sotto le barre: perche' un gruppo non ha il minimo, e come torna */
+function fermiNota(){
+  var f=gruppiFermi(); if(!f.length) return "";
+  var r=riposiAttivi()[0];
+  return '<div class="fermi"><b>A riposo:</b> '+esc(f.join(", ").toLowerCase())+(r? ' ('+esc(ripTesto(r))+(r.da==="coach"? ', dal coach' : '')+')' : '')+'. Nessun minimo da raggiungere.'+
+    (r || patchFerme().length? ' Quando puoi ripartire: <button class="lnk" data-a="vialibera" data-z="'+(r? r.z : "")+'">Sblocca</button>' : '')+'</div>';
+}
 
 (function(){
   var bp=buildPlan;
@@ -190,7 +267,7 @@ function riposoMetti(z, al, da, dal){
   if(al && !dataOk(al)) return "data non valida";
   dal=dal && dataOk(dal)? dal : today();
   if(al && ripGiorni(dal, al)<0) return "la data è passata";
-  S.riposi=riposi().slice();
+  S.riposi=mieiRiposi().slice();
   var g=S.riposi.filter(function(r){ return r.z===z && ripAttivo(r, today()); })[0];
   if(g){ g.al=al||""; delete g.fine; g.da=da||"tu"; }
   else S.riposi.push({z:z, dal:dal, al:al||"", da:da||"tu"});
@@ -198,14 +275,14 @@ function riposoMetti(z, al, da, dal){
 }
 function riposoTogli(z){
   var fatto=false, ieri=ripPiu(today(), -1);
-  S.riposi=riposi().map(function(r){ if(r.z!==z || !ripAttivo(r, today())) return r; fatto=true;
+  S.riposi=mieiRiposi().map(function(r){ if(r.z!==z || !ripAttivo(r, today())) return r; fatto=true;
     return ripGiorni(r.dal, ieri)<0? null : Object.assign({}, r, {fine:ieri}); }).filter(Boolean);
   if(fatto) riposoCambia(); return fatto;
 }
 function riposoCambia(){ cfgTocca("riposi"); riposoTgt(); if(typeof settimanaRiadatta==="function") settimanaRiadatta("zona a riposo"); }
 
 /* ---------- il foglio: va con le impostazioni ---------- */
-CFG_GRUPPI.riposi=function(){ return riposi(); };
+CFG_GRUPPI.riposi=function(){ return mieiRiposi(); };
 (function(){ var ca=cfgApplica; cfgApplica=function(g, v){ if(g==="riposi"){ if(Array.isArray(v)){ S.riposi=v; riposoTgt(); } return; } return ca(g, v); }; })();
 
 /* ---------- il coach: {"op":"riposo","z":"polso_sx","al":"20/01/2027"} · {"op":"riposo","z":"polso_sx","fine":true} ---------- */
@@ -232,10 +309,10 @@ function riposoTestoCoach(){
 function riposoCardOggi(){
   var h="", ch=dolDaChiedere();
   riposiAttivi().forEach(function(r){ var u=ripUltimo(r);
-    h+='<button class="rip" data-a="ripapri" data-z="'+r.z+'"><span class="rip-i" aria-hidden="true">⏸</span><span class="f1"><b>'+esc(zonaNome(r.z))+' a riposo</b><span class="mut">'+(u? 'fino al '+ripBreve(u)+' · '+(ripGiorni(today(), u)===0? 'ultimo giorno' : 'ancora '+ripGiorni(today(), u)+(ripGiorni(today(), u)===1? ' giorno' : ' giorni')) : 'finché non lo togli')+' · il resto si allena</span></span><i>›</i></button>'; });
+    h+='<div class="rip"><button class="ripm" data-a="ripapri" data-z="'+r.z+'"><span class="rip-i" aria-hidden="true">⏸</span><span class="f1"><b>'+esc(zonaNome(r.z))+' a riposo</b><span class="mut">'+(u? 'fino al '+ripBreve(u)+' · '+(ripGiorni(today(), u)===0? 'ultimo giorno' : 'ancora '+ripGiorni(today(), u)+(ripGiorni(today(), u)===1? ' giorno' : ' giorni')) : (r.da==="coach"? 'dal coach, dal '+ripBreve(r.dal) : 'finché non la sblocchi'))+' · il resto si allena</span></span></button><button class="btn sm" data-a="vialibera" data-z="'+r.z+'">Sblocca</button></div>'; });
   riposi().forEach(function(r){ var x=ripRientro(r, today()); if(!x || zonaFerma(r.z)) return;
-    h+='<div class="rip"><span class="rip-i" aria-hidden="true">↗</span><span class="f1"><b>'+esc(zonaNome(r.z))+': rientro, settimana '+x.sett+' di '+x.di+'</b><span class="mut">serie al '+Math.round(x.serie*100)+'%, carichi al '+Math.round(x.carico*100)+'%, niente salite</span></span></div>';
-    var b=dolDi(benOn(today()),"dolmz","dolm"); if(ripGiorni(ripUltimo(r), today())<=3 && b[r.z]==null && !ch[r.z]) ch[r.z]={v:null, da:"fine del riposo"}; });
+    h+='<div class="rip"><span class="rip-i" aria-hidden="true">↗</span><span class="f1"><b>'+esc(zonaNome(r.z))+': rientro, settimana '+x.sett+' di '+x.di+'</b><span class="mut">serie al '+Math.round(x.serie*100)+'%, carichi al '+Math.round(x.carico*100)+'%, niente salite</span></span>'+(r.via? '<button class="lnk xs" data-a="viaannulla" data-z="'+r.z+'">Rimetti a riposo</button>' : '')+'</div>';
+    var b=dolDi(benOn(today()),"dolmz","dolm"); if(!r.via && ripGiorni(ripUltimo(r), today())<=3 && b[r.z]==null && !ch[r.z]) ch[r.z]={v:null, da:"fine del riposo"}; });
   Object.keys(ch).forEach(function(z){ if(zonaFerma(z)) return;
     h+='<div class="rip chiede"><div class="between"><b>'+esc(zonaNome(z))+(ch[z].v==null? ': come va?' : ': è passato?')+'</b><span class="mut">'+(ch[z].v==null? '' : ch[z].v+'/10 · ')+esc(ch[z].da)+'</span></div>'+
       '<div class="grid2 mt8"><button class="btn sm w100" data-a="dolpass" data-z="'+z+'">Passato</button><button class="btn sm w100" data-a="dolquanto" data-z="'+z+'">Fa ancora male</button></div></div>'; });
@@ -267,13 +344,13 @@ function riposoSheet(){
   if(z){
     h+='<div class="kar mt12">Fino a quando</div><div class="pills fwrap">'+[[6,"1 settimana"],[13,"2 settimane"],[27,"4 settimane"]].map(function(o){ var d=ripPiu(today(), o[0]);
       return '<button class="pill'+(!RIP.libero && RIP.al===d?" on":"")+'" data-a="ripal" data-v="'+d+'">'+o[1]+'</button>'; }).join("")+
-      '<button class="pill'+(RIP.libero?" on":"")+'" data-a="ripal" data-v="">Finché non lo tolgo</button></div>'+
+      '<button class="pill'+(RIP.libero?" on":"")+'" data-a="ripal" data-v="">Finché non la sblocco</button></div>'+
       (RIP.libero? '' : '<label class="fld"><span class="eyebrow">Ultimo giorno di riposo</span><input type="date" id="ripData" min="'+isoDay(today())+'" value="'+isoDay(RIP.al)+'"></label>');
     var via=[], tot=0; giorniBase().forEach(function(d){ PLAN[d].ex.forEach(function(x){ if(via.indexOf(x.n)>=0) return; tot++; if(esCarica(x.n, z, true)) via.push(x.n); }); });
     h+='<details class="inc mt12"><summary>Escono '+via.length+(via.length===1? ' esercizio' : ' esercizi')+' del piano</summary><div class="sm mut mt4">'+esc(via.join(" · ")||"nessuno")+'</div></details>'+
       (/^(spalla|gomito|polso)/.test(z)? '<div class="xs mut mt8">Nelle gambe restano gli esercizi con i manubri in mano: se reggerli dà fastidio, passa al corpo libero con «Cambia attrezzi».</div>' : '')+
       '<button class="btn pri mt16" data-a="ripsalva">'+(att? 'Salva la nuova data' : 'Metti a riposo')+'</button>'+
-      (att? '<button class="btn mt8" data-a="ripfine">Il riposo è finito: rientro graduale</button>' : '');
+      (att? '<button class="btn mt8" data-a="vialibera" data-z="'+z+'">Sblocca</button><div class="xs mut mt4">Si riparte con meno serie e carichi più bassi, poi come prima. Un dolore a 0 da solo non basta.</div>' : '');
   }
   sheet(h+'<div class="xs mut mt12">Dopo 14 giorni o più si rientra con metà serie, poi 30% in meno (linee CSCCa/NSCA 2019, pensate per atleti fermi, non per un infortunio). Quando riprendere dopo un infortunio lo dice il fisioterapista.</div>'+
     '<button class="btn ghost mt8" data-a="x">Chiudi</button>');
@@ -292,7 +369,8 @@ document.addEventListener("click", function(ev){
   else if(a==="ripz"){ RIP.z=z; riposoSheet(); }
   else if(a==="ripal"){ RIP.libero=!el.dataset.v; if(el.dataset.v) RIP.al=el.dataset.v; riposoSheet(); }
   else if(a==="ripsalva") riposoSalva();
-  else if(a==="ripfine"){ riposoTogli(RIP.z); save(); closeSheet(); render(); if(SYNC.on()) doPush(false); toast("Riposo finito"); }
+  else if(a==="vialibera"){ if(!viaLibera(z)) return; save(); closeSheet(); render(); if(SYNC.on()) doPush(false); toast("Sbloccata: rientro graduale"); }
+  else if(a==="viaannulla"){ if(!viaAnnulla(z)) return; save(); render(); if(SYNC.on()) doPush(false); toast(zonaNome(z)+" di nuovo a riposo"); }
   else if(a==="dolpass") dolRispondi(z, 0);
   else if(a==="dolquanto") dolQuanto(z);
   else if(a==="dolris") dolRispondi(z, +el.dataset.v);

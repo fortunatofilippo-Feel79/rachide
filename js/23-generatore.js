@@ -161,7 +161,7 @@ var RIEMPI={
 /* t = totale del gruppo contando questa serie: sotto il minimo vale molto, nel range sempre meno, oltre il massimo quasi niente */
 /* 5.9: togliere una serie che porta il gruppo sotto il mantenimento costa molto di piu':
    con poco tempo (2 sedute da 60') le serie lunghe delle gambe erano le prime a sparire */
-function valoreUnita(t, r){ if(t-1<Math.ceil(r[0]*MANT_FRAZ)-0.01) return 8; if(t<=r[0]) return 3; if(t<=r[1]) return 1-0.6*(t-r[0])/(r[1]-r[0]); return 0.05; }
+function valoreUnita(t, r){ if(r[0]===0) return 0.05; if(t-1<Math.ceil(r[0]*MANT_FRAZ)-0.01) return 8; if(t<=r[0]) return 3; if(t<=r[1]) return 1-0.6*(t-r[0])/(r[1]-r[0]); return 0.05; }
 function valoreTogli(x, tot, primo){
   var m=meta(x.n), v=0;
   if(TGT[m.g]) v+=valoreUnita(tot[m.g]||0, TGT[m.g]);

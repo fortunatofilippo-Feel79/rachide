@@ -263,7 +263,8 @@ function buildPlan(){
   if(typeof regReset==="function") regReset();
   OBIETTIVI=null;
   (S.patches||[]).forEach(function(pt,pi){ (pt.ops||[]).forEach(function(op,oi){
-    op._ts = pt.ts || String(pi); op._k = pi+"."+oi; applyOp(P, op);
+    op._ts = pt.ts || String(pi); op._k = pi+"."+oi;
+    var o=opAttiva(pt, op); if(o) applyOp(P, o);   /* sospese dal via libera: js/47 */
   }); });
   /* 5.8: la jolly a bisogni. Non e' una seduta del piano: gli esercizi li sceglie la jolly
      ogni volta (ognuno porta la sua prescrizione) e non copre nessuna seduta A-D. */

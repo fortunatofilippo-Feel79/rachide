@@ -417,3 +417,11 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Limiti.** Il consenso CSCCa/NSCA riguarda atleti fermi, non infortuni: quando riprendere lo dice il fisioterapista. Carichi del rientro, regola dei 7-13 giorni, mappa fra zone ed esercizi e scelta dei sette indicatori sono scelte del progetto. Provata in Chrome a misura di telefono, non su un iPhone.
 - **Fonti.** Rientro dopo una pausa: [consenso CSCCa/NSCA, Caterisano 2019](https://dxpprod.nsca.com/contentassets/202023e9d6c440dab582d9d87c0f3729/cscca_and_nsca_joint_consensus_guidelines_for.1.pdf). Informazioni secondarie rimandate: [Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/). Colore mai da solo: [WCAG 2.2, criterio 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html).
 - **Test.** tests/zona-riposo.test.js (11), tests/in-attesa.test.js (5), tests/in-vista.test.js (6).
+
+## 32. Sblocca e sedute corte · 5.21.0 (chieste il 31/12/2026)
+- **Da dove nasce.** Con una zona ferma i minimi comparivano come «0–20», senza spiegazione e senza scadenza. In più Filippo vuole sedute da 30 minuti, con più tempo nei giorni liberi.
+- **Sblocca (js/47-zona-riposo.js).** Il riposo messo dal coach (sedute riscritte o tolte con «a riposo» nella nota, minimi a 0) si legge come zona a riposo. «Sblocca» sospende quelle modifiche senza cancellarle, chiude il dolore di prima e avvia il rientro. Nessuna seconda domanda: chi sblocca ha già il via libera. «Rimetti a riposo» annulla un tocco per sbaglio. Accanto alle barre c'è scritto «riposo», con il motivo.
+- **Sedute corte (js/39-struttura.js).** In «Adatta la settimana» anche 5 o 6 sedute, di base 30′ e 45′ nel fine settimana. Simulazione sul piano di fabbrica, a casa: 3 da 30′ e 2 da 45′ portano 7 gruppi su 7 al minimo; 4 da 30′ e 1 da 45′ anche; 3 da 30′ e 1 da 60′ 6 su 7; 5 da 30′ 4 su 7.
+- **Limiti.** La zona si riconosce dalle parole della nota. La settimana ridotta dopo un riposo corto e i 45′ del fine settimana sono scelte del progetto.
+- **Fonti.** A parità di serie a settimana la frequenza conta poco: [meta-analisi di 25 studi, PMID 30558493](https://pubmed.ncbi.nlm.nih.gov/30558493/).
+- **Test.** tests/sblocca.test.js (6), tests/sedute-corte.test.js (4).

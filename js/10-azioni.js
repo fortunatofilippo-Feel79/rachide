@@ -67,7 +67,7 @@ document.addEventListener("click", function(ev){
   if(a==="aerobinfo"){ aerobInfo(); return; }
   if(a==="ukksalva"){ var ur=ukkSalva((document.getElementById("ukkT")||{}).value, (document.getElementById("ukkF")||{}).value);
     if(ur.err){ toast(ur.err); return; } save(); if(SYNC.on()) doPush(false); closeSheet(); render(); toast("VO₂max stimato "+dec(ur.vo2)+" ml/kg/min"); return; }
-  if(a==="pmin"){ pianoMinuti(+v); return; }
+  if(a==="pmin"){ pianoMinuti(v==="misto"? v : +v, el.dataset.date); return; }
   if(a==="pdispo1"){ var d1=el.dataset.date, w1=weekOf(d1); if(giorniFa(d1)>0) return; S.dispo=S.dispo||{}; var cc=["casa","fuori","fuori0","no"], cur=dispoGiorno(w1,d1);
     S.dispo[w1]=S.dispo[w1]||{}; S.dispo[w1][d1]=cc[(cc.indexOf(cur)+1)%4]; cfgTocca("settimane"); save(); render(); toast(GG_NOME[ggDi(d1)]+" "+d1.slice(0,5)+": "+({casa:"a casa",fuori:"fuori con le bande",fuori0:"fuori senza attrezzi",no:"occupato"}[S.dispo[w1][d1]])+". Adatta la settimana per ricalcolare"); return; }
   if(a==="psl"){ pianoFissaTutto(); PS.forza[PS.sedute[i].data]=v; pianoCalcola(); pianoSheet(); return; }
