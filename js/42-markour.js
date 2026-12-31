@@ -348,7 +348,7 @@ async function mkCancellaRiga(id){
   var r=(S.mk||[]).filter(function(x){ return x.id===id; })[0]; if(!r) return false;
   S.mk=S.mk.filter(function(x){ return x.id!==id; });
   save();
-  if(SYNC.on() && SYNC.pushDelete){ try{ await SYNC.pushDelete({log:[id]}); }catch(e){ toast("Sul foglio resta: "+(e.message||e)); } }
+  if(SYNC.on()) await togliDalFoglio({log:[id]});   /* senza rete resta in coda (48-in-attesa.js) */
   return true;
 }
 

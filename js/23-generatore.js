@@ -29,7 +29,8 @@ var TEMPI=[15,30,45,60,75,90], TEMPO_STD=60;
 function tempoVicino(t){ t=+t||TEMPO_STD; return TEMPI.reduce(function(a,b){ return Math.abs(b-t)<Math.abs(a-t)? b : a; }); }
 /* esercizi da evitare in questa generazione (seduta jolly vicino a un pasto: regola 81) */
 var _ESCL=null;
-function esclusoGen(n){ return !!(_ESCL && _ESCL(n)); }
+/* 5.20: anche quelli che caricano una zona a riposo il giorno della seduta, o una zona sopra 5 oggi (47-zona-riposo.js) */
+function esclusoGen(n, data){ return !!(_ESCL && _ESCL(n)) || zonaVieta(n, data); }
 var RISC_MIN=5, CAMBIO_S=30, LAVORO_S=40, TOLL=1.05;
 var CAP_SEDUTA=10, SERIE_MIN=2, SERIE_MAX=5;
 var SCAMBIO_MARGINE=4;   /* 5.3: si toglie a un gruppo solo se resta almeno 4 serie sopra il minimo (scelta del progetto) */
@@ -126,16 +127,16 @@ function listaSeduta(e){
   if(!e || !PLAN[e.d]) return [];
   e=vocePulita(e);
   var via=e.via||[], ser=e.ser||{};
-  var out=sedutaBase(e.d, e.l).filter(function(x){ return via.indexOf(x.n)<0; });
-  out.forEach(function(x){ if(ser[x.n]!=null) x.s=+ser[x.n]; });
+  var out=riposoLista(sedutaBase(e.d, e.l), e.data).filter(function(x){ return via.indexOf(x.n)<0; });
+  out.forEach(function(x){ if(ser[x.n]!=null) x.s=x.rientroZ? Math.min(x.s, +ser[x.n]) : +ser[x.n]; });
   (e.agg||[]).forEach(function(a){
-    if(out.some(function(x){ return x.n===a.n; })) return;
+    if(out.some(function(x){ return x.n===a.n; }) || riposoFermo(a.n, e.data)) return;
     var d=defPerNome(a.n); out.push(Object.assign(d, {s:+a.s||2, sPiano:d.s||3, agg:true, perG:a.g||""}));
   });
   return out;
 }
-function deltaDa(d, l, lista){
-  var base=sedutaBase(d, l), nomi=lista.map(function(x){ return x.n; }), out={agg:[], ser:{}, via:[]};
+function deltaDa(d, l, lista, data){
+  var base=riposoLista(sedutaBase(d, l), data), nomi=lista.map(function(x){ return x.n; }), out={agg:[], ser:{}, via:[]};
   base.forEach(function(b){ var x=lista.filter(function(y){ return y.n===b.n; })[0];
     if(!x) out.via.push(b.n); else if(x.s!==b.s) out.ser[b.n]=x.s; });
   lista.forEach(function(x){ if(!base.some(function(b){ return b.n===x.n; })) out.agg.push({n:x.n, s:x.s, g:x.perG||meta(x.n).g}); });
@@ -234,7 +235,7 @@ function adatta(ss, fatte, pieno){
           var lista=((RIEMPI[g]||{})[s.l])||[];
           for(var j=0;j<lista.length;j++){
             var n=lista[j]; if(s.lista.some(function(x){ return x.n===n; })) continue;
-            if(!EX[n] || esclusoGen(n)) continue;
+            if(!EX[n] || esclusoGen(n, s.data)) continue;
             var dnew=Object.assign(defPerNome(n), {s:2, agg:true, perG:g}); dnew.sPiano=defPerNome(n).s||3;
             var sec2=2*secSerie(dnew)+CAMBIO_S; if(sec2/60>libero) continue;
             if((cs[g]||0)+2>CAP_SEDUTA) continue;
@@ -278,7 +279,7 @@ function adatta(ss, fatte, pieno){
             if((cs[g]||0)+1>CAP_SEDUTA) return;
             var opz=[];
             prova.forEach(function(x){ if(x.s>0 && meta(x.n).g===g && x.s<Math.min(SERIE_MAX,(x.sPiano||3)+2)) opz.push({x:x, k:1, sec:secSerie(x)}); });
-            if(!opz.length){ var nn=(((RIEMPI[g]||{})[s.l])||[]).filter(function(n){ return EX[n] && !esclusoGen(n) && !prova.some(function(x){ return x.n===n && x.s>0; }); })[0];
+            if(!opz.length){ var nn=(((RIEMPI[g]||{})[s.l])||[]).filter(function(n){ return EX[n] && !esclusoGen(n, s.data) && !prova.some(function(x){ return x.n===n && x.s>0; }); })[0];
               if(nn){ var dn=Object.assign(defPerNome(nn), {s:2, agg:true, perG:g}); dn.sPiano=defPerNome(nn).s||3; opz.push({nuovo:dn, k:2, sec:2*secSerie(dn)+CAMBIO_S}); } }
             opz.forEach(function(a){
               if(a.sec/60>libero) return;
@@ -304,7 +305,7 @@ function adatta(ss, fatte, pieno){
     if(ultima && sotto(tot).length){
       var altre=Object.assign({}, tot), cu=contributi(ultima.lista);
       Object.keys(cu).forEach(function(g){ altre[g]=(altre[g]||0)-cu[g]; });
-      var rb=accorciaBil(ultima.lista, {T:ultima.T, fatte:altre, ultima:true, luogo:ultima.l, margine:SCAMBIO_MARGINE});
+      var rb=accorciaBil(ultima.lista, {T:ultima.T, fatte:altre, ultima:true, luogo:ultima.l, data:ultima.data, margine:SCAMBIO_MARGINE});
       var nuovi=sotto(rb.tot).filter(function(g){ return sotto(tot).indexOf(g)<0; });
       if(!nuovi.length && buco(rb.tot)<buco(tot)-0.99){
         rb.cambi.forEach(function(c){ ultima.cambi.push({n:c.n, tipo:c.tipo, perche:c.tipo==="nuovo"||c.tipo==="piu"? "per "+(c.g||meta(c.n).g) : "per fare spazio"}); });
@@ -348,7 +349,7 @@ function accorciaBil(lista0, o){
   });
   var nuovi=[];
   if(o.ultima) sottoG.forEach(function(g){
-    var nn=(((RIEMPI[g]||{})[o.luogo||"casa"])||[]).filter(function(n){ return EX[n] && !esclusoGen(n) && !base.some(function(x){ return x.n===n; }); })[0];
+    var nn=(((RIEMPI[g]||{})[o.luogo||"casa"])||[]).filter(function(n){ return EX[n] && !esclusoGen(n, o.data) && !base.some(function(x){ return x.n===n; }); })[0];
     if(!nn) return;
     var dn=Object.assign(defPerNome(nn), {s:0, agg:true, perG:g}); dn.sPiano=defPerNome(nn).s||3;
     nuovi.push(dn); cand.push([0, 2, 3]);
@@ -488,7 +489,7 @@ function generaSettimana_(w, o){
     return ass.map(function(a){
       var ps=posto(a.data), l=a.l || (forza[a.data] && modOk(ps, forza[a.data]) ? forza[a.data] : modDefault(ps));
       if(ps==="no") l=a.l||"casa";
-      return {data:a.data, d:a.d, l:l, T:tmin(a.data), lista:sedutaBase(a.d, l).filter(function(x){ return !esclusoGen(x.n); })};
+      return {data:a.data, d:a.d, l:l, T:tmin(a.data), lista:riposoLista(sedutaBase(a.d, l), a.data).filter(function(x){ return !esclusoGen(x.n, a.data); })};
     }).sort(function(x,y){ return s2d(x.data)-s2d(y.data); });
   };
   var candidati=[];
@@ -517,7 +518,7 @@ function generaSettimana_(w, o){
   out.tot=best.t; out.punti=best.p;
   out.sedute=best.ss.map(function(s){
     var pe=(o.pref||[]).filter(function(e){ return e.d===s.d && e.data===s.data && e.ora; })[0];
-    var dl=deltaDa(s.d, s.l, s.lista);
+    var dl=deltaDa(s.d, s.l, s.lista, s.data);
     return {data:s.data, d:s.d, l:s.l, t:s.T, ora:pe? pe.ora : oraProposta(s.data), agg:dl.agg, ser:dl.ser, via:dl.via,
       min:Math.round(minutiSeduta(s.lista)), cambi:s.cambi};
   });
@@ -548,13 +549,19 @@ function voceDelPiano(day){
 }
 function listaPerOggi(day, luogo){
   var e=voceDelPiano(day);
-  if(!e || (!e.agg && !e.ser && !e.via)) return eserciziPer(day, luogo);
-  if(e.l===luogo) return listaSeduta(e);
+  if(!e || (!e.agg && !e.ser && !e.via)){
+    /* 5.20: se una zona a riposo toglie esercizi, il tempo libero va al resto del corpo */
+    var tutti=eserciziPer(day, luogo), liberi=riposoLista(tutti, today());
+    if(liberi.length===tutti.length || !PLAN[day] || sedutaCoperta(weekOf(today()), day)) return liberi;
+    e=e||{l:luogo, t:0};
+  }
+  else if(e.l===luogo) return listaSeduta(Object.assign({}, e, {data:today()}));
   /* luogo cambiato oggi: si riadatta questa seduta al nuovo attrezzo, stesso tempo */
   var w=weekOf(today()), fis=seduteDelPiano(w).filter(function(x){ return x.stato==="oggi"||x.stato==="futura"; })
     .map(function(x){ return {data:x.d===day? today() : x.data, d:x.d, l:x.d===day? luogo : x.l}; });
   if(!fis.some(function(x){ return x.d===day; })) fis.push({data:today(), d:day, l:luogo});
   var tm={}; tm[today()]=e.t||TEMPO_STD;
-  var g=generaSettimana(w, {fisse:fis, tempo:tm}), s=g.sedute.filter(function(x){ return x.d===day; })[0];
-  return s? listaSeduta(s) : eserciziPer(day, luogo);
+  var gg=giorniSettimana(w); if(gg.indexOf(day)<0) gg=gg.concat([day]);   /* anche una seduta che il riposo ha tolto dal calendario */
+  var g=generaSettimana(w, {fisse:fis, tempo:tm, giorni:gg}), s=g.sedute.filter(function(x){ return x.d===day; })[0];
+  return s? listaSeduta(s) : riposoLista(eserciziPer(day, luogo), today());
 }

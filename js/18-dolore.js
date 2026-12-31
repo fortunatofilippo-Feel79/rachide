@@ -18,14 +18,28 @@ var ZONE=[["collo","Collo"],["dorsale","Tra le scapole"],["costole","Costole / g
   ["altro","Altro"]];
 var ZONE_GRUPPI=[["Tronco",["collo","dorsale","costole","lombare"]],["Braccia",["spalla_sx","spalla_dx","gomito_sx","gomito_dx","polso_sx","polso_dx"]],
   ["Gambe",["anca_sx","anca_dx","ginocchio_sx","ginocchio_dx","caviglia_sx","caviglia_dx"]],["",["altro"]]];
+/* sinistra e destra valgono uguale per decidere gli esercizi: un movimento a due braccia carica
+   entrambe le spalle, qualunque sia il lato segnato nella scheda (5.20) */
+function zonaBase(z){ return String(z||"").replace(/_(sx|dx)$/, ""); }
+function zoneLati(no){
+  var out=[]; (no||[]).forEach(function(z){ var b=zonaBase(z);
+    (b===z? [z] : [b+"_sx", b+"_dx"]).forEach(function(x){ if(out.indexOf(x)<0) out.push(x); }); });
+  return out;
+}
+/* per le schede: «Spalle» una volta sola quando ci sono tutti e due i lati */
+function zoneNomi(no){
+  var visti={}, l=zoneLati(no); return l.map(function(z){ var b=zonaBase(z); if(visti[b]) return ""; visti[b]=1;
+    return b===z? zonaNome(z) : zonaNome(z).replace(/ sx$/, ""); }).filter(Boolean);
+}
 function zonaNome(z){ var x=ZONE.filter(function(y){ return y[0]===z; })[0]; return x? x[1] : z; }
 
 /* ---------- formato ---------- */
 function dolParse(s){
   var m={}; String(s||"").split(";").forEach(function(p){ var a=p.split(":"); var v=+a[1]; if(a[0] && isFinite(v)) m[a[0].trim()]=v; }); return m;
 }
-function dolStr(m){
-  return Object.keys(m||{}).filter(function(z){ return m[z]>0; }).sort(function(a,b){ return m[b]-m[a]; })
+/* conZeri: tiene anche gli zeri detti da te («spalla_dx:0» = e' passato), che un campo vuoto non dice */
+function dolStr(m, conZeri){
+  return Object.keys(m||{}).filter(function(z){ return m[z]>0 || (conZeri && m[z]===0); }).sort(function(a,b){ return m[b]-m[a]; })
     .map(function(z){ return z+":"+m[z]; }).join(";");
 }
 function dolMax(m){ var v=Object.keys(m||{}).map(function(z){ return m[z]; }); return v.length? Math.max.apply(null, v) : 0; }
@@ -46,8 +60,32 @@ function dolMigra(){
   return n;
 }
 
+/* ---------- 5.20 · un dolore resta aperto finche' non dici che e' passato ----------
+   Prima bastava salvare il mattino senza toccare il dolore: il campo vuoto valeva 0 e un 8 in
+   seduta spariva il giorno dopo. Ora per ogni zona vale l'ultima cosa che hai detto: un
+   valore da 3 in su la apre, un valore sotto 3 detto al mattino (anche 0) la chiude. Il campo non
+   compilato non dice niente. Dopo DOL_APERTO giorni senza risposta la domanda smette. */
+var DOL_APERTO=28;
+function dolAperte(alGiorno){
+  var fine=alGiorno||today(), t1=s2d(fine).getTime(), ev=[], st={};
+  var in_=function(d){ if(!dataOk(d)) return false; var g=Math.round((t1-s2d(d).getTime())/86400000); return g>=0 && g<=DOL_APERTO; };
+  (S.ben||[]).forEach(function(b){ if(in_(b.date)) ev.push({t:s2d(b.date).getTime(), o:0, d:b.date, m:dolDi(b,"dolmz","dolm")}); });
+  (S.sess||[]).forEach(function(s){ if(in_(s.date) && !isRest(s)) ev.push({t:s2d(s.date).getTime(), o:1, d:s.date, m:dolDi(s,"dolz","dol")}); });
+  ev.sort(function(a,b){ return a.t-b.t || a.o-b.o; });
+  ev.forEach(function(e){ Object.keys(e.m).forEach(function(z){ var v=e.m[z];
+    if(v>=3) st[z]={v:v, d:e.d, sed:!!e.o, da:e.o? "seduta del "+e.d.slice(0,5) : e.d===today()? "stamattina" : "mattino del "+e.d.slice(0,5)};
+    else if(!e.o) delete st[z]; }); });
+  return st;
+}
+/* le zone aperte su cui oggi non hai ancora detto niente al mattino */
+function dolDaChiedere(giorno){
+  var g=giorno||today(), ap=dolAperte(g), oggi=dolDi(benOn(g),"dolmz","dolm"), out={};
+  Object.keys(ap).forEach(function(z){ if(oggi[z]==null) out[z]=ap[z]; });
+  return out;
+}
+
 /* ---------- editor: zone + intensita', con la mappa del corpo ---------- */
-var DOLED={};
+var DOLED={}, DOLTOC={}, DOLCHI={};   /* valori, toccato, zone aperte da chiedere (solo al mattino) */
 /* ore: d'inizio dal cronometro, ultimo pasto (regola 52), dolore notturno (regola 19) */
 function oraDa(ts){ if(!ts) return ""; var d=new Date(ts); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
 function oraTesto(v){ var s=String(v==null?"":v).trim(), f=parseFloat(s);
@@ -83,31 +121,48 @@ function dolMappaSVG(pref, m){
   return s;
 }
 function dolEditorDentro(pref){
-  var m=DOLED[pref]||{}, zs=Object.keys(m);
-  var h='<div class="dolwrap">'+dolMappaSVG(pref, m)+'<div class="xs mut" style="text-align:center;margin-top:-2px">Tocca il punto, poi scegli quanto. Sinistra e destra sono le tue.</div></div>';
+  var m=DOLED[pref]||{}, zs=Object.keys(m), ch=DOLCHI[pref]||{}, h="";
+  /* prima la domanda sulle zone ancora aperte: il numero dell'altra volta non si copia */
+  Object.keys(ch).forEach(function(z){
+    h+='<div class="dolriga dolchi"><div class="between"><b>'+esc(zonaNome(z))+': è passato?</b><span class="mut">era '+ch[z].v+'/10</span></div><div class="pills scala">';
+    for(var v=0; v<=10; v++) h+='<button class="pill'+(m[z]===v?" on":"")+'" data-a="dv" data-p="'+pref+'" data-z="'+z+'" data-v="'+v+'">'+v+'</button>';
+    h+='</div><div class="xs mut">0 = passato · '+esc(ch[z].da)+'</div></div>'; });
+  h+='<div class="dolwrap">'+dolMappaSVG(pref, m)+'<div class="xs mut" style="text-align:center;margin-top:-2px">Tocca il punto, poi scegli quanto. Sinistra e destra sono le tue.</div></div>';
   ZONE_GRUPPI.forEach(function(g){
     h+=(g[0]? '<div class="kar mt8">'+g[0]+'</div>' : '')+'<div class="pills" style="flex-wrap:wrap;padding:0">'+g[1].map(function(z){
       return '<button class="pill'+(m[z]!=null?" on":"")+'" data-a="dz" data-p="'+pref+'" data-z="'+z+'">'+esc(zonaNome(z))+'</button>'; }).join("")+'</div>';
   });
-  zs.forEach(function(z){
+  zs.filter(function(z){ return !ch[z]; }).forEach(function(z){
     h+='<div class="dolriga"><div class="sm" style="font-weight:650">'+esc(zonaNome(z))+' <span style="color:'+dolColore(m[z])+'">'+m[z]+'/10</span></div><div class="pills scala" style="padding:0">';
     for(var v=1; v<=10; v++) h+='<button class="pill'+(m[z]===v?" on":"")+'" data-a="dv" data-p="'+pref+'" data-z="'+z+'" data-v="'+v+'">'+v+'</button>';
     h+='</div></div>';
   });
   h+= zs.length ? '<button class="btn sm ghost w100 mt8" data-a="dnone" data-p="'+pref+'">Nessun dolore</button>'
-                : '<div class="xs mt8 c-ok">Nessun dolore segnato.</div>';
+    : pref!=="m"? '<div class="xs mt8 c-ok">Nessun dolore segnato.</div>'
+    : DOLTOC.m? '<div class="xs mt8 c-ok">✓ Nessun dolore, detto da te.</div>'
+    : '<button class="btn sm w100 mt8" data-a="dnone" data-p="m">Nessun dolore</button><div class="xs mut mt4">Se non tocchi niente il dolore resta «non compilato», non zero.</div>';
   if(dolMax(m)>=DOL_STOP) h+='<div class="flag stop mt8">⚠<div>Sopra 5: se sei in seduta, ferma la serie. Le salite di carico si fermano finché non rientra.</div></div>';
   else if(dolMax(m)>=DOL_CAMBIA) h+='<div class="flag disc mt8">⚠<div>Da 3: per questa zona passa a un altro esercizio e annotalo. Se si ripete, fisioterapista (regola 15).</div></div>';
   return h;
 }
-function dolEditor(pref, mappa, titolo){
-  DOLED[pref]=Object.assign({}, mappa||{});
+function dolEditor(pref, mappa, titolo, o){
+  o=o||{}; DOLED[pref]=Object.assign({}, mappa||{}); DOLTOC[pref]=!!o.detto || Object.keys(DOLED[pref]).length>0; DOLCHI[pref]=o.chiedi||{};
   return '<div class="fld"><span class="eyebrow">'+esc(titolo)+'</span><div id="ded-'+pref+'">'+dolEditorDentro(pref)+'</div></div>';
 }
 function dolAggiorna(pref){ var c=document.getElementById("ded-"+pref); if(c) c.innerHTML=dolEditorDentro(pref); }
-function dolTocca(pref, z){ var m=DOLED[pref]=DOLED[pref]||{}; if(m[z]!=null) delete m[z]; else m[z]=3; dolAggiorna(pref); }
-function dolValore(pref, z, v){ var m=DOLED[pref]=DOLED[pref]||{}; m[z]=v; dolAggiorna(pref); }
-function dolNessuno(pref){ DOLED[pref]={}; dolAggiorna(pref); }
+/* il mattino: chiede delle zone aperte e ricorda se «nessun dolore» l'hai gia' detto */
+function dolEditorMattino(b, giorno, titolo){
+  return dolEditor("m", dolDi(b,"dolmz","dolm"), titolo, {detto:!!(b && b.dolm!=null && b.dolm!==""), chiedi:giorno? dolDaChiedere(giorno) : {}});
+}
+/* i due campi da salvare: vuoti se non hai detto niente */
+function dolMattinoCampi(){
+  var m=DOLED.m||{}; if(!DOLTOC.m) return {dolm:null, dolmz:""};
+  return {dolm:dolMax(m), dolmz:dolStr(m, true)};
+}
+function dolTocca(pref, z){ DOLTOC[pref]=true; var m=DOLED[pref]=DOLED[pref]||{}; if(m[z]!=null) delete m[z]; else m[z]=3; dolAggiorna(pref); }
+function dolValore(pref, z, v){ DOLTOC[pref]=true; var m=DOLED[pref]=DOLED[pref]||{}; m[z]=v; dolAggiorna(pref); }
+/* «Nessun dolore» risponde anche alle zone aperte: passate */
+function dolNessuno(pref){ DOLTOC[pref]=true; DOLED[pref]={}; Object.keys(DOLCHI[pref]||{}).forEach(function(z){ DOLED[pref][z]=0; }); dolAggiorna(pref); }
 
 /* ---------- il flag sull'esercizio ---------- */
 function dolEsercizio(i){

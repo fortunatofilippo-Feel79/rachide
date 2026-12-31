@@ -33,11 +33,11 @@ function flushBen(){
 document.addEventListener("visibilitychange", function(){
   if(document.visibilityState==="hidden") flushBen();
   else if(SYNC.on()){
-    if(Object.keys(S.dirtyBen||{}).length) doPush(false);
+    if(attesaTutte()) doPush(false);
     propCheck(false).catch(function(){});
   }
 });
-window.addEventListener("online", function(){ if(SYNC.on() && Object.keys(S.dirtyBen||{}).length) doPush(false); });
+window.addEventListener("online", function(){ if(SYNC.on() && attesaTutte()) doPush(false); });
 
 /* ---------- seduta: scorri per cambiare esercizio ---------- */
 (function(){

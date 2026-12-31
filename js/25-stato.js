@@ -63,7 +63,7 @@ function segnaliOggi(){
   if(dolNotteRecente()) out.push({k:"notte", n:"Dolore di notte", lvl:2, t:"medico, non coach (regola 19): progressioni ferme finché non ne parli col medico"});
   /* 4 · dolore: stamattina, l'ultima seduta se non e' rientrato, le zone che tornano */
   var zone=stoZone(), zk=Object.keys(zone);
-  if(zk.length){ var mx=Math.max.apply(null, zk.map(function(z){ return zone[z].v; }));
+  if(zk.length){ var mx=Math.max.apply(null, zk.map(function(z){ return zonaFerma(z)? 1 : zone[z].v; }));   /* zona gia' a riposo: il resto si allena */
     out.push({k:"dolore", n:"Dolore", lvl: mx>5 ? 2 : 1, t:zk.map(function(z){ return zonaNome(z).toLowerCase()+" "+zone[z].v+"/10 ("+zone[z].da+")"; }).join(" · ")}); }
   else if(b && ((b.dolmz!=null && b.dolmz!=="") || (b.dolm!=null && b.dolm!==""))) out.push({k:"dolore", n:"Dolore", lvl:0, t:"niente da segnalare"});
   /* 5 · carico: quanto hai lavorato in 7 giorni rispetto al tuo solito */
@@ -88,14 +88,8 @@ function segnaliOggi(){
 }
 /* zone con dolore che conta oggi: {zona:{v, da}} */
 function stoZone(){
-  var z={}, b=benOn(today()), m=dolDi(b,"dolmz","dolm");
-  Object.keys(m).forEach(function(k){ if(m[k]>=STO_DOLORE) z[k]={v:m[k], da:"stamattina"}; });
-  /* l'ultima seduta: da 3 (regola 15), e il mattino dopo non l'hai ancora segnato rientrato */
-  var ss=S.sess.filter(function(s){ return !isRest(s) && dataOk(s.date) && giorniDa(s.date)>=0 && giorniDa(s.date)<=3; }).sort(function(a,c){ return s2d(c.date)-s2d(a.date); })[0];
-  if(ss){ var ms=dolDi(ss,"dolz","dol"), dopo=d2s(new Date(s2d(ss.date).getTime()+86400000)), bd=benOn(dopo), md=dolDi(bd,"dolmz","dolm");
-    var dopoCompilato=!!(bd && ((bd.dolmz!=null && bd.dolmz!=="") || (bd.dolm!=null && bd.dolm!=="")));
-    Object.keys(ms).forEach(function(k){
-      if(ms[k]>=DOL_CAMBIA && !(dopoCompilato && (md[k]||0)<3) && !z[k]) z[k]={v:ms[k], da:"seduta del "+ss.date.slice(0,5)}; }); }
+  /* 5.20: ogni zona resta quella dell'ultima volta finche' non dici che e' passata (dolAperte) */
+  var z=dolAperte();
   /* le zone che tornano: tre volte in 14 giorni */
   dolZoneFrequenti(14, 3).forEach(function(x){ if(x.n>=3 && !z[x.z]) z[x.z]={v:3, da:x.n+" volte in 14 giorni"}; });
   return z;
@@ -214,7 +208,7 @@ function scendiCandidato(x){
 function stoAlternativa(x, zona){
   var al=ALT[x.n]; if(!al) return null;
   var ok=["bande","corpo"].map(function(k){ return al[k]; }).filter(function(a){
-    if(!a || a===x.n) return false; var pd=posDef(a); return !(pd && pd.no && pd.no.indexOf(zona)>=0); });
+    return a && a!==x.n && !esCarica(a, zona); });
   return ok[0]||null;
 }
 function proposteOggi(lista){
@@ -253,7 +247,18 @@ function proposteOggi(lista){
   /* 3 · una zona che fa male: cambia gli esercizi che la caricano, dove c'e' un'alternativa */
   var zone=stoZone();
   Object.keys(zone).forEach(function(z){
-    var toccati=lista.filter(function(x){ var pd=posDef(x.n); return pd && pd.no && pd.no.indexOf(z)>=0; });
+    if(zonaFerma(z)) return;   /* a riposo: quegli esercizi non ci sono gia' */
+    /* 5.20 · sopra 5 non si cambia esercizio, si toglie: vale subito, a meno che tu dica di no */
+    if(zone[z].v>=DOL_STOP){
+      var via=lista.filter(function(x){ return esCarica(x.n, z, true); }); if(!via.length) return;
+      out.push({id:"zona|"+z+"|"+oggi, tipo:"zona", stop:true, zona:z, cambi:[], restano:[], via:via.map(function(x){ return x.n; }),
+        con:lista.filter(function(x){ return via.indexOf(x)<0; }), senza:lista,
+        t:zonaNome(z)+" "+zone[z].v+"/10: "+(via.length===1? "tolto 1 esercizio" : "tolti "+via.length+" esercizi"),
+        perche:"Segnalata "+zone[z].da+". Sopra 5 la zona si ferma (regola 15): un esercizio diverso la caricherebbe lo stesso.",
+        effetto:"Oggi senza "+via.map(function(x){ return x.n; }).join(", ")+". Vale già, finché non dici che è passato o non li rimetti. Se si ripete, fisioterapista."});
+      return;
+    }
+    var toccati=lista.filter(function(x){ return esCarica(x.n, z); });
     if(!toccati.length) return;
     var cambi=[], restano=[];
     toccati.forEach(function(x){ var a=stoAlternativa(x, z); if(a) cambi.push([x.n, a]); else restano.push(x.n); });
@@ -291,7 +296,7 @@ function cortaQualita(tot){
 function cortaMeglio(a, b){ for(var i=0;i<a.length;i++){ if(a[i]!==b[i]) return a[i]<b[i]? 1 : -1; } return 0; }
 function stoCorta(lista){
   var w=weekOf(today()), k=JSON.stringify((lista||[]).map(function(x){ return [x.n, x.s]; }))+"|"+S.log.length+"|"+today()+"|"+JSON.stringify((pianoSett(w)||{}).sedute||[])+"|"+JSON.stringify((S.dispo||{})[w]||{});
-  if(_CORTA.k===k) return _CORTA.v;
+  k+="|"+riposoFirma(); if(_CORTA.k===k) return _CORTA.v;
   var B=tempoGiorno(w, today()), est=minutiSeduta(lista), vecchia=stoAccorcia(lista), fatte=fattePerOggi(w);
   var Tmin=Math.max(15, Math.round(Math.min(B, est)-15)), Tmax=Math.max(Tmin, Math.round(minutiSeduta(vecchia)));
   var o={cap:serieTot(vecchia), fatte:fatte, ultima:ultimaDellaSettimana(w), luogo:(typeof luogoOggi==="function"? luogoOggi() : "casa")};
@@ -315,7 +320,7 @@ function stoChiudi(lista){
   var w=weekOf(today()), e=seduteDelPiano(w).filter(function(x){ return x.stato==="oggi"; })[0];
   if(!e || !ultimaDellaSettimana(w)) return null;
   var k=JSON.stringify(lista.map(function(x){ return [x.n, x.s]; }))+"|"+S.log.length+"|"+today()+"|"+JSON.stringify((pianoSett(w)||{}).sedute||[])+"|"+JSON.stringify((S.dispo||{})[w]||{})+"|"+JSON.stringify((S.tempo||{})[w]||{})+"|"+(S.patches||[]).length;
-  if(_CHIUDI.k===k) return _CHIUDI.v;
+  k+="|"+riposoFirma(); if(_CHIUDI.k===k) return _CHIUDI.v;
   var v=null, f0=fineSettimana(lista, w);
   if(f0.sotto.length){
     /* due candidate: la seduta rifatta dal generatore con le sedute gia' fatte, e la stessa
@@ -356,9 +361,11 @@ function stoApplicaLista(lista){
     if(ch) out=ch.lista.map(function(x){ var c=Object.assign({}, x); if(!lista.some(function(y){ return y.n===x.n; })) c.perChiudi=true; return c; }); }
   var zone=stoZone();
   Object.keys(zone).forEach(function(z){
-    if(stoDecisa("zona|"+z+"|"+oggi)!=="ok") return;
+    var dz=stoDecisa("zona|"+z+"|"+oggi); if(zonaFerma(z)) return;
+    if(zone[z].v>=DOL_STOP){ if(dz!=="no") out=out.filter(function(x){ return !esCarica(x.n, z, true); }); return; }
+    if(dz!=="ok") return;
     out=out.map(function(x){
-      var pd=posDef(x.n); if(!(pd && pd.no && pd.no.indexOf(z)>=0)) return x;
+      if(!esCarica(x.n, z)) return x;
       var a=stoAlternativa(x, z); if(!a || out.some(function(y){ return y.n===a; })) return Object.assign(x, {zona:z});
       return Object.assign(altDef(a), {n:a, s:x.s, da:x.n, zona:z, perZona:true});
     });
@@ -404,8 +411,8 @@ function stoProposta(p){
     '<div class="sm b7">'+esc(p.t)+'</div>'+
     '<div class="xs mut mt4"><b>Perché.</b> '+esc(p.perche)+'</div>'+
     '<div class="xs mut mt4"><b>Cosa cambia.</b> '+esc(p.effetto)+'</div>'+stoEffetto(p);
-  if(!d) h+='<div class="grid2 mt8"><button class="btn sm pri" data-a="stook" data-id="'+esc(p.id)+'">Autorizzo</button>'+
-    '<button class="btn sm ghost" data-a="stono" data-id="'+esc(p.id)+'">No, resto sul piano</button></div>';
+  if(!d) h+='<div class="grid2 mt8"><button class="btn sm pri" data-a="stook" data-id="'+esc(p.id)+'">'+(p.stop? 'Va bene' : 'Autorizzo')+'</button>'+
+    '<button class="btn sm ghost" data-a="stono" data-id="'+esc(p.id)+'">'+(p.stop? 'Rimettili' : 'No, resto sul piano')+'</button></div>';
   else h+='<div class="between mt8"><div class="xs" style="font-weight:700;color:'+(d==="ok"?"var(--ok)":"var(--mut)")+'">'+(d==="ok"? "Autorizzata ✓" : "Rifiutata: resta il piano")+'</div>'+
     '<button class="lnk sm" data-a="stox" data-id="'+esc(p.id)+'">Cambia idea</button></div>';
   return h+'</div>';
@@ -484,7 +491,7 @@ function stoInfo(){
     '<b>HRV in calo lento</b>: media dei 14 giorni più del '+Math.round(CALO_LENTO*100)+'% sotto il riferimento fisso (mediana delle prime '+RIF_NOTTI+' notti dopo il cambio). È solo un avviso. '+
     '<b>Sonno</b>: media delle ultime 3 notti sotto '+dec(SONNO_BASSO)+' ore (rosso sotto 6). '+
     '<b>Stress e mente</b>: stress da '+STRESS_ALTO+' in su o mente a 2 o meno, su 3 giorni. '+
-    '<b>Dolore</b>: una zona da '+STO_DOLORE+'/10 stamattina, da '+DOL_CAMBIA+' nell\'ultima seduta se non è rientrata, o tre volte in 14 giorni. '+
+    '<b>Dolore</b>: una zona da '+DOL_CAMBIA+'/10 al mattino o in seduta resta aperta finché non dici che è passata (sotto 3); il campo vuoto non vale zero. Conta anche una zona segnata tre volte in 14 giorni. Sopra 5 gli esercizi che la caricano escono dalla seduta. '+
     '<b>Carico</b>: serie dure degli ultimi 7 giorni oltre il '+Math.round(STO_CARICO*100)+'% della tua media. '+
     '<b>Cibo</b>: ieri sotto l\''+Math.round(STO_KCAL*100)+'% delle calorie previste. '+
     '<b>Reflusso</b>: 2 o 3 ieri sera. '+

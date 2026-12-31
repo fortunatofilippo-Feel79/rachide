@@ -132,6 +132,7 @@ function posDef(n){
   if(!POS[base] && POS_DA[base]) base=POS_DA[base];
   var pos=POS[base]; if(!pos) return null;
   var out=Object.assign({}, pos);
+  if(pos.no) out.no=zoneLati(pos.no);
   if(nome==="Push-up stretti") out.co=[["hn","Mani sotto le spalle (poco meno)"],["en","Gomiti lungo i fianchi, non aperti a T"],["hip","Corpo in linea, glutei contratti"],["head","Collo neutro"]];
   if(nome==="Push-up piedi rialzati") out.co=[["hn","Mani sotto le spalle"],["hip","Corpo in linea: glutei e addome stretti"],["tn","Piedi sul bordo del letto o su una sedia bassa"]];
   if(nome==="Hammer Curl"||nome==="Hammer curl con banda") out.co=out.co.map(function(c){ return c[0]==="hn"? ["hn","Presa neutra: i palmi si guardano, il polso non ruota"] : c; });

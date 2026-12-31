@@ -145,7 +145,7 @@ function fineEtichetta(f){ return (f.ultima || f.futuro)? "Fine settimana" : "Do
 function barreOggi(lista, w){
   w=w||weekOf(today());
   var fatte=serieGiaFatte(w), oggi=contributi(lista||[]), f=fineSettimana(lista, w), et=fineEtichetta(f), fine=et==="Fine settimana";
-  var zz=Object.keys(TGT).map(function(g){ return TGT[g].join("–"); }), zona=zz.filter(function(z, i){ return zz.indexOf(z)===i; });
+  var zz=Object.keys(TGT).filter(function(g){ return !(TGT_PIANO && TGT[g][0]<TGT_PIANO[g][0]); }).map(function(g){ return TGT[g].join("–"); }), zona=zz.filter(function(z, i){ return zz.indexOf(z)===i; });
   var nOk=0, righe=Object.keys(TGT).map(function(g){
     var r=TGT[g], a=fatte[g]||0, o=oggi[g]||0, t=f.tot[g]||0, d=Math.max(0, t-a-o), mm=minMant(g), max=Math.max(r[1]*1.15, t, 1);
     /* rosso solo se la previsione copre la settimana: con giorni liberi e nessuna seduta dopo resta ambra */
@@ -166,7 +166,8 @@ function barreOggi(lista, w){
     '<div class="between"><div class="eyebrow">Serie per gruppo · '+et.toLowerCase()+'</div>'+
     '<div class="sm b7 '+(nOk<f.n? "c-att" : "c-ok")+'">'+(nOk<f.n? "▲ " : "✓ ")+nOk+' su '+f.n+' nella zona</div></div>'+righe+
     '<div class="bleg"><span><i class="l1"></i>fatte</span><span><i class="l2"></i>con la seduta di oggi</span>'+(f.futuro? '<span><i class="l3"></i>giorni dopo</span>' : '')+
-    '<span><i class="lz"></i>zona '+zona[0]+(zona[1]? ' (core '+TGT.Core.join("–")+')' : '')+'</span></div>'+
+    '<span><i class="lz"></i>zona '+(zona[0]||"")+(zona[1]? ' (core '+TGT.Core.join("–")+')' : '')+'</span></div>'+
+    (gruppiFermi().length? '<div class="xs mut mt4">A riposo, senza minimo: '+esc(gruppiFermi().join(", ").toLowerCase())+'.</div>' : '')+
     (f.ultima? '<div class="xs mut mt4">È l\'ultima seduta della settimana.</div>' : '')+'</div>';
 }
 

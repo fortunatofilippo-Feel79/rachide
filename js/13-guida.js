@@ -80,7 +80,7 @@ function guideSheet(n, tip, giorno){
     h+='<div class="gsez"><div class="eyebrow c-ok">Devi sentire</div><div class="sm">'+esc(g.f)+'</div></div>';
     var pd=posDef(n);
     if(pd && pd.no && pd.no.length) h+='<div class="gsez"><div class="eyebrow c-stop">NON devi sentire fastidio qui</div><div class="chips mt4">'+
-      pd.no.map(function(z){ return '<span class="no">'+esc(zonaNome(z))+'</span>'; }).join("")+'</div>'+
+      zoneNomi(pd.no).map(function(z){ return '<span class="no">'+esc(z)+'</span>'; }).join("")+'</div>'+
       '<div class="xs mut mt4">Se lo senti: ferma la serie e tocca ⚠ Dolore, segnando zona e intensità.</div></div>';
     h+='<div class="gsez"><div class="eyebrow c-stop">Stai sbagliando se</div><div class="sm">'+esc(g.e)+'</div></div>';
     h+='<div class="gsez"><div class="eyebrow amb">Correzione</div><div class="sm">'+esc(g.c)+'</div></div>';
