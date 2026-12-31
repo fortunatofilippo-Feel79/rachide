@@ -439,5 +439,5 @@ async function saveProfilo(){
   if(a!=null && (a<120 || a>220)){ toast("Altezza in centimetri, tra 120 e 220"); return; }
   S.profilo=Object.assign({}, S.profilo||{}, {altezza:a}); cfgTocca("profilo");
   var ok=await save(); closeSheet(); render(); if(SYNC.on()) doPush(false);
-  toast(ok? "Profilo salvato" : "NON salvato: vedi la scheda Coach");
+  toast(ok? "Profilo salvato" : "NON salvato: apri la rotella ⚙");
 }

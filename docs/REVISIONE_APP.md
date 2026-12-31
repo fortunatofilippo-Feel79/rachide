@@ -425,3 +425,11 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Limiti.** La zona si riconosce dalle parole della nota. La settimana ridotta dopo un riposo corto e i 45′ del fine settimana sono scelte del progetto.
 - **Fonti.** A parità di serie a settimana la frequenza conta poco: [meta-analisi di 25 studi, PMID 30558493](https://pubmed.ncbi.nlm.nih.gov/30558493/).
 - **Test.** tests/sblocca.test.js (6), tests/sedute-corte.test.js (4).
+
+## 33. Quattro pagine · 5.22.0 (approvata da Filippo il 31/12/2026)
+- **Perché.** «Settimana» era il nome di tre cose, «Percorsi» conteneva «Percorsi» e il Coach, quasi solo impostazioni, occupava un posto fisso in basso. Richiesta: partire dal generale e scendere nei dettagli.
+- **Primo passo di tre: la struttura.** Oggi, Settimana, Progressi, Libreria. Il contenuto si sposta così com'è; calcoli, dati e foglio non cambiano. Progressi si apre sempre dalla Sintesi. Corpo è una parte di Progressi, il Coach sta nella rotella ⚙.
+- **Avvisi.** Il backup resta in Oggi solo quando lo storico non è al sicuro sul foglio; altrimenti basta il segno sulla rotella. Un riquadro, una volta sola, dice dove sono finite le cose.
+- **Prossimi passi.** Doppioni (serie per gruppo, righe fisse di Oggi, correttivo nel riscaldamento) con il cursore del tempo e il corpo che si accende; poi i dettagli, una pagina per volta.
+- **Fonti.** [Apple, barre in basso](https://developer.apple.com/design/human-interface-guidelines/tab-bars): meno pagine sono in genere più facili da percorrere. [Oura](https://ouraring.com/blog/new-oura-app-experience/): da cinque pagine a tre. La divisione in quattro è una scelta del progetto.
+- **Test.** tests/struttura-app.test.js (6).

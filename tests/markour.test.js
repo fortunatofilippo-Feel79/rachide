@@ -219,7 +219,7 @@ test('6 · prerequisiti: HSPU senza 20 V-push up resta bloccato, con il messaggi
   /* senza flag spalle e senza prerequisiti: si attiva subito */
   assert.ok(c.mkAttiva('pistol-squat', false).ok);
   /* i percorsi sono tutti visibili, separati dalle sedute */
-  const h = c.viewPercorsi();
+  const h = c.mkPercorsi();
   c.MARKOUR.filter(e => e.rx.percorso).forEach(e => assert.ok(h.includes(c.esc(e.nome_it)), e.id));
   assert.equal(c.MARKOUR.filter(e => e.rx.percorso).length, 10);
   assert.match(h, /cautela: spalle, polsi/);
@@ -294,8 +294,7 @@ test('9 · mobilità: routine gobba completata, spunta del giorno e conto della 
   const g = c.mkBloccoGiorno('gobba');
   assert.equal(g.completo, true); assert.equal(g.fatti, 6); assert.equal(g.spente, 0);
   assert.equal(c.mkBloccoSettimana('gobba'), 1);
-  c.MK_UI.sez = 'mob';
-  const h = c.viewPercorsi();
+  const h = c.mkMobilita();
   assert.match(h, /Routine gobba · <span class="c-ok">fatta oggi ✓<\/span>/);
   assert.match(h, /Questa settimana: 1 giorno completo/);
   /* togliere la spunta toglie la riga */
@@ -317,8 +316,7 @@ test('9 · mobilità: routine gobba completata, spunta del giorno e conto della 
 /* --- 10 --- */
 test('10 · consigli: badge di evidenza, nessuna quantità prescrittiva generata', () => {
   const c = carica();
-  c.MK_UI.sez = 'cons';
-  const h = c.viewPercorsi();
+  const h = c.mkConsigli();
   ['affermazione dell\'autore', 'citazione indiretta non verificata', 'messaggi non uniformi nei contenuti'].forEach(ev =>
     assert.ok(h.includes(c.esc(ev)), ev));
   assert.match(h, /class="mkev d">dichiarato</);

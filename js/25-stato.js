@@ -163,7 +163,7 @@ async function malSegna(v){
   b.mal=(v==="collo" || v==="corpo")? v : "";
   benTouch(dt);
   var ok=await save(); closeSheet(); render(); if(SYNC.on()) doPush(false);
-  toast(!ok? "NON salvato: vedi la scheda Coach" : b.mal? "Segnato: lo stato di oggi ne tiene conto" : "Tolto: oggi stai bene");
+  toast(!ok? "NON salvato: apri la rotella ⚙" : b.mal? "Segnato: lo stato di oggi ne tiene conto" : "Tolto: oggi stai bene");
 }
 
 /* ---------- scendere di carico: quando ha senso proporlo ----------

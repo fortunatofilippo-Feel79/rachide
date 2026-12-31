@@ -1064,3 +1064,13 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .fermi b{color:var(--bone)}
 .ripm{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;text-align:left}
 .rip>.btn,.rip>.lnk{flex:none;min-height:44px}
+
+/* 5.22: rotella in alto, dettaglio dell'allenamento, avviso «dove sono finite le cose» */
+.rot{position:relative}
+.rot i,.psotto .pill i{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--amb)}
+.psotto .pill{position:relative}
+.psotto .pill i{top:4px;right:4px}
+.psotto .pill i.g{background:var(--alert)}
+.dove dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0 0;font-size:15px}
+.dove dt{color:var(--mut)}
+.dove dd{margin:0;font-weight:650}

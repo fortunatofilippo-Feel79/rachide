@@ -111,7 +111,7 @@ test('5.15 · via libera spalle: lo segni tu con la data, il back lever vuole an
   assert.match(c.mkBriefing().join('\n'), /Via libera spalle segnato dal/);
   assert.ok(!/\[_via\]/.test(c.mkBriefing().join('\n')));
   /* Percorsi: il riquadro del via libera */
-  assert.match(c.viewPercorsi(), /Via libera spalle/);
+  assert.match(c.mkPercorsi(), /Via libera spalle/);
 });
 
 test('5.15 · regole del coach: giornata da gestire ferma le skill, non la mobilità; reflusso e pasto fermano testa in giù e addome compresso', () => {

@@ -161,7 +161,7 @@ async function cibSave(g,date){
   cibScrivi(g, dt);
   var ok=await save();
   if(SYNC.on()) doPush(false);
-  if(!ok) toast("NON salvato: vedi la scheda Coach");
+  if(!ok) toast("NON salvato: apri la rotella ⚙");
   return ok;
 }
 function cibOn(date){

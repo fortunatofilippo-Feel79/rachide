@@ -151,17 +151,13 @@ function cardDolore(){
   return '<div class="card"><div class="between"><div class="eyebrow">Dolore · ultime 6 settimane</div><button class="btn sm ghost" data-a="kpi" data-v="dolore">Dettagli</button></div><div class="gwrap mt8">'+dolStrip()+'</div></div>';
 }
 
-/* ---------- Progressi in cinque schede: prima quello che serve ogni settimana ---------- */
-var PROG_TAB="sett";
-try{ PROG_TAB=localStorage.getItem("rachide:progtab")||"sett"; }catch(e){}
-function progTabs(dg){
-  var gravi=(dg||[]).filter(function(x){ return DIAG_GRAVE.indexOf(x.k)>=0; }).length;
-  var T=[["sett","Settimana"],["forza","Forza"],["salute","Salute"],["diag","Diagnosi"],["kpi","KPI"]];
-  return '<div class="ptabs" role="tablist" aria-label="Sezioni di Progressi">'+T.map(function(t){
-    return '<button role="tab" aria-selected="'+(PROG_TAB===t[0])+'" class="'+(PROG_TAB===t[0]?"on":"")+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+
-      (t[0]==="diag" && dg && dg.length? '<i class="'+(gravi?"g":"")+'" aria-label="'+dg.length+' da leggere"></i>' : '')+'</button>'; }).join("")+'</div>';
+/* ---------- Progressi: si apre sempre dalla sintesi, poi il dettaglio (5.22) ---------- */
+var PROG_TAB="sett", PROG_ALL="mus";
+/* le quattro parti stanno in 34-cruscotto.js, con la revisione; qui il passaggio da una all'altra */
+function progTab(v){
+  if(["mus","forza","diag","sed"].indexOf(v)>=0){ PROG_ALL=v; v="all"; }
+  PROG_TAB=v; V="prog"; window._sy=0; render(); window.scrollTo(0,0);
 }
-function progTab(v){ PROG_TAB=v; try{ localStorage.setItem("rachide:progtab", v); }catch(e){} window._sy=0; render(); window.scrollTo(0,0); }
 
 /* ---------- diagnosi raggruppata: prima i segnali che chiedono di fermarsi ---------- */
 var DIAG_GRAVE=["segnale","stallo","crollo","dolore"];

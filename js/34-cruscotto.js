@@ -134,14 +134,19 @@ function cardEsercizi(){
   return h+'<div class="xs mut mt8">È lo stesso giudizio che usa la seduta preparata in Oggi: un esercizio in stallo o in calo diventa una proposta di cambio prima della sua seduta.</div></div>';
 }
 
-/* ---------- le schede di Progressi: Settimana, Forza, Revisione, KPI ----------
-   Salute e' tornata in Corpo (recupero e dolore stanno vicino al benessere) */
-if(PROG_TAB==="salute") PROG_TAB="sett";
-progTabs=function(dg){
-  var gravi=(dg||[]).filter(function(x){ return DIAG_GRAVE.indexOf(x.k)>=0; }).length;
-  var f=forzaStato(), segn=(dg||[]).length+f.giu.length;
-  var T=[["sett","Settimana"],["forza","Forza"],["diag","Revisione"],["kpi","Tutti i KPI"]];
+/* ---------- le parti di Progressi (5.22): Sintesi, Allenamento, Corpo, Tutti i dati ----------
+   Allenamento ha a sua volta Muscoli, Forza, Revisione e Sedute */
+function progSegni(dg){
+  var n=(dg||[]).length+forzaStato().giu.length, g=(dg||[]).some(function(x){ return DIAG_GRAVE.indexOf(x.k)>=0; }) || forzaStato().giu.length;
+  return n? '<i class="'+(g? "g" : "")+'" aria-label="'+n+' da leggere"></i>' : '';
+}
+function progTabs(dg){
+  var T=[["sett","Sintesi"],["all","Allenamento"],["corpo","Corpo"],["kpi","Tutti i dati"]];
   return '<div class="ptabs" role="tablist" aria-label="Sezioni di Progressi">'+T.map(function(t){
     return '<button role="tab" aria-selected="'+(PROG_TAB===t[0])+'" class="'+(PROG_TAB===t[0]?"on":"")+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+
-      (t[0]==="diag" && segn? '<i class="'+(gravi||f.giu.length?"g":"")+'" aria-label="'+segn+' da leggere"></i>' : '')+'</button>'; }).join("")+'</div>';
-};
+      (t[0]==="all"? progSegni(dg) : '')+'</button>'; }).join("")+'</div>';
+}
+function progSotto(dg){
+  return '<div class="pills mt12 psotto" role="tablist" aria-label="Dettaglio dell\'allenamento">'+[["mus","Muscoli"],["forza","Forza"],["diag","Revisione"],["sed","Sedute"]].map(function(t){
+    return '<button role="tab" aria-selected="'+(PROG_ALL===t[0])+'" class="pill'+(PROG_ALL===t[0]?" on":"")+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+(t[0]==="diag"? progSegni(dg) : '')+'</button>'; }).join("")+'</div>';
+}

@@ -7,10 +7,12 @@ document.addEventListener("click", function(ev){
   var def = d ? ((e && e.def) ? e.def : PLAN[d.day].ex[i]) : null;
   window._sy = window.scrollY;
 
-  if(a==="nav"){ V=v; window._sy=0; COACH_IMP=false; render(); return; }
+  if(a==="nav"){ vaiA(v); render(); return; }
+  if(a==="mappaok"){ mappaVista(); render(); return; }
   if(a==="cimp"){ COACH_IMP=!COACH_IMP; window._sy=0; render(); return; }
   if(a==="csto"){ COACH_STO=!COACH_STO; render(); return; }
-  if(a==="pianosez"){ PIANO_SEZ=v; V="es"; window._sy=0; render(); return; }
+  if(a==="pianosez"){ vaiA("es"); render(); return; }
+  if(a==="libsez"){ LIB_SEZ=v; V="lib"; window._sy=0; render(); return; }
   /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
   if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
   if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }
@@ -112,7 +114,7 @@ document.addEventListener("click", function(ev){
     var st=stepOf(e.n), nv=e.load+(a==="load+"?st:-st);
     e.load=Math.max(0,nv);
     save(); render();
-    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» in Coach → ⚙ Impostazioni");
+    if(a==="load+" && e.load>caricoDisponibile(e.n)) toast("Oltre i dischi di casa ("+dec(caricoDisponibile(e.n))+" kg): se li hai comprati, aggiorna «Dischi di casa» in ⚙ → Impostazioni");
     return;
   }
   if(a==="v+"||a==="v-"){ e.cur.v=Math.max(0,e.cur.v+(a==="v+"?(meta(e.n).sec?5:1):(meta(e.n).sec?-5:-1))); render(); return; }
@@ -286,7 +288,7 @@ async function saveRest(){
   var okS=await save(); closeSheet(); window._sy=0; render();
   if(SYNC.on()){
     var sent=await doPush(false);
-    toast(sent? "Riposo registrato sul foglio" : "Riposo salvato: usa Coach → Invia tutto");
+    toast(sent? "Riposo registrato sul foglio" : "Riposo salvato: usa ⚙ → Invia tutto");
   } else toast(okS?"Riposo registrato":"Riposo NON salvato");
 }
 
@@ -474,13 +476,13 @@ async function commitSession(){
     note:document.getElementById("fNote").value});
   /* 5.3: dopo ogni seduta (jolly compresa) i giorni dopo si riadattano, con le regole di stabilita' */
   if(typeof settimanaRiadatta==="function") settimanaRiadatta("seduta");
-  S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); V="prog"; window._sy=0; render(); suono("salvata");
+  S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); vaiA("prog"); render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);
   if(dol!=null && dol>=DOL_CAMBIA) setTimeout(function(){ toast(dolTesto(dm)+": annotato. Alla prossima seduta cambi esercizio su quella zona; domattina segna com'è"); }, 2600);
   if(SYNC.on()){
     var sent=await doPush(false);
-    toast(sent? "Sessione salvata sul foglio" : "Foglio non raggiunto: usa Coach → Invia tutto");
+    toast(sent? "Sessione salvata sul foglio" : "Foglio non raggiunto: usa ⚙ → Invia tutto");
     if(!sent) setTimeout(fallbackSheet, 700);
   } else {
     toast(okS?"Sessione salvata":"Sessione NON salvata");
@@ -645,7 +647,7 @@ async function saveBen(origDate){
   if(alcN) alcSegna(dt, alcN);
   var okS=await save(); closeSheet(); render();
   if(SYNC.on()){ doPush(false); if(delDate) await togliDalFoglio({ben:[delDate]}); }
-  toast(okS?"Benessere salvato":"NON salvato: vedi la scheda Coach");
+  toast(okS?"Benessere salvato":"NON salvato: apri la rotella ⚙");
 }
 var SIMQ=[["Floor Press","I due manubri arrivano in alto insieme?"],["Box Squat","Il peso è uguale sui due piedi? (5 squat a occhi chiusi)"],
   ["RDL","I due lati scendono alla stessa profondità? (senza carico, col test del muro)"],["Bird-dog","I due lati sono ugualmente stabili?"]];
@@ -670,7 +672,7 @@ async function purgaVai(){
   });
   var okS=await save();
   closeSheet(); render();
-  toast(okS? tolte+" righe rimosse" : "NON salvato: vedi la scheda Coach");
+  toast(okS? tolte+" righe rimosse" : "NON salvato: apri la rotella ⚙");
 }
 /* --- modulo B: test di mobilità, ogni 28 giorni --- */
 function formMob(){
@@ -709,7 +711,7 @@ async function saveMob(){
   S.mob.push(rec);
   S.mob.sort(function(a,b){ return s2d(a.date)-s2d(b.date); });
   var okS=await save(); if(SYNC.on()) doPush(false);
-  closeSheet(); render(); toast(okS?"Mobilità salvata":"NON salvata: vedi la scheda Coach");
+  closeSheet(); render(); toast(okS?"Mobilità salvata":"NON salvata: apri la rotella ⚙");
 }
 function mobHow(k){
   var t=MOB.filter(function(x){ return x.k===k; })[0]; if(!t) return;
@@ -735,7 +737,7 @@ async function saveSim(){
     var a=document.querySelector("#q"+i+" .pill.on"), s=document.querySelector("#s"+i+" .pill.on");
     S.sim.push({date:today(), w:weekOf(today()), ex:q[0], q:q[1], a:a?a.dataset.q:"", side:s?s.dataset.s:""});
   });
-  var okS=await save(); closeSheet(); render(); toast(okS?"Check salvato":"NON salvato: vedi la scheda Coach");
+  var okS=await save(); closeSheet(); render(); toast(okS?"Check salvato":"NON salvato: apri la rotella ⚙");
 }
 async function storageTest(){
   var n=S.log.length, canary="rachide:test:"+Date.now();
@@ -784,7 +786,7 @@ function syncForm(){
   var c=S.sync||{};
   sheet('<div class="eyebrow glow">Collegamento al foglio</div><h2 class="my4-12">Collega questo telefono</h2>'+
     '<div class="sm mut">Li ottieni installando lo script nel foglio: Estensioni → Apps Script, incolli il codice, esegui installa e poi il deployment come app web.</div>'+
-    '<div class="flag info mt8">•<div><b>Telefono nuovo?</b> Incolla nel primo campo il <b>codice di collegamento</b> (inizia con RACHIDE1:) preso dal vecchio telefono in Coach → Telefono nuovo: basta quello. Va bene anche il link di prova con <b>?k=</b> stampato da <i>verifica</i>.</div></div>'+
+    '<div class="flag info mt8">•<div><b>Telefono nuovo?</b> Incolla nel primo campo il <b>codice di collegamento</b> (inizia con RACHIDE1:) preso dal vecchio telefono in ⚙ → Telefono nuovo: basta quello. Va bene anche il link di prova con <b>?k=</b> stampato da <i>verifica</i>.</div></div>'+
     '<label class="fld"><span class="eyebrow">Codice di collegamento, oppure indirizzo del deployment (finisce con /exec)</span>'+
     '<input type="text" id="syU" value="'+esc(c.url||"")+'" placeholder="https://script.google.com/macros/s/…/exec"></label>'+
     '<label class="fld"><span class="eyebrow">Frase segreta (la stessa dello script)</span>'+

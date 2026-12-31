@@ -322,7 +322,7 @@ async function dolRispondi(z, v){
   var dt=today(), b=benOn(dt); if(!b){ b={date:dt, w:weekOf(dt)}; S.ben.push(b); }
   var m=dolDi(b,"dolmz","dolm"); m[z]=v; b.dolmz=dolStr(m, true); b.dolm=dolMax(m); benTouch(dt);
   var ok=await save(); closeSheet(); render(); if(SYNC.on()) doPush(false);
-  toast(!ok? "NON salvato: vedi la scheda Coach" : v<3? zonaNome(z)+": passato" : v>=DOL_STOP? "Segnato: la seduta è senza quella zona" : "Segnato: "+zonaNome(z).toLowerCase()+" "+v+"/10");
+  toast(!ok? "NON salvato: apri la rotella ⚙" : v<3? zonaNome(z)+": passato" : v>=DOL_STOP? "Segnato: la seduta è senza quella zona" : "Segnato: "+zonaNome(z).toLowerCase()+" "+v+"/10");
 }
 function dolQuanto(z){
   var h='<div class="eyebrow amb">'+esc(zonaNome(z))+'</div><h2 class="my4-8">Quanto fa male adesso?</h2><div class="pills scala">';
@@ -361,7 +361,7 @@ async function riposoSalva(){
   if(!RIP.libero && !dataOk(RIP.al)){ toast("Scegli la data"); return; }
   var e=riposoMetti(RIP.z, RIP.libero? "" : RIP.al, "tu"); if(e){ toast(e.charAt(0).toUpperCase()+e.slice(1)); return; }
   var ok=await save(); closeSheet(); render(); if(SYNC.on()) doPush(false);
-  toast(ok? zonaNome(RIP.z)+" a riposo" : "NON salvato: vedi la scheda Coach");
+  toast(ok? zonaNome(RIP.z)+" a riposo" : "NON salvato: apri la rotella ⚙");
 }
 document.addEventListener("click", function(ev){
   var el=ev.target.closest("[data-a]"); if(!el) return; var a=el.dataset.a, z=el.dataset.z;

@@ -96,7 +96,7 @@ function ogAdesso(o, prog){
 function ogLuogoSheet(){
   var w=weekOf(today()), o=ogSeduta(w, ogProssima(w));
   sheet('<div class="eyebrow">Giorno '+o.d+' · solo per oggi</div><h2 class="my4-12">Con cosa ti alleni?</h2>'+segLuogo(o.l, o.d)+
-    '<div class="sm mut mt12">Gli esercizi cambiano con quelli equivalenti. Per un altro giorno usa «Adatta la settimana» nel Piano.</div>'+
+    '<div class="sm mut mt12">Gli esercizi cambiano con quelli equivalenti. Per un altro giorno usa «Adatta la settimana» in Settimana.</div>'+
     '<button class="btn ghost mt12" data-a="x">Chiudi</button>');
 }
 
@@ -173,17 +173,25 @@ function ogAvvisi(){
   if(Store.ok===false) h+=storageAlarm();
   if(!S.log.length && !S.ben.length)
     h+='<div class="card og0"><div class="eyebrow glow">Telefono nuovo o prima volta?</div><h2 class="my4-8">Riporta i tuoi dati</h2>'+
-      '<div class="sm mut">Collega il foglio e incolla il codice di collegamento del vecchio telefono (Coach → Telefono nuovo): storico, piano, settimane e impostazioni tornano da lì. In alternativa apri il backup .json.</div>'+
+      '<div class="sm mut">Collega il foglio e incolla il codice di collegamento del vecchio telefono (⚙ → Telefono nuovo): storico, piano, settimane e impostazioni tornano da lì. In alternativa apri il backup .json.</div>'+
       '<div class="grid2 mt12"><button class="btn pri" data-a="scfg">Collega il foglio</button><button class="btn" data-a="imp">Apri un backup</button></div></div>';
   var bk=backupState();
-  if(bk.due) h+='<div class="flag '+(bk.safe?"disc":"stop")+' mt12"><b>⤓</b><div>'+
-    (bk.tutto ? "Il foglio ha già tutto. Un backup .json ogni tre mesi resta la copia di riserva."
-      : bk.safe ? "Lo storico è nel foglio, ma piano e impostazioni vivono solo qui finché non installi lo script v3: un backup li mette al sicuro."
-      : (bk.never? "Non hai ancora fatto un backup." : "Ultimo backup "+bk.days+" giorni fa")+(bk.since? " · "+bk.since+" sessioni registrate da allora." : "."))+
+  /* con lo storico gia' sul foglio basta il segno sulla rotella */
+  if(bk.due && !bk.safe) h+='<div class="flag stop mt12"><b>⤓</b><div>'+
+    ((bk.never? "Non hai ancora fatto un backup." : "Ultimo backup "+bk.days+" giorni fa")+(bk.since? " · "+bk.since+" sessioni registrate da allora." : "."))+
     ' <button class="lnk" data-a="dlj">Scaricalo ora</button></div></div>';
   return h;
 }
 
+/* 5.22: una volta sola, a chi usava le cinque pagine: dove sono finite le cose */
+function mappaDa(){ try{ return !!S.sess.length && localStorage.getItem("rachide:mappa")!=="522"; }catch(e){ return false; } }
+function mappaVista(){ try{ localStorage.setItem("rachide:mappa", "522"); }catch(e){} }
+function mappaCard(){
+  if(!mappaDa()) return "";
+  return '<div class="card dove"><h2>L\'app ha quattro pagine</h2><dl>'+
+    [["Piano","Settimana, con le sedute sotto"],["Corpo","Progressi › Corpo"],["Percorsi","Libreria"],["Coach","la rotella ⚙ in alto"]].map(function(x){
+      return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'; }).join("")+'</dl><button class="btn mt12" data-a="mappaok">Ho capito</button></div>';
+}
 function viewOggi(){
   if(S.draft && !SES.ridotta) return viewSession();
   /* 5.3: al primo accesso del giorno il resto della settimana si allinea (proposta 51) */
@@ -195,7 +203,7 @@ function viewOggi(){
   var finita=completa || (stw.ok && !stw.aperte), o=next? ogSeduta(w, next) : null;
   var sess=S.sess.filter(function(s){ return s.date===today() && !isRest(s); }), ls=sess[sess.length-1];
   var fase=ls? "fatta" : (!finita && !o.futura)? "prima" : "riposo";
-  var h=topbar("Settimana "+w+(pk?" · picco":""), dayName(today())+" "+today())+'<div class="wrap">'+ogAvvisi()+riposoCardOggi();
+  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+'<div class="wrap">'+mappaCard()+ogAvvisi()+riposoCardOggi();
 
   /* dolore di notte e carichi congelati restano in vista; la progressione sta nei dettagli */
   var prog=cardProg();

@@ -270,18 +270,19 @@ function libCard(x, azione){
 }
 /* 5.7: la scheda Esercizi diventa Piano, in tre parti (proposta 48):
    la settimana, le sedute, la libreria degli esercizi */
-var PIANO_SEZ="sett";
+/* 5.22: la pagina Settimana, prima «Piano»: il calendario e i gruppi, poi le sedute */
 function viewEsercizi(){
-  /* 5.12: la quarta parte, Percorsi (libreria Markour), separata dalle sedute */
-  var sez=[["sett","Settimana"],["sed","Sedute"],["lib","Libreria"]];
-  if(typeof viewPercorsi==="function") sez.push(["perc","Percorsi"]);
-  var h=topbar("Piano", "Settimana "+weekOf(today())+" · sedute · esercizi");
-  h+='<div class="wrap"><div class="'+(sez.length>3? "seg4" : "seg3")+' mt12" role="tablist">'+sez.map(function(x){
-    return '<button role="tab" aria-selected="'+(PIANO_SEZ===x[0])+'" class="'+(PIANO_SEZ===x[0]?"on":"")+'" data-a="pianosez" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
-  if(PIANO_SEZ==="sett") return h+pianoSettimana()+'<div class="sesfondo"></div></div>';
-  if(PIANO_SEZ==="sed") return h+pianoSedute()+'<div class="sesfondo"></div></div>';
-  if(PIANO_SEZ==="perc" && typeof viewPercorsi==="function") return h+viewPercorsi()+'</div>';
-  return h+libreria()+'</div>';
+  var w=weekOf(today()), st=statoSettimana(w), n=S.sess.filter(function(s){ return s.w===w && !isRest(s); }).length;
+  return topbar("Settimana "+w+(picco(w)? " · picco" : ""), n+(n===1? " seduta fatta" : " sedute fatte")+" · "+STATO_SETT[st.stato].t)+
+    '<div class="wrap">'+pianoSettimana()+'<h2 class="mt16">Le sedute</h2>'+pianoSedute()+'<div class="sesfondo"></div></div>';
+}
+/* 5.22: la pagina Libreria. Esercizi, Percorsi e Mobilita' (Markour), Letture (le sue frasi) */
+var LIB_SEZ="es";
+function viewLibreria(){
+  var sez=[["es","Esercizi"],["perc","Percorsi"],["mob","Mobilità"],["cons","Letture"]];
+  var h=topbar("Libreria", "Come si fa")+'<div class="wrap"><div class="seg4 mt12" role="tablist" aria-label="Sezioni della Libreria">'+sez.map(function(x){
+    return '<button role="tab" aria-selected="'+(LIB_SEZ===x[0])+'" class="'+(LIB_SEZ===x[0]?"on":"")+'" data-a="libsez" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
+  return h+(LIB_SEZ==="perc"? mkPercorsi() : LIB_SEZ==="mob"? mkMobilita() : LIB_SEZ==="cons"? mkConsigli() : libreria())+'</div>';
 }
 function pianoBase(){
   var w=weekOf(today()), giorni=giorniSettimana(w);

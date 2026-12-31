@@ -928,7 +928,7 @@ async function saveChiusura(){
   if(wp!=null || wi!=null || sw0.date) salvaSettZepp(wp, wi, sw0.date);   /* se c'erano gia', si corregge la stessa riga */
   var ok=await save(); closeSheet(); render();
   if(SYNC.on()) doPush(false);
-  toast(!ok? "NON salvata: vedi la scheda Coach" :
+  toast(!ok? "NON salvata: apri la rotella ⚙" :
         "Settimana chiusa. Proposta per la prossima: "+(prop.sedute.map(function(e){ return ggDi(e.data)+" "+e.d; }).join(" · ")||"nessuna seduta")+". Il coach la conferma o la cambia");
 }
 /* editor dei giorni di una settimana: dove sei e quanto tempo hai (senza ridisegnare il resto del modulo) */

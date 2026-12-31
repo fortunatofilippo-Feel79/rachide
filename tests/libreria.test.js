@@ -50,12 +50,10 @@ test('la libreria filtra per attrezzo, schema, muscolo e seduta', () => {
   assert.ok(idx.filter(c.libPasso).some(x => x.n === 'Nordic curl negativo'));
   c.LIBF = { eq: 'tutti', pat: '', mu: '', sed: 'A' };
   assert.deepEqual(idx.filter(c.libPasso).map(x => x.n).sort(), c.PLAN.A.ex.map(x => x.n).sort());
-  /* 5.7: la libreria e' la terza parte del Piano; la modifica delle sedute sta in Sedute */
-  c.PIANO_SEZ = 'lib';
-  let h = c.viewEsercizi();
+  /* 5.22: la libreria e' una pagina; la modifica delle sedute sta in Settimana */
+  let h = c.viewLibreria();
   assert.ok(!/undefined|NaN/.test(h));
   assert.match(h, /id="libgrid"/);
-  c.PIANO_SEZ = 'sed';
   h = c.viewEsercizi();
   assert.match(h, /Modifica le sedute del piano/);
 });
