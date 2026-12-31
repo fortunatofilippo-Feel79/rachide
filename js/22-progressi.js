@@ -96,7 +96,7 @@ function cardGruppi(){
   });
   h+='</div>';
   h+='<div class="mmleg mt8"><span><i style="background:var(--ok)"></i>nel range</span>'+(inCorso?'<span><i style="background:var(--glow)"></i>in rotta</span><span><i style="background:var(--amb)"></i>serve altro</span>':'<span><i style="background:var(--alert)"></i>sotto</span><span><i style="background:var(--amb)"></i>sopra</span>')+'</div>';
-  h+='<div class="xs mut mt8">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div>';
+  h+='<details class="altro"><summary>Come si legge</summary><div class="xs mut">Barra piena = serie dirette, più chiara = indirette (valgono metà: la panca conta per tricipiti e spalle)'+(inCorso?', tratteggiata = previste dal piano':'')+'. Una serie comoda (RIR 4+) vale mezza. Fascia = 10-20 serie, core 6-12.</div></details>';
   if(inCorso){
     h+= buchi.length? '<div class="flag info mt8"><b>'+buchi.length+'</b><div>'+buchi.map(function(g){ return g; }).join(", ")+' rischiano di restare sotto. <button data-a="piano" style="color:inherit;text-decoration:underline;font-weight:700;padding:0">Adatta la settimana</button> per vedere come recuperarle.</div></div>'
        : '<div class="xs" style="margin-top:8px;color:var(--ok);font-weight:700">Con il piano attuale tutti i gruppi chiudono nel range.</div>';

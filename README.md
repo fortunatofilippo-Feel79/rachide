@@ -25,7 +25,9 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Briefing sul foglio**: il riassunto per il coach (KPI, stato, progressioni, revisione delle sedute, diagnosi, benessere) va da solo nella scheda `App_Coach` del foglio quando cambia, così il coach lo legge senza copia e incolla (script del foglio 3.3).
 - **Riscaldamento personalizzato** (6-7′, schema RAMP): marcia sul posto, blocco schiena (cat-cow, rotazioni toraciche, bird-dog, side plank), due voci di rinforzo dalla routine gobba di Markour nelle sedute con spinte, tirate o spalle (wall slides e rotazioni dei pugni, con scheda e fonte) e attivazione per lo schema del primo multiarticolare della seduta. Dalla 5.14 le serie di avvicinamento sono spente di base e il coach le riaccende con una patch.
 - **Oggi in tre blocchi** (5.18): cosa fare adesso, la giornata in ordine, una riga sulla settimana che porta al Piano. Il resto è a un tocco, in «Perché e dettagli».
-- **Cruscotto KPI** per l'obiettivo massa: tre risultati (forza sui multiarticolari, peso nel corridoio, serie per gruppo), le cause che li muovono e i controlli che si accendono solo fuori bersaglio; ogni indicatore con definizione, bersaglio, fonte e andamento. Progressi in quattro schede (Settimana, Forza, Revisione, KPI), con un solo giudizio per esercizio; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
+- **Zona a riposo** (5.20): una zona del corpo ferma fino a una data; escono gli esercizi che la caricano, il resto si allena, e il rientro è graduale. Il dolore resta aperto finché non dici che è passato.
+- **Senza rete** (5.20): correzioni e cancellazioni fatte senza campo restano in coda e arrivano al foglio quando torna.
+- **Cruscotto KPI** per l'obiettivo massa: tre risultati (forza sui multiarticolari, peso nel corridoio, serie per gruppo), le cause che li muovono e i controlli che si accendono solo fuori bersaglio; ogni indicatore con definizione, bersaglio, fonte e andamento. Dalla 5.20 in Settimana restano in vista sette indicatori, gli altri solo se fuori bersaglio. Progressi in quattro schede (Settimana, Forza, Revisione, Tutti i KPI), con un solo giudizio per esercizio; agenda di cosa registrare oggi; promemoria nel calendario del telefono.
 
 - **Libreria Markour e Percorsi** (5.12): 67 esercizi dallo studio del profilo @_markour_, ognuno con la fonte e l'evidenza; percorsi a lungo termine (verticale, HSPU, dragon flag, pistol squat, skill) con prerequisiti, flag di sicurezza e gradini che l'app propone e tu confermi; routine gobba, protocollo bacino e correttivo quotidiano con la spunta del giorno; consigli in sola lettura. Fuori dalle sedute della settimana: il piano non cambia.
 - **Markour nel ripianificatore** (5.13): cinque esercizi Markour a corpo libero (Archer push-up, Dip tra due sedie, Pistol squat assistito, Curl con la sedia, Bear crawl con tocchi alle spalle) danno più scelte quando la settimana si ripianifica fuori casa, con la fonte e il testo della scheda Markour; il sostituto di un esercizio resta nello stesso gruppo muscolare e usa solo l'attrezzo del giorno.
@@ -74,6 +76,10 @@ js/33-riscaldamento.js  riscaldamento personalizzato: attivazione per schema e s
 js/34-cruscotto.js      cruscotto in tre livelli, KPI forza, Forza e Revisione dal piano, schede di Progressi
 js/41-markour-dati.js   libreria Markour (generato da tools/importa-markour.js, non modificarlo a mano)
 js/42-markour.js        libreria Markour, Percorsi a lungo termine, blocchi di mobilita', consigli
+js/45-oggi.js          Oggi in tre blocchi
+js/47-zona-riposo.js   zona del corpo a riposo, rientro graduale, «è passato?»
+js/48-in-attesa.js     correzioni e cancellazioni in coda senza rete
+js/49-in-vista.js      i sette indicatori in vista e le barrette dei gruppi in Oggi
 js/vendor/              ZXing 0.23.0 (lettura dei codici a barre, Apache 2.0)
 js/99-avvio.js          avvio, service worker
 sw.js                   funzionamento offline

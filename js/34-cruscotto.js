@@ -92,7 +92,7 @@ cardForza=function(){
   f.tutti.forEach(function(r){
     var ss=liftSedute(r.n), vals=ss.map(function(o){ return o.v; });
     h+='<button class="forza" data-a="lift" data-n="'+esc(r.n)+'"><span class="fn">'+esc(r.n.replace(" manubri","").replace(" manubrio",""))+
-      '<small style="display:block;color:'+STATO_FORZA_COL[r.sedute<2? "nuovo" : r.stato]+'">'+esc(r.sedute<2? (r.sedute? "1 seduta nel blocco: si giudica dalla prossima" : "nuovo nel piano") : REV_STATO[r.stato])+'</small></span>'+(vals.length>=2? gSpark(vals.slice(-14),{}) : '<span></span>')+
+      '<small style="display:block;color:'+STATO_FORZA_COL[r.stato==="riposo"? "riposo" : r.sedute<2? "nuovo" : r.stato]+'">'+esc(r.stato==="riposo"? "a riposo: non si giudica" : r.sedute<2? (r.sedute? "1 seduta nel blocco: si giudica dalla prossima" : "nuovo nel piano") : REV_STATO[r.stato])+'</small></span>'+(vals.length>=2? gSpark(vals.slice(-14),{}) : '<span></span>')+
       '<span class="fv"><b>'+(r.delta==null? "–" : (r.delta>0?"+":"")+r.delta+"%")+'</b><small class="mut">4 settimane</small></span></button>';
   });
   return h+'<div class="xs mut mt8">Lo stesso giudizio della revisione delle sedute. Forza stimata con Epley, carico × (1 + ripetizioni/30), sulla serie migliore di ogni seduta, dall\'ingresso dell\'esercizio nel blocco attuale; a corpo libero conta le ripetizioni. Tocca una riga per l\'andamento.</div></div>';
@@ -123,8 +123,8 @@ function cardCarichiChiave(){
 /* ---------- Revisione: stato per esercizio + cio' che la diagnosi vede fuori dagli esercizi ---------- */
 function cardEsercizi(){
   var visti={}, per={};
-  giorniBase().forEach(function(d){ ((((PLAN||{})[d])||{}).ex||[]).forEach(function(x){ if(!x||!x.n||visti[x.n]||meta(x.n).sec) return; visti[x.n]=1; var r=revEsercizio(x.n), k=r.sedute<2? "nuovo" : r.stato; (per[k]=per[k]||[]).push({r:r, d:d}); }); });
-  var ord=["calo","stallo","fermo","tetto","salita","nuovo"], n=0;
+  giorniBase().forEach(function(d){ ((((PLAN||{})[d])||{}).ex||[]).forEach(function(x){ if(!x||!x.n||visti[x.n]||meta(x.n).sec) return; visti[x.n]=1; var r=revEsercizio(x.n), k=r.stato==="riposo"? "riposo" : r.sedute<2? "nuovo" : r.stato; (per[k]=per[k]||[]).push({r:r, d:d}); }); });
+  var ord=["calo","stallo","fermo","tetto","salita","riposo","nuovo"], n=0;
   var h='<div class="card"><div class="between"><div class="eyebrow">Stato degli esercizi</div><button class="xs b7 c-act" data-a="revperche">Come decide</button></div>';
   ord.forEach(function(s){ var xs=per[s]; if(!xs) return; n+=xs.length;
     h+='<div class="eyebrow" style="margin:10px 0 4px;color:'+STATO_FORZA_COL[s]+'">'+esc(s==="nuovo"? "da valutare: meno di 2 sedute nel blocco" : REV_STATO[s])+' · '+xs.length+'</div>';
@@ -140,7 +140,7 @@ if(PROG_TAB==="salute") PROG_TAB="sett";
 progTabs=function(dg){
   var gravi=(dg||[]).filter(function(x){ return DIAG_GRAVE.indexOf(x.k)>=0; }).length;
   var f=forzaStato(), segn=(dg||[]).length+f.giu.length;
-  var T=[["sett","Settimana"],["forza","Forza"],["diag","Revisione"],["kpi","KPI"]];
+  var T=[["sett","Settimana"],["forza","Forza"],["diag","Revisione"],["kpi","Tutti i KPI"]];
   return '<div class="ptabs" role="tablist" aria-label="Sezioni di Progressi">'+T.map(function(t){
     return '<button role="tab" aria-selected="'+(PROG_TAB===t[0])+'" class="'+(PROG_TAB===t[0]?"on":"")+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+
       (t[0]==="diag" && segn? '<i class="'+(gravi||f.giu.length?"g":"")+'" aria-label="'+segn+' da leggere"></i>' : '')+'</button>'; }).join("")+'</div>';

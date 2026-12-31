@@ -32,7 +32,7 @@ function ogStato(conSeduta){
 }
 function ogMale(){
   var mo=malOggi();
-  return '<button class="lnk ogmal" data-a="malapri">'+(mo? 'Malanno segnato: '+MAL_TIPI.filter(function(t){ return t[0]===mo; })[0][1].toLowerCase()+' · cambia' : 'Mi sento poco bene')+'</button>';
+  return '<div class="ogsegn"><button class="lnk ogmal" data-a="malapri">'+(mo? 'Malanno segnato: '+MAL_TIPI.filter(function(t){ return t[0]===mo; })[0][1].toLowerCase()+' · cambia' : 'Mi sento poco bene')+'</button><button class="lnk ogmal" data-a="ripapri">Zona a riposo</button></div>';
 }
 /* gli indicatori con cui nasce lo stato: gli stessi tre di prima, dentro i dettagli */
 function ogIndicatori(){
@@ -88,6 +88,7 @@ function ogAdesso(o, prog){
     '<h2 class="ogt">'+esc(o.p.name)+'</h2>'+ogStato(true)+(aperte? dec : '');
   if(o.riposo) h+='<div class="flag stop mt12">✕<div><b>Oggi riposo, autorizzato.</b> Febbre o malessere: la seduta la sposti dal Piano. Si riprende dopo 24 ore senza febbre, con una seduta corta.</div></div>'+
     '<button class="btn pri mt12" data-a="piano">Sposta la seduta</button><button class="btn ghost mt8" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">Allenati lo stesso</button>';
+  else if(!o.lista.length) h+='<div class="flag disc mt12">⏸<div><b>Questa seduta è tutta sulla zona ferma.</b> La jolly la sostituisce con il resto del corpo.</div></div><button class="btn pri mt12" data-a="jolly">Allena il resto</button>';
   else h+='<button class="btn pri ogvia" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : 'Inizia')+'</button>'+
     '<div class="grid2 mt8"><button class="btn ghost" data-a="jolly" data-v="piano">Ho meno tempo</button><button class="btn ghost" data-a="ogluogo">Cambia attrezzi</button></div>';
   return h+ogMale()+ogDettagli("Perché e dettagli", ogDettagliSeduta(o, prog)+(aperte? '' : dec))+'</div>';
@@ -104,7 +105,7 @@ function ogLuogoSheet(){
 function ogRiga(x){
   var at=function(o){ return ' data-a="'+o.a+'"'+(o.v? ' data-v="'+esc(o.v)+'"' : '')+(o.m? ' data-m="'+esc(o.m)+'"' : '')+(o.k? ' data-k="'+esc(o.k)+'"' : ''); };
   var testo='<svg viewBox="0 0 24 24" aria-hidden="true">'+(OG_ICO[x.ico]||OG_ICO.altro)+'</svg><span class="ogx"><b>'+esc(x.t)+'</b>'+(x.s? '<span>'+x.s+'</span>' : '')+'</span>';
-  var tasto=x.st==="fatto"? '<span class="ogok">✓</span>' : '<span class="ogb">'+esc(x.b||"Apri")+'</span>';
+  var tasto=x.st==="fatto"? '<span class="ogok">✓</span>' : x.st==="ora"? '<span class="ogb">'+esc(x.b||"Apri")+'</span>' : '<span class="ogapri">'+esc(x.b||"Apri")+' ›</span>';
   if(x.b2) return '<div class="ogr '+x.st+'"><button class="ogm"'+at(x.az)+' aria-expanded="'+!!x.aperto+'">'+testo+'<i class="'+(x.aperto? "su" : "")+'">›</i></button><button class="ogb2"'+at(x.b2)+'>'+esc(x.b)+'</button></div>';
   return '<button class="ogr '+x.st+'"'+at(x.az)+'>'+testo+tasto+'</button>';
 }
@@ -151,12 +152,14 @@ function ogGiornata(w, fase, giorniMk){
 
 /* ---------- blocco 3 · la settimana in una riga ---------- */
 function ogSettimana(w, o, stw, completa, fase){
-  var n=Object.keys(TGT).length, ora=n-stw.sotto.length, f=fineSettimana(o && fase==="prima"? o.lista : null, w), chiusa=completa || stw.stato==="piena";
-  var vp=o && o.vp, sotto=ora===n? 'Tutti i gruppi al minimo di serie'
-    : (stw.aperte? f.ok+' su '+n+' con le sedute in piano' : 'mancano '+stw.sotto.join(", ").toLowerCase());
+  var fermi=gruppiFermi(), n=Object.keys(TGT).length-fermi.length, ora=n-stw.sotto.length, f=fineSettimana(o && fase==="prima"? o.lista : null, w), chiusa=completa || stw.stato==="piena";
+  var vp=o && o.vp, sotto=ora===n? (fermi.length? 'Gli altri gruppi al minimo di serie' : 'Tutti i gruppi al minimo di serie')
+    : (stw.aperte? (f.ok-fermi.length)+' su '+n+' con le sedute in piano' : 'mancano '+stw.sotto.join(", ").toLowerCase());
   if(fase==="fatta" && vp && vp.data && vp.data!==today()) sotto+=' · prossima '+o.d+' '+ogQuando(vp);
+  var pr=riposoPesi(w); if(!fermi.length && Object.keys(pr).some(function(g){ return pr[g]<1; })) sotto+=' · minimi ridotti dal riposo';
+  if(fermi.length) sotto+=' · a riposo '+fermi.join(", ").toLowerCase();
   return '<button class="card og3" data-a="pianosez" data-v="sett"><span><b>'+(chiusa? 'Settimana a posto ✓' : 'Settimana: '+ora+' gruppi su '+n+' al minimo')+'</b>'+
-    '<span class="'+(!chiusa && f.ok<n? "c-att" : "mut")+'">'+esc(sotto)+'</span></span><i>›</i></button>';
+    '<span class="'+(!chiusa && f.ok-fermi.length<n? "c-att" : "mut")+'">'+esc(sotto)+'</span>'+vistaGruppi(w)+'</span><i>›</i></button>';
 }
 
 /* la prossima seduta: quella del piano, altrimenti la prima non coperta */
@@ -185,13 +188,14 @@ function viewOggi(){
   if(S.draft && !SES.ridotta) return viewSession();
   /* 5.3: al primo accesso del giorno il resto della settimana si allinea (proposta 51) */
   if(typeof ricalcoloDelGiorno==="function") ricalcoloDelGiorno();
+  riposoTgt();   /* i minimi seguono il giorno: il riposo puo' essere finito stanotte */
   if(typeof aerobAvvia==="function") aerobAvvia();
   if(typeof rigaBenessereSett==="function") rigaBenessereSett();   /* segna l'indice della settimana: si legge in Corpo */
   var w=weekOf(today()), pk=picco(w), next=ogProssima(w), completa=!next, stw=statoSettimana(w);
   var finita=completa || (stw.ok && !stw.aperte), o=next? ogSeduta(w, next) : null;
   var sess=S.sess.filter(function(s){ return s.date===today() && !isRest(s); }), ls=sess[sess.length-1];
   var fase=ls? "fatta" : (!finita && !o.futura)? "prima" : "riposo";
-  var h=topbar("Settimana "+w+(pk?" · picco":""), dayName(today())+" "+today())+'<div class="wrap">'+ogAvvisi();
+  var h=topbar("Settimana "+w+(pk?" · picco":""), dayName(today())+" "+today())+'<div class="wrap">'+ogAvvisi()+riposoCardOggi();
 
   /* dolore di notte e carichi congelati restano in vista; la progressione sta nei dettagli */
   var prog=cardProg();

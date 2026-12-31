@@ -655,7 +655,7 @@ details.altro>summary::after{content:" ›";color:var(--dim)}
 details.altro[open]>summary::after{content:" ⌄"}
 .lnk{color:var(--glow);font-weight:700;text-decoration:underline;padding:0;white-space:nowrap}
 
-.ptabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:10px -4px 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ptabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,auto);gap:3px;margin:10px -4px 4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .ptabs button{position:relative;min-height:40px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mut);padding:0 2px}
 .ptabs button.on{background:var(--surf2);color:var(--bone);box-shadow:inset 0 0 0 1px var(--glow)}
 .ptabs button i{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--amb)}
@@ -1013,3 +1013,50 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .og3>span{flex:1;min-width:0}
 .og3 b,.og3 span span{display:block;font-size:15px;line-height:1.35}
 .ogfine{height:24px}
+
+/* ---------- 5.20: zona a riposo, indicatori in vista, Oggi piu' calmo ---------- */
+.rip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:12px 14px;margin:10px 0;border:1px solid var(--line);border-left:3px solid var(--amb);border-radius:var(--r);background:var(--surf);font-size:15px;line-height:1.35}
+.rip .f1>b,.rip .f1>span{display:block}
+.rip .mut{font-size:13px}
+.rip-i{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(224,164,88,.14);color:var(--amb)}
+.rip.chiede{display:block}
+.rip.chiede .btn{min-height:44px}
+.dolchi{font-size:13px;font-weight:700;color:var(--mut)}
+.ogsegn{display:flex;flex-wrap:wrap;gap:0 20px}
+.ogsegn .ogmal{text-decoration:none;font-weight:600}
+/* il tasto pieno solo per cio' che tocca adesso; il resto e' un rimando */
+.og2 .ogr.ora .ogb,.og2 .ogr.ora .ogb2{border-color:var(--glow);color:var(--glow);background:rgba(111,179,196,.10)}
+.og2 .ogr.dopo .ogb2{border-color:transparent;background:none;color:var(--mut);min-width:0;padding:0}
+.ogapri{flex:none;font-size:15px;font-weight:600;color:var(--mut);white-space:nowrap}
+.ogr.fatto svg,.ogr.dopo svg{opacity:.75}
+.vgr{display:grid!important;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.og3 .vg{display:block;min-width:0}
+.vg svg{display:block;width:100%;height:6px;border-radius:3px}
+.vg .b0{fill:var(--surf2)}.vg .b1{fill:var(--glow)}.vg.ok .b1{fill:var(--ok)}
+.vg.ri{opacity:.5}
+.vg em{display:block;font-style:normal;font-size:13px;color:var(--mut);margin-top:3px;text-align:center}
+/* Progressi: tre risultati grandi, quattro leve in riga */
+.vista{padding:16px;border-color:var(--glow);background:linear-gradient(180deg,rgba(111,179,196,.10),rgba(111,179,196,.02) 60%)}
+.vris{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.vr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left;padding:10px;border-radius:12px;background:var(--surf2)}
+.vk{font-size:13px;font-weight:600;color:var(--mut)}
+.vn{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.vs{font-size:13px;line-height:1.3;color:var(--mut)}
+.vl{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;text-align:left;border-top:1px solid var(--line)}
+.eyebrow+.vl{border-top:0}
+.vl .f1{min-width:0}
+.vl .f1>b,.vl .f1>span{display:block;line-height:1.3}
+.vl .f1>b{font-size:15px;font-weight:650}
+.vl .f1>span{font-size:13px;color:var(--mut)}
+.vi{flex:none;width:16px;text-align:center;font-size:15px}
+.vv{flex:none;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vl .gsp{flex:none;width:52px;height:20px}
+.vpiu{margin:10px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--surf)}
+.vpiu>summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 14px;cursor:pointer;list-style:none;font-size:15px;font-weight:600}
+.vpiu>summary::-webkit-details-marker{display:none}
+.vpiu>summary::after{content:"›";font-size:20px;color:var(--dim);transform:rotate(90deg)}
+.vpiu[open]>summary::after{transform:rotate(-90deg)}
+.vpiu>.card{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;background:none}
+.par:not(.largo) .parh{flex-direction:column;align-items:flex-start;gap:0}
+.par:not(.largo) .parsp{margin-top:auto;padding-top:6px}
+.csp:empty{display:none}

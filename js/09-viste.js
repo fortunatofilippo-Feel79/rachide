@@ -274,8 +274,6 @@ function stat(l,v,u,c){
 }
 function viewProg(){
   var ws=weeks().slice(-8), ks=ws.map(kpi), last=ks[ks.length-1];
-  var prev=null; for(var i=ks.length-2;i>=0;i--){ if(ks[i].sdure){ prev=ks[i]; break; } }
-  var d = (prev&&prev.sdure) ? Math.round((last.sdure-prev.sdure)/prev.sdure*100) : null;
   var h=topbar("Progressi","Storico dalla settimana 24");
   h+='<div class="wrap">';
   /* stato vuoto: senza nemmeno una sessione non c'e' niente da riassumere,
@@ -298,47 +296,18 @@ function viewProg(){
     return h;
   }
 
-  /* --- intestazione: la settimana in quattro celle leggibili a colpo d'occhio --- */
-  var stk=streak(), slp=weightSlope();
-  var cell=function(k,v,u,sub,col){
-    return '<div class="cel"><div class="k">'+k+'</div>'+
-      '<div class="v"'+(col?' style="color:'+col+'"':'')+'>'+v+(u?'<small>'+u+'</small>':'')+'</div>'+
-      (sub?'<div class="s">'+sub+'</div>':'')+'</div>';
-  };
+  var stk=streak();
   var dg=diagnose();
   h+=progTabs(dg);
   if(PROG_TAB==="sett"){
   h+='<div class="between" style="margin:14px 0 0"><div class="eyebrow glow">Settimana '+last.w+'</div>'+
      '<div class="xs mut">'+(stk.n>0? stk.n+' settimane di fila'+(stk.tenute? ' · '+stk.tenute+' in mantenimento' : '') : 'catena da riavviare')+'</div></div>';
-  var stl=statoSettimana(last.w);
-  h+='<div class="hero">'+
-     /* regola 7: la settimana si conta a muscoli, quindi la prima cella sono i gruppi al minimo */
-     cell("Gruppi al minimo", (7-stl.sotto.length)+"/7", "", last.n+(last.n===1?" seduta":" sedute")+" · "+STATO_SETT[stl.stato].t,
-          stl.stato==="piena"?"var(--ok)":stl.stato==="tenuta"?"var(--glow)":"var(--amb)")+
-     cell("Serie dure", dec(last.sdure), "",
-          (d!==null? (d>=0?"\u25b2 +":"\u25bc ")+d+"% vs "+prev.w : "pesi, bande e corpo libero"),
-          d!==null? (d>=0?"var(--ok)":"var(--amb)") : null)+
-     cell("Top del range", (last.top!==null?last.top:"\u2013"), last.top!==null?"%":"",
-          "bersaglio 70%", (last.top!==null&&last.top>=70)?"var(--ok)":null)+
-     (function(){ var fz=(typeof forzaStato==="function")? forzaStato() : null;
-       return cell("Forza", fz&&fz.pct!=null? fz.su.length+"/"+fz.val.length : "\u2013", "",
-          fz&&fz.pct!=null? "multiarticolari in salita" : "servono 2 sedute",
-          fz&&fz.pct!=null? (fz.giu.length>=2? "var(--alert)" : fz.pct>=50? "var(--ok)" : "var(--amb)") : null); })()+
-     '</div>';
-  h+='<div class="card" style="padding:12px"><div class="grid3">'+
-     '<div><div class="eyebrow">Durata media</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
-       (last.dur>75?"var(--alert)":"inherit")+'">'+(last.dur||"\u2013")+' min</div></div>'+
-     '<div><div class="eyebrow">Energia</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
-       ((last.en&&last.en<4)?"var(--amb)":"inherit")+'">'+dec(last.en)+' / 5</div></div>'+
-     '<div><div class="eyebrow">Lato più duro</div><div class="sm" style="font-weight:700;margin-top:3px;color:'+
-       ((last.duro&&(last.duro.S||last.duro.D))?"var(--amb)":"inherit")+'">'+(duroTxt(last.duro)||"–")+'</div></div>'+
-     '</div></div>';
-
+  /* 5.20: tre risultati, quattro leve, e il resto solo se esce dal bersaglio (js/49) */
+  h+=cardVista();
   h+=cardTraguardi();
   /* serie dure per gruppo: corpo, barre e dove stai andando; carico per tipo; costanza */
   h+=cardGruppi();
-  h+=cardCarico(ks);
-  h+=cardCostanza();
+  h+='<details class="vpiu"><summary>Carico e costanza</summary>'+cardCarico(ks)+cardCostanza()+'</details>';
   /* sessioni recenti — tocca per correggere data, durata, energia, note o cancellare */
   var recent=S.sess.slice().sort(function(a,b){ return s2d(b.date)-s2d(a.date); }).slice(0,8);
   if(recent.length){
@@ -377,7 +346,7 @@ function viewProg(){
   h+=cardDiagnosi(dg);
   }
   else {
-  h+='<div class="xs mut mt12">Obiettivo massa: tre risultati, le cause che li muovono, i controlli che si accendono solo fuori bersaglio. Ogni riga ha definizione, bersaglio e fonte.</div>';
+  h+='<div class="xs mut mt12">Tutti gli indicatori. In Settimana restano in vista i sette che servono a decidere, più quelli fuori bersaglio. Tocca una riga per definizione, bersaglio e fonte.</div>';
   h+=cardCruscotto();
   }
   h+='<div style="height:24px"></div></div>';
