@@ -534,12 +534,24 @@ function storageAlarm(){
 }
 function mini(l,v){ return '<div><div class="eyebrow">'+l+'</div><div class="num" style="font-size:17px;margin-top:2px">'+v+'</div></div>'; }
 
+/* 5.23.1: aspetta la fine dello scaricamento. Prima guardava dopo un secondo e mezzo: con la rete lenta
+   diceva «Hai già l'ultima versione» mentre quella nuova stava ancora arrivando */
+function swAspetta(reg){
+  if(reg.waiting){ swApplica(); return; }
+  var n=reg.installing;
+  if(!n){ toast("Hai già l'ultima versione ("+VERSIONE_APP+")"); return; }
+  toast("Scarico la versione nuova: lascia l'app aperta");
+  n.addEventListener("statechange", function(){
+    if(n.state==="installed") swApplica();
+    else if(n.state==="redundant") toast("Scaricamento interrotto: riprova con una rete migliore");
+  });
+}
 /* Ricarica la pagina saltando la copia in memoria del telefono. Salva prima; i dati stanno nel browser e non si toccano. */
 async function aggiornaApp(){
   if(SW_REG){
     toast("Cerco una versione nuova\u2026");
     try{ await SW_REG.update(); }catch(e){ toast("Nessuna rete: riprova quando sei online."); return; }
-    setTimeout(function(){ if(SW_REG.waiting) swApplica(); else toast("Hai già l'ultima versione ("+VERSIONE_APP+")"); }, 1500);
+    swAspetta(SW_REG);
     return;
   }
   toast("Aggiorno\u2026");
