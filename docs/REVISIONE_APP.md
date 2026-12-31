@@ -433,3 +433,13 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Prossimi passi.** Doppioni (serie per gruppo, righe fisse di Oggi, correttivo nel riscaldamento) con il cursore del tempo e il corpo che si accende; poi i dettagli, una pagina per volta.
 - **Fonti.** [Apple, barre in basso](https://developer.apple.com/design/human-interface-guidelines/tab-bars): meno pagine sono in genere più facili da percorrere. [Oura](https://ouraring.com/blog/new-oura-app-experience/): da cinque pagine a tre. La divisione in quattro è una scelta del progetto.
 - **Test.** tests/struttura-app.test.js (6).
+
+## 34. Il tempo, il corpo e i doppioni · 5.23.0 (approvata da Filippo il 31/12/2026)
+- **Quanto tempo hai?** In Oggi un cursore al posto di «Ho meno tempo». Ogni tacca è una seduta vera, con i suoi minuti veri: i multiarticolari restano, quindi il minimo può essere più lungo di 15′. Sotto si legge quanti gruppi arrivano al minimo e se con più tempo cambia qualcosa. Più lunga del piano si propone solo se porta un gruppo in più al minimo. «Su misura» apre la jolly di sempre.
+- **Il corpo si accende.** In Settimana la figura prende il posto delle barre, che restano in un riquadro da aprire. La luce segue le serie fatte rispetto al minimo; il colore dice se il minimo è raggiunto, in arrivo col piano o fuori portata. Un gruppo a riposo resta spento e non conta. Salvata una seduta si apre Settimana e si accendono i gruppi appena allenati, una volta sola; con «riduci movimento» niente animazione.
+- **Doppioni tolti.** Le serie della settimana in corso si leggono in Settimana; in Oggi resta una riga; in Progressi › Muscoli ci sono le settimane concluse.
+- **Righe fisse di Oggi.** Markour compare solo con la routine gobba (giorni con spazio) o la L-sit. Il consiglio compare se nasce da un segnale di stamattina, o se non è già uscito negli ultimi 7 giorni. Il briefing lo riceve sempre.
+- **Retrazione del mento** nel riscaldamento, 45 s, quindi solo nei giorni di seduta (scelta di Filippo). Markour la indica ogni giorno: negli altri resta in Libreria. Salta nelle sedute da 20 minuti o meno e con il collo a riposo; con il collo dolente la voce dice di passare oltre.
+- **Figure.** Due funzioni avevano lo stesso nome: nelle figure di lato il bacino non veniva disegnato. Corretto.
+- **Scelte del progetto, senza fonte:** soglia di 7 giorni per il consiglio, scala della luce, 45 secondi (Markour dichiara 30-60).
+- **Test.** tests/tempo-e-corpo.test.js (9).

@@ -8,13 +8,14 @@ document.addEventListener("click", function(ev){
   window._sy = window.scrollY;
 
   if(a==="nav"){ vaiA(v); render(); return; }
+  if(a==="corpog"){ CORPO.g=v; CORPO.acc=null; render(); return; }
   if(a==="mappaok"){ mappaVista(); render(); return; }
   if(a==="cimp"){ COACH_IMP=!COACH_IMP; window._sy=0; render(); return; }
   if(a==="csto"){ COACH_STO=!COACH_STO; render(); return; }
   if(a==="pianosez"){ vaiA("es"); render(); return; }
   if(a==="libsez"){ LIB_SEZ=v; V="lib"; window._sy=0; render(); return; }
   /* con una seduta in corso, Inizia la riprende: non ne apre un'altra sopra */
-  if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined); return; }
+  if(a==="open"){ if(S.draft){ SES.ridotta=false; V="oggi"; window._sy=0; closeSheet(); render(); return; } startSession(el.dataset.d, false, false, el.dataset.l||undefined, el.id==="ogtb"? ogtScelta(el.dataset.d, el.dataset.l) : null); if(el.id==="ogtb") ogtSegna(); return; }
   if(a==="riduci"){ SES.ridotta=true; SES.ed=null; window._sy=0; render(); return; }
   if(a==="riprendi"){ SES.ridotta=false; V="oggi"; window._sy=0; render(); return; }
   if(a==="sesclassica"){ S.sedutaClassica=!S.sedutaClassica; SES.ed=null; window._sy=0; save(); render();
@@ -394,7 +395,7 @@ function startSession(day, mini, rid, luogo, lista0){
   if(!mini && day!=="J" && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
   /* 5.20: la zona a riposo vale anche per la seduta minima, la jolly e la trasferta */
   lista=riposoLista(lista, today());
-  if(!lista.length){ toast("Oggi questa seduta è tutta sulla zona ferma: scegli «Ho meno tempo» per una jolly sul resto"); return; }
+  if(!lista.length){ toast("Oggi questa seduta è tutta sulla zona ferma: apri la jolly, in Settimana, per il resto del corpo"); return; }
   S.draft={day:day, date:today(), t0:Date.now(), mini:!!mini, rid:!!rid, luogo:luogo, warm:warmDi(day).map(()=>false),
     ex:lista.map(function(x){
       var m=meta(x.n), load=x.b?0:suggestLoad(x);
@@ -476,7 +477,7 @@ async function commitSession(){
     note:document.getElementById("fNote").value});
   /* 5.3: dopo ogni seduta (jolly compresa) i giorni dopo si riadattano, con le regole di stabilita' */
   if(typeof settimanaRiadatta==="function") settimanaRiadatta("seduta");
-  S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); vaiA("prog"); render(); suono("salvata");
+  S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); vaiA("es"); corpoAccendi(d.date); render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);
   if(dol!=null && dol>=DOL_CAMBIA) setTimeout(function(){ toast(dolTesto(dm)+": annotato. Alla prossima seduta cambi esercizio su quella zona; domattina segna com'è"); }, 2600);

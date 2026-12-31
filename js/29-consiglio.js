@@ -388,6 +388,19 @@ function consiglioOggi(){
     t:"Tutto in verde: tieni", m:"Per tenere "+deb.n.toLowerCase()+": "+gesto+".", tec:"Stesso momento della giornata, ogni giorno."});
 }
 
+/* 5.23: in Oggi il consiglio compare se nasce da un segnale di stamattina, o se non l'hai gia'
+   visto negli ultimi 7 giorni. Lo stesso consiglio non torna ogni mattina. Il briefing lo ha sempre. */
+var CONS_PAUSA=7;
+function consInVista(){
+  var c=consiglioOggi(); if(!c || c.tipo==="oggi") return c;
+  var v={}; try{ v=JSON.parse(localStorage.getItem("rachide:consvisti")||"{}")||{}; }catch(e){ return c; }
+  var da=v[c.id], g=da? Math.round((s2d(today())-s2d(da))/86400000) : null;
+  if(g===0) return c;
+  if(g!=null && g>0 && g<CONS_PAUSA) return null;
+  v[c.id]=today(); try{ localStorage.setItem("rachide:consvisti", JSON.stringify(v)); }catch(e){}
+  return c;
+}
+
 /* ---------- risposta: Fatto / Non oggi ---------- */
 function consRisposta(b){
   var v=b && b.cons ? String(b.cons).split(":") : null;

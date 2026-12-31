@@ -495,23 +495,24 @@ test('5.14 · riscaldamento: struttura RAMP, voci Markour tracciate alla fonte e
   const c = carica();
   const json = JSON.parse(fs.readFileSync(path.join(RADICE, 'dati/markour/esercizi.json'), 'utf8'));
   assert.deepEqual([...c.WARM.map(w => w.n)], ['Marcia sul posto', 'Cat-cow', 'Rotazioni toraciche', 'Bird-dog con pausa 3s', 'Side plank',
-    'Wall slides', 'Rotazioni dei pugni da seduto', 'Attivazione del giorno']);
+    'Retrazione del mento', 'Wall slides', 'Rotazioni dei pugni da seduto', 'Attivazione del giorno']);
   assert.ok(!c.WARM.some(w => w.n === 'Respirazione costale asimmetrica'), 'la respirazione Schroth esce: va impostata da un terapista');
   assert.equal(c.WARM.length, c.WARM_SEC.length);
   assert.equal(c.WARM[c.warmIAtt()].n, 'Attivazione del giorno');
   const mk = c.WARM.filter(w => w.mk);
-  assert.deepEqual([...mk.map(w => w.mk)], ['wall-slides', 'rotazioni-pugni-seduto']);
+  assert.deepEqual([...mk.map(w => w.mk)], ['retrazione-mento', 'wall-slides', 'rotazioni-pugni-seduto']);
   for (const w of mk) {
     const e = json.find(x => x.id === w.mk);
     assert.ok(e && /^https:\/\/www\.instagram\.com\//.test(e.fonte), w.n + ': scheda e fonte nel JSON');
-    assert.ok(!/stretching|allung/i.test(e.esecuzione.join(' ')), w.n + ': e\' rinforzo, non allungamento (Markour: niente stretching statico prima)');
+    /* la retrazione del mento cita l'allungamento solo per dire che non serve */
+    if (w.mk !== 'retrazione-mento') assert.ok(!/stretching|allung/i.test(e.esecuzione.join(' ')), w.n + ': e\' rinforzo, non allungamento (Markour: niente stretching statico prima)');
     assert.match(w.mkDose, /regola Rachide/, w.n + ': la dose del riscaldamento e\' etichettata');
-    assert.equal(w.solo, 'alto');
+    assert.equal(w.solo, w.mk === 'retrazione-mento' ? undefined : 'alto');
     const r = c.mkRiscRiga(w.mk, w.mkDose, false);
     assert.ok(r.includes(e.fonte), w.n + ': fonte');
     assert.ok(r.includes('data-a="mkapri"'), w.n + ': apre la scheda Markour');
     assert.ok(testo(r).includes(e.esecuzione[0].replace(/\s*\((dichiarato|mostrato)[^)]*\)\.?$/i, '').replace(/:\s*con questo[^.]*rinforzi\.?$/i, '')), w.n + ': il testo e\' quello della scheda');
-    assert.match(testo(r), /Dose Markour: 3 serie/);
+    assert.match(testo(r), w.mk === 'retrazione-mento' ? /Dose Markour: Protocollo quotidiano: 30-60 secondi/ : /Dose Markour: 3 serie/);
     assert.match(testo(r), /Rachide/);
     assert.ok(!/non specificato/i.test(r));
     assert.ok(!c.mkRiscRiga(w.mk, w.mkDose, true).includes('mkapri'), w.n + ': in guida niente bottone che chiude il timer');
@@ -520,7 +521,7 @@ test('5.14 · riscaldamento: struttura RAMP, voci Markour tracciate alla fonte e
   }
   assert.ok(c.figHas('Marcia sul posto') && c.posHas('Marcia sul posto'));
   /* sedute con spinte o tirate (A, C, D): tutte le voci; B (gambe): niente voci per le spalle */
-  const alto = ['gen', 'sch', 'sch', 'sch', 'sch', 'mk', 'mk', 'oggi'];
+  const alto = ['gen', 'sch', 'sch', 'sch', 'sch', 'sch', 'mk', 'mk', 'oggi'];
   for (const d of ['A', 'B', 'C', 'D']) {
     const w = c.warmDi(d);
     assert.ok(!w.some(x => x.n === 'Serie di avvicinamento'), d);

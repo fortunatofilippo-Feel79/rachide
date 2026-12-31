@@ -54,8 +54,8 @@ function cardSettimana(w, fatte, giorni, completa, stw){
      fatte.length+(fatte.length===1?' seduta':' sedute')+
      ' <span class="stchip" style="color:'+SW.c+';border-color:'+SW.c+'">'+SW.t+(stw.ok?' ✓':'')+'</span></div></div>';
   h+=cardSettimanaRail(w, sedPiano);
-  h+='<div class="eyebrow" style="margin:12px 0 6px">Serie dure per gruppo · fatte e previste</div>'+barreBilancio(bilancio(w, restanoP));
-  h+='<div class="xs mut mt8">Tocca un giorno per segnarlo a casa, fuori con le bande, fuori senza niente o occupato. Il tempo di ogni giorno si sceglie in «Adatta la settimana».</div>';
+  h+=corpoCard(w)+'<details class="altro"><summary>Serie per gruppo, in barre</summary>'+barreBilancio(bilancio(w, restanoP))+
+     '<div class="xs mut mt8">Nel calendario tocca un giorno per segnarlo a casa, fuori con le bande, fuori senza niente o occupato.</div></details>';
   if(salt.length) h+='<div class="flag disc mt12">↻<div><b>'+(salt.length>1?'Sedute del piano non fatte: ':'Seduta del piano non fatta: ')+esc(salt.map(function(e){ return e.d+" ("+ggDi(e.data)+")"; }).join(", "))+'.</b> Nessun problema: una seduta jolly oggi, o adatta la settimana ai giorni che restano.<button class="btn sm w100 mt8" data-a="jolly">Quanto tempo hai?</button></div></div>';
   var pp=pianoSett(w);
   if(pp){ var pr=sedPiano.filter(function(e){ return e.stato==="oggi"||e.stato==="futura"; });
@@ -319,6 +319,7 @@ function viewProg(){
   else if(PROG_TAB==="all"){
   h+=progSotto(dg);
   if(PROG_ALL==="mus"){
+  h+='<button class="lnk sm mt12" data-a="nav" data-v="es">La settimana in corso sta in Settimana ›</button>';
   /* serie dure per gruppo: corpo, barre e dove stai andando; carico per tipo; costanza */
   h+=cardGruppi();
   h+='<details class="vpiu"><summary>Carico e costanza</summary>'+cardCarico(ks)+cardCostanza()+'</details>';
@@ -756,6 +757,7 @@ function nav(){
 
 /* si apre una pagina sempre dalla sintesi; «corpo» e le vecchie sezioni portano al posto nuovo */
 function vaiA(v){
+  if(CORPO.acc) CORPO.acc=null;
   COACH_IMP=false; window._sy=0;
   if(v==="corpo"){ V="prog"; PROG_TAB="corpo"; return; }
   if(v==="prog") PROG_TAB="sett";

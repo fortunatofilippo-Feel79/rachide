@@ -800,7 +800,7 @@ function mkBloccoVoci(b, oggi){
 }
 function mkMobilita(){
   var oggi=today(), w=weekOf(oggi);
-  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. Dalla 5.15 la routine gobba e la retrazione del mento compaiono anche in Oggi; dalla 5.16 la routine solo nei giorni con spazio.</div>';
+  var h='<div class="xs mut mt8">Blocchi brevi, separati dal piano di forza. Spunta quello che fai oggi; i secondi sono facoltativi. In Oggi compare la routine gobba, solo nei giorni con spazio. La retrazione del mento sta nel riscaldamento delle sedute; Markour la indica ogni giorno: negli altri la trovi qui.</div>';
   MARKOUR_BLOCCHI.forEach(function(b){
     var gg=mkBloccoGiorno(b.k, oggi), sett=mkBloccoSettimana(b.k, w);
     h+='<div class="eyebrow mt16">'+esc(b.nome)+(gg.completo? ' · <span class="c-ok">fatta oggi ✓</span>' : '')+'</div><div class="card">';
@@ -836,7 +836,6 @@ function mkOggiVoci(fase, giorni){
   var su=function(l){ return gg.some(function(d){ return l.indexOf(d)>=0; }); };
   var out=[];
   if(spGobbaOggi() && !mkBloccoFermo("gobba")) out.push({k:"gobba", quando:"facoltativa, circa "+SP_GOB_MIN+"′: oggi c'è spazio"});
-  out.push({k:"quotidiano", quando:"quando vuoi, anche seduto"});
   if(mkAttivo("l-sit") && su(MK_OGGI.lsit)) out.push({id:"l-sit", quando:fase==="fatta"? "adesso, dopo la seduta" : "a fine seduta"});
   return out;
 }

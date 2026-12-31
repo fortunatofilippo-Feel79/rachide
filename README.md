@@ -27,6 +27,7 @@ Registro personale di allenamento, cibo e salute. È una web app statica (HTML, 
 - **Oggi in tre blocchi** (5.18): cosa fare adesso, la giornata in ordine, una riga sulla settimana che porta al Piano. Il resto è a un tocco, in «Perché e dettagli».
 - **Zona a riposo** (5.20): una zona del corpo ferma fino a una data; escono gli esercizi che la caricano, il resto si allena, e il rientro è graduale. Il dolore resta aperto finché non dici che è passato.
 - **Quattro pagine** (5.22): Oggi (cosa faccio adesso), Settimana (cosa resta da fare), Progressi (sto migliorando), Libreria (come si fa). Coach e impostazioni nella rotella ⚙.
+- **Quanto tempo hai?** (5.23): in Oggi un cursore ricompone la seduta nel tempo che hai e dice quanti gruppi arrivano al minimo. In Settimana il **corpo si accende** con le serie: spento a zero, pieno al minimo; un tocco su un gruppo dice cosa manca (js/50-tempo-e-corpo.js).
 - **Sblocca** (5.21): un tocco chiude il riposo, anche quello messo dal coach, e il piano torna quello di prima.
 - **Sedute corte** (5.21): 5 o 6 sedute a settimana, 30′ nei giorni pieni e più tempo nel fine settimana.
 - **Senza rete** (5.20): correzioni e cancellazioni fatte senza campo restano in coda e arrivano al foglio quando torna.

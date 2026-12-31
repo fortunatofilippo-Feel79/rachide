@@ -71,6 +71,8 @@ function ogDettagliSeduta(o, prog){
     coachBadge(o.d)+prog+
     ((!o.futura && typeof barreOggi==="function")? barreOggi(o.piano, o.w) : '');
 }
+/* esercizi e minuti in testa alla scheda: quelli del cursore, se l'hai spostato */
+function ogtConta(o){ var x=S.draft? null : ogtPrepara(o).op[OGT.i]; return (x? x.n : o.lista.length)+((x? x.n : o.lista.length)===1? ' esercizio · ' : ' esercizi · ')+(x? x.min : o.min)+'′'; }
 function ogAdesso(o, prog){
   var dec=(typeof rigaDecisioni==="function")? rigaDecisioni({w:o.w, d:o.d, vp:o.vp, futura:o.futura, l:o.l, piano:o.piano, lista:o.lista}) : '', aperte=/decrow aperta/.test(dec);
   var h='<div class="card hero-next og1">';
@@ -84,13 +86,13 @@ function ogAdesso(o, prog){
       ogDettagli("Perché e dettagli", (sug? '<div class="ogp"><b>'+esc(sug.t)+'</b> '+esc(sug.m)+'</div>' : '')+ogDettagliSeduta(o, prog)+(aperte? '' : dec));
     return h+'</div>';
   }
-  h+='<div class="between"><div class="eyebrow glow">'+(o.vp? 'Oggi' : 'Prossima')+' · giorno '+o.d+' · '+ogLuogoNome(o.l)+'</div><div class="xs mut">'+o.lista.length+' esercizi · '+o.min+'′</div></div>'+
+  h+='<div class="between"><div class="eyebrow glow">'+(o.vp? 'Oggi' : 'Prossima')+' · giorno '+o.d+' · '+ogLuogoNome(o.l)+'</div><div class="xs mut" id="ogtc">'+ogtConta(o)+'</div></div>'+
     '<h2 class="ogt">'+esc(o.p.name)+'</h2>'+ogStato(true)+(aperte? dec : '');
   if(o.riposo) h+='<div class="flag stop mt12">✕<div><b>Oggi riposo, autorizzato.</b> Febbre o malessere: la seduta la sposti dal Piano. Si riprende dopo 24 ore senza febbre, con una seduta corta.</div></div>'+
     '<button class="btn pri mt12" data-a="piano">Sposta la seduta</button><button class="btn ghost mt8" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">Allenati lo stesso</button>';
   else if(!o.lista.length) h+='<div class="flag disc mt12">⏸<div><b>Questa seduta è tutta sulla zona ferma.</b> La jolly la sostituisce con il resto del corpo.</div></div><button class="btn pri mt12" data-a="jolly">Allena il resto</button>';
-  else h+='<button class="btn pri ogvia" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : 'Inizia')+'</button>'+
-    '<div class="grid2 mt8"><button class="btn ghost" data-a="jolly" data-v="piano">Ho meno tempo</button><button class="btn ghost" data-a="ogluogo">Cambia attrezzi</button></div>';
+  else h+=ogtHtml(o)+'<button class="btn pri ogvia" id="ogtb" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : 'Inizia'+(OGT.op.length>1 && OGT.i!==OGT.base? ' · '+OGT.op[OGT.i].min+'′' : ''))+'</button>'+
+    '<div class="grid2 mt8"><button class="btn ghost" data-a="jolly" data-v="piano">Su misura</button><button class="btn ghost" data-a="ogluogo">Cambia attrezzi</button></div>';
   return h+ogMale()+ogDettagli("Perché e dettagli", ogDettagliSeduta(o, prog)+(aperte? '' : dec))+'</div>';
 }
 function ogLuogoSheet(){
@@ -136,7 +138,7 @@ function ogRighe(w, fase, giorniMk){
   if(mk.length){ var nomi=mk.map(function(x){ return x.k? mkBlocco(x.k).nome : mkEx(x.id).nome_it; });
     var fatti=mk.filter(function(x){ return x.k? mkBloccoGiorno(x.k, today()).completo : mkRighe(x.id).some(function(r){ return r.date===today(); }); }).length;
     out.push({k:"mk", ico:"mk", t:"Markour di oggi", s:mk.map(function(x, i){ var f=x.k && !mkBloccoGiorno(x.k, today()).completo? mkBloccoFermo(x.k) : ""; return esc(nomi[i])+(f? ': <span class="c-att">oggi no, '+esc(f)+'</span>' : ''); }).join(" · "), st:fatti===mk.length? "fatto" : "dopo", b:"Apri", az:(mk.length===1 && mk[0].k)? {a:"mkbs", k:mk[0].k} : {a:"ogmk"}}); }
-  var co=(typeof consiglioOggi==="function")? consiglioOggi() : null;
+  var co=consInVista();
   if(co){ var rc=consRisposta(benOn(today())), detto=rc && rc.id===co.id;
     out.push({k:"cons", ico:"cons", t:"Consiglio di oggi", s:esc(co.t)+(detto && !rc.fatto? ' · non oggi' : ''), st:detto && rc.fatto? "fatto" : "dopo", b:"Leggi", az:{a:"ogcons"}}); }
   da("chiusura", "altro", "domenica · 2 minuti");
@@ -159,7 +161,7 @@ function ogSettimana(w, o, stw, completa, fase){
   var pr=riposoPesi(w); if(!fermi.length && Object.keys(pr).some(function(g){ return pr[g]<1; })) sotto+=' · minimi ridotti dal riposo';
   if(fermi.length) sotto+=' · a riposo '+fermi.join(", ").toLowerCase();
   return '<button class="card og3" data-a="pianosez" data-v="sett"><span><b>'+(chiusa? 'Settimana a posto ✓' : 'Settimana: '+ora+' gruppi su '+n+' al minimo')+'</b>'+
-    '<span class="'+(!chiusa && f.ok-fermi.length<n? "c-att" : "mut")+'">'+esc(sotto)+'</span>'+vistaGruppi(w)+'</span><i>›</i></button>';
+    '<span class="'+(!chiusa && f.ok-fermi.length<n? "c-att" : "mut")+'">'+esc(sotto)+'</span></span><i>›</i></button>';
 }
 
 /* la prossima seduta: quella del piano, altrimenti la prima non coperta */

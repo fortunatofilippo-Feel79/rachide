@@ -22,8 +22,9 @@ test('dolore al collo: la retrazione del mento si ferma e lo dice, il resto no',
   const r = c.mkRegoleOggi('retrazione-mento');
   assert.equal(r.ok, false); assert.equal(r.motivi[0].k, 'dolore'); assert.match(r.motivi[0].t, /collo 4\/10/);
   assert.equal(c.mkRegoleOggi('side-lying-leg-lifts').ok, true);
-  assert.match(c.mkOggiCard('riposo', []), /Oggi no: collo 4\/10/);
-  assert.match(c.viewOggi(), /oggi no, collo 4\/10/);
+  /* 5.23: la voce sta nel riscaldamento, e li' lo dice */
+  assert.match(c.warmDi('B').find(x => x.n === 'Retrazione del mento').d, /Oggi no: .*collo 4\/10/);
+  assert.doesNotMatch(nuovo('collo:1').warmDi('B').find(x => x.n === 'Retrazione del mento').d, /Oggi no/);
 });
 
 test('sotto 3 non ferma nulla; una spalla ferma anche gli esercizi a due braccia', () => {

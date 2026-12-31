@@ -60,12 +60,3 @@ function cardVista(){
       fuori.slice(0, VISTA_FUORI_MAX).map(function(d){ return vistaRiga(d, val[d.id], d.nome, "meta "+d.bersaglio); }).join("")+'</div>';
   return h;
 }
-
-/* ---------- Oggi: la settimana in sette barrette, una per gruppo ---------- */
-/* riempimento = serie fatte sul minimo; il contorno acceso dice chi c'e' arrivato */
-function vistaGruppi(w){
-  var tot=fattePerOggi(w), fermi=gruppiFermi();
-  return '<span class="vgr" aria-hidden="true">'+Object.keys(TGT).map(function(g){
-    var m=TGT[g][0], ferma=fermi.indexOf(g)>=0, q=ferma? 0 : m>0? Math.min(1, (tot[g]||0)/m) : 1, n=Math.round(q*20);
-    return '<span class="vg'+(ferma? ' ri' : q>=1? ' ok' : '')+'"><svg viewBox="0 0 20 4" preserveAspectRatio="none"><rect width="20" height="4" class="b0"/><rect width="'+n+'" height="4" class="b1"/></svg><em>'+esc(g.slice(0,3))+'</em></span>'; }).join("")+'</span>';
-}

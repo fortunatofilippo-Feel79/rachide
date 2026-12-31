@@ -20,7 +20,7 @@ test('giorno di seduta: Inizia nel primo blocco, poi la giornata, poi la settima
   const c = settimana(['no', 'casa', 'no', 'casa', 'no', 'casa', 'no']);
   const h = c.viewOggi();
   assert.ok(ordine(h, ['class="btn pri ogvia"', 'Oggi, in ordine', 'class="card og3"']));
-  assert.match(h, /Ho meno tempo/); assert.match(h, /data-a="ogluogo"/);
+  assert.match(h, /Quanto tempo hai\?/); assert.match(h, /id="ogtr"/); assert.match(h, /data-a="ogluogo"/);
   assert.ok(!/undefined|NaN/.test(h));
   /* a dettagli chiusi restano poche schede e la seduta non e' ripetuta nella giornata */
   assert.ok((chiusi(h).match(/class="card/g) || []).length <= 5);

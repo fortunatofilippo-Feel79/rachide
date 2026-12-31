@@ -50,13 +50,11 @@ test('Progressi con dati veri e senza: niente undefined o NaN', () => {
   assert.doesNotMatch(c.viewProg(), /undefined|NaN/);
 });
 
-test('Oggi: una barretta per gruppo; quelli a riposo sono spenti e non contano nel totale', () => {
+test('Oggi: la settimana in una riga; i gruppi a riposo non contano nel totale', () => {
   const c = app(), w = c.weekOf(c.today());
-  assert.equal((c.vistaGruppi(w).match(/<em>/g) || []).length, 7);
   c.S.riposi = [{ z: 'spalla_sx', dal: c.today(), al: '', fine: '', da: 'utente' }]; c.PLAN = c.buildPlan();
   const f = c.gruppiFermi(); assert.ok(f.length >= 1);
-  assert.equal((c.vistaGruppi(w).match(/class="vg ri"/g) || []).length, f.length);
   const h = c.ogSettimana(w, null, c.statoSettimana(w), false, 'riposo');
   assert.match(h, new RegExp('su ' + (7 - f.length) + ' al minimo'));
-  assert.match(h, /a riposo/);
+  assert.match(h, /a riposo/); assert.doesNotMatch(h, /<svg/, 'il disegno sta in Settimana');
 });

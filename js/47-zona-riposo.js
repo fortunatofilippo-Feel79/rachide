@@ -27,7 +27,7 @@ var ZONA_PAT={
 var ZONA_NOMI=[
   [/plank|bear|bird-dog|renegade/i, "spalla gomito polso"], [/appes|alla torre|parallele|hang/i, "spalla gomito polso"],
   [/pallof|pull-apart/i, "spalla gomito polso"], [/rotazioni toraciche/i, "spalla dorsale costole"], [/cat-cow/i, "polso"],
-  [/wall slides|pugni/i, "spalla"], [/copenhagen/i, "anca ginocchio"], [/clamshell|camminata laterale|kickback glutei/i, "anca ginocchio"],
+  [/wall slides|pugni/i, "spalla"], [/retrazione del mento/i, "collo"], [/copenhagen/i, "anca ginocchio"], [/clamshell|camminata laterale|kickback glutei/i, "anca ginocchio"],
   [/leg curl|nordic/i, "ginocchio"], [/marcia sul posto/i, "ginocchio caviglia anca"], [/tibialis/i, "caviglia"]
 ];
 var _ZC={};

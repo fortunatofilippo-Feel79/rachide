@@ -1029,12 +1029,6 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .og2 .ogr.dopo .ogb2{border-color:transparent;background:none;color:var(--mut);min-width:0;padding:0}
 .ogapri{flex:none;font-size:15px;font-weight:600;color:var(--mut);white-space:nowrap}
 .ogr.fatto svg,.ogr.dopo svg{opacity:.75}
-.vgr{display:grid!important;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
-.og3 .vg{display:block;min-width:0}
-.vg svg{display:block;width:100%;height:6px;border-radius:3px}
-.vg .b0{fill:var(--surf2)}.vg .b1{fill:var(--glow)}.vg.ok .b1{fill:var(--ok)}
-.vg.ri{opacity:.5}
-.vg em{display:block;font-style:normal;font-size:13px;color:var(--mut);margin-top:3px;text-align:center}
 /* Progressi: tre risultati grandi, quattro leve in riga */
 .vista{padding:16px;border-color:var(--glow);background:linear-gradient(180deg,rgba(111,179,196,.10),rgba(111,179,196,.02) 60%)}
 .vris{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -1074,3 +1068,34 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .dove dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0 0;font-size:15px}
 .dove dt{color:var(--mut)}
 .dove dd{margin:0;font-weight:650}
+
+/* 5.23: «Quanto tempo hai?» e il corpo che si accende */
+.ogt5{margin:14px 0 6px}
+.ogtm{font-size:20px;color:var(--glow)}
+.ogt5 input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;touch-action:pan-y}
+.ogt5 input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.ogt5 input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.ogt5 input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border:0;border-radius:50%;background:var(--bone);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.ogt5 input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--bone)}
+.ogtl{display:flex;justify-content:space-between;margin:-4px 0 8px;font-size:13px;color:var(--mut)}
+.ogtl span{min-width:30px;text-align:center}
+.corpo5{margin-top:16px}
+.mz{cursor:pointer}
+.mz.on ellipse{stroke:var(--bone);stroke-width:1}
+.mz.acc ellipse{animation:accendi 1.6s ease-out backwards}
+@keyframes accendi{0%{opacity:.08}55%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mz.acc ellipse{animation:none}}
+.cgrp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.cgrp button{min-height:52px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--mut)}
+.cgrp span,.cgrp b{display:block}
+.cgrp b{font-size:15px;color:var(--bone)}
+.cgrp small{font-size:13px;font-weight:600;color:var(--mut)}
+.cgrp .ok b{color:var(--ok)}
+.cgrp .buco b,.cgrp .sopra b{color:var(--amb)}
+.cgrp .fermo b{font-size:13px;color:var(--mut)}
+.cgrp .on{border-color:var(--glow);background:var(--surf2)}
+.cdet{margin-top:10px;font-size:15px;line-height:1.4}
+.mmleg .l-ok{background:var(--ok)}
+.mmleg .l-ro{background:var(--glow)}
+.mmleg .l-bu{background:var(--amb)}
+.corpo5 .mmleg span{white-space:nowrap}
