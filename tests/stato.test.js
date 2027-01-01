@@ -96,14 +96,15 @@ test('una zona dolente al mattino: gli esercizi che la caricano si cambiano dove
   const ctx = carica();
   ctx.S.ben = [ben(ctx, 0, { dolm: 5, dolmz: 'lombare:5', sonno: 7.5 })];
   const lista = listaA(ctx);
-  const pr = ctx.proposteOggi(lista).find(p => p.tipo === 'zona');
-  assert.ok(pr && pr.zona === 'lombare');
-  assert.ok(pr.cambi.length + pr.restano.length > 0);
-  pr.cambi.forEach(c => { const pd = ctx.posDef(c[1]); assert.ok(!(pd && pd.no && pd.no.includes('lombare')), c[1] + ' carica la lombare'); });
-  ctx.stoDecidi(pr.id, 'ok');
-  const nuova = ctx.stoApplicaLista(lista);
+  /* 5.24: la proposta la fa il semaforo, non più «proposteOggi» */
+  assert.ok(!ctx.proposteOggi(lista).some(p => p.tipo === 'zona'));
+  const pr = ctx.zoneProposte()[0]; assert.ok(pr && pr.z === 'lombare' && pr.st === 'att');
+  assert.deepEqual([...ctx.stoApplicaLista(lista).map(x => x.n)], [...lista.map(x => x.n)], 'niente cambia prima del tuo sì');
+  ctx.zonaScegli('lombare', 'att', 'tu');
+  const nuova = ctx.stoApplicaLista(lista), cambi = nuova.filter(x => x.perZona);
   assert.equal(nuova.length, lista.length, 'nessun esercizio sparisce');
-  pr.cambi.forEach(c => assert.ok(nuova.some(x => x.n === c[1] && x.da === c[0])));
+  assert.ok(nuova.some(x => x.zona === 'lombare'));
+  cambi.forEach(x => { const pd = ctx.posDef(x.n); assert.ok(!(pd && pd.no && pd.no.includes('lombare')), x.n + ' carica la lombare'); assert.ok(lista.some(y => y.n === x.da)); });
 });
 
 test('le decisioni vanno al coach e nella memoria sul foglio', () => {

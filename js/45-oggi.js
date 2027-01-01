@@ -32,7 +32,7 @@ function ogStato(conSeduta){
 }
 function ogMale(){
   var mo=malOggi();
-  return '<div class="ogsegn"><button class="lnk ogmal" data-a="malapri">'+(mo? 'Malanno segnato: '+MAL_TIPI.filter(function(t){ return t[0]===mo; })[0][1].toLowerCase()+' · cambia' : 'Mi sento poco bene')+'</button><button class="lnk ogmal" data-a="ripapri">Zona a riposo</button></div>';
+  return '<div class="ogsegn"><button class="lnk ogmal" data-a="malapri">'+(mo? 'Malanno segnato: '+MAL_TIPI.filter(function(t){ return t[0]===mo; })[0][1].toLowerCase()+' · cambia' : 'Mi sento poco bene')+'</button><button class="lnk ogmal" data-a="zonaapri">Come sta il corpo?</button></div>';
 }
 /* gli indicatori con cui nasce lo stato: gli stessi tre di prima, dentro i dettagli */
 function ogIndicatori(){
@@ -65,7 +65,7 @@ function ogDettagliSeduta(o, prog){
     '<div class="ogp"><b>'+(o.futura? 'Esercizi del giorno '+o.d : 'Esercizi')+'</b> '+esc(o.lista.map(function(x){ return x.n.replace(/ manubri$| \(volume\)$/,""); }).join(" · "))+'</div>'+
     ((!o.futura && typeof riscRiga==="function")? riscRiga(o.d) : '')+
     (o.sett.length? '<div class="ogp"><b class="c-act">Adattata alla settimana'+(o.vp.t? ' · '+o.vp.t+'′' : '')+'</b> '+esc(o.sett.join(" · "))+'</div>' : '')+
-    (o.stato.length? '<div class="ogp"><b class="c-ok">Proposte autorizzate</b> '+esc(o.stato.join(" · "))+'</div>' : '')+
+    (o.stato.length? '<div class="ogp"><b class="c-ok">Cambiati per oggi</b> '+esc(o.stato.join(" · "))+'</div>' : '')+
     (dischi? '<div class="ogp"><b>Dischi</b> '+esc(o.p.dischi)+'</div>' : '')+
     (o.l!=="casa"? '<div class="ogp mut">'+(o.l==="bande"? 'Con le bande' : 'Senza attrezzi')+': stesso schema di movimento, stesse serie. I carichi di casa restano dove sono.</div>' : '')+
     coachBadge(o.d)+prog+
@@ -78,7 +78,7 @@ function ogAdesso(o, prog){
   var h='<div class="card hero-next og1">';
   if(o.futura){
     var sug=beneSuggerimentiOggi(statoOggi())[0];
-    h+='<div class="eyebrow glow">Oggi niente pesi</div><h2 class="ogt">Giorno di recupero</h2>'+ogStato(false)+
+    h+='<div class="eyebrow glow">Oggi niente pesi</div><h2 class="ogt">Giorno di recupero</h2>'+ogStato(false)+zoneRighe(o)+
       '<div class="ogp">Prossima seduta: <b>'+esc(ogQuando(o.vp))+'</b>, giorno '+o.d+' · '+esc(o.p.name)+', '+o.min+'′.</div>'+(aperte? dec : '')+
       '<button class="btn mt12" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : 'Anticipala a oggi')+'</button>'+
       '<div class="grid2 mt8"><button class="btn ghost" data-a="jolly" data-v="piano">Ho poco tempo</button><button class="btn ghost" data-a="ogluogo">Cambia attrezzi</button></div>'+
@@ -87,7 +87,7 @@ function ogAdesso(o, prog){
     return h+'</div>';
   }
   h+='<div class="between"><div class="eyebrow glow">'+(o.vp? 'Oggi' : 'Prossima')+' · giorno '+o.d+' · '+ogLuogoNome(o.l)+'</div><div class="xs mut" id="ogtc">'+ogtConta(o)+'</div></div>'+
-    '<h2 class="ogt">'+esc(o.p.name)+'</h2>'+ogStato(true)+(aperte? dec : '');
+    '<h2 class="ogt">'+esc(o.p.name)+'</h2>'+ogStato(true)+zoneRighe(o)+(aperte? dec : '');
   if(o.riposo) h+='<div class="flag stop mt12">✕<div><b>Oggi riposo, autorizzato.</b> Febbre o malessere: la seduta la sposti dal Piano. Si riprende dopo 24 ore senza febbre, con una seduta corta.</div></div>'+
     '<button class="btn pri mt12" data-a="piano">Sposta la seduta</button><button class="btn ghost mt8" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">Allenati lo stesso</button>';
   else if(!o.lista.length) h+='<div class="flag disc mt12">⏸<div><b>Questa seduta è tutta sulla zona ferma.</b> La jolly la sostituisce con il resto del corpo.</div></div><button class="btn pri mt12" data-a="jolly">Allena il resto</button>';
@@ -205,7 +205,7 @@ function viewOggi(){
   var finita=completa || (stw.ok && !stw.aperte), o=next? ogSeduta(w, next) : null;
   var sess=S.sess.filter(function(s){ return s.date===today() && !isRest(s); }), ls=sess[sess.length-1];
   var fase=ls? "fatta" : (!finita && !o.futura)? "prima" : "riposo";
-  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+'<div class="wrap">'+mappaCard()+ogAvvisi()+riposoCardOggi();
+  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+'<div class="wrap">'+mappaCard()+ogAvvisi()+zoneProposteCard();
 
   /* dolore di notte e carichi congelati restano in vista; la progressione sta nei dettagli */
   var prog=cardProg();

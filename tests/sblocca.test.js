@@ -20,7 +20,7 @@ test('il riposo messo dal coach si riconosce dalla nota: zona, da quando, e i mi
   assert.equal(r.z, 'gomito_sx'); assert.equal(r.dal, giorno(c, -5)); assert.equal(r.da, 'coach');
   assert.equal(c.PLAN.C.via, true);
   ['Petto', 'Dorso', 'Bicipiti'].forEach(g => assert.ok(c.gruppoFermo(g), g));
-  assert.match(c.riposoCardOggi(), /Gomito sx a riposo/); assert.match(c.riposoCardOggi(), /Sblocca/);
+  assert.match(c.zoneRighe(), /Gomito sx: ferma/); assert.match(c.zoneRighe(), /dal coach/);
   assert.match(c.barreBilancio(c.bilancio(c.weekOf(c.today()), [])), /a riposo/);
   assert.equal(c.mieiRiposi().length, 0, 'non scrive niente finche\' non tocchi');
 });

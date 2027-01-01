@@ -393,6 +393,7 @@ function startSession(day, mini, rid, luogo, lista0){
   /* le proposte dello stato di oggi che hai autorizzato: esercizi cambiati, serie in meno, carico sceso */
   /* 5.8: la jolly a bisogni (J) e' gia' fatta su misura: le proposte di oggi riguardano l'altra seduta */
   if(!mini && day!=="J" && typeof stoApplicaLista==="function") lista=stoApplicaLista(lista);
+  if(mini || day==="J") lista=zoneCambia(lista);   /* 5.24: anche qui una zona in attenzione cambia gli esercizi */
   /* 5.20: la zona a riposo vale anche per la seduta minima, la jolly e la trasferta */
   lista=riposoLista(lista, today());
   if(!lista.length){ toast("Oggi questa seduta è tutta sulla zona ferma: apri la jolly, in Settimana, per il resto del corpo"); return; }
@@ -480,7 +481,7 @@ async function commitSession(){
   S.draft=null; stopRest(); hold=null; WG=null; var okS=await save(); closeSheet(); vaiA("es"); corpoAccendi(d.date); render(); suono("salvata");
   var sNuova=S.sess[S.sess.length-1], oreP=orePasto(sNuova);
   if(oreP!=null && oreP<2) setTimeout(function(){ toast("Pasto pieno a "+dec(r1(oreP))+" ore dall'inizio: la regola 52 chiede almeno 2"); }, 5200);
-  if(dol!=null && dol>=DOL_CAMBIA) setTimeout(function(){ toast(dolTesto(dm)+": annotato. Alla prossima seduta cambi esercizio su quella zona; domattina segna com'è"); }, 2600);
+  if(dol!=null && dol>=DOL_CAMBIA) setTimeout(function(){ toast(dolTesto(dm)+": annotato. In Oggi trovi cosa propongo per quella zona"); }, 2600);
   if(SYNC.on()){
     var sent=await doPush(false);
     toast(sent? "Sessione salvata sul foglio" : "Foglio non raggiunto: usa ⚙ → Invia tutto");

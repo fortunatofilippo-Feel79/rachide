@@ -451,3 +451,13 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Sblocco delle versioni ferme.** Chi arriva dalla 5.19.0 o dalla 5.23.0 passa alla nuova senza toccare nulla. Dalle altre versioni resta l'avviso «Nuova versione pronta». I dati salvati non vengono toccati.
 - **Prova.** Passaggio dalla 5.19.0 riprodotto con WebKitGTK 2.52, lo stesso motore di Safari ma su Linux: con il 3% di richieste cadute la 5.23.0 non si installa, la 5.23.1 sì. Resta un'ipotesi che sul telefono la causa sia questa.
 - **Test.** tests/aggiorna.test.js (7).
+
+## 36. Il semaforo delle zone · 5.24.0 (scelta di Filippo)
+- **Perché.** Dolore segnato e zona a riposo erano due sistemi, con domande, date e pulsanti diversi. Richiesta: riprogettare da capo.
+- **Un solo stato per zona.** Libera, attenzione o ferma, senza date: resta così finché non la cambi. Si sceglie da un posto solo, «Come sta il corpo?», toccando la figura. In Oggi c'è una riga per ogni zona non libera o in rientro.
+- **Il dolore propone.** 3-5 attenzione, da 6 ferma, sotto 3 libera. «Va bene» o «Decido io», e la stessa segnalazione non torna. Con un dolore da 6 senza risposta gli esercizi della zona restano fuori per oggi. Con una zona ferma un dolore più basso non la allenta da solo.
+- **Attenzione.** Gli esercizi che caricano la zona diventano un'alternativa, ogni giorno, anche nella jolly e nella minima. Se l'alternativa non c'è restano, senza salite di carico.
+- **Il coach propone.** L'operazione `riposo` accetta `stato` e vale solo dopo «Applica». Le vecchie modifiche che fermavano una zona si leggono come «ferma, dal coach» e si annullano scegliendo un altro stato.
+- **Conversione.** I riposi con una data futura diventano «ferma» senza data. Quelli conclusi restano nella storia, quindi il rientro in corso continua. Nessun dolore segnato viene toccato.
+- **Fonti.** Il semaforo del dolore è usato in riabilitazione, per esempio da [Shirley Ryan AbilityLab](https://www.sralab.org/sites/default/files/2017-04/Pain%20Activity%20Traffic%20Light%202017.pdf); le soglie sono quelle, più prudenti, già usate dall'app. [Fitbod](https://fitbod.me/blog/modify-workouts-around-an-injury/): togliere o cambiare gli esercizi della zona e continuare con il resto. Non sostituisce il fisioterapista.
+- **Test.** tests/semaforo.test.js (8); aggiornati zona-riposo e sblocca.

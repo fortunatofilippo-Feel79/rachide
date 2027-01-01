@@ -26,7 +26,7 @@ test('il modulo del mattino distingue vuoto, nessun dolore e zona passata', () =
   const c = nuova();
   c.S.sess = [sess(c, -1, { dol: 6, dolz: 'spalla_sx:6' })];
   const h = c.dolEditorMattino({}, giorno(c, 0), 'Dolore');
-  assert.match(h, /Spalla sx: è passato\?/);
+  assert.match(h, /Spalla sx: quanto fa male\?/);
   assert.equal(c.dolMattinoCampi().dolm, null, 'non toccato: vuoto');
   c.dolNessuno('m');
   const p = c.dolMattinoCampi(); assert.equal(p.dolm, 0); assert.equal(p.dolmz, 'spalla_sx:0');
@@ -34,16 +34,15 @@ test('il modulo del mattino distingue vuoto, nessun dolore e zona passata', () =
   assert.equal(c.dolMattinoCampi().dolm, 0, 'uno zero già detto resta');
 });
 
-test('sopra 5 gli esercizi della zona escono, non si scambiano; a meno che tu li rimetta', () => {
+test('da 6 senza risposta gli esercizi della zona restano fuori per oggi; se scegli tu, vale la tua scelta', () => {
   const c = nuova();
   c.S.ben = [ben(c, 0, { dolm: 7, dolmz: 'spalla_sx:7' })];
-  const lista = c.eserciziPer('A', 'casa'), p = c.proposteOggi(lista).find(x => x.tipo === 'zona');
-  assert.ok(p.stop); assert.equal(p.cambi.length, 0); assert.ok(p.via.includes('Floor Press manubri'));
-  const dopo = c.stoApplicaLista(lista);
+  const lista = c.eserciziPer('A', 'casa'), dopo = c.stoApplicaLista(lista);
+  assert.equal(c.zoneProposte()[0].st, 'fer');
   assert.ok(dopo.length < lista.length && dopo.every(x => !carica_(c, x.n, 'spalla_sx')));
   assert.ok(c.jollyBisogni(30, 'casa', false).every(x => !carica_(c, x.n, 'spalla_sx')), 'anche la jolly');
-  c.stoDecidi(p.id, 'no');
-  assert.equal(c.stoApplicaLista(lista).length, lista.length);
+  c.zonaScegli('spalla_sx', 'lib', 'tu');
+  assert.equal(c.stoApplicaLista(lista).length, lista.length); assert.equal(c.zoneProposte().length, 0);
 });
 
 test('sinistra e destra portano fuori gli stessi esercizi', () => {
@@ -111,27 +110,20 @@ test('una pausa non è un calo di forza né una settimana persa', () => {
   c.S.riposi = []; c.riposoTgt(); assert.equal(c.statoSettimana(39).stato, 'rotta', 'senza riposo la stessa settimana è persa');
 });
 
-test('il coach mette e toglie il riposo; una zona sconosciuta si segnala', () => {
-  const c = nuova();
-  assert.equal(c.patchControllo({ ops: [{ op: 'riposo', z: 'spalla_sx', al: giorno(c, 10) }] })[0], null);
-  assert.match(c.patchControllo({ ops: [{ op: 'riposo', z: 'spalla' }] })[0], /zona sconosciuta/);
-  assert.match(c.patchControllo({ ops: [{ op: 'riposo', z: 'spalla_sx', al: giorno(c, -1) }] })[0], /data futura/);
-  c.patchPreview(JSON.stringify({ ops: [{ op: 'riposo', z: 'spalla_sx', al: giorno(c, 10) }] })); c.patchApply();
+test('il coach propone lo stato; una zona o uno stato sconosciuti si segnalano', () => {
+  const c = nuova(), ok = o => c.patchControllo({ ops: [Object.assign({ op: 'riposo' }, o)] })[0];
+  assert.equal(ok({ z: 'spalla_sx' }), null); assert.equal(ok({ z: 'spalla_sx', al: giorno(c, 10) }), null, 'la data vecchia si accetta');
+  assert.match(ok({ z: 'spalla' }), /zona sconosciuta/); assert.match(ok({ z: 'spalla_sx', stato: 'rosso' }), /attenzione/);
+  assert.match(ok({ z: 'spalla_sx', fine: true }), /già libera/);
+  c.patchPreview(JSON.stringify({ ops: [{ op: 'riposo', z: 'spalla_sx' }] })); assert.ok(!c.zonaFerma('spalla_sx'), 'solo dopo il tuo sì'); c.patchApply();
   assert.ok(c.zonaFerma('spalla_sx')); assert.ok(c.riposoTestoCoach().some(x => /Zona a riposo: spalla sx/.test(x)));
   c.PLAN = c.buildPlan(); assert.equal(c.S.riposi.length, 1, 'non si riapplica a ogni ricostruzione');
   c.riposoOp({ op: 'riposo', z: 'spalla_sx', fine: true }); assert.ok(!c.zonaFerma('spalla_sx')); assert.equal(c.TGT.Petto[0], 10);
+  c.riposoOp({ op: 'riposo', z: 'spalla_sx', stato: 'attenzione' }); assert.equal(c.zonaStato('spalla_sx'), 'att');
 });
 
 test('il riposo viaggia sul foglio con le impostazioni', () => {
   const c = nuova(); c.riposoMetti('polso_sx', giorno(c, 9), 'tu');
   const r = c.cfgRighe(true).find(x => x.gruppo === 'riposi'); assert.ok(r);
   const d = nuova(); d.cfgAdotta([r]); assert.ok(d.zonaFerma('polso_sx'));
-});
-
-test('Oggi: riposo in vista, domanda sul dolore, seduta vuota mai avviata', () => {
-  const c = nuova();
-  c.S.sess = [sess(c, -1, { dol: 6, dolz: 'ginocchio_dx:6' })];
-  assert.match(c.viewOggi(), /Ginocchio dx: è passato\?/);
-  c.riposoMetti('ginocchio_dx', '', 'tu');
-  const h = c.viewOggi(); assert.match(h, /Ginocchio dx a riposo/); assert.doesNotMatch(h, /è passato\?/);
 });

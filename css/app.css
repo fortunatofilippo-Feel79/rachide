@@ -1015,12 +1015,6 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .ogfine{height:24px}
 
 /* ---------- 5.20: zona a riposo, indicatori in vista, Oggi piu' calmo ---------- */
-.rip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:12px 14px;margin:10px 0;border:1px solid var(--line);border-left:3px solid var(--amb);border-radius:var(--r);background:var(--surf);font-size:15px;line-height:1.35}
-.rip .f1>b,.rip .f1>span{display:block}
-.rip .mut{font-size:13px}
-.rip-i{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(224,164,88,.14);color:var(--amb)}
-.rip.chiede{display:block}
-.rip.chiede .btn{min-height:44px}
 .dolchi{font-size:13px;font-weight:700;color:var(--mut)}
 .ogsegn{display:flex;flex-wrap:wrap;gap:0 20px}
 .ogsegn .ogmal{text-decoration:none;font-weight:600}
@@ -1056,8 +1050,6 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .csp:empty{display:none}
 .fermi{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surf2);font-size:13px;line-height:1.4;color:var(--mut)}
 .fermi b{color:var(--bone)}
-.ripm{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;text-align:left}
-.rip>.btn,.rip>.lnk{flex:none;min-height:44px}
 
 /* 5.22: rotella in alto, dettaglio dell'allenamento, avviso «dove sono finite le cose» */
 .rot{position:relative}
@@ -1099,3 +1091,17 @@ details.inc>summary{padding:12px 0;cursor:pointer;color:var(--glow)}
 .mmleg .l-ro{background:var(--glow)}
 .mmleg .l-bu{background:var(--amb)}
 .corpo5 .mmleg span{white-space:nowrap}
+
+/* 5.24: il semaforo delle zone */
+.zpal{flex:none;width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.zpal.att{background:var(--amb)}.zpal.fer{background:var(--alert)}.zpal.rie{background:var(--glow)}
+.zrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.zrow b,.zrow .f1>span,.zst b,.zst .f1>span{display:block}
+.zrow .f1>span,.zst .f1>span{font-size:13px;color:var(--mut)}
+.zrow>i{font-style:normal;font-size:20px;color:var(--mut)}
+.zst{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:8px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:17px}
+.zst[aria-checked=true]{border-color:var(--bone);background:var(--surf2)}
+.zst em{font-style:normal;font-weight:800}
+.zprop{margin:10px 0;padding:14px;border:1px solid var(--line);border-left:3px solid var(--amb);border-radius:var(--r);background:var(--surf)}
+.zprop.fer{border-left-color:var(--alert)}.zprop.lib{border-left-color:var(--ok)}
+.nowrap{white-space:nowrap}
