@@ -273,14 +273,14 @@ function libCard(x, azione){
 /* 5.22: la pagina Settimana, prima «Piano»: il calendario e i gruppi, poi le sedute */
 function viewEsercizi(){
   var w=weekOf(today()), st=statoSettimana(w), n=S.sess.filter(function(s){ return s.w===w && !isRest(s); }).length;
-  return topbar("Settimana "+w+(picco(w)? " · picco" : ""), n+(n===1? " seduta fatta" : " sedute fatte")+" · "+STATO_SETT[st.stato].t)+
-    '<div class="wrap">'+pianoSettimana()+'<h2 class="mt16">Le sedute</h2>'+pianoSedute()+'<div class="sesfondo"></div></div>';
+  return topbar("Allenamento", "Settimana "+w+(picco(w)? " · picco" : "")+" · "+n+(n===1? " seduta fatta" : " sedute fatte")+" · "+STATO_SETT[st.stato].t)+alleTabs()+heroAlle(w)+
+    '<div class="wrap">'+numeriAlle(w)+pianoSettimana()+cardTrend("alle")+'<h2 class="ah2">Le sedute</h2>'+pianoSedute()+'<div class="sesfondo"></div></div>';
 }
 /* 5.22: la pagina Libreria. Esercizi, Percorsi e Mobilita' (Markour), Letture (le sue frasi) */
 var LIB_SEZ="es";
 function viewLibreria(){
   var sez=[["es","Esercizi"],["perc","Percorsi"],["mob","Mobilità"],["cons","Letture"]];
-  var h=topbar("Libreria", "Come si fa")+'<div class="wrap"><div class="seg4 mt12" role="tablist" aria-label="Sezioni della Libreria">'+sez.map(function(x){
+  var h=topbar("Allenamento", "Libreria: come si fa")+alleTabs()+'<div class="wrap"><div class="seg4 mt12" role="tablist" aria-label="Sezioni della Libreria">'+sez.map(function(x){
     return '<button role="tab" aria-selected="'+(LIB_SEZ===x[0])+'" class="'+(LIB_SEZ===x[0]?"on":"")+'" data-a="libsez" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
   return h+(LIB_SEZ==="perc"? mkPercorsi() : LIB_SEZ==="mob"? mkMobilita() : LIB_SEZ==="cons"? mkConsigli() : libreria())+'</div>';
 }

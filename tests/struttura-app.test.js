@@ -40,13 +40,13 @@ test('Progressi si apre sulla Sintesi; ogni cosa di prima ha il suo posto', () =
   assert.match(c.viewProg(), /Tutti gli indicatori/);
 });
 
-test('«corpo» porta a Progressi › Corpo, anche senza sedute', () => {
+test('«corpo» porta a Benessere, anche senza sedute', () => {
   const c = carica();
   c.vaiA('corpo');
-  assert.equal(c.V, 'prog');
-  const h = c.viewProg();
+  assert.equal(c.V, 'bene');
+  const h = c.viewBenessere();
   assert.match(h, /class="card cbene"/);
-  assert.match(h, /aria-selected="true" class="on" data-a="ptab" data-v="corpo"/);
+  assert.ok(!/undefined|NaN/.test(h));
 });
 
 test('Libreria: esercizi, percorsi, mobilita\' e letture', () => {

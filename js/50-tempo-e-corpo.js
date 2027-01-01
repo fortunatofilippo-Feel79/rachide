@@ -96,12 +96,12 @@ function corpoFrase(g, x){
   if(manca<=0.01) return n(x.v)+" serie: minimo raggiunto.";
   return n(x.v)+" di "+x.min+" serie. "+(x.sed.length? "Previste con "+(x.sed.length>1? "le sedute " : "la seduta ")+x.sed.join(", ").replace(/, ([^,]+)$/, " e $1")+": "+n(x.proj)+"." : "Nessuna seduta in piano la copre.");
 }
-function corpoCard(w){
+function corpoCard(w, senza){
   var st=corpoStato(w), g=corpoScelto(st), acc=CORPO.acc, nomi=acc? Object.keys(acc).filter(function(x){ return st[x]; }) : [];
   var gg=Object.keys(st), attivi=gg.filter(function(x){ return !st[x].ferma; }), ok=attivi.filter(function(x){ return st[x].v>=st[x].min-0.01; }).length;
   var h='<div class="corpo5"><div class="between"><div class="eyebrow">Il corpo si accende con le serie</div><div class="sm b7 '+(ok<attivi.length? "mut" : "c-ok")+'">'+ok+' su '+attivi.length+' al minimo</div></div>';
   if(nomi.length) h+='<div class="sm c-ok b7 mt4">Appena allenati: '+esc(nomi.join(", ").toLowerCase())+'</div>';
-  h+=mappaCorpo(st, {tocca:true, acc:acc, scelto:g});
+  if(!senza) h+=mappaCorpo(st, {tocca:true, acc:acc, scelto:g});   /* 5.25: in Allenamento la figura sta in testa */
   h+='<div class="cgrp">'+gg.map(function(x){ var s=st[x];
     return '<button data-a="corpog" data-v="'+x+'" aria-pressed="'+(x===g)+'" class="'+s.stato+(x===g? " on" : "")+'"><span>'+x+'</span><b>'+(s.ferma? "riposo" : dec(Math.round(s.v*2)/2)+'<small>/'+s.min+'</small>')+'</b></button>'; }).join("")+'</div>'+
     '<div class="cdet" aria-live="polite"><b>'+g+'</b> <span class="mut">'+esc(corpoFrase(g, st[g]))+'</span></div>';

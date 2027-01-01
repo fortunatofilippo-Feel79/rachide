@@ -20,7 +20,7 @@ var OG_ICO={
 };
 
 /* ---------- blocco 1 · adesso ---------- */
-/* lo stato in una riga: simbolo, titolo e motivo; il tocco apre tutti i segnali */
+/* lo stato in una riga. 5.25: in Oggi lo dice la testata (heroOggi, js/52) */
 function ogStato(conSeduta){
   var st=statoOggi(), ok=!st.parziale && st.lvl===0;
   var cl=st.parziale? "" : ["c-ok","c-att","c-stop"][st.lvl]||"";
@@ -78,7 +78,7 @@ function ogAdesso(o, prog){
   var h='<div class="card hero-next og1">';
   if(o.futura){
     var sug=beneSuggerimentiOggi(statoOggi())[0];
-    h+='<div class="eyebrow glow">Oggi niente pesi</div><h2 class="ogt">Giorno di recupero</h2>'+ogStato(false)+zoneRighe(o)+
+    h+='<div class="eyebrow glow">Oggi niente pesi</div><h2 class="ogt">Giorno di recupero</h2>'+zoneRighe(o)+
       '<div class="ogp">Prossima seduta: <b>'+esc(ogQuando(o.vp))+'</b>, giorno '+o.d+' · '+esc(o.p.name)+', '+o.min+'′.</div>'+(aperte? dec : '')+
       '<button class="btn mt12" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">'+(S.draft? 'Riprendi la seduta '+S.draft.day : 'Anticipala a oggi')+'</button>'+
       '<div class="grid2 mt8"><button class="btn ghost" data-a="jolly" data-v="piano">Ho poco tempo</button><button class="btn ghost" data-a="ogluogo">Cambia attrezzi</button></div>'+
@@ -87,7 +87,7 @@ function ogAdesso(o, prog){
     return h+'</div>';
   }
   h+='<div class="between"><div class="eyebrow glow">'+(o.vp? 'Oggi' : 'Prossima')+' · giorno '+o.d+' · '+ogLuogoNome(o.l)+'</div><div class="xs mut" id="ogtc">'+ogtConta(o)+'</div></div>'+
-    '<h2 class="ogt">'+esc(o.p.name)+'</h2>'+ogStato(true)+zoneRighe(o)+(aperte? dec : '');
+    '<h2 class="ogt">'+esc(o.p.name)+'</h2>'+zoneRighe(o)+(aperte? dec : '');
   if(o.riposo) h+='<div class="flag stop mt12">✕<div><b>Oggi riposo, autorizzato.</b> Febbre o malessere: la seduta la sposti dal Piano. Si riprende dopo 24 ore senza febbre, con una seduta corta.</div></div>'+
     '<button class="btn pri mt12" data-a="piano">Sposta la seduta</button><button class="btn ghost mt8" data-a="open" data-d="'+o.d+'" data-l="'+o.l+'">Allenati lo stesso</button>';
   else if(!o.lista.length) h+='<div class="flag disc mt12">⏸<div><b>Questa seduta è tutta sulla zona ferma.</b> La jolly la sostituisce con il resto del corpo.</div></div><button class="btn pri mt12" data-a="jolly">Allena il resto</button>';
@@ -186,12 +186,12 @@ function ogAvvisi(){
 }
 
 /* 5.22: una volta sola, a chi usava le cinque pagine: dove sono finite le cose */
-function mappaDa(){ try{ return !!S.sess.length && localStorage.getItem("rachide:mappa")!=="522"; }catch(e){ return false; } }
-function mappaVista(){ try{ localStorage.setItem("rachide:mappa", "522"); }catch(e){} }
+function mappaDa(){ try{ return !!S.sess.length && localStorage.getItem("rachide:mappa")!=="525"; }catch(e){ return false; } }
+function mappaVista(){ try{ localStorage.setItem("rachide:mappa", "525"); }catch(e){} }
 function mappaCard(){
   if(!mappaDa()) return "";
-  return '<div class="card dove"><h2>L\'app ha quattro pagine</h2><dl>'+
-    [["Piano","Settimana, con le sedute sotto"],["Corpo","Progressi › Corpo"],["Percorsi","Libreria"],["Coach","la rotella ⚙ in alto"]].map(function(x){
+  return '<div class="card dove"><h2>Un riepilogo e tre aree</h2><dl>'+
+    [["Settimana","Allenamento"],["Progressi","Allenamento › Progressi"],["Libreria","Allenamento › Libreria"],["Corpo","Benessere"],["Cibo","Alimentazione, e sempre in Oggi"],["Coach","la rotella ⚙ in alto"]].map(function(x){
       return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'; }).join("")+'</dl><button class="btn mt12" data-a="mappaok">Ho capito</button></div>';
 }
 function viewOggi(){
@@ -205,7 +205,7 @@ function viewOggi(){
   var finita=completa || (stw.ok && !stw.aperte), o=next? ogSeduta(w, next) : null;
   var sess=S.sess.filter(function(s){ return s.date===today() && !isRest(s); }), ls=sess[sess.length-1];
   var fase=ls? "fatta" : (!finita && !o.futura)? "prima" : "riposo";
-  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+'<div class="wrap">'+mappaCard()+ogAvvisi()+zoneProposteCard();
+  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+heroOggi(w, fase)+'<div class="wrap">'+mappaCard()+ogAvvisi()+zoneProposteCard();
 
   /* dolore di notte e carichi congelati restano in vista; la progressione sta nei dettagli */
   var prog=cardProg();
@@ -234,9 +234,9 @@ function viewOggi(){
         '<div class="sm mut">'+(rs.serve? 'A fine settimana '+esc(rs.gruppi.join(", "))+' '+(rs.gruppi.length>1?'resterebbero':'resterebbe')+' sotto il mantenimento. ' : '')+'L\'app costruisce la seduta dai gruppi più indietro. Facoltativa.</div>'+
         '<button class="btn mt12" data-a="jolly">Quanto tempo hai?</button></div>'; }
     else if(libero) h+=comp;
-    if(completa) h+='<div class="card og1"><div class="eyebrow c-ok">Settimana completa</div><h2 class="ogt">'+(stw.stato==="piena"? "Tutti i gruppi al minimo" : "Tutte le sedute del piano fatte")+'</h2>'+ogStato(false)+
+    if(completa) h+='<div class="card og1"><div class="eyebrow c-ok">Settimana completa</div><h2 class="ogt">'+(stw.stato==="piena"? "Tutti i gruppi al minimo" : "Tutte le sedute del piano fatte")+'</h2>'+
         '<div class="ogp mut">Il recupero fa parte del programma quanto le sessioni.</div>'+jollyExtra()+ogMale()+'</div>';
-    else if(finita) h+=((jol || comp)? '' : cardSettimanaFatta(w, stw, next))+'<div class="card og1">'+ogStato(false)+ogMale()+'</div>';
+    else if(finita) h+=((jol || comp)? '' : cardSettimanaFatta(w, stw, next))+'<div class="card og1">'+ogMale()+'</div>';
     else h+=ogAdesso(o, prog);
   }
 

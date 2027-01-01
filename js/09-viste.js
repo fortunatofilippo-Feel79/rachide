@@ -54,7 +54,7 @@ function cardSettimana(w, fatte, giorni, completa, stw){
      fatte.length+(fatte.length===1?' seduta':' sedute')+
      ' <span class="stchip" style="color:'+SW.c+';border-color:'+SW.c+'">'+SW.t+(stw.ok?' ✓':'')+'</span></div></div>';
   h+=cardSettimanaRail(w, sedPiano);
-  h+=corpoCard(w)+'<details class="altro"><summary>Serie per gruppo, in barre</summary>'+barreBilancio(bilancio(w, restanoP))+
+  h+=corpoCard(w, true)+'<details class="altro"><summary>Serie per gruppo, in barre</summary>'+barreBilancio(bilancio(w, restanoP))+
      '<div class="xs mut mt8">Nel calendario tocca un giorno per segnarlo a casa, fuori con le bande, fuori senza niente o occupato.</div></details>';
   if(salt.length) h+='<div class="flag disc mt12">↻<div><b>'+(salt.length>1?'Sedute del piano non fatte: ':'Seduta del piano non fatta: ')+esc(salt.map(function(e){ return e.d+" ("+ggDi(e.data)+")"; }).join(", "))+'.</b> Nessun problema: una seduta jolly oggi, o adatta la settimana ai giorni che restano.<button class="btn sm w100 mt8" data-a="jolly">Quanto tempo hai?</button></div></div>';
   var pp=pianoSett(w);
@@ -281,11 +281,10 @@ function stat(l,v,u,c){
 }
 function viewProg(){
   var ws=weeks().slice(-8), ks=ws.map(kpi), last=ks[ks.length-1];
-  var h=topbar("Progressi","Prima la sintesi, poi il dettaglio");
+  var h=topbar("Allenamento","Progressi: prima la sintesi, poi il dettaglio")+alleTabs();
   h+='<div class="wrap">';
   /* stato vuoto: senza nemmeno una sessione non c'e' niente da riassumere,
      e ogni riga sotto darebbe errore. Prima si importa, poi si guarda. */
-  if(PROG_TAB==="corpo") return h+progTabs(ks.length? diagnose() : [])+corpoPannello()+'<div class="sesfondo"></div></div>';
   if(!ks.length || !last){
     h+=progTabs([]);
     h+='<div class="card" style="border-color:var(--glow)"><div class="eyebrow glow">Ancora niente da mostrare</div>'+
@@ -319,7 +318,7 @@ function viewProg(){
   else if(PROG_TAB==="all"){
   h+=progSotto(dg);
   if(PROG_ALL==="mus"){
-  h+='<button class="lnk sm mt12" data-a="nav" data-v="es">La settimana in corso sta in Settimana ›</button>';
+  h+='<button class="lnk sm mt12" data-a="nav" data-v="es">La settimana in corso ›</button>';
   /* serie dure per gruppo: corpo, barre e dove stai andando; carico per tipo; costanza */
   h+=cardGruppi();
   h+='<details class="vpiu"><summary>Carico e costanza</summary>'+cardCarico(ks)+cardCostanza()+'</details>';
@@ -372,7 +371,7 @@ function viewProg(){
 }
 /* ---------- CORPO ----------
    5.7 (proposta 49): un pannello di parametri (js/38-corpo.js); i riquadri si aprono dal
-   pannello, uno per volta. 5.22: e' la terza parte di Progressi */
+   pannello, uno per volta. 5.25: sta in Benessere */
 /* misure ogni 14 giorni */
 function cardMisure(){
   var h="";
@@ -747,21 +746,20 @@ function nav(){
   var ICO={
     /* piastra da carico: il disco con il foro al centro */
     oggi:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.4"/>',
-    /* Settimana: un calendario */
-    es:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14.5h3M8 17h6"/>',
-    /* andamento nel tempo */
-    prog:'<path d="M3.5 19.5V4.5"/><path d="M3.5 19.5h17"/><path d="M6.5 16l4-4.5 3.2 2.6L20 7.5"/>',
-    /* Libreria: un libro aperto */
-    lib:'<path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.4c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7V4.8c-3.5-.3-6 .2-8 1.7z"/><path d="M12 6.5v13.4"/>'
+    /* Allenamento: un manubrio */
+    es:'<path d="M3 9.5v5M6.5 6.5v11M17.5 6.5v11M21 9.5v5M6.5 12h11"/>',
+    /* Alimentazione: le posate */
+    cibo:'<path d="M7.5 3v8M4.5 3v5a3 3 0 0 0 6 0V3M7.5 11v10M17 3c-3 2-3 8 0 10v8"/>',
+    /* Benessere: un cuore */
+    bene:'<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>'
   };
-  /* 5.22: quattro pagine, una domanda ciascuna: cosa faccio adesso, cosa resta da fare,
-     sto migliorando, come si fa. Coach e impostazioni stanno nella rotella */
-  var items=[["oggi","Oggi"],["es","Settimana"],["prog","Progressi"],["lib","Libreria"]];
+  /* 5.25: il riepilogo e le tre aree (js/52-aree.js). Coach e impostazioni stanno nella rotella */
+  var items=[["oggi","Oggi"],["es","Allenamento"],["cibo","Alimentazione"],["bene","Benessere"]];
   var daFare = (typeof agendaConta==="function") ? agendaConta() : 0;
   document.getElementById("nav").innerHTML = items.map(function(i){
     var badge = (i[0]==="oggi" && daFare>0 && V!=="oggi") ? '<span class="badge"></span>' : "";
-    return '<button data-a="nav" data-v="'+i[0]+'" class="'+(V===i[0]?"on":"")+'"'+
-      ' aria-label="'+i[1]+'" aria-current="'+(V===i[0]?"page":"false")+'">'+
+    return '<button data-a="nav" data-v="'+i[0]+'" class="'+(areaDi(V)===areaDi(i[0]) && V!=="coach"?"on":"")+'" data-area="'+areaDi(i[0])+'"'+
+      ' aria-label="'+i[1]+'" aria-current="'+(areaDi(V)===areaDi(i[0]) && V!=="coach"?"page":"false")+'">'+
       '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[i[0]]+'</svg>'+badge+
       '<span class="lb">'+i[1]+'</span></button>';
   }).join("")+'<button class="plus" data-a="piu" aria-label="Registra: pasto, mattino, sera, dolore, peso e misure, camminata">+</button>';
@@ -771,7 +769,7 @@ function nav(){
 function vaiA(v){
   if(CORPO.acc) CORPO.acc=null;
   COACH_IMP=false; window._sy=0;
-  if(v==="corpo"){ V="prog"; PROG_TAB="corpo"; return; }
+  if(v==="corpo"){ V="bene"; return; }
   if(v==="prog") PROG_TAB="sett";
   if(v==="lib") LIB_SEZ="es";
   V=v;
@@ -779,7 +777,8 @@ function vaiA(v){
 function render(){
   _PGC=null; if(typeof kpiCacheReset==="function") kpiCacheReset();
   if(!PLAN) PLAN=buildPlan();
-  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="lib"?viewLibreria() : viewCoach())+sesBarra();
+  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="lib"?viewLibreria() : V==="cibo"?viewCibo() : V==="bene"?viewBenessere() : viewCoach())+sesBarra();
+  document.body.setAttribute("data-area", sesAttiva()? "oggi" : areaDi(V));   /* 5.25: un colore per area */
   /* 5.6: la seduta a schermo intero nasconde le schede; ridotta, resta in una barra sopra */
   document.body.classList.toggle("inseduta", sesAttiva());
   document.body.classList.toggle("consbar", !!(S.draft && !S.sedutaClassica && !sesAttiva()));

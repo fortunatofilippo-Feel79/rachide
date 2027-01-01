@@ -274,10 +274,10 @@ var CONS_KPI={
   reflusso7:  {fonti:["acg","montreal"], f:function(){ var ce=consCena(), r=reflCause(stoGiorno(1), true);
     if(ce.tardi) return {t:"Bruciore in settimana: anticipa la cena",
       m:"Cena finita entro le "+ce.ora+" (di solito finisci alle "+ce.tipica+"); i grassi nella prima parte della giornata.",
-      tec:"In Progressi → Corpo, la lettura «Ora della cena e bruciore» ti dice se funziona."};
+      tec:"In Benessere, la lettura «Ora della cena e bruciore» ti dice se funziona."};
     return {t:"Bruciore in settimana: l'ora della cena va già bene",
       m:"Le tue cene finiscono "+(ce.tipica? "di solito alle "+ce.tipica : "in tempo")+", 3 ore o più prima di dormire. Guarda le altre leve: cena più piccola con una parte dei carboidrati al pomeriggio, grassi a pranzo, 10′ a piedi dopo cena"+(r.cause.length? "; ieri: "+r.cause.map(function(y){ return y.t; }).join(", ") : "")+".",
-      tec:"In Progressi → Corpo, «I tuoi dati letti insieme» ti dice quale leva conta per te."}; }},
+      tec:"In Benessere, «I tuoi dati letti insieme» ti dice quale leva conta per te."}; }},
   dolore:     {fonti:["piano","silbernagel"], f:function(){ return {t:"Dolore ricorrente: al fisioterapista con le date",
     m:"Porta al fisioterapista le date del dolore (sono nel foglio). In seduta usa le alternative che l'app propone.", tec:"Prepara l'elenco delle date oggi."}; }},
   passi:      {fonti:["paluch","buffey"], f:function(){ return {t:"Più passi: dopo i pasti",
@@ -310,7 +310,7 @@ var CONS_KPI={
     return {t:"Forza ferma: prima le cause",
     m:(sl.ok && sl.stato==="sotto"? "Il peso è sotto il corridoio: è la causa più probabile, si sistema col cibo (regola 10). " : "")+
       (g? g.n+" è "+REV_STATO[g.stato]+": accetta o rifiuta la proposta nella seduta preparata prima della sua seduta." : "Chiudi il top del range con RIR 1-2: è quello che fa salire il carico."),
-    tec:"Guarda Progressi → Allenamento → Revisione prima della seduta."}; }},
+    tec:"Guarda Allenamento → Progressi → Dettaglio → Revisione prima della seduta."}; }},
   aderenza:   {fonti:["gollwitzer"], f:function(){ var pe=consSeduta(); return {t:"La prossima seduta con l'ora",
     m:(pe? "Oggi seduta "+pe.d+(pe.ora? " alle "+pe.ora : "")+"." : "Fissa adesso giorno e ora della prossima seduta.")+" Se manca tempo, la versione da 15′ vale.", tec:"Se-allora con l'ora della seduta."}; }},
   serie_gruppo:{fonti:["schoenfeld"], f:function(){ return {t:"Gruppi fuori range",
