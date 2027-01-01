@@ -91,7 +91,7 @@ function stoZone(){
   /* 5.20: ogni zona resta quella dell'ultima volta finche' non dici che e' passata (dolAperte) */
   var z=dolAperte();
   /* le zone che tornano: tre volte in 14 giorni */
-  dolZoneFrequenti(14, 3).forEach(function(x){ if(x.n>=3 && !z[x.z]) z[x.z]={v:3, da:x.n+" volte in 14 giorni"}; });
+  dolZoneFrequenti(14, 3).forEach(function(x){ if(x.n>=3 && !z[x.z] && !zonaRecente(x.z)) z[x.z]={v:3, da:x.n+" volte in 14 giorni"}; });
   return z;
 }
 function statoOggi(){
@@ -244,31 +244,7 @@ function proposteOggi(lista){
     perche:"Oggi è l'ultima seduta della settimana e senza cambi resta "+fineTesto(ch.f0).replace(/^\d+ su \d+ · /, "")+". La seduta era stata preparata prima delle ultime sedute fatte.",
     effetto:"Stesso tempo (circa "+ch.min+"′ su "+ch.T+"′), carichi uguali: "+accorciaTesto(ch.cambi)+".",
     con:ch.lista, senza:lista});
-  /* 3 · una zona che fa male: cambia gli esercizi che la caricano, dove c'e' un'alternativa */
-  var zone=stoZone();
-  Object.keys(zone).forEach(function(z){
-    if(zonaFerma(z)) return;   /* a riposo: quegli esercizi non ci sono gia' */
-    /* 5.20 · sopra 5 non si cambia esercizio, si toglie: vale subito, a meno che tu dica di no */
-    if(zone[z].v>=DOL_STOP){
-      var via=lista.filter(function(x){ return esCarica(x.n, z, true); }); if(!via.length) return;
-      out.push({id:"zona|"+z+"|"+oggi, tipo:"zona", stop:true, zona:z, cambi:[], restano:[], via:via.map(function(x){ return x.n; }),
-        con:lista.filter(function(x){ return via.indexOf(x)<0; }), senza:lista,
-        t:zonaNome(z)+" "+zone[z].v+"/10: "+(via.length===1? "tolto 1 esercizio" : "tolti "+via.length+" esercizi"),
-        perche:"Segnalata "+zone[z].da+". Sopra 5 la zona si ferma (regola 15): un esercizio diverso la caricherebbe lo stesso.",
-        effetto:"Oggi senza "+via.map(function(x){ return x.n; }).join(", ")+". Vale già, finché non dici che è passato o non li rimetti. Se si ripete, fisioterapista."});
-      return;
-    }
-    var toccati=lista.filter(function(x){ return esCarica(x.n, z); });
-    if(!toccati.length) return;
-    var cambi=[], restano=[];
-    toccati.forEach(function(x){ var a=stoAlternativa(x, z); if(a) cambi.push([x.n, a]); else restano.push(x.n); });
-    var conZ=lista.map(function(x){ var c=cambi.filter(function(q){ return q[0]===x.n; })[0]; return c? Object.assign(altDef(c[1]), {n:c[1], s:x.s}) : x; });
-    out.push({id:"zona|"+z+"|"+oggi, tipo:"zona", zona:z, cambi:cambi, restano:restano, con:conZ, senza:lista,
-      t:zonaNome(z)+" "+zone[z].v+"/10: "+(cambi.length? "cambia "+cambi.length+" esercizi"+(cambi.length===1?"o":"") : "attenzione su "+restano.length+" esercizi"+(restano.length===1?"o":"")),
-      perche:"Segnalata "+zone[z].da+". Questi esercizi la caricano: "+toccati.map(function(x){ return x.n; }).join(", ")+".",
-      effetto:(cambi.length? "Per oggi: "+cambi.map(function(c){ return c[0]+" → "+c[1]; }).join("; ")+". " : "")+
-        (restano.length? "Restano come sono, con un avviso sulla scheda: "+restano.join(", ")+". " : "")+"Regola 15: da 3/10 si cambia esercizio, sopra 5 ci si ferma."});
-  });
+  /* 3 · le zone che fanno male: dalla 5.24 le propone il semaforo (js/51-semaforo.js), non piu' qui */
   /* 4 · scendi di un gradino: salita recente ed esecuzione che non tiene */
   lista.forEach(function(x){
     var c=scendiCandidato(x); if(!c) return;
@@ -359,17 +335,7 @@ function stoApplicaLista(lista){
   var out=lista.map(function(x){ return Object.assign({}, x); }), oggi=today();
   if(stoDecisa("chiudi|"+oggi)==="ok"){ var ch=stoChiudi(lista);
     if(ch) out=ch.lista.map(function(x){ var c=Object.assign({}, x); if(!lista.some(function(y){ return y.n===x.n; })) c.perChiudi=true; return c; }); }
-  var zone=stoZone();
-  Object.keys(zone).forEach(function(z){
-    var dz=stoDecisa("zona|"+z+"|"+oggi); if(zonaFerma(z)) return;
-    if(zone[z].v>=DOL_STOP){ if(dz!=="no") out=out.filter(function(x){ return !esCarica(x.n, z, true); }); return; }
-    if(dz!=="ok") return;
-    out=out.map(function(x){
-      if(!esCarica(x.n, z)) return x;
-      var a=stoAlternativa(x, z); if(!a || out.some(function(y){ return y.n===a; })) return Object.assign(x, {zona:z});
-      return Object.assign(altDef(a), {n:a, s:x.s, da:x.n, zona:z, perZona:true});
-    });
-  });
+  out=zoneCambia(out);
   if(stoDecisa("accorcia|"+oggi)==="ok"){
     var prima=out;
     out=stoCorta(out).lista.map(function(x){ var y=prima.filter(function(z){ return z.n===x.n; })[0], c=Object.assign({}, x);
@@ -388,8 +354,8 @@ function stoCarico(x, load){
 /* avvisi sulla scheda dell'esercizio, in seduta */
 function propNotaEsercizio(e, def){
   var h="";
-  if(def.perZona) h+='<div class="flag info mt8"><b>⟲</b><div>Oggi al posto di '+esc(def.da)+': la zona '+esc(zonaNome(def.zona).toLowerCase())+' era segnalata.</div></div>';
-  else if(def.zona) h+='<div class="flag disc mt8"><b>⚠</b><div>Carica la zona '+esc(zonaNome(def.zona).toLowerCase())+', segnalata oggi. Fino a 5/10 continua; se sale, ferma la serie e tocca ⚠ Dolore.</div></div>';
+  if(def.perZona) h+='<div class="flag info mt8"><b>⟲</b><div>Oggi al posto di '+esc(def.da)+': '+esc(zonaNome(def.zona).toLowerCase())+' in attenzione.</div></div>';
+  else if(def.zona) h+='<div class="flag disc mt8"><b>⚠</b><div>Carica '+esc(zonaNome(def.zona).toLowerCase())+', in attenzione: niente salite di carico. Fino a 5/10 continua; se sale, ferma la serie e tocca ⚠ Dolore.</div></div>';
   if(def.scesoDa) h+='<div class="flag info mt8"><b>↓</b><div><b>'+e.load+' kg invece di '+def.scesoDa+'.</b> Due sedute pulite fino al top del range, poi risali.</div></div>';
   if(def.corta) h+='<div class="xs mut mt8">Seduta accorciata: meno serie, carico invariato.</div>';
   if(def.perChiudi) h+='<div class="xs mut mt8">Entrato oggi per chiudere la settimana: il gruppo era sotto il minimo.</div>';

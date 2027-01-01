@@ -66,6 +66,7 @@ async function avvia(){
   var c_era = statoDaSalvato(await Store.get());
   if(!c_era){ S.installed=today(); await save(); }
   if(!S.installed) S.installed=today();
+  if(zoneMigra()) save();
   if(dolMigra()) save();   /* il vecchio dolore alla spalla diventa la zona spalla_sx */
   /* la banda "azzurra" non esiste nel set: e' la blu */
   S.log.forEach(function(r){ if(r.band==="azzurra") r.band="blu"; });

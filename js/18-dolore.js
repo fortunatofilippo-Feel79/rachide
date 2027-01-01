@@ -66,7 +66,7 @@ function dolMigra(){
    valore da 3 in su la apre, un valore sotto 3 detto al mattino (anche 0) la chiude. Il campo non
    compilato non dice niente. Dopo DOL_APERTO giorni senza risposta la domanda smette. */
 var DOL_APERTO=28;
-function dolAperte(alGiorno){
+function dolTutte(alGiorno){
   var fine=alGiorno||today(), t1=s2d(fine).getTime(), ev=[], st={};
   var in_=function(d){ if(!dataOk(d)) return false; var g=Math.round((t1-s2d(d).getTime())/86400000); return g>=0 && g<=DOL_APERTO; };
   (S.ben||[]).forEach(function(b){ if(in_(b.date)) ev.push({t:s2d(b.date).getTime(), o:0, d:b.date, m:dolDi(b,"dolmz","dolm")}); });
@@ -80,10 +80,16 @@ function dolAperte(alGiorno){
     Object.keys(st).forEach(function(z){ if(zonaBase(z)===zonaBase(r.z) && s2d(st[z].d)<s2d(r.via)) delete st[z]; }); });
   return st;
 }
-/* le zone aperte su cui oggi non hai ancora detto niente al mattino */
+/* 5.24: quelle a cui non hai gia' risposto «libera» nel semaforo (js/51-semaforo.js) */
+function dolAperte(alGiorno){
+  var st=dolTutte(alGiorno);
+  Object.keys(st).forEach(function(z){ var d=zonaDec(z); if(d && d.st==="lib" && zonaVista(d, st[z])) delete st[z]; });
+  return st;
+}
+/* al mattino si chiede delle zone in attenzione e dei dolori ancora aperti; di una zona ferma no: decidi tu quando cambia */
 function dolDaChiedere(giorno){
   var g=giorno||today(), ap=dolAperte(g), oggi=dolDi(benOn(g),"dolmz","dolm"), out={};
-  Object.keys(ap).forEach(function(z){ if(oggi[z]==null) out[z]=ap[z]; });
+  Object.keys(ap).concat(zoneAttenzione()).forEach(function(z){ if(oggi[z]==null && !zonaFerma(z)) out[z]=ap[z]||{v:null, da:"in attenzione"}; });
   return out;
 }
 
@@ -101,7 +107,8 @@ function orePasto(s){ var a=minDi(s && s.ora), p=minDi(s && s.pasto); if(a==null
 function dolNotteRecente(){ var oggi=today(); return [0,1,2].some(function(i){ var d=new Date(s2d(oggi).getTime()-i*86400000), b=benOn(d2s(d)); return !!(b && b.dolnotte); }); }
 var DOL_CAMBIA=3, DOL_STOP=6;   /* regola 15: da 3 si cambia esercizio, sopra 5 si ferma la serie */
 function dolColore(v){ return v>=DOL_STOP ? "var(--alert)" : v>=DOL_CAMBIA ? "var(--amb)" : "var(--ok)"; }
-function dolMappaSVG(pref, m){
+/* o (5.24): {col:fn(zona), sel} disegna gli stati del semaforo invece dei numeri */
+function dolMappaSVG(pref, m, o){
   var N="var(--surf2)";
   var corpo=function(cx){ return '<circle cx="'+cx+'" cy="16" r="9" fill="'+N+'"/><rect x="'+(cx-17)+'" y="27" width="34" height="50" rx="10" fill="'+N+'"/>'+
     '<rect x="'+(cx-27)+'" y="29" width="9" height="44" rx="4.5" fill="'+N+'"/><rect x="'+(cx+18)+'" y="29" width="9" height="44" rx="4.5" fill="'+N+'"/>'+
@@ -112,12 +119,12 @@ function dolMappaSVG(pref, m){
     spalla_sx:[[F+20,31],[B-20,31]], spalla_dx:[[F-20,31],[B+20,31]], gomito_sx:[[F+23,52]], gomito_dx:[[F-23,52]],
     polso_sx:[[F+23,71]], polso_dx:[[F-23,71]], anca_sx:[[F+9,80]], anca_dx:[[F-9,80]],
     ginocchio_sx:[[F+8,104]], ginocchio_dx:[[F-8,104]], caviglia_sx:[[F+8,130]], caviglia_dx:[[F-8,130]]};
-  var s='<svg viewBox="0 0 230 150" class="dolmap" role="img" aria-label="Mappa del dolore">'+corpo(F)+corpo(B);
+  var s='<svg viewBox="0 0 230 150" class="dolmap" role="img" aria-label="'+(o? "Il corpo: tocca una zona" : "Mappa del dolore")+'"'+(o? ' data-a="zonamappa"' : '')+'>'+corpo(F)+corpo(B);
   Object.keys(P).forEach(function(z){
-    var v=m[z], on=v!=null;
+    var v=m[z], on=v!=null, sel=o && o.sel===z;
     P[z].forEach(function(q){
-      s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(on?7:5.5)+'" fill="'+(on? dolColore(v) : "var(--bg)")+'" stroke="'+(on?"var(--bg)":"var(--dim)")+'" stroke-width="1.5" data-a="dz" data-p="'+pref+'" data-z="'+z+'" style="cursor:pointer"/>';
-      if(on) s+='<text x="'+q[0]+'" y="'+(q[1]+3)+'" text-anchor="middle" font-size="8" font-weight="800" fill="#0A0F14" pointer-events="none">'+v+'</text>';
+      s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(on?7:5.5)+'" fill="'+(on? (o? o.col(v) : dolColore(v)) : "var(--bg)")+'" stroke="'+(sel? "var(--bone)" : on?"var(--bg)":"var(--dim)")+'" stroke-width="'+(sel? 2.5 : 1.5)+'"'+(o? '' : ' data-a="dz"')+' data-p="'+pref+'" data-z="'+z+'" style="cursor:pointer"/>';
+      if(on && !o) s+='<text x="'+q[0]+'" y="'+(q[1]+3)+'" text-anchor="middle" font-size="8" font-weight="800" fill="#0A0F14" pointer-events="none">'+v+'</text>';
     });
   });
   s+='<text x="'+F+'" y="147" text-anchor="middle" class="lb">DAVANTI</text><text x="'+B+'" y="147" text-anchor="middle" class="lb">DIETRO</text></svg>';
@@ -127,7 +134,7 @@ function dolEditorDentro(pref){
   var m=DOLED[pref]||{}, zs=Object.keys(m), ch=DOLCHI[pref]||{}, h="";
   /* prima la domanda sulle zone ancora aperte: il numero dell'altra volta non si copia */
   Object.keys(ch).forEach(function(z){
-    h+='<div class="dolriga dolchi"><div class="between"><b>'+esc(zonaNome(z))+': è passato?</b><span class="mut">era '+ch[z].v+'/10</span></div><div class="pills scala">';
+    h+='<div class="dolriga dolchi"><div class="between"><b>'+esc(zonaNome(z))+': quanto fa male?</b><span class="mut">'+(ch[z].v==null? '' : 'era '+ch[z].v+'/10')+'</span></div><div class="pills scala">';
     for(var v=0; v<=10; v++) h+='<button class="pill'+(m[z]===v?" on":"")+'" data-a="dv" data-p="'+pref+'" data-z="'+z+'" data-v="'+v+'">'+v+'</button>';
     h+='</div><div class="xs mut">0 = passato · '+esc(ch[z].da)+'</div></div>'; });
   h+='<div class="dolwrap">'+dolMappaSVG(pref, m)+'<div class="xs mut" style="text-align:center;margin-top:-2px">Tocca il punto, poi scegli quanto. Sinistra e destra sono le tue.</div></div>';
