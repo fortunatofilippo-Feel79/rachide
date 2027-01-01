@@ -1142,3 +1142,17 @@ nav.tabs button[data-area]{flex:1 1 auto;padding-left:2px;padding-right:2px}
 nav.tabs button.on[data-area=alle]{color:var(--alle)}nav.tabs button.on[data-area=alim]{color:var(--alim)}nav.tabs button.on[data-area=bene]{color:var(--bene)}
 nav.tabs button.on::before{background:currentColor}
 @media(max-width:380px){nav.tabs .lb{letter-spacing:-.03em}}
+
+/* 5.26: l'obiettivo */
+.mcar{display:block;width:100%;text-align:left;margin-top:14px}.mcar>*{width:100%}.mcar>.sm{display:block;margin-top:4px}.mcar>.between.sm{display:flex}
+.mcn{display:block;font-size:20px;letter-spacing:-.02em;margin:2px 0 4px}
+.mibar{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 6px}.mibar i{display:block;height:100%;border-radius:4px;background:var(--glow)}
+.mcor{margin-top:16px}
+.mrig{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:10px 14px;border-radius:14px;background:var(--f);text-align:left;font-size:15px;color:#DCE6EC}.mrig b{color:var(--bone)}.mrig i{font-style:normal}
+.mscel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.mscel button{min-height:76px;padding:12px 14px;border-radius:16px;background:var(--surf);text-align:left}
+.mscel b,.mscel span{display:block}.mscel b{font-size:17px}.mscel span{font-size:13px;color:var(--mut);margin-top:2px}
+.mscel button.on{background:var(--bone);color:#0A0F14}.mscel button.on span{color:#3B4650}
+.mag>div{display:flex;gap:12px;padding:10px 0}.mag>div+div{border-top:1px solid var(--line)}.mag>div>i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}.mag p{margin:2px 0 0;color:var(--mut)}
+.mtab{width:100%;border-collapse:collapse;font-size:15px}.mtab th{font-weight:400;text-align:left;color:var(--mut);padding:10px 8px 10px 0}.mtab thead th{font-size:13px;padding:0 0 4px}.mtab td,.mtab thead th+th{text-align:right;padding-left:10px}.mtab tbody tr+tr>*{border-top:1px solid var(--line)}
+.mkp>div{display:flex;justify-content:space-between;gap:14px;padding:9px 0}.mkp>div+div{border-top:1px solid var(--line)}.mkp span{text-align:right;color:var(--mut)}

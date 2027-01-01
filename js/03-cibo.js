@@ -191,10 +191,10 @@ function cibProposta(){
     if(giorni<14) return null;               /* una proposta ogni due settimane, non di piu' */
   }
   /* regola del Piano alimentare: si ricalibra solo dopo due letture di fila fuori corridoio */
-  var pr=weightSlope(new Date().setHours(23,59,59,999)-7*86400000);
+  var cor=pesoCorridoio(), pr=weightSlope(new Date().setHours(23,59,59,999)-7*86400000);
   if(!pr || !pr.ok) return null;
-  if(sl.g<150 && pr.g<150) return {dir:1,  kcal:off+150, txt:"Pendenza "+sl.g+" g a settimana (una settimana fa "+pr.g+"): sotto il corridoio 150-250 per due letture di fila."};
-  if(sl.g>250 && pr.g>250) return {dir:-1, kcal:off-150, txt:"Pendenza +"+sl.g+" g a settimana (una settimana fa +"+pr.g+"): sopra il corridoio 150-250 per due letture di fila."};
+  if(sl.g<cor[0] && pr.g<cor[0]) return {dir:1,  kcal:off+150, txt:"Pendenza "+sl.g+" g a settimana (una settimana fa "+pr.g+"): sotto il corridoio "+corT(cor)+" per due letture di fila."};
+  if(sl.g>cor[1] && pr.g>cor[1]) return {dir:-1, kcal:off-150, txt:"Pendenza "+(sl.g>0?"+":"")+sl.g+" g a settimana (una settimana fa "+(pr.g>0?"+":"")+pr.g+"): sopra il corridoio "+corT(cor)+" per due letture di fila."};
   return null;
 }
 

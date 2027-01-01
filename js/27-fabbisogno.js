@@ -87,16 +87,16 @@ function fabQuadro(){
     if(Math.abs(diff)>=FAB_SOGLIA){ var id="kcal|"+nuovo;
       if(!(stoDecisa(id)==="no" && giorniDa(S.proposte[id].d)<14)) q.proposte.push({id:id, tipo:"kcal", v:nuovo,
         t:"Porta il target a "+kfmt(nuovo)+" kcal ("+(diff>0?"+":"")+diff+")",
-        perche:"Negli ultimi "+FAB_FINESTRA+" giorni hai mangiato in media "+kfmt(r.mangiato)+" kcal e il peso si è mosso di "+(r.pendenza>0?"+":"")+r.pendenza+" g a settimana: consumi fra "+fabForbice(r).replace("–"," e ")+" kcal (± "+r.margine+"). Per crescere di "+pesoCorridoio().join("-")+" g a settimana servono circa "+sur+" kcal in più.",
+        perche:"Negli ultimi "+FAB_FINESTRA+" giorni hai mangiato in media "+kfmt(r.mangiato)+" kcal e il peso si è mosso di "+(r.pendenza>0?"+":"")+r.pendenza+" g a settimana: consumi fra "+fabForbice(r).replace("–"," e ")+" kcal (± "+r.margine+"). Per "+(miraK()==="massa"? "crescere di "+pesoCorridoio().join("-")+" g a settimana" : "un peso "+corT(pesoCorridoio())+" g a settimana")+" servono circa "+sur+" kcal in più.",
         effetto:"Il target passa da "+kfmt(tg.kcal)+" a "+kfmt(nuovo)+" kcal. La differenza va sui carboidrati; proteine e grassi restano. Rispetto a quello che mangi oggi ("+kfmt(r.mangiato)+" kcal) sono "+(nuovo-r.mangiato>=0?"+":"")+kfmt(nuovo-r.mangiato)+" kcal al giorno"+
           (r.mangiato<tg.kcal*0.92 && nuovo>r.mangiato? ": il punto non è il numero sul piano, è arrivarci." : ".")}); }
   }
   /* proteine: almeno 1,6 g per kg del peso di adesso */
-  if(peso){ var minP=Math.ceil(FAB_PROT_KG*peso/5)*5;
+  if(peso){ var minP=Math.ceil(miraOra().kg*peso/5)*5;
     if(tg.p<minP){ var idp="prot|"+minP;
       if(!(stoDecisa(idp)==="no" && giorniDa(S.proposte[idp].d)<28)) q.proposte.push({id:idp, tipo:"prot", v:minP,
         t:"Porta le proteine a "+minP+" g al giorno",
-        perche:"Pesi "+dec(peso)+" kg: "+tg.p+" g sono "+dec(r1(tg.p/peso))+" g per kg, sotto gli 1,6 che la letteratura indica come soglia utile per la massa (Morton 2018).",
+        perche:"Pesi "+dec(peso)+" kg: "+tg.p+" g sono "+dec(r1(tg.p/peso))+" g per kg, sotto "+(miraOra().kg>FAB_PROT_KG? "i "+dec(miraOra().kg)+" dell'obiettivo definizione." : "gli 1,6 che la letteratura indica come soglia utile per la massa (Morton 2018)."),
         effetto:"Proteine da "+tg.p+" a "+minP+" g; le calorie non cambiano, i carboidrati scendono di "+(minP-tg.p)+" g."}); }
   }
   return q;

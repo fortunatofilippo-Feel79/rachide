@@ -18,7 +18,7 @@ var CFG_GRUPPI={
   patches:   function(){ return S.patches||[]; },
   impostazioni:function(){ return {freeze:S.freeze||null, cibOff:S.cibOff||0, cibOffTs:S.cibOffTs||"", passo1:!!S.passo1,
     picco:S.picco||{}, profilo:S.profilo||{}, orari:S.orari||{}, suoni:S.suoni!==false, suoniSilenzioso:S.suoniSilenzioso!==false,
-    volume:S.volume||"normale", target:S.target||{}, propFatta:S.propFatta||"", vistaTutte:!!S.vistaTutte, schermoAcceso:S.schermoAcceso!==false, dischi:S.dischi||0, livelli:S.livelli||{}, cibUnita:S.cibUnita||"kcal", cibProt:S.cibProt||0, beneSett:S.beneSett||{}}; },
+    volume:S.volume||"normale", target:S.target||{}, mira:S.mira||null, propFatta:S.propFatta||"", vistaTutte:!!S.vistaTutte, schermoAcceso:S.schermoAcceso!==false, dischi:S.dischi||0, livelli:S.livelli||{}, cibUnita:S.cibUnita||"kcal", cibProt:S.cibProt||0, beneSett:S.beneSett||{}}; },
   chiusure:  function(){ return S.chiusure||{}; },
   coach:     function(){ return S.cdone||{}; },
   prodotti:  function(){ return S.prodotti||{}; },
@@ -29,13 +29,13 @@ var CFG_GRUPPI={
   revisione: function(){ return {dec:S.revDec||{}, att:S.attFatte||{}}; }
 };
 var CFG_ALIAS={picco:"impostazioni", profilo:"impostazioni", orari:"impostazioni", suoni:"impostazioni",
-  freeze:"impostazioni", cibo:"impostazioni", passo1:"impostazioni", target:"impostazioni", proposta:"impostazioni"};
+  freeze:"impostazioni", cibo:"impostazioni", passo1:"impostazioni", target:"impostazioni", mira:"impostazioni", proposta:"impostazioni"};
 /* sostituisce lo stub del motore: ogni modifica segna il suo gruppo */
 cfgTocca=function(k){ var g=CFG_ALIAS[k]||k; S.cfgTs=S.cfgTs||{}; S.cfgTs[g]=Date.now(); };
 function cfgApplica(g, v){
   if(g==="patches" && Array.isArray(v)){ S.patches=v; PLAN=buildPlan(); }
   else if(g==="impostazioni" && v && typeof v==="object"){
-    ["freeze","cibOff","cibOffTs","passo1","picco","profilo","orari","suoni","suoniSilenzioso","volume","target","propFatta","vistaTutte","schermoAcceso","dischi","livelli","cibUnita","cibProt","beneSett"]
+    ["freeze","cibOff","cibOffTs","passo1","picco","profilo","orari","suoni","suoniSilenzioso","volume","target","mira","propFatta","vistaTutte","schermoAcceso","dischi","livelli","cibUnita","cibProt","beneSett"]
       .forEach(function(k){ if(k in v) S[k]=v[k]; });
   }
   else if(g==="chiusure" && v && typeof v==="object") S.chiusure=v;

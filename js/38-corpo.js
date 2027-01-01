@@ -106,7 +106,7 @@ function cparDati(p, val){
   if(p.k==="stress"){ var t7=mediaUltimi("stress", 7);
     return {v:t7==null? "–" : dec(r1(t7)), u:"su 3", no:"sotto 1,5", st:st}; }
   if(p.k==="peso"){ var pe=ultimoPeso(), sl=weightSlope(), cor=pesoCorridoio();
-    return {v:pe? dec(pe) : "–", u:"kg", no:sl.ok? (sl.g>0? "+" : "")+kfmt(sl.g)+" g/sett · corridoio "+cor[0]+"-"+cor[1] : "pendenza: servono più pesate", st:st}; }
+    return {v:pe? dec(pe) : "–", u:"kg", no:sl.ok? (sl.g>0? "+" : "")+kfmt(sl.g)+" g/sett · corridoio "+corT(cor) : "pendenza: servono più pesate", st:st}; }
   if(p.k==="dolore"){ var dg=dolGiorni(7).filter(function(g){ return g.compilato; }), dm=dg.length? media(dg.map(function(g){ return g.max; })) : null;
     return {v:dm==null? "–" : dec(r1(dm)), u:"su 10", no:"mattina fino a 2, seduta fino a 5", st:st}; }
   if(p.k==="vita"){ var alt=S.profilo && +S.profilo.altezza;

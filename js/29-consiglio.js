@@ -248,7 +248,7 @@ var CONS_OGGI=[
 var CONS_KPI={
   proteine:   {fonti:["morton","aragon"], oggi:function(x){ return x.tipo!=="riposo"; }, f:function(c){ var g=Math.round((ultimoPeso()||66)*0.4), x=c.ctx||{}; return {t:"Proteine a colazione",
     m:"Colazione con circa "+g+" g di proteine (0,4 g/kg), per esempio con "+consProteico()+(x.tipo!=="riposo"? ", e altrettante nel pasto dopo la seduta" : "")+".", tec:"Mettilo in vista la sera prima."}; }},
-  pendenza:   {fonti:["iraki"], oggi:function(x){ return x.tipo==="seduta" && !!x.sed.ora; }, f:function(c){ return c.v.v<0 || c.v.v<(pesoCorridoio()[0])? {t:"Peso sotto il corridoio: uno spuntino in più",
+  pendenza:   {fonti:["iraki"], oggi:function(x){ return x.tipo==="seduta" && !!x.sed.ora; }, f:function(c){ return c.v.v<(pesoCorridoio()[0])? {t:"Peso sotto il corridoio: uno spuntino in più",
     m:"Oggi uno spuntino in più"+consSpuntinoQuando(c.ctx)+": "+consSpuntino()+".", tec:"Pre-impegno: mettilo nello zaino già stamattina."}
     : {t:"Peso sopra il corridoio: la sera più leggera", m:"Niente bis a cena e mezza porzione di carboidrati la sera.", tec:"Porzione nel piatto, pentola in cucina."}; }},
   kcal:       {fonti:["iraki"], oggi:function(x){ return x.tipo==="seduta" && !!x.sed.ora; }, f:function(c){ return c.v.v<0? {t:"Calorie sotto il target: uno spuntino in più",

@@ -396,7 +396,7 @@ function cardSpinta(){
   /* --- modulo A: la spinta --- */
   var sl=weightSlope();
   h+='<div class="card"><div class="between"><div class="eyebrow">Spinta \u00b7 peso</div>'+
-     '<div class="xs mut">target '+PESO_TGT[0]+'\u2013'+PESO_TGT[1]+' g/sett</div></div>';
+     '<div class="xs mut">target '+corT(pesoCorridoio())+' g/sett</div></div>';
   if(sl.ok){
     var scol = sl.stato==="dentro"?"var(--ok)":"var(--amb)";
     var sTxt = sl.stato==="dentro"?"nel corridoio" : sl.stato==="sotto"?"sotto il minimo":"sopra il massimo";
@@ -777,7 +777,7 @@ function vaiA(v){
 function render(){
   _PGC=null; if(typeof kpiCacheReset==="function") kpiCacheReset();
   if(!PLAN) PLAN=buildPlan();
-  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="lib"?viewLibreria() : V==="cibo"?viewCibo() : V==="bene"?viewBenessere() : viewCoach())+sesBarra();
+  app.innerHTML = (V==="oggi"?viewOggi() : V==="es"?viewEsercizi() : V==="prog"?viewProg() : V==="lib"?viewLibreria() : V==="cibo"?viewCibo() : V==="bene"?viewBenessere() : V==="mira"?viewMira() : viewCoach())+sesBarra();
   document.body.setAttribute("data-area", sesAttiva()? "oggi" : areaDi(V));   /* 5.25: un colore per area */
   /* 5.6: la seduta a schermo intero nasconde le schede; ridotta, resta in una barra sopra */
   document.body.classList.toggle("inseduta", sesAttiva());

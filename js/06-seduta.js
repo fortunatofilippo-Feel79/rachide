@@ -78,6 +78,7 @@ function briefing(){
   var ws=weeks().slice(-4), L=[];
   L.push("BRIEFING ALLENAMENTO — "+today()+" (settimana "+weekOf(today())+")");
   L.push("");
+  if(S.mira) L.push("Obiettivo scelto: "+miraOra().n+", dal "+S.mira.dal+" al "+S.mira.al+". Serie, ripetizioni, pause, calorie e corridoio del peso lo seguono già: le tue modifiche successive valgono di più.", "");
   L.push("KPI ultime 4 settimane");
   L.push("Sett | Sess | Durata | Energia | %top | Tonn. | Asim | Segn.");
   ws.forEach(function(w){ var k=kpi(w);
@@ -148,7 +149,7 @@ function briefing(){
   var sl2=weightSlope();
   L.push("");
   L.push("Spinta (modulo peso)");
-  if(sl2.ok) L.push("- pendenza "+(sl2.g>0?"+":"")+sl2.g+" g/sett ("+sl2.stato+" il corridoio "+PESO_TGT[0]+"-"+PESO_TGT[1]+
+  if(sl2.ok) L.push("- pendenza "+(sl2.g>0?"+":"")+sl2.g+" g/sett ("+sl2.stato+" il corridoio "+corT(pesoCorridoio())+
     ") su "+sl2.n+" pesate in "+sl2.days+" giorni"+(sl2.skipped?", "+sl2.skipped+" rientro escluso":"")+
     (sl2.noisy?" — ATTENZIONE: include i rientri da trasferta, dato indicativo":""));
   else L.push("- non calcolabile: "+(sl2.why||"dati insufficienti"));
@@ -266,6 +267,7 @@ function buildPlan(){
     op._ts = pt.ts || String(pi); op._k = pi+"."+oi;
     var o=opAttiva(pt, op); if(o) applyOp(P, o);   /* sospese dal via libera: js/47 */
   }); });
+  if(typeof miraPiano==="function") miraPiano(P);   /* 5.26: serie, ripetizioni e pause dell'obiettivo */
   /* 5.8: la jolly a bisogni. Non e' una seduta del piano: gli esercizi li sceglie la jolly
      ogni volta (ognuno porta la sua prescrizione) e non copre nessuna seduta A-D. */
   P.J={name:"Jolly · completa la settimana", sede:"Casa", dischi:"solo bande", min:30, jolly:true, ex:[]};

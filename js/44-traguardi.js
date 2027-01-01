@@ -21,7 +21,7 @@ function obVoce(v, O){
   if(v.k==="peso"){
     var ps=benFinestra("peso", today(), 7, true), x=ps.length? media(ps) : null, a=v.a||[];
     var st=x==null? "na" : x>a[1]? "ko" : x>=a[0]? "ok" : "na", gg=Math.round((s2d(O.al)-s2d(today()))/86400000);
-    var sl=weightSlope(), sale=st==="ok" && gg>21 && sl.ok && sl.g>PESO_TGT[1];
+    var sl=weightSlope(), sale=st==="ok" && gg>21 && sl.ok && sl.g>pesoCorridoio()[1];
     return {t:"Peso, media 7 giorni", da:num1(v.da)+" kg", ora:num1(x)+" kg", a:a.join("-").replace(/\./g, ",")+" kg", stato:sale? "att" : st,
       nota: st==="ko"? "oltre il traguardo: parlane col coach prima di continuare a salire" : sale? "già nel traguardo con "+Math.floor(gg/7)+" settimane d'anticipo e sale ancora sopra il corridoio" : ""};
   }
@@ -48,6 +48,7 @@ function obVoce(v, O){
 }
 function cardTraguardi(){
   var O=OBIETTIVI; if(!O || !(O.voci||[]).length || !dataOk(O.dal) || !dataOk(O.al)) return "";
+  if(miraK()!=="massa" && !(dataOk(O._ts) && s2d(O._ts)>s2d(S.mira.dal))) return "";   /* 5.26: erano i traguardi dell'obiettivo di prima */
   var gg=Math.round((s2d(O.al)-s2d(today()))/86400000), SI={ok:"✓", att:"▲", ko:"✕", na:"○"}, CL={ok:"c-ok", att:"c-att", ko:"c-stop", na:"mut"};
   return '<div class="card"><div class="between"><div class="eyebrow glow">Traguardi al '+esc(O.al.slice(0, 5))+'</div><div class="xs mut">'+(gg>0? 'mancano '+gg+' giorni' : 'scaduti')+'</div></div>'+
     O.voci.map(function(v){ var r=null; try{ r=obVoce(v, O); }catch(e){} if(!r) return "";

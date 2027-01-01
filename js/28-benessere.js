@@ -163,7 +163,7 @@ var BENE_CONS={
   svelta:    function(v){ return "Camminata svelta a "+v.txt+": la regola 76 ne chiede 3 a settimana. Mettila in calendario come una seduta, per esempio dopo il lavoro, almeno un'ora dopo il pranzo."; },
   camminate: function(){ return "Camminate dopo i pasti sotto il bersaglio: dieci minuti dopo cena sono quelli che contano di più per reflusso e glicemia."; },
   proteine:  function(v){ return "Proteine a "+v.txt+": aggiungi 25-30 g a colazione o uno spuntino proteico al pomeriggio, non tutto a cena."; },
-  kcal:      function(v){ return "Calorie "+v.txt+": se sei sotto, la crescita si ferma prima che lo dicano i carichi; se sei sopra, guarda la vita alla prossima misura."; },
+  kcal:      function(v){ return "Calorie "+v.txt+": "+(miraK()==="defin"? "se sei molto sotto recuperi peggio e perdi forza; se sei sopra, il peso non scende." : "se sei sotto, la crescita si ferma prima che lo dicano i carichi; se sei sopra, guarda la vita alla prossima misura."); },
   pendenza:  function(v){ return "Peso fuori dal corridoio ("+v.txt.split(" · ")[0]+"): guarda la scheda Fabbisogno, la proposta sul target parte da lì."; },
   giorni_cibo:function(){ return "Poche giornate di cibo registrate: scrivi il pasto in una riga («pollo 200 g, riso 80») subito dopo mangiato, bastano venti secondi."; },
   reflusso7: function(){ return "Bruciore sopra il bersaglio: cena finita almeno 3 ore prima di coricarti e non più grande del tuo solito (linea guida ACG 2022); i grassi nella prima parte della giornata; per la notte testiera rialzata e fianco sinistro."; },
