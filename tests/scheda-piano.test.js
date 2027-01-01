@@ -3,15 +3,15 @@ const assert = require('node:assert/strict');
 const { carica: base } = require('./carica');
 const carica = () => { const c = base(); c.S.patches = []; c.PLAN = c.buildPlan(); return c; };
 
-/* 5.22 (31/12/2026): la pagina Piano diventa Settimana: i sette giorni, il bilancio dei
+/* 5.22, dalla 5.25 dentro Allenamento: i sette giorni, il bilancio dei
    gruppi, «Adatta la settimana» e sotto le sedute. Le schede degli esercizi e Markour
    stanno in Libreria (tests/struttura-app.test.js). */
 
-test('la pagina si chiama Settimana e parte dal calendario', () => {
+test('Allenamento si apre sulla settimana e parte dal calendario', () => {
   const c = carica();
   const h = c.viewEsercizi();
-  assert.match(h, /<h1>Settimana \d+/);
-  assert.match(h, /La settimana[\s\S]*<h2 class="mt16">Le sedute</);
+  assert.match(h, /Settimana \d+[\s\S]*<h1>Allenamento</);
+  assert.match(h, /La settimana[\s\S]*<h2 class="ah2">Le sedute</);
   assert.match(h, /data-a="piano">Adatta la settimana/);
   assert.ok(!/id="libgrid"/.test(h));
   assert.ok(!/undefined|NaN/.test(h));
@@ -39,5 +39,5 @@ test('la barra in basso ha quattro pagine', () => {
   let nav = '';
   c.document.getElementById = id => (id === 'nav' ? { set innerHTML(x) { nav = x; } } : null);
   c.nav();
-  assert.deepEqual([...nav.matchAll(/class="lb">([^<]+)</g)].map(m => m[1]), ['Oggi', 'Settimana', 'Progressi', 'Libreria']);
+  assert.deepEqual([...nav.matchAll(/class="lb">([^<]+)</g)].map(m => m[1]), ['Oggi', 'Allenamento', 'Alimentazione', 'Benessere']);
 });

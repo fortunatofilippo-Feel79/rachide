@@ -161,6 +161,7 @@ var PROG_TAB="sett", PROG_ALL="mus";
 /* le quattro parti stanno in 34-cruscotto.js, con la revisione; qui il passaggio da una all'altra */
 function progTab(v){
   if(["mus","forza","diag","sed"].indexOf(v)>=0){ PROG_ALL=v; v="all"; }
+  if(v==="corpo"){ vaiA("corpo"); render(); return; }   /* 5.25: Corpo sta in Benessere */
   PROG_TAB=v; V="prog"; window._sy=0; render(); window.scrollTo(0,0);
 }
 

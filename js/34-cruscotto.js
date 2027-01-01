@@ -141,7 +141,7 @@ function progSegni(dg){
   return n? '<i class="'+(g? "g" : "")+'" aria-label="'+n+' da leggere"></i>' : '';
 }
 function progTabs(dg){
-  var T=[["sett","Sintesi"],["all","Allenamento"],["corpo","Corpo"],["kpi","Tutti i dati"]];
+  var T=[["sett","Sintesi"],["all","Dettaglio"],["kpi","Tutti i dati"]];
   return '<div class="ptabs" role="tablist" aria-label="Sezioni di Progressi">'+T.map(function(t){
     return '<button role="tab" aria-selected="'+(PROG_TAB===t[0])+'" class="'+(PROG_TAB===t[0]?"on":"")+'" data-a="ptab" data-v="'+t[0]+'">'+t[1]+
       (t[0]==="all"? progSegni(dg) : '')+'</button>'; }).join("")+'</div>';

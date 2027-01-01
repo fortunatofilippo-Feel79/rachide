@@ -461,3 +461,14 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Conversione.** I riposi con una data futura diventano «ferma» senza data. Quelli conclusi restano nella storia, quindi il rientro in corso continua. Nessun dolore segnato viene toccato.
 - **Fonti.** Il semaforo del dolore è usato in riabilitazione, per esempio da [Shirley Ryan AbilityLab](https://www.sralab.org/sites/default/files/2017-04/Pain%20Activity%20Traffic%20Light%202017.pdf); le soglie sono quelle, più prudenti, già usate dall'app. [Fitbod](https://fitbod.me/blog/modify-workouts-around-an-injury/): togliere o cambiare gli esercizi della zona e continuare con il resto. Non sostituisce il fisioterapista.
 - **Test.** tests/semaforo.test.js (8); aggiornati zona-riposo e sblocca.
+
+## 37. Un riepilogo e tre aree · 5.25.0 (struttura scelta da Filippo l'1/01/2027)
+- **Richiesta.** Tre aree connesse (benessere, allenamento, alimentazione) e una pagina di riepilogo con le cose da compilare; grafica più curata e omogenea; il piano della settimana e gli andamenti in vista.
+- **Pagine.** Oggi, Allenamento, Alimentazione, Benessere. Settimana, Progressi e Libreria diventano le tre sezioni di Allenamento. Corpo diventa Benessere, con il semaforo delle zone in testa. Il cibo ha una pagina sua e resta anche in Oggi.
+- **Stesso schema ovunque.** Una frase che dice come va, una figura, tre numeri, l'andamento, il dettaglio. Un colore per area; verde, ambra e rosso restano per gli stati.
+- **Andamenti.** Un grafico per volta, a tutta larghezza: forza, gruppi, sedute; calorie, proteine, peso; sonno, HRV, battito, stress, dolore. Sono i grafici che c'erano già, prima a due tocchi di distanza.
+- **Cibo.** Due risposte: mangi abbastanza, e i macro sono in equilibrio. Servono 4 giornate complete su 7. La tolleranza di ±15% su carboidrati e grassi è una scelta del progetto.
+- **Cosa non cambia.** Calcoli, soglie, piano, dati e foglio.
+- **Prossimo passo.** Gli obiettivi (massa, forza, definizione, mantenimento) con la spiegazione di cosa cambiano; oggi la massa è scritta nel codice.
+- **Fonti.** [Oura](https://ouraring.com/blog/it/new-oura-app-experience/): da cinque pagine a tre, con «Today» come riepilogo. [MacroFactor](https://macrofactor.com/macrofactor/): contano la media e il peso, non il giorno perfetto; i giorni registrati a metà falsano la stima.
+- **Test.** tests/aree.test.js (5).
