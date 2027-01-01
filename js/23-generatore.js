@@ -48,10 +48,13 @@ function secSerieBase(x){ var m=meta(x.n), lav=m.sec? (+x.hi||40) : LAVORO_S; if
 var CAMBIO_DISCHI_S=45, TEMPI_GIORNI=28, TEMPI_MIN_N=5, TEMPI_FATT=[0.8, 2];
 var _TF={k:"", f:{}};
 function fattoriTempo(){
-  var log=(typeof S!=="undefined" && S && S.log)? S.log : [], k=log.length+"|"+(typeof today==="function"? today() : "");
+  var log=(typeof S!=="undefined" && S && S.log)? S.log : [], k=log.length+"|"+(typeof today==="function"? today() : "")+"|"+(typeof S!=="undefined" && S && S.mira? S.mira.k+S.mira.dal : "");
   if(_TF.k===k) return _TF.f;
   var per={}, visti={};
+  /* 5.26: entrando o uscendo da Forza la pausa prevista cambia, quindi contano solo le sedute dopo */
+  var mi=S.mira, daP=mi && (mi.k==="forza" || mi.era==="forza") && dataOk(mi.dal)? s2d(mi.dal) : null;
   log.forEach(function(r){
+    if(daP && dataOk(r.date) && s2d(r.date)<daP) return;
     if(r.rec==null || !(r.rec>0) || !r.date || !dataOk(r.date) || giorniFa(r.date)>TEMPI_GIORNI || giorniFa(r.date)<0) return;
     var kk=r.date+"|"+r.ex; if(visti[kk]) return; visti[kk]=1;           /* un lato solo per gli unilaterali */
     var m=meta(r.ex), d=defPerNome(r.ex), prev=secSerieBase(Object.assign({}, d, {n:r.ex, u:d.u||!!r.side}));

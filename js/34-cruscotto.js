@@ -67,9 +67,9 @@ cardCruscotto=function(){
   var ris=per("risultato"), cau=per("causa"), con=per("controllo");
   var fuori=con.filter(function(d){ return val[d.id].stato==="att" || val[d.id].stato==="ko"; });
   var bene=con.filter(function(d){ return fuori.indexOf(d)<0; });
-  var h='<div class="card"><div class="eyebrow glow">Risultati · massa muscolare</div>';
+  var h='<div class="card"><div class="eyebrow glow">Risultati · '+(miraK()==="massa"? "massa muscolare" : miraOra().n.toLowerCase())+'</div>';
   h+=ris.map(function(d){ return krow(d, val[d.id]); }).join("");
-  h+='<div class="xs mut mt8">Se questi tre sono verdi la massa sta arrivando. Se uno non lo è, la causa è quasi sempre qui sotto.</div></div>';
+  h+='<div class="xs mut mt8">Se questi tre sono verdi '+(miraK()==="massa"? "la massa sta arrivando" : "l\'obiettivo procede")+'. Se uno non lo è, la causa è quasi sempre qui sotto.</div></div>';
   h+='<div class="card"><div class="eyebrow">Cause · cosa li muove</div>';
   h+=cau.map(function(d){ return krow(d, val[d.id]); }).join("")+'</div>';
   h+='<div class="card"><div class="between"><div class="eyebrow '+(fuori.length?"amb":"")+'">Controlli</div>'+

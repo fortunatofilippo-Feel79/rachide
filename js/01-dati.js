@@ -5,7 +5,7 @@
    Piano: Piano_Unico_v5 · Guida_Tecnica_v5
    ============================================================ */
 /* versione dell'app: deve coincidere con VERSIONE in sw.js (lo controlla un test) */
-var VERSIONE_APP = "5.25.0";
+var VERSIONE_APP = "5.26.0";
 
 /* ---------- catalogo esercizi ---------- */
 /* g = gruppo · t = tipo (rec) · uni = unilaterale · sec = misurato in secondi
@@ -564,7 +564,8 @@ var FONTI={
   iss_alcol:{t:"ISS EpiCentro · unità alcolica: circa 12 g di alcol (un bicchiere di vino, una lattina di birra, un bicchierino)", u:"https://www.epicentro.iss.it/passi/indicatori/alcol"},
   piano:{t:"Regola del piano (Piano Unico v5, decisioni del coach)", u:""},
   acsm09:{t:"ACSM 2009 · Progression models in resistance training for healthy adults, Med Sci Sports Exerc 41:687", u:"https://pubmed.ncbi.nlm.nih.gov/19204579/"},
-  acsm26:{t:"ACSM 2026 · Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults (overview of reviews), Med Sci Sports Exerc", u:"https://acsm.org/resistance-training-guidelines-update/"}
+  acsm26:{t:"ACSM 2026 · Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults (overview of reviews), Med Sci Sports Exerc", u:"https://acsm.org/resistance-training-guidelines-update/"},
+  murphy:{t:"Murphy e Koehler 2022 · il deficit di energia frena la massa magra, non la forza, Scand J Med Sci Sports", u:"https://portal.fis.tum.de/en/publications/energy-deficiency-impairs-resistance-training-gains-in-lean-mass-/"}
 };
 var KPI=[
   {id:"forza", area:"Allenamento", nome:"Forza sui multiarticolari", unita:"%", freq:"a ogni seduta",

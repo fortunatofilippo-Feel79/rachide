@@ -49,7 +49,7 @@ var MK_CONS_ET={utile:["utile per te adesso","c-ok"], contro:["in contrasto con 
 /* una regola per voce, riconosciuta dalle prime parole; senza regola o senza dato: non verificato */
 var MK_CONS_REGOLE=[
   [/^Verdure prima/, function(d){ var p=d.v.pendenza, c=pesoCorridoio(); if(!p || p.v==null) return null;
-    var t="il peso va a "+(p.v>0? "+":"")+p.v+" g a settimana, il corridoio è "+c[0]+"-"+c[1];
+    var t="il peso va a "+(p.v>0? "+":"")+p.v+" g a settimana, il corridoio è "+corT(c);
     return p.v>c[1]? ["utile", t+": saziarti prima aiuta"] : p.v<c[0]? ["contro", t+": adesso non ti serve mangiare meno"] : null; }],
   [/^Perdita di grasso/, function(d){ return ["contro", "il tuo piano ha "+aerobTarget(d.w)+"′ di camminata svelta a settimana (regola 76) e un corridoio di peso: niente digiuno prima della seduta"]; }],
   [/^Feste/, function(d){ return d.brucia? ["contro", d.brucia+": i pasti grandi lo peggiorano"] : null; }],

@@ -185,7 +185,7 @@ function pesoChart(sl){
     var base=fit.q+fit.m*(a0-fit.t0)/86400000;
     var dd=(t1-a0)/86400000;
     if(dd>0){
-      var loK=PESO_TGT[0]/1000/7, hiK=PESO_TGT[1]/1000/7;
+      var loK=pesoCorridoio()[0]/1000/7, hiK=pesoCorridoio()[1]/1000/7;
       g+='<polygon class="zone" points="'+
          [[X(a0),Y(base)],[X(t1),Y(base+hiK*dd)],[X(t1),Y(base+loK*dd)]]
            .map(function(q){ return r1(q[0])+","+r1(q[1]); }).join(" ")+'"/>';

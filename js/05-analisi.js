@@ -227,7 +227,7 @@ function weightSlope(endTs, win){
   if(!f) return {ok:false, n:sel.length, days:win, all:all, why:"pesate tutte lo stesso giorno"};
   var days=Math.round((sel[sel.length-1].t-sel[0].t)/86400000)+1;
   var g=Math.round(f.m*7*1000);
-  var st = g<PESO_TGT[0] ? "sotto" : g>PESO_TGT[1] ? "sopra" : "dentro";
+  var st = g<pesoCorridoio()[0] ? "sotto" : g>pesoCorridoio()[1] ? "sopra" : "dentro";
   return {ok:true, g:g, n:sel.length, days:days, win:win, sel:sel, all:all, fit:f, stato:st, noisy:noisy,
           skipped: all.filter(function(p){ return p.skip && dentro(p); }).length};
 }
@@ -464,12 +464,12 @@ function diagnose(){
     var stalli=out.filter(function(x){ return x.k==="stallo"||x.k==="crollo"; }).length;
     if(sl.stato==="sotto" && !sl.noisy){
       out.unshift({k:"spinta", t:"Spinta "+(sl.g>0?"+":"")+sl.g+" g/sett \u00b7 sotto il corridoio",
-        m: (stalli? "Ci sono "+stalli+" segnalazion"+(stalli>1?"i":"e")+" di stallo o crollo qui sotto. Con la pendenza sotto il minimo la causa piu' probabile e' alimentare, non il carico. Regola del Piano alimentare: le calorie si ricalibrano solo se la pendenza resta fuori corridoio per 2 settimane di fila; alla seconda lettura sotto, +150 kcal al giorno sui carboidrati degli spuntini, al massimo una modifica ogni 14 giorni (regola 10). Intanto non scendere di peso sui manubri."
-                  : "Nessuno stallo aperto per ora, ma sotto "+PESO_TGT[0]+" g/sett la crescita si ferma prima che i numeri lo mostrino. Se e' la seconda settimana di fila, +150 kcal al giorno sugli spuntini (regola 10); se e' la prima, aspetta la prossima lettura.")
+        m: (miraK()!=="massa"? "Il peso scende più in fretta di quanto chiede l'obiettivo "+miraOra().n.toLowerCase()+". Se succede per 2 settimane di fila, +150 kcal al giorno (regola 10)." : stalli? "Ci sono "+stalli+" segnalazion"+(stalli>1?"i":"e")+" di stallo o crollo qui sotto. Con la pendenza sotto il minimo la causa piu' probabile e' alimentare, non il carico. Regola del Piano alimentare: le calorie si ricalibrano solo se la pendenza resta fuori corridoio per 2 settimane di fila; alla seconda lettura sotto, +150 kcal al giorno sui carboidrati degli spuntini, al massimo una modifica ogni 14 giorni (regola 10). Intanto non scendere di peso sui manubri."
+                  : "Nessuno stallo aperto per ora, ma sotto "+pesoCorridoio()[0]+" g/sett la crescita si ferma prima che i numeri lo mostrino. Se e' la seconda settimana di fila, +150 kcal al giorno sugli spuntini (regola 10); se e' la prima, aspetta la prossima lettura.")
            + " Calcolata su "+sl.n+" pesate in "+sl.days+" giorni."});
     }
     if(sl.stato==="sopra" && !sl.noisy) out.push({k:"spinta", t:"Spinta +"+sl.g+" g/sett \u00b7 sopra il corridoio",
-      m:"Oltre "+PESO_TGT[1]+" g/sett la quota di grasso sale. Controlla vita/torace alla prossima misura: se e' salito anche quello, taglia il surplus."});
+      m:miraK()!=="massa"? "Il peso sale più di quanto chiede l'obiettivo "+miraOra().n.toLowerCase()+". Se succede per 2 settimane di fila, 150 kcal al giorno in meno (regola 10)." : "Oltre "+pesoCorridoio()[1]+" g/sett la quota di grasso sale. Controlla vita/torace alla prossima misura: se e' salito anche quello, taglia il surplus."});
   }
   /* 7. mobilita': la differenza fra i lati, non il valore assoluto */
   var ml=mobLast();

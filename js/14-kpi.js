@@ -245,7 +245,7 @@ function kpiValori(){
   var sl=weightSlope(), cor=pesoCorridoio(), pe=ultimoPeso();
   var lett = pe ? Math.round(pe*2.5)+"-"+Math.round(pe*5)+" g per il tuo peso" : "";
   var slb=weightSlopeBreve();
-  put("pendenza", sl.ok? sl.g : null, sl.ok? (sl.g>0?"+":"")+sl.g+" g/sett in 28 giorni · corridoio "+cor[0]+"-"+cor[1]+(lett?" · letteratura "+lett:"")+(slb.ok? " · ultimi 14 giorni "+(slb.g>0?"+":"")+slb.g : "") : (sl.why||"dati insufficienti"),
+  put("pendenza", sl.ok? sl.g : null, sl.ok? (sl.g>0?"+":"")+sl.g+" g/sett in 28 giorni · corridoio "+corT(cor)+(lett?" · letteratura "+lett:"")+(slb.ok? " · ultimi 14 giorni "+(slb.g>0?"+":"")+slb.g : "") : (sl.why||"dati insufficienti"),
       !sl.ok? "na" : (sl.g>=cor[0] && sl.g<=cor[1]) ? "ok" : "att");
   var cw=cibWeek(), tg=cibTarget();
   if(cw && !cw.n) cw=null;   /* solo giornate con voci ancora stimate: non bastano */

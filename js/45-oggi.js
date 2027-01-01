@@ -205,7 +205,7 @@ function viewOggi(){
   var finita=completa || (stw.ok && !stw.aperte), o=next? ogSeduta(w, next) : null;
   var sess=S.sess.filter(function(s){ return s.date===today() && !isRest(s); }), ls=sess[sess.length-1];
   var fase=ls? "fatta" : (!finita && !o.futura)? "prima" : "riposo";
-  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+heroOggi(w, fase)+'<div class="wrap">'+mappaCard()+ogAvvisi()+zoneProposteCard();
+  var h=topbar("Oggi", dayName(today())+" "+today()+(pk?" · picco":""))+heroOggi(w, fase)+'<div class="wrap">'+miraCarta()+mappaCard()+ogAvvisi()+zoneProposteCard();
 
   /* dolore di notte e carichi congelati restano in vista; la progressione sta nei dettagli */
   var prog=cardProg();

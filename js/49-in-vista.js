@@ -27,7 +27,7 @@ function vistaFrase(val){
   var st=function(id){ return val[id].stato; }, male=function(id){ return st(id)==="att" || st(id)==="ko"; };
   var con=VISTA_RIS.filter(function(id){ return st(id)!=="na"; }), giu=con.filter(male), leve=VISTA_LEVE.filter(male);
   if(!con.length) return {t:"Ancora presto per dirlo", m:"Servono due sedute per esercizio e qualche pesata al mattino.", c:"mut"};
-  if(!giu.length) return {t:con.length===VISTA_RIS.length? "La massa sta arrivando" : "Finora bene", c:"c-ok",
+  if(!giu.length) return {t:con.length===VISTA_RIS.length? miraOra().ok : "Finora bene", c:"c-ok",
     m:leve.length? "I risultati ci sono. Da tenere d'occhio: "+vistaElenco(leve)+"." : "Continua così: niente da cambiare."};
   var leva=null; giu.forEach(function(r){ if(!leva) leva=(VISTA_LEVA[r]||[]).filter(male)[0]||null; }); leva=leva||leve[0]||null;
   return {t:(con.length-giu.length)+" su "+con.length+" a posto", c:giu.some(function(id){ return st(id)==="ko"; })? "c-stop" : "c-att",
@@ -36,9 +36,9 @@ function vistaFrase(val){
 }
 function vistaSotto(id, v){
   if(v.v==null) return id==="pendenza"? "servono pesate" : id==="forza"? "servono 2 sedute" : "manca il dato";
-  if(id==="forza") return "esercizi in salita";
+  if(id==="forza") return miraStabile()? "esercizi stabili o in salita" : "esercizi in salita";
   if(id==="serie_gruppo") return "nel range"+(/^sett\. \d+/.test(v.txt)? ", "+/^sett\. \d+/.exec(v.txt)[0] : "");
-  var c=pesoCorridoio(); return "g/sett, meta "+c[0]+"-"+c[1];
+  var c=pesoCorridoio(); return "g/sett, meta "+corT(c);
 }
 function vistaRis(id, v){
   var n=id==="pendenza" && v.v!=null? (v.v>0? "+" : "")+kfmt(v.v) : kpiBreve(vistaDef(id), v);
@@ -51,7 +51,7 @@ function vistaRiga(d, v, nome, meta_){
 }
 function cardVista(){
   var val=kpiValori(), f=vistaFrase(val), fuori=vistaFuori(val);
-  var h='<div class="card vista"><div class="eyebrow">Massa muscolare</div><h2 class="ogt '+f.c+'">'+esc(f.t)+'</h2><div class="ogp mut m0">'+esc(f.m)+'</div>'+
+  var h='<div class="card vista"><div class="eyebrow">'+(miraK()==="massa"? "Massa muscolare" : miraOra().n)+'</div><h2 class="ogt '+f.c+'">'+esc(f.t)+'</h2><div class="ogp mut m0">'+esc(f.m)+'</div>'+
     '<div class="vris">'+VISTA_RIS.map(function(id){ return vistaRis(id, val[id]); }).join("")+'</div></div>';
   h+='<div class="card"><div class="eyebrow">Le leve: cosa dipende da te</div>'+
     VISTA_LEVE.map(function(id){ var d=vistaDef(id); return vistaRiga(d, val[id], VISTA_NOME[id], "meta "+d.bersaglio); }).join("")+'</div>';

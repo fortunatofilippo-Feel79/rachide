@@ -1031,7 +1031,8 @@ function patchApply(){
     /* il coach puo' spostare il corridoio del peso: {"op":"target","peso":[150,250]} */
     if(o.op==="riposo") riposoOp(o);
     if(o.op==="settimana") pianoApplica(o);
-    if(o.op==="target" && Array.isArray(o.peso) && o.peso.length===2){ S.target=Object.assign({}, S.target||{}, {peso:[+o.peso[0], +o.peso[1]]}); cfgTocca("target"); }
+    if(o.op==="target" && Array.isArray(o.peso) && o.peso.length===2 && miraK()!=="massa"){ S.mira=Object.assign({}, S.mira, {corr:[+o.peso[0], +o.peso[1]]}); cfgTocca("mira"); }
+    else if(o.op==="target" && Array.isArray(o.peso) && o.peso.length===2){ S.target=Object.assign({}, S.target||{}, {peso:[+o.peso[0], +o.peso[1]]}); cfgTocca("target"); }
   });
   if(_pendId){ S.propFatta=_pendId; cfgTocca("proposta"); }
   PLAN=buildPlan(); _pend=null; _pendId=null; save(); closeSheet(); render();

@@ -472,3 +472,15 @@ Punto di partenza: **5 schede**, **24 KPI**, un indice di benessere su 6 aree, u
 - **Prossimo passo.** Gli obiettivi (massa, forza, definizione, mantenimento) con la spiegazione di cosa cambiano; oggi la massa è scritta nel codice.
 - **Fonti.** [Oura](https://ouraring.com/blog/it/new-oura-app-experience/): da cinque pagine a tre, con «Today» come riepilogo. [MacroFactor](https://macrofactor.com/macrofactor/): contano la media e il peso, non il giorno perfetto; i giorni registrati a metà falsano la stima.
 - **Test.** tests/aree.test.js (5).
+
+## 38. L'obiettivo si sceglie · 5.26.0 (richiesta di Filippo dell'1/01/2027)
+- **Richiesta.** L'allenamento deve cambiare se cambia l'obiettivo, e per ogni obiettivo va spiegato a cosa serve e come agisce sul sistema. Prima la massa era scritta nel codice.
+- **Quattro obiettivi, uno per volta.** Massa (l'app di sempre, vale senza scelta), forza, definizione, mantenimento. Per ognuno: a cosa serve, effetto su allenamento, alimentazione e benessere, tre segnali per capire se funziona, quando frenare, fonti.
+- **Prima si vede, poi si decide.** Una tabella confronta adesso e dopo. Niente cambia senza il sì, né durante una seduta.
+- **Cosa cambia davvero.** Serie per gruppo, ripetizioni e serie degli esercizi, pausa, corridoio del peso, calorie, proteine. Il mantenimento parte da due sedute total body. Storico, carichi e zone restano.
+- **Prudenze.** Con Forza un esercizio che carica una zona in attenzione tiene le ripetizioni di prima. La definizione resta sotto le 500 kcal di taglio, mai sotto il metabolismo basale, e non si sceglie con un indice di massa corporea sotto 18,5.
+- **Giudizi onesti.** I primi 14 giorni il peso non si giudica, perché la pendenza guarda ancora il mese di prima. In definizione e mantenimento la forza è a posto se non cala.
+- **Coach.** Un gruppo fermo resta fermo. Quello che il coach scrive dopo la scelta vale più dell'obiettivo. L'obiettivo compare nel briefing.
+- **Scelte del progetto, non degli studi.** Le serie settimanali di forza, definizione e mantenimento, le 4-6 ripetizioni, il taglio di circa 330 kcal, le durate proposte.
+- **Fonti.** [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/), [Iraki 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/), [Murphy e Koehler](https://portal.fis.tum.de/en/publications/energy-deficiency-impairs-resistance-training-gains-in-lean-mass-/), [Spiering 2021](https://pubmed.ncbi.nlm.nih.gov/33629972/).
+- **Test.** tests/obiettivo.test.js (12).

@@ -13,7 +13,7 @@ var AREE={
 };
 /* carboidrati e grassi: la media puo' stare a ±15% dal target. Scelta del progetto: il registro e' una stima */
 var MACRO_TOLL=0.15;
-function areaDi(v){ return ({oggi:"oggi", cibo:"alim", bene:"bene", coach:"oggi"})[v] || "alle"; }
+function areaDi(v){ return ({oggi:"oggi", cibo:"alim", bene:"bene", coach:"oggi", mira:"oggi"})[v] || "alle"; }
 
 /* ---------- i pezzi comuni ---------- */
 function heroArea(t, sotto, fig, az){
@@ -87,7 +87,7 @@ function numeriAlle(w){
   var val=kpiValori(), g=gruppiConta(w), f=S.sess.filter(function(s){ return s.w===w && !isRest(s); }).length;
   var tot=Math.max(f, f+seduteDelPiano(w).filter(function(e){ return (e.stato==="oggi" || e.stato==="futura") && !sedutaCoperta(w, e.d); }).length);
   var buco=g.manca.some(function(x){ return g.st[x].stato==="buco"; });
-  return treNumeri([kpiNum("forza", "Forza", val, {ok:"in salita", att:"a tratti", ko:"ferma", na:"servono 2 sedute"}),
+  return treNumeri([kpiNum("forza", "Forza", val, {ok:miraStabile()? "stabile" : "in salita", att:miraStabile()? "un calo" : "a tratti", ko:miraStabile()? "in calo" : "ferma", na:"servono 2 sedute"}),
     {id:"serie_gruppo", n:"Gruppi", v:g.ok.length+"/"+g.attivi.length, st:!g.manca.length? "ok" : buco? "att" : "na", t:!g.manca.length? "al minimo" : buco? "non bastano" : "in arrivo"},
     {id:"aderenza", n:"Sedute", v:f+"/"+tot, st:tot && f>=tot? "ok" : "na", t:tot && f>=tot? "fatte" : "questa settimana"}]);
 }
@@ -104,6 +104,8 @@ function ciboGiudizio(){
   o.macro=fuori.length? {st:"att", v:(fuori[0][0]>0? "+" : "−")+Math.round(Math.abs(fuori[0][0])*100)+"%", t:fuori[0][1]} : {st:"ok", v:"in linea", t:"equilibrio"};
   o.m="Media di "+c.n+" giorni: "+kfmt(c.kcal)+" kcal, "+(Math.abs(d)<1? "come il target" : kfmt(Math.abs(d))+(d<0? " sotto" : " sopra")+" il target")+". "+
     (k.proteine.stato==="ok"? "Proteine a posto" : "Proteine da guardare")+(fuori.length? ", "+(fuori[0][0]>0? "troppi " : "pochi ")+fuori[0][1]+"." : ", macro in equilibrio.");
+  /* 5.26: la media dei 7 giorni guarda ancora il target di prima */
+  if(S.mira && S.mira.era && S.mira.era!==miraK() && miraGiorni()<7) o.t="Target nuovo: la media lo segue fra "+(7-miraGiorni())+(miraGiorni()===6? " giorno" : " giorni");
   return o;
 }
 function figMacro(o){
@@ -115,7 +117,7 @@ function figMacro(o){
 }
 function viewCibo(){
   var o=ciboGiudizio(), val=kpiValori(), pe=val.pendenza;
-  return topbar("Alimentazione", dayName(today())+" "+today())+heroArea(o.t, o.m, figMacro(o))+'<div class="wrap">'+
+  return topbar("Alimentazione", dayName(today())+" "+today())+heroArea(o.t, o.m, figMacro(o))+'<div class="wrap">'+miraRiga("alim")+
     treNumeri([{id:"kcal", n:"Calorie", v:o.ok? kfmt(o.kcal) : "–", st:val.kcal.stato, t:o.ok? "di "+kfmt(o.tg.kcal) : "servono 4 giorni"},
       {id:"proteine", n:"Proteine", v:o.ok? Math.round(o.p)+" g" : "–", st:o.ok? val.proteine.stato : "na", t:o.ok? "di "+Math.round(o.tg.p)+" g" : "servono 4 giorni"},
       {id:"fab", a:"ccard", n:"Carbo e grassi", v:o.macro.v, st:o.macro.st, t:o.macro.t}])+

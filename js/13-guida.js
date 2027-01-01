@@ -274,7 +274,7 @@ function libCard(x, azione){
 function viewEsercizi(){
   var w=weekOf(today()), st=statoSettimana(w), n=S.sess.filter(function(s){ return s.w===w && !isRest(s); }).length;
   return topbar("Allenamento", "Settimana "+w+(picco(w)? " · picco" : "")+" · "+n+(n===1? " seduta fatta" : " sedute fatte")+" · "+STATO_SETT[st.stato].t)+alleTabs()+heroAlle(w)+
-    '<div class="wrap">'+numeriAlle(w)+pianoSettimana()+cardTrend("alle")+'<h2 class="ah2">Le sedute</h2>'+pianoSedute()+'<div class="sesfondo"></div></div>';
+    '<div class="wrap">'+miraRiga("alle")+numeriAlle(w)+pianoSettimana()+cardTrend("alle")+'<h2 class="ah2">Le sedute</h2>'+pianoSedute()+'<div class="sesfondo"></div></div>';
 }
 /* 5.22: la pagina Libreria. Esercizi, Percorsi e Mobilita' (Markour), Letture (le sue frasi) */
 var LIB_SEZ="es";
